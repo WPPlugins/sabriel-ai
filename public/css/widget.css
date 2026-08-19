@@ -1,0 +1,407 @@
+:root{--sab-primary:#0d0d0d;--sab-secondary:#1461CC;--sab-bg:#f0f0f0;--sab-font:-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',Arial,sans-serif;--sab-chat-bg:#ffffff;--sab-bot-bubble-bg:#ffffff;--sab-bot-bubble-text:#1a1a1a;--sab-user-bubble-bg:var(--sab-primary);--sab-user-bubble-text:#f2f2f2;--sab-name-color:#f0f0f1;--sab-border-color:#e5e5e5;--sab-input-bg:#f5f5f5;--sab-button-bg:var(--sab-primary);--sab-online-text:rgba(255,255,255,0.38);--sab-online-dot:#22c55e;--sab-header-icon:rgba(255,255,255,0.32);--sab-header-icon-hover:rgba(255,255,255,0.75);--sab-icon-color:#999;--sab-send-icon:#fff;--sab-bubble-icon:#ffffff;--sab-panel-bg:#fff;--sab-panel-text:#111;--sab-profile-bg:#fff;--sab-profile-text:#111;--sab-profile-button-bg:#0d0d0d;--sab-profile-button-text:#f0f0f0;--sab-profile-label:#666;--sab-avatar-bg:#1461CC;--sab-closed-btn-bg:#0d0d0d;--sab-greet-bg:#ffffff;--sab-greet-text:#1a1a1a;--sab-history-card-bg:#f8f8f8;--sab-input-text:#111111;--sab-closed-btn-radius:50%}
+
+#sar,#sar *,#sar *::before,#sar *::after{box-sizing:border-box}
+#sar{margin:0;padding:0}
+#sar{position:fixed;bottom:28px;right:28px;z-index:2147483647!important;font-family:var(--sab-font);-webkit-font-smoothing:antialiased;pointer-events:none}
+#sar-tog{width:56px;height:56px;border-radius:var(--sab-closed-btn-radius,50%);background:var(--sab-closed-btn-bg);border:1.5px solid rgba(255,255,255,0.12);cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 22px rgba(0,0,0,0.3);transition:transform .22s ease,box-shadow .22s ease,opacity .22s ease;margin-left:auto;outline:none;position:relative;pointer-events:auto;color:var(--sab-bubble-icon)}
+#sar-tog:hover{transform:scale(1.07);box-shadow:0 7px 32px rgba(0,0,0,0.4)}
+#sar-tog svg{position:absolute;transition:opacity .2s,transform .2s}
+#sar-tog .ic{opacity:1;transform:scale(1) rotate(0)}
+#sar-tog .ix{opacity:0;transform:scale(0.6) rotate(-30deg)}
+#sar-tog.open .ic{opacity:0;transform:scale(0.6) rotate(30deg)}
+#sar-tog.open .ix{opacity:1;transform:scale(1) rotate(0)}
+#sar-tog.mob-gone{opacity:0!important;pointer-events:none!important;transform:scale(0.7)!important}
+#sar-ndot{position:absolute;top:1px;right:1px;width:11px;height:11px;background:var(--sab-dot-color, #ffffff);border-radius:50%;border:2px solid var(--sab-closed-btn-bg);transition:opacity .2s;box-shadow:0 0 0 0 rgba(255,255,255,0.7);animation:sarPulseWhite 2.2s ease-in-out infinite}
+@keyframes sarPulseWhite{0%{box-shadow:0 0 0 0 rgba(255,255,255,0.65)}
+50%{box-shadow:0 0 6px 3px rgba(255,255,255,0.55)}
+100%{box-shadow:0 0 0 0 rgba(255,255,255,0.65)}}
+#sar-win{width:378px;max-width:calc(100vw - 40px);height:548px;max-height:calc(100vh - 40px);background:var(--sab-chat-bg);border:1px solid rgba(0,0,0,0.09);border-radius:20px;display:flex;flex-direction:column;overflow:hidden;margin-bottom:12px;box-shadow:0 22px 70px rgba(0,0,0,0.13),0 6px 22px rgba(0,0,0,0.07);opacity:0;transform:translateY(20px) scale(0.96);pointer-events:none;visibility:hidden;transition:opacity .26s cubic-bezier(.32,.72,0,1),transform .26s cubic-bezier(.32,.72,0,1),visibility 0s linear .26s}
+/* ⚠ `visibility`, NON solo `opacity`. Con la sola trasparenza la finestra resta
+   nel documento a tutti gli effetti: `pointer-events:none` ferma il mouse ma NON
+   la tastiera, quindi i pulsanti della chat chiusa restavano nel giro del
+   tabulatore su OGNI pagina del sito, e i lettori di schermo annunciavano una
+   finestra di dialogo aperta a chi non l'aveva mai aperta.
+   ⚠ Il ritardo `visibility 0s linear .26s` serve a far vedere la dissolvenza in
+   chiusura: senza, la finestra sparirebbe di colpo invece di sfumare. */
+#sar-win.open{opacity:1;transform:none;pointer-events:all;visibility:visible;transition:opacity .26s cubic-bezier(.32,.72,0,1),transform .26s cubic-bezier(.32,.72,0,1),visibility 0s}
+#sar-hdr{background:var(--sab-primary);padding:14px 15px;display:flex;align-items:center;gap:10px;flex-shrink:0}
+#sar-av{width:34px;height:34px;border-radius:50%;background:var(--sab-avatar-bg);border:1px solid rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:rgba(255,255,255,0.65);flex-shrink:0;overflow:hidden;background-clip:padding-box;padding:3px;background-origin:content-box}
+#sar-hi{flex:1;min-width:0}
+#sar-hn{font-size:13px;font-weight:600;color:var(--sab-name-color);letter-spacing:.01em}
+#sar-hs{font-size:10.5px;color:var(--sab-online-text);margin-top:2px;display:flex;align-items:center;gap:5px}
+.sar-gd{width:6px;height:6px;background:var(--sab-online-dot);border-radius:50%;flex-shrink:0;box-shadow:0 0 0 0 rgba(34,197,94,0.6);animation:sarPulseGreen 2.2s ease-in-out infinite}
+@keyframes sarPulseGreen{0%{box-shadow:0 0 0 0 rgba(34,197,94,0.55)}
+50%{box-shadow:0 0 6px 3px rgba(34,197,94,0.5)}
+100%{box-shadow:0 0 0 0 rgba(34,197,94,0.55)}}
+.sar-hb{background:none;border:none;cursor:pointer;color:var(--sab-header-icon);padding:5px;border-radius:6px;display:flex;align-items:center;justify-content:center;transition:color .15s,background .15s;outline:none;flex-shrink:0}
+.sar-hb:hover{color:var(--sab-header-icon-hover);background:rgba(255,255,255,0.07)}
+.sar-sc{display:none;flex-direction:column;flex:1;min-height:0;overflow:hidden}
+.sar-sc.on{display:flex}
+#sar-sc-w{background:var(--sab-chat-bg);overflow-y:auto}
+#sar-sc-wi{padding:26px 22px 22px;display:flex;flex-direction:column}
+.sar-wlogo{width:40px;height:40px;border-radius:11px;background:var(--sab-avatar-bg);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:rgba(255,255,255,0.72);flex-shrink:0;overflow:hidden;padding:4px;background-origin:content-box}
+#sar-sc-w h3{font-size:18px;font-weight:700;color:var(--sab-bot-bubble-text);margin-bottom:6px;line-height:1.25}
+#sar-sc-w .sar-sub{font-size:12.5px;color:#888;line-height:1.56;margin-bottom:20px}
+.sar-f{margin-bottom:13px}
+.sar-f label{display:block;font-size:10.5px;font-weight:700;color:#666;margin-bottom:5px;letter-spacing:.06em;text-transform:uppercase}
+
+.sar-f input{width:100%;padding:10px 13px;border:1.5px solid #e8e8e8;border-radius:9px;font-size:13.5px;font-family:inherit;color:var(--sab-input-text);outline:none;transition:border-color .18s,background .18s;background:var(--sab-input-bg)}
+.sar-f input:focus{border-color:var(--sab-primary)}
+.sar-f input::placeholder{color:#c0c0c0}
+.sar-f input.err{border-color:#e05555;background:#fff9f9}
+.sar-fr{display:flex;gap:10px}
+.sar-fr .sar-f{flex:1;margin-bottom:0}
+.sar-ferr{font-size:11px;color:#e05555;margin-top:4px;display:none;font-weight:500}
+.sar-ferr.on{display:block}
+
+#sar-sbtn{width:100%;padding:12.5px;background:var(--sab-primary);color:var(--sab-bg);border:none;border-radius:10px;font-size:13.5px;font-weight:600;font-family:inherit;cursor:pointer;margin-top:10px;transition:box-shadow .18s,transform .14s;letter-spacing:.01em}
+#sar-sbtn:hover{box-shadow:inset 0 0 0 999px rgba(255,255,255,.14);transform:translateY(-1px)}
+#sar-sbtn:active{transform:none}
+.sar-priv{font-size:10.5px;color:#c0c0c0;text-align:center;margin-top:12px;line-height:1.55}
+#sar-sc-c{background:var(--sab-bg)}
+#sar-msgs{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 13px;display:flex;flex-direction:column;gap:12px;scroll-behavior:smooth}
+#sar-msgs::-webkit-scrollbar{width:3px}
+#sar-msgs::-webkit-scrollbar-thumb{background:#ddd;border-radius:4px}
+#sar-robanner{display:none;background:var(--sab-bg);border-radius:10px;padding:9px 14px;font-size:12px;color:#666;align-items:center;justify-content:space-between;gap:8px;flex-shrink:0;margin-bottom:10px}
+#sar-robanner.on{display:flex}
+#sar-roback{font-size:12px;font-weight:600;color:var(--sab-primary);background:none;border:none;cursor:pointer;padding:0;white-space:nowrap}
+.sar-msg-row{display:flex;align-items:flex-end;gap:8px;max-width:88%}
+.sar-msg-row.bot{align-self:flex-start;flex-direction:row}
+.sar-msg-row.user{align-self:flex-end;flex-direction:row-reverse}
+.sar-av-sm{width:32px;height:32px;border-radius:50%;flex-shrink:0;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;letter-spacing:0;box-sizing:border-box}
+.sar-av-sm.bot{background:var(--sab-avatar-bg);padding:2px}
+.sar-av-sm.bot img{width:100%;height:100%;object-fit:contain;display:block}
+.sar-av-sm.user{background:var(--sab-primary);color:var(--sab-user-bubble-text)}
+.sar-b{padding:10px 14px;border-radius:15px;font-size:13.5px;line-height:1.56;word-break:break-word;animation:bin .22s ease both;min-width:0;flex:1}
+@keyframes bin{from{opacity:0;transform:translateY(5px)}
+to{opacity:1;transform:none}}
+.sar-b.bot{background:var(--sab-bot-bubble-bg);color:var(--sab-bot-bubble-text);border-bottom-left-radius:5px;box-shadow:0 2px 10px rgba(0,0,0,0.08),0 1px 3px rgba(0,0,0,0.05);border-left:3px solid var(--sab-secondary);padding:11px 14px;font-size:13.5px;letter-spacing:0.01em}
+.sar-b strong{font-weight:700;color:var(--sab-primary)}
+.sar-b a.sar-lk{color:var(--sab-primary);font-weight:600;text-decoration:underline;text-underline-offset:2px;word-break:break-word;cursor:pointer;touch-action:manipulation;display:inline}
+.sar-b a.sar-lk:hover{opacity:.7}
+.sar-b .sar-ul{margin:7px 0 3px;padding:0;list-style:none;display:flex;flex-direction:column;gap:5px}
+.sar-b .sar-ul li{padding-left:18px;position:relative;line-height:1.52}
+.sar-b .sar-ul li::before{content:"→";position:absolute;left:0;color:#bbb;font-size:11px;top:4px}
+.sar-b p{margin:3px 0;line-height:1.52}
+.sar-b .sar-gap{height:5px}
+.sar-b.user{background:var(--sab-user-bubble-bg);color:var(--sab-user-bubble-text);border-bottom-right-radius:4px}
+.sar-b img{max-width:100%;border-radius:8px;margin-top:6px;display:block;max-height:180px;object-fit:cover}
+.sar-typ{display:flex;gap:4px;align-items:center;padding:11px 14px;background:var(--sab-bot-bubble-bg);border-radius:14px;border-bottom-left-radius:4px;box-shadow:0 1px 4px rgba(0,0,0,0.07);border-left:3px solid var(--sab-secondary)}
+.sar-typ span{width:5px;height:5px;background:#bbb;border-radius:50%;animation:tb 1.2s ease-in-out infinite}
+.sar-typ span:nth-child(2){animation-delay:.15s}
+.sar-typ span:nth-child(3){animation-delay:.3s}
+@keyframes tb{0%,60%,100%{transform:none}
+30%{transform:translateY(-5px)}}
+#sar-ia{background:var(--sab-chat-bg);border-top:1px solid #ebebeb;padding:10px 12px;flex-shrink:0}
+#sar-ap{display:none;padding:6px 0 8px;align-items:center;gap:8px}
+#sar-ap.on{display:flex}
+#sar-ap img{width:52px;height:52px;object-fit:cover;border-radius:7px;border:1.5px solid #e0e0e0}
+#sar-aprm{background:var(--sab-primary);color:var(--sab-send-icon);border:none;border-radius:50%;width:20px;height:20px;font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;line-height:1}
+#sar-ir{display:flex;align-items:flex-end;gap:7px}
+#sar-att{width:36px;height:36px;flex-shrink:0;background:none;border:1.5px solid var(--sab-border-color);border-radius:9px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:border-color .15s,background .15s;outline:none;color:var(--sab-icon-color)}
+#sar-att:hover{border-color:#aaa;background:#f5f5f5}
+#sar-fi{display:none}
+#sar-ta{flex:1;min-height:36px;max-height:90px;background:var(--sab-input-bg);border:1.5px solid var(--sab-border-color);border-radius:10px;padding:9px 13px;font-size:14px;font-family:inherit;color:var(--sab-input-text);resize:none;outline:none;line-height:1.45;overflow-y:auto;transition:border-color .18s,background .18s;-webkit-appearance:none;appearance:none}
+#sar-ta:focus{border-color:var(--sab-primary)}
+#sar-ta::placeholder{color:#c0c0c0}
+#sar-snd{width:36px;height:36px;flex-shrink:0;background:var(--sab-button-bg);border:none;border-radius:9px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:box-shadow .15s,transform .12s;outline:none;color:var(--sab-send-icon)}
+#sar-snd:hover:not(:disabled){box-shadow:inset 0 0 0 999px rgba(255,255,255,.14);transform:scale(1.05)}
+#sar-snd:disabled{background:#d0d0d0;cursor:not-allowed;transform:none}
+#sar-mic{width:36px;height:36px;flex-shrink:0;background:none;border:1.5px solid var(--sab-border-color);border-radius:9px;cursor:pointer;display:none;align-items:center;justify-content:center;transition:border-color .15s,background .15s;outline:none;color:var(--sab-icon-color)}
+#sar-mic:hover{border-color:#aaa;background:#f5f5f5}
+#sar-mic.sar-mic-on{background:#fef2f2;border-color:#ef4444;animation:sabMicPulse 1.4s ease-in-out infinite}
+@keyframes sabMicPulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.35)}
+50%{box-shadow:0 0 0 6px rgba(239,68,68,0)}}
+#sar-sc-h{background:var(--sab-panel-bg)}
+
+#sar-hl{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px;display:flex;flex-direction:column;gap:7px}
+#sar-newchat{display:flex;align-items:center;gap:8px;color:var(--sab-secondary);font-size:13px;font-weight:600;padding:11px 13px;margin-bottom:10px;border:1.5px dashed color-mix(in srgb,var(--sab-secondary) 32%,#fff);border-radius:12px;cursor:pointer;transition:background .15s}
+#sar-newchat:hover{background:color-mix(in srgb,var(--sab-secondary) 8%,#fff)}
+.sar-hi{background:var(--sab-history-card-bg);border:1px solid rgba(0,0,0,.08);border-radius:12px;padding:12px 13px;cursor:pointer;transition:filter .15s;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.sar-hi:hover{filter:brightness(0.93)}
+.sar-hii{flex:1;min-width:0}
+.sar-hin{font-size:13px;font-weight:600;color:var(--sab-panel-text);word-break:break-word;overflow-wrap:anywhere}
+.sar-hid{font-size:10.5px;color:var(--sab-panel-text);opacity:.5;margin-top:2px}
+.sar-hip{font-size:12px;color:var(--sab-panel-text);opacity:.7;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sar-hdel{background:none;border:none;cursor:pointer;color:#ccc;padding:4px;border-radius:4px;transition:color .15s;flex-shrink:0;font-size:15px;line-height:1}
+.sar-hdel:hover{color:#e05555}
+#sar-he{text-align:center;padding:40px 20px;color:var(--sab-panel-text);opacity:.45;font-size:13px}
+#sar-hclear{margin:0 10px 24px;padding:8px;background:none;border:1.5px solid #ebebeb;border-radius:9px;font-size:12px;line-height:1.2;color:#aaa;cursor:pointer;width:calc(100% - 20px);font-family:inherit;transition:border-color .15s,color .15s;flex-shrink:0}
+#sar-hclear:hover{border-color:#e05555;color:#e05555}
+#sar-pw{display:block;font-size:9px;opacity:.7;margin-top:1px;letter-spacing:.03em}
+#sar-foot{text-align:center;font-size:10px;color:var(--sab-bot-bubble-text);opacity:.35;padding:5px 0 8px;background:var(--sab-chat-bg);flex-shrink:0;letter-spacing:.04em;border-bottom-left-radius:20px;border-bottom-right-radius:20px}
+.sar-live-wrap{margin-top:10px;display:flex;flex-direction:column;gap:7px}
+.sar-live-txt{font-size:12px;color:#888;margin-bottom:2px}
+.sar-lbtn{display:flex;align-items:center;justify-content:center;gap:7px;padding:10px 14px;border-radius:10px;font-size:13px;font-weight:600;text-decoration:none;transition:opacity .18s;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:rgba(0,0,0,0.1);min-height:44px}
+.sar-lbtn:hover{opacity:.82}
+.sar-lbtn-wa{background:#25D366;color:#fff}
+.sar-lbtn-em{background:var(--sab-bg);color:#111;border:1px solid #e0e0e0}
+.sar-msg-box{margin-top:10px;margin-bottom:10px;display:flex;flex-direction:column;gap:8px}
+.sar-msg-box textarea{width:100%;padding:10px 12px;border:1.5px solid #e0e0e0;border-radius:10px;font-size:13px;font-family:inherit;resize:none;outline:none;height:72px;box-sizing:border-box;transition:border-color .15s;background:var(--sab-input-bg);color:var(--sab-input-text)}
+.sar-msg-box textarea:focus{border-color:var(--sab-primary)}
+.sar-msg-box textarea::placeholder{color:#c0c0c0}
+.sar-msg-send{padding:10px;background:var(--sab-button-bg);color:var(--sab-send-icon);border:none;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:background .15s}
+.sar-msg-send:hover{box-shadow:inset 0 0 0 999px rgba(255,255,255,.14)}
+.sar-msg-send:disabled{background:#d0d0d0;cursor:not-allowed}
+.sar-rate-overlay{position:absolute;inset:0;z-index:998;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 24px;background:rgba(244,244,246,.93);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.sar-rate-icon{width:44px;height:44px;border-radius:50%;background:#f0f0f2;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;font-size:20px}
+.sar-rate-tag{font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#bbb;margin-bottom:12px}
+.sar-rate-title{color:#111;font-size:15px;font-weight:700;margin-bottom:8px;letter-spacing:-.02em;white-space:nowrap}
+.sar-rate-sub{color:#888;font-size:11.5px;line-height:1.65;margin-bottom:16px;text-align:center;max-width:220px}
+.sar-rate-when{display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px solid #e8e8e8;border-radius:7px;padding:7px 14px;color:#555;font-size:11px;font-weight:600;margin-bottom:20px}
+.sar-rate-divider{width:28px;height:1px;background:#e4e4e4;margin:0 auto 18px}
+.sar-rate-cta-label{font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:#ccc;margin-bottom:10px}
+.sar-rate-btns{display:flex;gap:8px}
+.sar-rate-btn{padding:10px 20px;border-radius:8px;font-size:12px;font-weight:700;text-decoration:none;display:inline-block;transition:all .18s;letter-spacing:.01em}
+.sar-rate-btn.wa{background:var(--sab-primary);color:var(--sab-bg)}
+.sar-rate-btn.em{background:#fff;color:#555;border:1px solid #e0e0e0}
+.sar-rate-btn:hover{opacity:.82;transform:translateY(-1px)}
+#sar-confirm{display:none;position:absolute;top:0;left:0;right:0;bottom:0;background:var(--sab-primary);align-items:center;padding:0 14px;gap:8px;z-index:10}
+#sar-profov{display:none;position:absolute;inset:0;background:rgba(13,13,13,.55);z-index:50;align-items:center;justify-content:center;padding:20px}
+#sar-profov.on{display:flex}
+#sar-profbox{background:var(--sab-profile-bg);border-radius:16px;padding:22px 22px 20px;width:100%;max-width:290px;max-height:100%;overflow-y:auto;box-sizing:border-box;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+#sar-profbox .sar-ptitle{font-weight:700;font-size:15px;color:var(--sab-profile-text);margin-bottom:16px;display:flex;align-items:center;gap:8px}
+#sar-profbox .sar-psave{width:100%;padding:12px;background:var(--sab-profile-button-bg);color:var(--sab-profile-button-text);border:none;border-radius:10px;font-size:13.5px;font-weight:600;font-family:inherit;cursor:pointer;margin-top:6px;transition:filter .15s}
+#sar-profbox .sar-psave:hover{filter:brightness(0.88)}
+#sar-profbox .sar-f label{color:var(--sab-profile-label)}
+#sar-profbox .sar-pcancel{width:100%;padding:10px;background:none;color:#888;border:none;font-size:12.5px;font-family:inherit;cursor:pointer;margin-top:4px}
+#sar-confirm.on{display:flex}
+#sar-confirm span{color:var(--sab-name-color);opacity:.85;font-size:12px;flex:1}
+.sar-cBtn{background:none;border:none;cursor:pointer;font-size:12px;font-weight:700;padding:5px 8px;border-radius:6px;font-family:inherit}
+#sar-cyes{color:#ff6b6b}
+#sar-cno{color:var(--sab-name-color);opacity:.55}
+#sar-toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%) translateY(10px);background:#111;color:#fff;font-size:12.5px;padding:9px 16px;border-radius:22px;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:2147483647!important;max-width:280px;text-align:center;line-height:1.4}
+#sar-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(max-width:640px),(max-height:500px),(max-width:960px) and (max-height:720px){
+#sar-tog{position:fixed!important;bottom:20px!important;right:20px!important;z-index:2147483646!important}
+#sar-tog.mob-gone{opacity:0!important;pointer-events:none!important;transform:scale(0.7)!important}
+#sar-win{position:fixed!important;top:0;left:0!important;right:0!important;bottom:0!important;width:auto!important;max-width:100%!important;height:100%;max-height:100%!important;border-radius:0!important;margin:0!important;box-shadow:none!important;border:none!important;z-index:2147483647!important;transform:translateY(100%)!important;visibility:hidden!important;transition:transform .3s cubic-bezier(.32,.72,0,1),opacity .3s ease,visibility 0s linear .3s!important}
+#sar-win.open{transform:none!important;opacity:1!important;visibility:visible!important;transition:transform .3s cubic-bezier(.32,.72,0,1),opacity .3s ease,visibility 0s!important}
+#sar-hdr{padding-top:max(14px,env(safe-area-inset-top,14px))}
+#sar-ia{padding-bottom:max(10px,env(safe-area-inset-bottom,10px))}
+#sar-ta{font-size:16px}
+.sar-b{max-width:88%;font-size:14px}
+.sar-f input{font-size:16px}
+#sar-toast{bottom:80px}}
+@media(max-height:500px){
+#sar-hdr{padding:7px 12px!important}
+#sar-av{width:26px!important;height:26px!important;padding:2px}
+#sar-hn{font-size:13px!important}
+#sar-hs{font-size:10.5px!important}
+#sar-ia{padding:6px 10px!important}
+#sar-ta{padding-top:6px!important;padding-bottom:6px!important}
+#sar-msgs{padding:8px 10px!important;gap:8px!important}
+.sar-b{padding:8px 11px!important}}
+
+/* ============================================================================
+   ARMATURA CONTRO I TEMI  —  leggere prima di toccare.
+   Il widget vive dentro il sito del cliente e subisce il CSS del suo tema.
+
+   ⚠⚠ QUI C'ERA UN BLOCCO CHE FACEVA IL DANNO, NON LA CURA. Diceva
+   `min-width:0;min-height:0` sulle icone per togliere i limiti dei temi: ma
+   quello non e' togliere un limite, e' dare il PERMESSO di schiacciarsi. Dentro
+   un contenitore flessibile l'icona veniva compressa a larghezza ZERO (misurato
+   su Flatsome: `SVG 0.0x15.0`) e `overflow:hidden` la tagliava via: restava il
+   riquadro vuoto. La difesa giusta e' `flex-shrink:0`, nel blocco qui sotto.
+   NON RIMETTERE `min-width:0` sulle icone.
+
+   ⚠ REGOLA D'ORO, resta valida: qui si RIAFFERMANO solo valori che il widget ha
+   gia' di suo. Mai valori nuovi, mai regole generiche su textarea/input/button.
+   Motivo misurato: `#sar textarea` (un id + un elemento) VINCE su `#sar-ta` (un
+   id solo), quindi un innocuo `min-height:0` in un blocco generico schiaccerebbe
+   il campo di scrittura. Se serve blindare un'altra proprieta', si scrive nella
+   regola dell'elemento preciso, non in un selettore generico.
+   ========================================================================== */
+/* Il tratto delle icone segue il colore del bottone: se il tema forza un
+   colore sull'svg, l'icona diventa invisibile sul fondo scuro. */
+#sar svg[stroke="currentColor"],#sar svg [stroke="currentColor"]{stroke:currentColor}
+/* Riaffermata perche' il blocco qui sotto ha la stessa specificita' e viene dopo. */
+#sar-tog svg{position:absolute}
+
+/* Campo di scrittura: niente frecce sulla barra di scorrimento (certi temi le
+   disegnano e restano quadrate fuori dagli angoli arrotondati).
+   ⚠ Solo pseudo-elementi della barra: nessuna proprieta' del riquadro. */
+#sar-ta::-webkit-scrollbar{width:6px}
+#sar-ta::-webkit-scrollbar-button{display:none!important;width:0!important;height:0!important}
+#sar-ta::-webkit-scrollbar-track{background:transparent}
+#sar-ta::-webkit-scrollbar-thumb{background:rgba(128,128,128,.35);border-radius:10px}
+#sar-ta::-webkit-scrollbar-corner{background:transparent}
+
+/* ---------------------------------------------------------------------------
+   RINFORZO PER I TEMI CHE USANO !important  (difetto vero misurato su Flatsome).
+   Sintomo: riquadri dei pulsanti visibili, icone dentro invisibili.
+
+   ⚠⚠ CAUSA VERA, MISURATA, NON IPOTIZZATA: l'icona veniva fuori **larga ZERO**
+   (`SVG 0.0x15.0`). Non era ne' il colore ne' il tratto: tratto, riempimento,
+   spessore e opacita' arrivavano tutti giusti. Il tema aggiunge padding ai
+   <button> (misurati 40.23x38.8 invece di 36x36), lo spazio interno non basta
+   piu' e l'<svg>, che dentro un contenitore flessibile e' comprimibile, viene
+   schiacciato a larghezza zero; poi `overflow:hidden` lo taglia via del tutto.
+
+   ⚠ ERRORE DA NON RIFARE: qui c'era `min-width:0` sulle icone. E' proprio il
+   permesso di schiacciarsi: peggiorava il difetto invece di curarlo. Al suo
+   posto va `flex-shrink:0`, che vieta la compressione.
+
+   I valori sono presi con selettori ad attributo (`[fill="none"]`,
+   `[stroke-width="1.8"]`): il CSS non puo' dire niente di diverso da quello che
+   dice il tag dell'icona, quindi non possono rompere un'icona.
+
+   ⚠ ECCEZIONE VOLUTA: `opacity` NON e' forzata su .ic e .ix, le due icone del
+   pulsante tondo, che si scambiano in dissolvenza (righe 9-12).
+   ⚠ NON si tocca `display` dei BOTTONI: #sar-mic parte da `display:none` ed e'
+   il JavaScript ad accenderlo quando il microfono e' disponibile.
+   --------------------------------------------------------------------------- */
+#sar-att,#sar-mic,#sar-snd{width:36px!important;height:36px!important;padding:0!important;min-width:0!important;min-height:0!important;margin:0!important;overflow:visible!important}
+#sar-tog{padding:0!important;overflow:visible!important}
+#sar .sar-hb{overflow:visible!important}
+#sar svg{flex-shrink:0!important;width:auto!important;height:auto!important;max-width:none!important;max-height:none!important;overflow:visible!important;visibility:visible!important;display:inline-block!important}
+#sar svg:not(.ic):not(.ix){opacity:1!important}
+#sar svg *{display:inline!important;visibility:visible!important;opacity:1!important}
+#sar svg[stroke="currentColor"]{stroke:currentColor!important}
+#sar svg[stroke="currentColor"] *{stroke:inherit!important}
+#sar svg[fill="none"],#sar svg[fill="none"] *{fill:none!important}
+#sar svg[stroke-width="1.8"],#sar svg[stroke-width="1.8"] *{stroke-width:1.8!important}
+#sar svg[stroke-width="1.9"],#sar svg[stroke-width="1.9"] *{stroke-width:1.9!important}
+#sar svg[stroke-width="2"],#sar svg[stroke-width="2"] *{stroke-width:2!important}
+#sar svg[stroke-width="2.2"],#sar svg[stroke-width="2.2"] *{stroke-width:2.2!important}
+#sar svg[stroke-width="2.5"],#sar svg[stroke-width="2.5"] *{stroke-width:2.5!important}
+/* Il colore arriva dal bottone (currentColor): riaffermati gli stessi valori
+   che il widget imposta gia' nelle proprie regole, non valori nuovi. */
+#sar-tog{color:var(--sab-bubble-icon)!important}
+#sar-snd{color:var(--sab-send-icon)!important}
+#sar-att,#sar-mic{color:var(--sab-icon-color)!important}
+#sar .sar-hb{color:var(--sab-header-icon)!important}
+
+/* Campo di scrittura: certi temi ridisegnano gli `input`/`textarea` quando
+   prendono il fuoco e rimettono gli angoli vivi e un riquadro tutto loro.
+   ⚠ Le stesse identiche misure del widget, ripetute nei DUE stati: cosi' il
+   campo e' uguale prima e dopo il clic. Barra di scorrimento sottile e senza
+   frecce anche in focus, se no il rettangolo grigio esce dagli angoli tondi. */
+#sar-ta,#sar-ta:focus{border-radius:10px!important;box-shadow:none!important;outline:none!important;-webkit-appearance:none!important;appearance:none!important}
+#sar-ta::-webkit-scrollbar{width:6px!important}
+#sar-ta::-webkit-scrollbar-button{display:none!important;width:0!important;height:0!important}
+#sar-ta::-webkit-scrollbar-track,#sar-ta::-webkit-scrollbar-corner{background:transparent!important}
+#sar-ta::-webkit-scrollbar-thumb{background:rgba(128,128,128,.35)!important;border-radius:10px!important}
+
+/* Spaziatura e campo di scrittura: riaffermati con gli STESSI valori che il
+   widget usa nelle proprie regole (gap 7px, campo 36-90px, padding 9/13,
+   sfondo e bordo dalle variabili). Serve perche' i temi ridisegnano
+   `textarea` e i contenitori flessibili quando il campo prende il fuoco. */
+#sar-ir{gap:7px!important;align-items:flex-end!important}
+#sar-ta,#sar-ta:focus{min-height:36px!important;max-height:90px!important;padding:9px 13px!important;background:var(--sab-input-bg)!important;border:1.5px solid var(--sab-border-color)!important;line-height:1.45!important;resize:none!important}
+#sar-ta:focus{border-color:var(--sab-primary)!important}
+
+/* ---------------------------------------------------------------------------
+   BLINDATURA MARGINI E ALTEZZE MINIME  —  difetto misurato su Flatsome,
+   ma la difesa vale per qualunque tema.
+
+   ⚠⚠ MISURA VERA presa dalla console sul sito del cliente, non ipotesi:
+       #sar-att   36.0 x 38.8   margin: 0 15.52px 15.52px 0   min-height: 38.8px
+   Il tema applica `.button,button,fieldset,input,select,textarea{margin-bottom:1em}`
+   piu' una min-height in em sui pulsanti. Effetti:
+     - il margine DESTRO allontanava i tre pulsanti (oltre al gap del widget);
+     - il margine INFERIORE li sollevava dal fondo, perche' la riga di scrittura
+       usa align-items:flex-end -> pulsanti sfalsati, non allineati;
+     - `min-height:2.5em` VINCE su `height:36px` ANCHE con !important: in CSS
+       min-height batte sempre height. Ecco perche' forzare width/height da
+       console non cambiava niente.
+   Controprova: forzando margin:0 e min-height:0 inline il pulsante torna
+   esattamente 36.0 x 36.0.
+
+   ⚠ SI AZZERANO SOLO margin-bottom E margin-right: sono gli unici che i temi
+   aggiungono e che il widget non usa mai. margin-top e margin-left restano
+   liberi, perche' il widget li usa davvero (#sar-tog margin-left:auto,
+   #sar-sbtn margin-top:10px, .sab-book-btn margin-top:4px,
+   .sar-consent input margin-top:2px). NON allargare questa regola a `margin`.
+
+   ⚠ min-height si azzera SOLO sugli elementi a cui il widget da' gia' una
+   altezza fissa. NON scrivere `#sar button{min-height:0}`: schiaccerebbe
+   .sar-lbtn, che di suo vuole min-height:44px (la trappola della regola d'oro).
+   --------------------------------------------------------------------------- */
+#sar button,#sar input,#sar select,#sar textarea,#sar fieldset{margin-bottom:0!important;margin-right:0!important}
+#sar-att,#sar-mic,#sar-snd,#sar-ta,#sar-fi{margin:0!important}
+
+/* ⚠⚠ ELENCO OBBLIGATORIO — DA AGGIORNARE SE SI AGGIUNGE UN CONTROLLO CON MARGINE.
+   La regola generale qui sopra e' `#sar button,...` = un id PIU' un tipo, che in
+   specificita' BATTE un id da solo. Quindi azzera anche il margine dei pulsanti
+   del widget che uno ce l'hanno per davvero. E' successo: #sar-hclear (il tasto
+   «Elimina tutta la cronologia») ha perso i suoi 10px e si e' incollato al bordo
+   destro e al piede del pannello.
+   Come si controlla, e va rifatto a ogni pulsante nuovo: prendere OGNI regola del
+   foglio che imposta margin-right o margin-bottom (anche dentro l'abbreviazione
+   `margin:`) e guardare nel markup se quell'elemento e' <button>, <input>,
+   <select>, <textarea> o <fieldset>. Se lo e', va riaffermato qui sotto.
+   Verificato su tutto il foglio: l'unico e' questo.
+   ⚠ #sar-newchat e #sar-recuperahist NON servono: sono <div>, non pulsanti. */
+/* ⚠ Tre cose in questa riga, tutte misurate:
+   - il MARGINE va riaffermato perche' la regola generale qui sopra
+     (`#sar button` = un id piu' un tipo) lo azzerava, e il pulsante si
+     incollava al bordo destro e al piede del pannello;
+   - passato da 10 a 14px sotto: con 10 restava troppo vicino al credito;
+   - l'INTERLINEA va fissata: il pulsante non ne aveva una, quindi valeva
+     quella del tema (Flatsome mette 2.4em sui <button>) e il pulsante usciva
+     alto 52px invece di 33. Come per il nome nell'intestazione: una misura
+     che non avevamo mai deciso noi. */
+/* ⚠⚠ IL SELETTORE DEVE ESSERE `#sar button#sar-hclear`, NON `#sar-hclear`.
+   Fra due dichiarazioni entrambe con !important non decide l'ordine nel file:
+   decide la SPECIFICITA'. La regola generale qui sopra e' `#sar button` = un id
+   piu' un tipo; `#sar-hclear` e' un id soltanto, quindi PERDE anche stando dopo.
+   Misurato dal vivo: getComputedStyle diceva `0px 0px 0px 10px`, cioe' destra e
+   sotto azzerate. Aggiungendo `#sar button` davanti la specificita' diventa
+   due id piu' un tipo e vince. NON semplificare questo selettore. */
+#sar button#sar-hclear{margin:0 10px 24px!important;line-height:1.2!important}
+
+/* ---------------------------------------------------------------------------
+   INTESTAZIONE: distanza fra il nome e la riga «Online».
+   ⚠ Ne' #sar-hn ne' #sar-hs avevano un `line-height`, quindi valeva `normal`,
+   che NON e' un numero fisso: lo decide il font. Fra un font e l'altro va da
+   circa 1.0 a 1.5, percio' sullo stesso plugin «Online» finiva attaccato al
+   nome su un sito e staccato di parecchio su un altro. Non era il tema a
+   romperlo: era una misura che non avevamo mai deciso noi.
+   Qui la si fissa, cosi' l'intestazione e' identica con qualunque font.
+   ⚠ SENZA !important: un id basta e avanza contro le regole di un tema, e cosi'
+   resta scavalcabile da chi personalizza. */
+/* LA BARRA DEL CAMPO DI SCRITTURA.
+   Primo tentativo: binario rientrato di 10px sopra e sotto, per non entrare
+   negli angoli arrotondati. Funzionava ma era brutto — in un campo alto 90px
+   restava un mozzicone di 70. Rifatto meglio: la barra tiene un canale largo
+   10px, ma il pollice ne occupa solo 4 al centro, perche' ha 3px di bordo
+   TRASPARENTE e `background-clip:padding-box` che gli impedisce di dipingerci
+   sotto. Cosi' il pollice non tocca mai il bordo del campo e puo' correre per
+   quasi tutta l'altezza: bastano 4px di rientro invece di 10.
+   Il conto: con raggio 10, a 3px dal bordo la curva rientra di 2,9px — 4 bastano.
+   ⚠ Non togliere `background-clip`: senza, il bordo trasparente si colora e il
+   pollice torna largo 10px attaccato al bordo. */
+#sar-ta::-webkit-scrollbar{width:10px!important}
+#sar-ta::-webkit-scrollbar-track{margin:4px 0!important;background:transparent!important}
+#sar-ta::-webkit-scrollbar-thumb{background:rgba(128,128,128,.30)!important;border:3px solid transparent!important;background-clip:padding-box!important;border-radius:10px!important}
+
+#sar-hn{line-height:1.25}
+#sar-hs{line-height:1.2}
+/* Altezza del campo di scrittura: la decidono min-height/max-height, mai una
+   misura fissa del tema. ⚠ SENZA !important APPOSTA: un id batte gia' qualunque
+   regola del tema, e il JavaScript deve poter continuare a far crescere il campo
+   scrivendoci dentro `style="height:NNpx"` mentre si digita. Con !important qui,
+   il campo non crescerebbe piu'. */
+#sar-ta{height:auto}
+#sar-tog,#sar-aprm,#sar-att,#sar-mic,#sar-snd{min-height:0!important}
+
+/* ---------------------------------------------------------------------------
+   BARRE DI SCORRIMENTO  —  perche' le regole ::-webkit-scrollbar non facevano
+   effetto nemmeno con !important.
+
+   ⚠⚠ Da Chrome 121 le proprieta' standard `scrollbar-width` e `scrollbar-color`
+   hanno la PRECEDENZA: se una delle due ha un valore diverso da quello iniziale,
+   il browser IGNORA del tutto le pseudo-parti ::-webkit-scrollbar-* di quell'
+   elemento. Non e' una questione di specificita': la pseudo-parte non viene
+   proprio disegnata, quindi !important non serve a niente.
+   Risultato prima: barra nativa con le frecce e l'angolo squadrato.
+
+   Le standard servono pero' a Firefox, che le ::-webkit-* non le ha mai avute.
+   Percio' vanno dichiarate SOLO dove le webkit non esistono.
+   ⚠ NON rimettere `scrollbar-width` nelle regole di #sar-ta o #sar-msgs.
+   --------------------------------------------------------------------------- */
+@supports not selector(::-webkit-scrollbar){
+  #sar-msgs{scrollbar-width:thin;scrollbar-color:#ddd transparent}
+  #sar-ta{scrollbar-width:thin}
+}
