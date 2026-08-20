@@ -160,7 +160,7 @@ msgstr "fermé"
 #: includes/modules/class-module-ai.php:79
 #: includes/modules/class-module-ai.php:80
 #: includes/modules/class-module-ai.php:350
-#: includes/modules/class-module-documentazione.php:343
+#: includes/modules/class-module-documentazione.php:384
 #: includes/modules/class-module-documentazione.php:385
 #: includes/modules/class-module-documentazione.php:390
 #: includes/modules/class-module-documentazione.php:401
@@ -274,17 +274,17 @@ msgstr ""
 "enregistrée."
 
 #: includes/modules/class-module-ai.php:417
-#: includes/modules/class-module-documentazione.php:118
+#: includes/modules/class-module-documentazione.php:126
 msgid "Key saved"
 msgstr "Clé enregistrée"
 
 #: includes/modules/class-module-ai.php:419
-#: includes/modules/class-module-documentazione.php:120
+#: includes/modules/class-module-documentazione.php:128
 msgid "Key unreadable"
 msgstr "Clé illisible"
 
 #: includes/modules/class-module-ai.php:421
-#: includes/modules/class-module-documentazione.php:122
+#: includes/modules/class-module-documentazione.php:130
 msgid "No key"
 msgstr "Aucune clé"
 
@@ -316,17 +316,17 @@ msgstr ""
 "moteurs lisent les PDF."
 
 #: includes/modules/class-module-ai.php:440
-#: includes/modules/class-module-settings.php:737
+#: includes/modules/class-module-settings.php:761
 msgid "•••••••••••••••••••• (leave empty to keep it unchanged)"
 msgstr "•••••••••••••••••••• (laissez vide pour ne pas la changer)"
 
 #: includes/modules/class-module-ai.php:440
-#: includes/modules/class-module-settings.php:737
+#: includes/modules/class-module-settings.php:761
 msgid "Paste your API key here"
 msgstr "Collez ici la clé API"
 
 #: includes/modules/class-module-ai.php:442
-#: includes/modules/class-module-settings.php:739
+#: includes/modules/class-module-settings.php:763
 msgid "Where do I find the key →"
 msgstr "Où trouver la clé →"
 
@@ -339,13 +339,13 @@ msgid "Remove key"
 msgstr "Retirer la clé"
 
 #: includes/modules/class-module-ai.php:456
-#: includes/modules/class-module-documentazione.php:343
+#: includes/modules/class-module-documentazione.php:384
 #: includes/modules/class-module-settings.php:748
 msgid "Model"
 msgstr "Modèle"
 
 #: includes/modules/class-module-ai.php:460
-#: includes/modules/class-module-settings.php:752
+#: includes/modules/class-module-documentazione.php:443
 msgid "recommended"
 msgstr "recommandé"
 
@@ -354,13 +354,13 @@ msgid "per 1M tokens"
 msgstr "par 1M de tokens"
 
 #: includes/modules/class-module-ai.php:464
-#: includes/modules/class-module-settings.php:756
+#: includes/modules/class-module-settings.php:780
 msgid "Custom model…"
 msgstr "Modèle personnalisé…"
 
 #. translators: %s: example of a model identifier
 #: includes/modules/class-module-ai.php:466
-#: includes/modules/class-module-settings.php:758
+#: includes/modules/class-module-settings.php:784
 msgid "Exact model ID (e.g. %s)"
 msgstr "ID exact du modèle (ex. %s)"
 
@@ -413,7 +413,7 @@ msgstr "Je n'ai pas pu la supprimer, réessayez."
 
 #: includes/modules/class-module-ai.php:528
 #: includes/modules/class-module-branding.php:536
-#: includes/modules/class-module-settings.php:895
+#: includes/modules/class-module-settings.php:931
 #: includes/modules/class-module-settings.php:941
 #: includes/modules/class-module-settings.php:2131
 msgid "Connection error, please try again."
@@ -422,7 +422,7 @@ msgstr "Erreur de connexion, réessayez."
 #: includes/modules/class-module-branding.php:141
 #: includes/modules/class-module-branding.php:142
 #: includes/modules/class-module-branding.php:209
-#: includes/modules/class-module-documentazione.php:344
+#: includes/modules/class-module-documentazione.php:385
 #: includes/modules/class-module-documentazione.php:435
 #: includes/modules/class-module-documentazione.php:439
 #: includes/modules/class-module-documentazione.php:465
@@ -447,7 +447,7 @@ msgstr ""
 "d'enregistrer."
 
 #: includes/modules/class-module-branding.php:221
-#: includes/modules/class-module-documentazione.php:344
+#: includes/modules/class-module-documentazione.php:385
 msgid "Identity"
 msgstr "Identité"
 
@@ -460,7 +460,7 @@ msgstr ""
 " l'image affichée dans l'en-tête du chat."
 
 #: includes/modules/class-module-branding.php:238
-#: includes/modules/class-module-settings.php:684
+#: includes/modules/class-module-documentazione.php:479
 #: includes/modules/class-module-status.php:775
 msgid "Bot name"
 msgstr "Nom du bot"
@@ -635,7 +635,7 @@ msgid "Use this image"
 msgstr "Utiliser cette image"
 
 #: includes/modules/class-module-branding.php:496
-#: includes/modules/class-module-settings.php:870
+#: includes/modules/class-module-settings.php:906
 #: includes/modules/class-module-settings.php:2113
 msgid "Searching…"
 msgstr "Recherche en cours…"
@@ -696,7 +696,7 @@ msgstr "E-mail"
 
 #: includes/modules/class-module-contatto.php:117
 #: includes/modules/class-module-contatto.php:171
-#: includes/modules/class-module-settings.php:698
+#: includes/modules/class-module-settings.php:722
 #: public/partials/widget-markup.php:41
 msgid "Phone"
 msgstr "Téléphone"
@@ -760,7 +760,7 @@ msgstr "Message"
 
 #: includes/modules/class-module-dashboard.php:35
 #: includes/modules/class-module-dashboard.php:36
-#: includes/modules/class-module-documentazione.php:349
+#: includes/modules/class-module-documentazione.php:390
 #: includes/modules/class-module-documentazione.php:642
 #: includes/modules/class-module-documentazione.php:646
 #: includes/modules/class-module-documentazione.php:652
@@ -768,7 +768,7 @@ msgid "Dashboard"
 msgstr "Tableau de bord"
 
 #: includes/modules/class-module-dashboard.php:63
-#: includes/modules/class-module-documentazione.php:645
+#: includes/modules/class-module-documentazione.php:714
 msgid "General site analytics"
 msgstr "Analytique générale du site"
 
@@ -824,7 +824,7 @@ msgstr ""
 "peuvent signaler une tentative d'abus. Données conservées 90 jours."
 
 #: includes/modules/class-module-dashboard.php:106
-#: includes/modules/class-module-documentazione.php:652
+#: includes/modules/class-module-documentazione.php:721
 msgid "Tools"
 msgstr "Outils"
 
@@ -837,7 +837,7 @@ msgstr "Débloquer"
 msgid "Error: "
 msgstr "Erreur : "
 
-#: includes/modules/class-module-documentazione.php:49
+#: includes/modules/class-module-documentazione.php:57
 #: includes/modules/class-module-documentazione.php:50
 #: includes/modules/class-module-documentazione.php:207
 #: includes/modules/class-module-documentazione.php:259
@@ -845,11 +845,11 @@ msgstr "Erreur : "
 msgid "Documentation"
 msgstr "Documentation"
 
-#: includes/modules/class-module-documentazione.php:126
+#: includes/modules/class-module-documentazione.php:134
 msgid "active"
 msgstr "actif"
 
-#: includes/modules/class-module-documentazione.php:208
+#: includes/modules/class-module-documentazione.php:240
 #: includes/modules/class-module-documentazione.php:260
 msgid ""
 "Every setting of the plugin, explained: what it really does and how to "
@@ -858,11 +858,11 @@ msgstr ""
 "Chaque réglage du plugin, expliqué : ce qu'il fait vraiment et comment le "
 "configurer au mieux."
 
-#: includes/modules/class-module-documentazione.php:263
+#: includes/modules/class-module-documentazione.php:304
 msgid "Click an item in the index to jump straight to that point."
 msgstr "Cliquez sur un élément de l'index pour aller directement à ce point."
 
-#: includes/modules/class-module-documentazione.php:265
+#: includes/modules/class-module-documentazione.php:306
 msgid ""
 "Export this documentation as an HTML page (with the pricing table at the "
 "bottom) to publish on your own site:"
@@ -870,11 +870,11 @@ msgstr ""
 "Exportez cette documentation en page HTML (avec le tableau des tarifs à la "
 "fin) à publier sur votre site :"
 
-#: includes/modules/class-module-documentazione.php:289
+#: includes/modules/class-module-documentazione.php:330
 msgid "Download HTML"
 msgstr "Télécharger le HTML"
 
-#: includes/modules/class-module-documentazione.php:342
+#: includes/modules/class-module-documentazione.php:383
 #: includes/modules/class-module-documentazione.php:369
 #: includes/modules/class-module-documentazione.php:373
 #: includes/modules/class-module-settings.php:491
@@ -882,22 +882,22 @@ msgstr "Télécharger le HTML"
 msgid "Setup wizard"
 msgstr "Assistant de configuration"
 
-#: includes/modules/class-module-documentazione.php:344
+#: includes/modules/class-module-documentazione.php:385
 #: includes/modules/class-module-documentazione.php:464
 msgid "Colors"
 msgstr "Couleurs"
 
-#: includes/modules/class-module-documentazione.php:345
+#: includes/modules/class-module-documentazione.php:386
 #: includes/modules/class-module-documentazione.php:487
 msgid "Settings → General"
 msgstr "Réglages → Général"
 
-#: includes/modules/class-module-documentazione.php:346
+#: includes/modules/class-module-documentazione.php:387
 #: includes/modules/class-module-documentazione.php:509
 msgid "Settings → Service price list"
 msgstr "Réglages → Liste des services"
 
-#: includes/modules/class-module-documentazione.php:347
+#: includes/modules/class-module-documentazione.php:388
 #: includes/modules/class-module-documentazione.php:525
 #: includes/modules/class-module-documentazione.php:530
 #: includes/modules/class-module-documentazione.php:537
@@ -908,46 +908,46 @@ msgstr "Réglages → Liste des services"
 msgid "Behavior"
 msgstr "Comportement"
 
-#: includes/modules/class-module-documentazione.php:347
+#: includes/modules/class-module-documentazione.php:388
 msgid "Tone and behavior"
 msgstr "Ton et comportement"
 
-#: includes/modules/class-module-documentazione.php:347
+#: includes/modules/class-module-documentazione.php:388
 #: includes/modules/class-module-documentazione.php:372
 #: includes/modules/class-module-documentazione.php:536
 #: includes/modules/class-module-settings.php:1650
 msgid "Bot language"
 msgstr "Langue du bot"
 
-#: includes/modules/class-module-documentazione.php:347
+#: includes/modules/class-module-documentazione.php:388
 #: includes/modules/class-module-documentazione.php:551
 #: includes/modules/class-module-settings.php:1683
 #: includes/modules/class-module-status.php:887
 msgid "Opening hours"
 msgstr "Horaires d'ouverture"
 
-#: includes/modules/class-module-documentazione.php:347
+#: includes/modules/class-module-documentazione.php:388
 #: includes/modules/class-module-settings.php:1777
 msgid "Payment structure"
 msgstr "Structure de paiement"
 
-#: includes/modules/class-module-documentazione.php:347
+#: includes/modules/class-module-documentazione.php:388
 #: includes/modules/class-module-documentazione.php:614
 #: includes/modules/class-module-settings.php:1924
 msgid "Currency"
 msgstr "Devise"
 
-#: includes/modules/class-module-documentazione.php:348
+#: includes/modules/class-module-documentazione.php:389
 #: includes/modules/class-module-documentazione.php:626
 msgid "Settings → Pages"
 msgstr "Réglages → Pages"
 
-#: includes/modules/class-module-documentazione.php:348
+#: includes/modules/class-module-documentazione.php:389
 #: includes/modules/class-module-settings.php:1544
 msgid "Page links"
 msgstr "Liens vers les pages"
 
-#: includes/modules/class-module-documentazione.php:350
+#: includes/modules/class-module-documentazione.php:391
 #: includes/modules/class-module-documentazione.php:662
 #: includes/modules/class-module-status.php:45
 #: includes/modules/class-module-status.php:46
@@ -955,33 +955,33 @@ msgstr "Liens vers les pages"
 msgid "System status"
 msgstr "État du système"
 
-#: includes/modules/class-module-documentazione.php:351
+#: includes/modules/class-module-documentazione.php:392
 #: includes/modules/class-module-documentazione.php:690
 msgid "Privacy and data"
 msgstr "Confidentialité et données"
 
-#: includes/modules/class-module-documentazione.php:351
+#: includes/modules/class-module-documentazione.php:392
 #: includes/modules/class-module-documentazione.php:695
 msgid "What leaves your site"
 msgstr "Ce qui sort de ton site"
 
-#: includes/modules/class-module-documentazione.php:351
+#: includes/modules/class-module-documentazione.php:392
 msgid "What stays saved"
 msgstr "Ce qui reste enregistré"
 
-#: includes/modules/class-module-documentazione.php:351
+#: includes/modules/class-module-documentazione.php:392
 #: includes/modules/class-module-documentazione.php:725
 msgid "Limits worth knowing"
 msgstr "Limites à connaître"
 
-#: includes/modules/class-module-documentazione.php:354
+#: includes/modules/class-module-documentazione.php:395
 #: includes/modules/class-module-documentazione.php:738
 #: includes/modules/class-module-prezzi.php:32
 #: includes/modules/class-module-prezzi.php:33 sabriel-ai-plugin.php:173
 msgid "Complete edition"
 msgstr "Édition complète"
 
-#: includes/modules/class-module-documentazione.php:370
+#: includes/modules/class-module-documentazione.php:411
 msgid ""
 "The first screen you see after activating the plugin. It exists for a "
 "specific reason: the most important fields (AI engine, language, basic "
@@ -1006,7 +1006,7 @@ msgstr ""
 "spécial », c'est juste la même configuration présentée dans un ordre plus "
 "pratique la première fois."
 
-#: includes/modules/class-module-documentazione.php:374
+#: includes/modules/class-module-documentazione.php:415
 #: includes/modules/class-module-documentazione.php:391
 #: includes/modules/class-module-documentazione.php:402
 #: includes/modules/class-module-documentazione.php:440
@@ -1025,7 +1025,7 @@ msgstr ""
 msgid "What it does:"
 msgstr "Ce que ça fait :"
 
-#: includes/modules/class-module-documentazione.php:374
+#: includes/modules/class-module-documentazione.php:415
 msgid ""
 "Which language the bot replies in to clients in the chat. This is not the "
 "language of the panel you are looking at: they are two separate things and "
@@ -1044,11 +1044,11 @@ msgstr ""
 "même si la langue du site change, jusqu'à ce que vous remettiez « Comme le "
 "site »."
 
-#: includes/modules/class-module-documentazione.php:375
+#: includes/modules/class-module-documentazione.php:416
 msgid "Why this distinction exists:"
 msgstr "Pourquoi cette distinction existe :"
 
-#: includes/modules/class-module-documentazione.php:375
+#: includes/modules/class-module-documentazione.php:416
 msgid ""
 "Whoever installs the plugin and whoever uses it to talk to the bot are "
 "almost always different people: you configure the site in Italian, but the "
@@ -1065,7 +1065,7 @@ msgstr ""
 "c'est pourquoi ce sont deux réglages complètement séparés, même s'ils se "
 "ressemblent."
 
-#: includes/modules/class-module-documentazione.php:376
+#: includes/modules/class-module-documentazione.php:417
 #: includes/modules/class-module-documentazione.php:397
 #: includes/modules/class-module-documentazione.php:461
 #: includes/modules/class-module-documentazione.php:478
@@ -1077,7 +1077,7 @@ msgstr ""
 msgid "How to configure it best:"
 msgstr "Comment la configurer au mieux :"
 
-#: includes/modules/class-module-documentazione.php:376
+#: includes/modules/class-module-documentazione.php:417
 msgid ""
 "Choose your customers' main language. If your audience writes in multiple "
 "languages, don't worry: by default the bot always replies in the language "
@@ -1092,7 +1092,7 @@ msgstr ""
 "le client ait écrit quelque chose permettant au bot de comprendre la bonne "
 "langue."
 
-#: includes/modules/class-module-documentazione.php:386
+#: includes/modules/class-module-documentazione.php:427
 msgid ""
 "Here you choose which artificial intelligence the bot will use to understand"
 " and reply to customers, and enter the key that connects it to your account."
@@ -1104,7 +1104,7 @@ msgstr ""
 "compte. C'est probablement la première page à configurer vraiment : sans clé"
 " valide, le bot ne peut répondre à personne."
 
-#: includes/modules/class-module-documentazione.php:387
+#: includes/modules/class-module-documentazione.php:428
 msgid ""
 "Why you need YOUR OWN key and not one already included in the plugin: every "
 "conversation the bot processes has a real cost, paid to the chosen AI "
@@ -1124,11 +1124,11 @@ msgstr ""
 "fixes des limites de dépenses, tu changes de moteur quand tu veux, sans "
 "jamais passer par aucun intermédiaire."
 
-#: includes/modules/class-module-documentazione.php:389
+#: includes/modules/class-module-documentazione.php:430
 msgid "Engine choice"
 msgstr "Choix du moteur"
 
-#: includes/modules/class-module-documentazione.php:391
+#: includes/modules/class-module-documentazione.php:432
 msgid ""
 "Determines which AI service processes every customer message. You can change"
 " it at any time, even with conversations already in progress."
@@ -1136,7 +1136,7 @@ msgstr ""
 "Détermine quel service IA traite chaque message du client. Tu peux le "
 "changer à tout moment, même avec des conversations déjà en cours."
 
-#: includes/modules/class-module-documentazione.php:393
+#: includes/modules/class-module-documentazione.php:434
 #: includes/modules/class-module-documentazione.php:468
 #: includes/modules/class-module-documentazione.php:540
 #: includes/modules/class-module-documentazione.php:555
@@ -1145,11 +1145,11 @@ msgstr ""
 msgid "How you see it in the panel"
 msgstr "Comment tu le vois dans le panneau"
 
-#: includes/modules/class-module-documentazione.php:396
+#: includes/modules/class-module-documentazione.php:437
 msgid "Why changing engine doesn't break anything:"
 msgstr "Pourquoi changer de moteur ne casse rien :"
 
-#: includes/modules/class-module-documentazione.php:396
+#: includes/modules/class-module-documentazione.php:437
 msgid ""
 "The chosen engine affects ONLY how the bot processes the NEXT message: your "
 "configuration, texts and already recorded data stay exactly where they were."
@@ -1164,7 +1164,7 @@ msgstr ""
 "c'est un interrupteur sur \"qui réfléchit\", pas sur \"ce qui a déjà été "
 "enregistré\"."
 
-#: includes/modules/class-module-documentazione.php:397
+#: includes/modules/class-module-documentazione.php:438
 msgid ""
 "Google Gemini is the cheapest choice and has a generous free tier, good for "
 "starting without spending anything at first. ChatGPT and Claude are "
@@ -1180,11 +1180,11 @@ msgstr ""
 "conversations que gère ce bot (chat commercial, pas de tâches créatives "
 "complexes) est comparable entre les trois."
 
-#: includes/modules/class-module-documentazione.php:400
+#: includes/modules/class-module-documentazione.php:441
 msgid "Model choice"
 msgstr "Choix du modèle"
 
-#: includes/modules/class-module-documentazione.php:402
+#: includes/modules/class-module-documentazione.php:443
 msgid ""
 "Each engine (Gemini, ChatGPT, Claude) offers several models, from the "
 "cheapest and fastest to the most powerful. Here you choose which model the "
@@ -1199,11 +1199,11 @@ msgstr ""
 "décides selon le budget, et le modèle recommandé est déjà sélectionné par "
 "défaut."
 
-#: includes/modules/class-module-documentazione.php:403
+#: includes/modules/class-module-documentazione.php:444
 msgid "Which to choose:"
 msgstr "Lequel choisir :"
 
-#: includes/modules/class-module-documentazione.php:403
+#: includes/modules/class-module-documentazione.php:444
 msgid ""
 "For a commercial chat like this one, the recommended, already preselected "
 "model is almost always the best choice: it is the cheapest one that handles "
@@ -1217,11 +1217,11 @@ msgstr ""
 "puissant seulement si tu remarques des réponses faibles ; descendre ne sert "
 "à rien, car le recommandé est déjà le niveau le plus sensé et économique."
 
-#: includes/modules/class-module-documentazione.php:404
+#: includes/modules/class-module-documentazione.php:445
 msgid "Custom:"
 msgstr "Personnalisé :"
 
-#: includes/modules/class-module-documentazione.php:404
+#: includes/modules/class-module-documentazione.php:445
 msgid ""
 "If the AI service releases a new model not yet in the list, you can type its"
 " exact name by hand using the custom option. The prices shown are verified "
@@ -1234,19 +1234,19 @@ msgstr ""
 " avec le temps : la liste de prix officielle du service d'IA, liée à côté, "
 "fait toujours foi."
 
-#: includes/modules/class-module-documentazione.php:407
+#: includes/modules/class-module-documentazione.php:448
 msgid "How to get a Google Gemini key (free)"
 msgstr "Comment obtenir une clé Google Gemini (gratuite)"
 
-#: includes/modules/class-module-documentazione.php:408
+#: includes/modules/class-module-documentazione.php:449
 msgid "Go to aistudio.google.com and sign in with a Google account."
 msgstr "Va sur aistudio.google.com et connecte-toi avec un compte Google."
 
-#: includes/modules/class-module-documentazione.php:409
+#: includes/modules/class-module-documentazione.php:450
 msgid "Click \"Get API key\", then \"Create API key\"."
 msgstr "Clique sur « Get API key », puis « Create API key »."
 
-#: includes/modules/class-module-documentazione.php:410
+#: includes/modules/class-module-documentazione.php:451
 msgid ""
 "Copy the generated key and paste it into the panel field. New keys begin "
 "with \"AQ.\"; older ones begin with \"AIza\" and Google stops accepting them"
@@ -1257,7 +1257,7 @@ msgstr ""
 "Google cesse de les accepter en septembre 2026, donc si la vôtre est "
 "ancienne, créez-en une nouvelle dès maintenant."
 
-#: includes/modules/class-module-documentazione.php:411
+#: includes/modules/class-module-documentazione.php:452
 #: includes/modules/class-module-documentazione.php:418
 #: includes/modules/class-module-documentazione.php:425
 #: includes/modules/class-module-documentazione.php:493
@@ -1265,7 +1265,7 @@ msgstr ""
 msgid "Good to know:"
 msgstr "À savoir :"
 
-#: includes/modules/class-module-documentazione.php:411
+#: includes/modules/class-module-documentazione.php:452
 msgid ""
 "Google's free tier has a limit on requests per minute and per day: plenty "
 "for a bot on a site with normal traffic, but if your site gets an unusual "
@@ -1278,11 +1278,11 @@ msgstr ""
 "temporairement l'épuiser. Google affiche toujours l'utilisation actuelle sur"
 " la même page où tu as créé la clé."
 
-#: includes/modules/class-module-documentazione.php:414
+#: includes/modules/class-module-documentazione.php:455
 msgid "How to get an OpenAI (ChatGPT) key"
 msgstr "Comment obtenir une clé OpenAI (ChatGPT)"
 
-#: includes/modules/class-module-documentazione.php:415
+#: includes/modules/class-module-documentazione.php:456
 msgid ""
 "Go to platform.openai.com and create an account (different from the normal "
 "ChatGPT account: this is for developers, requires a payment method)."
@@ -1291,11 +1291,11 @@ msgstr ""
 "normal : celui-ci est pour les développeurs, nécessite un moyen de "
 "paiement)."
 
-#: includes/modules/class-module-documentazione.php:416
+#: includes/modules/class-module-documentazione.php:457
 msgid "Go to \"API keys\", click \"Create new secret key\"."
 msgstr "Va dans « API keys », clique sur « Create new secret key »."
 
-#: includes/modules/class-module-documentazione.php:417
+#: includes/modules/class-module-documentazione.php:458
 msgid ""
 "Copy the key right away (starts with \"sk-...\"): it won't be visible "
 "anymore after closing that window."
@@ -1303,7 +1303,7 @@ msgstr ""
 "Copie la clé tout de suite (commence par « sk-... ») : elle ne sera plus "
 "visible après avoir fermé cette fenêtre."
 
-#: includes/modules/class-module-documentazione.php:418
+#: includes/modules/class-module-documentazione.php:459
 msgid ""
 "unlike Gemini, there's no free tier here: every conversation has a cost, "
 "charged to the linked payment method. OpenAI lets you set a maximum monthly "
@@ -1314,11 +1314,11 @@ msgstr ""
 "de fixer un plafond de dépense mensuel maximum dans les paramètres de "
 "facturation de ton compte, utile comme filet de sécurité."
 
-#: includes/modules/class-module-documentazione.php:421
+#: includes/modules/class-module-documentazione.php:462
 msgid "How to get an Anthropic (Claude) key"
 msgstr "Comment obtenir une clé Anthropic (Claude)"
 
-#: includes/modules/class-module-documentazione.php:422
+#: includes/modules/class-module-documentazione.php:463
 msgid ""
 "Go to console.anthropic.com and create an account (requires a payment "
 "method)."
@@ -1326,16 +1326,16 @@ msgstr ""
 "Va sur console.anthropic.com et crée un compte (nécessite un moyen de "
 "paiement)."
 
-#: includes/modules/class-module-documentazione.php:423
+#: includes/modules/class-module-documentazione.php:464
 msgid "Go to \"API Keys\", click \"Create Key\"."
 msgstr "Va dans « API Keys », clique sur « Create Key »."
 
-#: includes/modules/class-module-documentazione.php:424
+#: includes/modules/class-module-documentazione.php:465
 msgid "Copy the key (starts with \"sk-ant-...\") and paste it into the panel."
 msgstr ""
 "Copie la clé (commence par « sk-ant-... ») et colle-la dans le panneau."
 
-#: includes/modules/class-module-documentazione.php:425
+#: includes/modules/class-module-documentazione.php:466
 msgid ""
 "like OpenAI, requires a payment method and doesn't have a permanent free "
 "tier (they sometimes offer trial credits for new accounts). Here too you can"
@@ -1345,7 +1345,7 @@ msgstr ""
 "permanent (ils offrent parfois des crédits d'essai pour les nouveaux "
 "comptes). Ici aussi tu peux fixer des limites de dépenses depuis la console."
 
-#: includes/modules/class-module-documentazione.php:426
+#: includes/modules/class-module-documentazione.php:467
 msgid ""
 "When the server allows it (almost always) every key is encrypted before "
 "being saved in the database, and not even by looking inside WordPress or the"
@@ -1366,7 +1366,7 @@ msgstr ""
 "cas, ne partagez la clé avec personne : elle est liée à votre compte et à "
 "vos coûts d'utilisation, exactement comme un mot de passe."
 
-#: includes/modules/class-module-documentazione.php:436
+#: includes/modules/class-module-documentazione.php:477
 msgid ""
 "The look of the chat widget: everything the customer sees visually, unlike "
 "Behaviour (the next section), which is about what the bot SAYS, not how it "
@@ -1376,11 +1376,11 @@ msgstr ""
 "contrairement à Comportement (la section suivante) qui concerne ce que le "
 "bot DIT, pas son apparence."
 
-#: includes/modules/class-module-documentazione.php:438
+#: includes/modules/class-module-documentazione.php:479
 msgid "Identity: Bot name and Logo"
 msgstr "Identité : Nom du bot et Logo"
 
-#: includes/modules/class-module-documentazione.php:440
+#: includes/modules/class-module-documentazione.php:481
 msgid ""
 "The name the bot uses to introduce itself and the logo shown in the chat "
 "header and as the button icon."
@@ -1388,33 +1388,33 @@ msgstr ""
 "Le nom que le bot utilise pour se présenter et le logo affiché dans l'en-"
 "tête du chat et comme icône du bouton."
 
-#: includes/modules/class-module-documentazione.php:442
+#: includes/modules/class-module-documentazione.php:483
 msgid "How your customers see it"
 msgstr "Comment tes clients le voient"
 
 #. translators: 1: bot name; 2: business name
-#: includes/modules/class-module-documentazione.php:450
+#: includes/modules/class-module-documentazione.php:491
 msgid "Hi! I'm %1$s, the digital assistant of %2$s. How can I help you?"
 msgstr ""
 "Salut ! Je suis %1$s, l'assistant numérique de %2$s. Comment puis-je t'aider"
 " ?"
 
-#: includes/modules/class-module-documentazione.php:455
+#: includes/modules/class-module-documentazione.php:496
 msgid ""
 "Hi! I'm Luna, the digital assistant for Fiori & Co. How can I help you?"
 msgstr ""
 "Salut ! Je suis Luna, l'assistante numérique de Fiori & Co. Comment puis-je "
 "t'aider ?"
 
-#: includes/modules/class-module-documentazione.php:457
+#: includes/modules/class-module-documentazione.php:498
 msgid "I'd like some information"
 msgstr "Je voudrais une information"
 
-#: includes/modules/class-module-documentazione.php:460
+#: includes/modules/class-module-documentazione.php:501
 msgid "Why a proper name instead of \"Virtual assistant\":"
 msgstr "Pourquoi un nom propre plutôt que « Assistant virtuel » :"
 
-#: includes/modules/class-module-documentazione.php:460
+#: includes/modules/class-module-documentazione.php:501
 msgid ""
 "A name gives the customer something to address (\"Hi Luna, I have a "
 "question\") instead of talking to an anonymous entity: a small difference, "
@@ -1428,7 +1428,7 @@ msgstr ""
 "conversation, la rendant plus proche du fait d'écrire à une personne de "
 "l'entreprise que de remplir un formulaire."
 
-#: includes/modules/class-module-documentazione.php:461
+#: includes/modules/class-module-documentazione.php:502
 msgid ""
 "A short, easy-to-say name. A square, simple logo that stays readable even "
 "very small: the chat button icon is tiny, a logo with too much detail or "
@@ -1438,7 +1438,7 @@ msgstr ""
 " très petit : l'icône du bouton de chat est minuscule, un logo avec trop de "
 "détails ou de petit texte se perd complètement à cette taille."
 
-#: includes/modules/class-module-documentazione.php:466
+#: includes/modules/class-module-documentazione.php:515
 msgid ""
 "The primary color tints the chat header, the button, and the bot's messages."
 " The secondary is used for accents and details."
@@ -1446,15 +1446,15 @@ msgstr ""
 "La couleur principale teinte l'en-tête du chat, le bouton et les messages du"
 " bot. La secondaire est utilisée pour les accents et les détails."
 
-#: includes/modules/class-module-documentazione.php:472
+#: includes/modules/class-module-documentazione.php:521
 msgid "Primary"
 msgstr "Principale"
 
-#: includes/modules/class-module-documentazione.php:473
+#: includes/modules/class-module-documentazione.php:522
 msgid "Secondary"
 msgstr "Secondaire"
 
-#: includes/modules/class-module-documentazione.php:478
+#: includes/modules/class-module-documentazione.php:527
 msgid ""
 "Use your brand colors: it's the first thing a visitor notices about the "
 "widget. The preview updates live as you change them, so try different "
@@ -1467,7 +1467,7 @@ msgstr ""
 "les couleurs trop claires pour la principale : le texte blanc des messages "
 "du bot doit rester lisible par-dessus."
 
-#: includes/modules/class-module-documentazione.php:488
+#: includes/modules/class-module-documentazione.php:537
 msgid ""
 "Your business details. These are not decoration: the bot reads them on every"
 " reply and uses them to introduce itself and to say how you can be reached."
@@ -1476,11 +1476,11 @@ msgstr ""
 "les lit à chaque réponse et s'en sert pour se présenter et pour indiquer "
 "comment vous joindre."
 
-#: includes/modules/class-module-documentazione.php:490
+#: includes/modules/class-module-documentazione.php:539
 msgid "Who you are and how to reach you"
 msgstr "Qui vous êtes et comment vous joindre"
 
-#: includes/modules/class-module-documentazione.php:491
+#: includes/modules/class-module-documentazione.php:26
 #: includes/modules/class-module-documentazione.php:498
 #: includes/modules/class-module-documentazione.php:513
 #: includes/modules/class-module-documentazione.php:530
@@ -1495,13 +1495,13 @@ msgstr "Qui vous êtes et comment vous joindre"
 msgid "Settings"
 msgstr "Réglages"
 
-#: includes/modules/class-module-documentazione.php:491
+#: includes/modules/class-module-documentazione.php:386
 #: includes/modules/class-module-documentazione.php:498
 #: includes/modules/class-module-settings.php:1542
 msgid "General"
 msgstr "Général"
 
-#: includes/modules/class-module-documentazione.php:492
+#: includes/modules/class-module-documentazione.php:541
 msgid ""
 "Business name, owner's name, tagline, support email, phone, WhatsApp number "
 "and website. The bot uses them to introduce itself and to tell the customer "
@@ -1515,7 +1515,7 @@ msgstr ""
 "quelqu'un demande un contact, le numéro WhatsApp dans le bouton que le "
 "visiteur voit lorsque le bot passe la main à une personne."
 
-#: includes/modules/class-module-documentazione.php:493
+#: includes/modules/class-module-documentazione.php:542
 msgid ""
 "The WhatsApp number must be written with the international prefix and "
 "without the plus sign: that is the format WhatsApp expects, and with the "
@@ -1528,14 +1528,14 @@ msgstr ""
 "bouton mène à un numéro inexistant. Le téléphone, lui, s'écrit en toutes "
 "lettres, comme sur une carte de visite : il sert seulement à être lu."
 
-#: includes/modules/class-module-documentazione.php:494
+#: includes/modules/class-module-documentazione.php:543
 #: includes/modules/class-module-documentazione.php:500
 #: includes/modules/class-module-documentazione.php:516
 #: includes/modules/class-module-documentazione.php:547
 msgid "How to set it up best:"
 msgstr "Comment le configurer au mieux :"
 
-#: includes/modules/class-module-documentazione.php:494
+#: includes/modules/class-module-documentazione.php:543
 msgid ""
 "Fill in at least the business name, the support email and the website: those"
 " three end up everywhere. If you leave the support email empty the plugin "
@@ -1548,11 +1548,11 @@ msgstr ""
 "qui n'est souvent pas l'adresse à laquelle vous voulez être contacté par les"
 " clients."
 
-#: includes/modules/class-module-documentazione.php:497
+#: includes/modules/class-module-documentazione.php:546
 msgid "Address, VAT number, year founded, service area"
 msgstr "Adresse, n° de TVA, année de création, zone d'intervention"
 
-#: includes/modules/class-module-documentazione.php:499
+#: includes/modules/class-module-documentazione.php:548
 msgid ""
 "All optional. Address and VAT number let the bot answer when someone asks "
 "where you are or who they are dealing with. Founding year and service area "
@@ -1565,7 +1565,7 @@ msgstr ""
 "depuis quand travaillez-vous ? » ou « travaillez-vous aussi hors zone ? » "
 "sans rien inventer."
 
-#: includes/modules/class-module-documentazione.php:500
+#: includes/modules/class-module-documentazione.php:549
 msgid ""
 "If you only work remotely, write it in the service area instead of leaving "
 "it empty: the bot stops answering vaguely about the area and says it "
@@ -1577,7 +1577,7 @@ msgstr ""
 "vaguement sur la zone et le dit clairement. Si vous n'avez pas de n° de TVA,"
 " laissez le champ vide : le pied de page se resserre tout seul, sans trous."
 
-#: includes/modules/class-module-documentazione.php:510
+#: includes/modules/class-module-documentazione.php:559
 msgid ""
 "The list of what you sell, with prices. This is the tab that decides the "
 "quality of the answers about cost: the bot does not invent figures, it takes"
@@ -1587,17 +1587,17 @@ msgstr ""
 "la qualité des réponses sur les coûts : le bot n'invente pas de chiffres, il"
 " prend ceux-ci."
 
-#: includes/modules/class-module-documentazione.php:512
+#: includes/modules/class-module-documentazione.php:561
 msgid "The price list rows"
 msgstr "Les lignes de la liste"
 
-#: includes/modules/class-module-documentazione.php:513
+#: includes/modules/class-module-documentazione.php:562
 #: includes/modules/class-module-settings.php:1543
 #: includes/modules/class-module-settings.php:1563
 msgid "Price list"
 msgstr "Liste de prix"
 
-#: includes/modules/class-module-documentazione.php:514
+#: includes/modules/class-module-documentazione.php:563
 msgid ""
 "Each row has a name, a price and a short description. The bot reads them all"
 " in every conversation and uses them to answer \"how much does it cost?\" "
@@ -1607,7 +1607,7 @@ msgstr ""
 "toutes à chaque conversation et s'en sert pour répondre « combien ça coûte ?"
 " » avec vos vrais chiffres."
 
-#: includes/modules/class-module-documentazione.php:515
+#: includes/modules/class-module-documentazione.php:564
 msgid ""
 "The price is a text field, not a number: you can write \"from 900\", \"1,200"
 " – 1,800\", \"on request\". The bot repeats it exactly as you wrote it. "
@@ -1619,7 +1619,7 @@ msgstr ""
 "l'avez écrit. Écrire une fourchette est parfait ; écrire deux chiffres sans "
 "préciser lequel est lequel, non."
 
-#: includes/modules/class-module-documentazione.php:516
+#: includes/modules/class-module-documentazione.php:565
 msgid ""
 "A few clear rows beat twenty rows that look alike: the bot has to be able to"
 " tell one service from another. In the description write what is included, "
@@ -1634,7 +1634,7 @@ msgstr ""
 "pas afficher les prix dans le chat, laissez la liste vide : le bot le dit au"
 " lieu d'improviser."
 
-#: includes/modules/class-module-documentazione.php:526
+#: includes/modules/class-module-documentazione.php:575
 msgid ""
 "The most important section for the bot's \"education\": here you write how "
 "it should talk, not what it sells. Every field in here ends up in the "
@@ -1648,7 +1648,7 @@ msgstr ""
 "la plus proche de « comment se comporterait un de tes employés le premier "
 "jour de travail si tu lui expliquais toi-même comment parler aux clients »."
 
-#: includes/modules/class-module-documentazione.php:527
+#: includes/modules/class-module-documentazione.php:576
 msgid ""
 "The average customer writes fast and imprecisely. The bot stays impeccable "
 "even with the fields below left at their default values: the most delicate "
@@ -1667,13 +1667,13 @@ msgstr ""
 " un comportement sûr à partir de zéro, il existe déjà ; vous réglez la "
 "personnalité par-dessus une base qui tient de toute façon."
 
-#: includes/modules/class-module-documentazione.php:529
+#: includes/modules/class-module-documentazione.php:593
 #: includes/modules/class-module-settings.php:717
 #: includes/modules/class-module-settings.php:1627
 msgid "Bot behavior and tone"
 msgstr "Comportement et ton du bot"
 
-#: includes/modules/class-module-documentazione.php:531
+#: includes/modules/class-module-documentazione.php:595
 msgid ""
 "The description, written in your own words, of how the bot should talk: how "
 "formal it is, what to emphasize, phrases to avoid or use, how to handle "
@@ -1683,11 +1683,11 @@ msgstr ""
 "parler : à quel point il est formel, quoi souligner, expressions à éviter ou"
 " à utiliser, comment gérer les demandes particulières de ton secteur."
 
-#: includes/modules/class-module-documentazione.php:532
+#: includes/modules/class-module-documentazione.php:596
 msgid "Why the quality of this text matters more than any other field:"
 msgstr "Pourquoi la qualité de ce texte compte plus que tout autre champ :"
 
-#: includes/modules/class-module-documentazione.php:532
+#: includes/modules/class-module-documentazione.php:596
 msgid ""
 "A vague instruction (\"be professional\") gives the bot nothing specific to "
 "YOUR field to base itself on: it stays generic, and sounds like any other "
@@ -1705,7 +1705,7 @@ msgstr ""
 " la qualité du travail ») donne au bot un vrai caractère distinctif, qui "
 "sonne comme TON activité et non comme un chatbot quelconque."
 
-#: includes/modules/class-module-documentazione.php:533
+#: includes/modules/class-module-documentazione.php:597
 msgid ""
 "Write it as you'd explain it to a new colleague on their first day of work: "
 "simple sentences, no need for technical language. Think of the 3-4 questions"
@@ -1726,11 +1726,11 @@ msgstr ""
 " activité, au lieu de tout écrire à partir de zéro ou de le laisser "
 "générique."
 
-#: includes/modules/class-module-documentazione.php:546
+#: includes/modules/class-module-documentazione.php:611
 msgid "Why \"on\" is almost always the right advice:"
 msgstr "Pourquoi \"activé\" est presque toujours le bon conseil :"
 
-#: includes/modules/class-module-documentazione.php:546
+#: includes/modules/class-module-documentazione.php:611
 msgid ""
 "Imagine a German tourist writing in German to your Italian bot: with this "
 "on, the bot replies in German, which is the natural and welcoming "
@@ -1743,7 +1743,7 @@ msgstr ""
 "uniquement dans la langue que tu as choisie ci-dessus, même à ceux qui "
 "écrivent dans une autre."
 
-#: includes/modules/class-module-documentazione.php:547
+#: includes/modules/class-module-documentazione.php:612
 msgid ""
 "Leave it on (it is the default): the bot adapts by itself to the customer's "
 "language, whatever it is, even one that is not among the nine in the list. "
@@ -1755,7 +1755,7 @@ msgstr ""
 "les neuf de la liste. Ne le désactive que si tu as une raison précise de "
 "vouloir des réponses toujours dans la même langue."
 
-#: includes/modules/class-module-documentazione.php:548
+#: includes/modules/class-module-documentazione.php:613
 msgid ""
 "The language chosen above still counts in both cases: it always decides the "
 "language of the buttons and of the widget's wording, and the language the "
@@ -1767,7 +1767,7 @@ msgstr ""
 "premier message d'accueil. L'interrupteur ne concerne que la langue des "
 "réponses."
 
-#: includes/modules/class-module-documentazione.php:553
+#: includes/modules/class-module-documentazione.php:619
 msgid ""
 "They let the bot know, in ANY conversation, whether the business is open or "
 "closed right now, and when it reopens. If you say you are closed on Tuesdays"
@@ -1781,21 +1781,21 @@ msgstr ""
 "bot le dit et propose le premier jour utile au lieu de laisser croire que "
 "quelqu'un répondra tout de suite."
 
-#: includes/modules/class-module-documentazione.php:557
+#: includes/modules/class-module-documentazione.php:623
 #: includes/modules/class-module-settings.php:153
 msgid "Monday"
 msgstr "Lundi"
 
-#: includes/modules/class-module-documentazione.php:558
+#: includes/modules/class-module-documentazione.php:384
 #: includes/modules/class-module-settings.php:1705
 msgid "Open"
 msgstr "Ouvert"
 
-#: includes/modules/class-module-documentazione.php:563
+#: includes/modules/class-module-documentazione.php:629
 msgid "Why the second use counts as much as the first:"
 msgstr "Pourquoi le second usage compte autant que le premier :"
 
-#: includes/modules/class-module-documentazione.php:563
+#: includes/modules/class-module-documentazione.php:629
 msgid ""
 "A customer writing at 11pm asking \"can I come now?\" deserves an answer "
 "that takes reality into account: if the bot didn't know the hours, it might "
@@ -1810,7 +1810,7 @@ msgstr ""
 "bot peut dire naturellement « nous sommes fermés en ce moment, nous rouvrons"
 " demain à 9h » au lieu de laisser le client confus."
 
-#: includes/modules/class-module-documentazione.php:564
+#: includes/modules/class-module-documentazione.php:630
 msgid ""
 "On first installation the opening hours are deliberately EMPTY: any preset "
 "schedule would be wrong for most businesses, and the bot would tell your "
@@ -1828,11 +1828,11 @@ msgstr ""
 " ligne. Renseignez-les dès l'installation du plugin, surtout si vous "
 "travaillez le soir, le week-end, ou si vous fermez un jour en semaine."
 
-#: includes/modules/class-module-documentazione.php:565
+#: includes/modules/class-module-documentazione.php:631
 msgid "If you work past midnight:"
 msgstr "Si tu travailles au-delà de minuit :"
 
-#: includes/modules/class-module-documentazione.php:565
+#: includes/modules/class-module-documentazione.php:631
 msgid ""
 "feel free to write a shift that crosses midnight, for example from 22:00 to "
 "02:00. On saving, the plugin splits it by itself into two pieces (that day's"
@@ -1847,7 +1847,7 @@ msgstr ""
 "sans la division, l'assistant dirait aux clients que vous êtes fermés alors "
 "que vous êtes ouverts."
 
-#: includes/modules/class-module-documentazione.php:566
+#: includes/modules/class-module-documentazione.php:633
 msgid ""
 "Switch closing days off completely (use the \"Open\" checkbox, do not just "
 "leave the times at zero): a day left \"open\" by mistake with random times "
@@ -1858,39 +1858,39 @@ msgstr ""
 "par erreur avec des horaires au hasard fait dire à l'assistant que vous êtes"
 " ouverts alors que vous ne l'êtes pas."
 
-#: includes/modules/class-module-documentazione.php:569
+#: includes/modules/class-module-documentazione.php:637
 msgid "Payment structure and installments"
 msgstr "Structure de paiement et échéances"
 
-#: includes/modules/class-module-documentazione.php:571
+#: includes/modules/class-module-documentazione.php:639
 msgid ""
-"How the payment for a project is split (deposit, halfway through the work, "
-"on final delivery) and whether to offer instalments above a threshold amount"
-" you choose. The bot uses this structure when a customer asks how payment "
-"works."
+"How the payment for a project is split (deposit, halfway through the "
+"work, on final delivery) and whether to offer instalments from a "
+"threshold amount of your choosing upwards. The bot uses this structure "
+"when a customer asks how payment works."
 msgstr ""
-"Comment le règlement d'un projet est réparti (acompte, à mi-parcours, à la "
-"livraison finale) et s'il faut proposer un paiement échelonné au-delà d'un "
-"montant que vous choisissez. Le bot utilise cette structure quand un client "
-"demande comment on paie."
+"Comment le règlement d'un projet est réparti (acompte, à mi-parcours, à "
+"la livraison finale) et s'il faut proposer un paiement échelonné à partir "
+"d'un montant que vous choisissez. Le bot utilise cette structure quand un "
+"client demande comment on paie."
 
-#: includes/modules/class-module-documentazione.php:592
+#: includes/modules/class-module-documentazione.php:660
 msgid "Deposit"
 msgstr "Acompte"
 
-#: includes/modules/class-module-documentazione.php:593
+#: includes/modules/class-module-documentazione.php:661
 msgid "Halfway"
 msgstr "À mi-parcours"
 
-#: includes/modules/class-module-documentazione.php:594
+#: includes/modules/class-module-documentazione.php:662
 msgid "On delivery"
 msgstr "À la livraison"
 
-#: includes/modules/class-module-documentazione.php:609
+#: includes/modules/class-module-documentazione.php:677
 msgid "Why the percentages must add up to exactly 100:"
 msgstr "Pourquoi les pourcentages doivent totaliser exactement 100 :"
 
-#: includes/modules/class-module-documentazione.php:609
+#: includes/modules/class-module-documentazione.php:677
 msgid ""
 "The bot repeats these percentages to the customer as if they were your "
 "terms: if they added up to, say, 90 instead of 100, you would be telling "
@@ -1900,13 +1900,40 @@ msgstr ""
 "conditions : s'ils totalisaient par exemple 90 au lieu de 100, vous diriez à"
 " celui qui vous écrit qu'un dixième du prix n'est pas à payer."
 
-#: includes/modules/class-module-documentazione.php:610
+#: includes/modules/class-module-documentazione.php:678
 msgid "Why installments are off by default and should be turned on carefully:"
 msgstr ""
 "Pourquoi le paiement échelonné est désactivé par défaut et doit être activé "
 "avec précaution :"
 
-#: includes/modules/class-module-documentazione.php:610
+#: includes/modules/class-module-documentazione.php:679
+msgid "What the bot actually says about instalments:"
+msgstr "Ce que le bot dit vraiment sur l'échelonnement :"
+
+#: includes/modules/class-module-documentazione.php:679
+msgid ""
+"The threshold is a minimum and it counts as included: a project priced at "
+"exactly that figure already qualifies. At or above it the bot puts the "
+"two routes on the table together, the standard split or the instalment "
+"plan, as equal choices for the customer to pick from rather than one of "
+"them as a fallback. Below it the bot says plainly that the threshold is "
+"not reached and the standard split stands. It never invents how many "
+"instalments there are, of what size, or over how long, because the plugin "
+"never asks you for those: if the customer asks, the bot says the plan is "
+"agreed with you directly and points them to contact."
+msgstr ""
+"Le seuil est un minimum et il est considéré comme inclus : un projet qui "
+"coûte exactement ce montant y a déjà droit. À partir de là, le bot "
+"présente les deux voies ensemble, le paiement standard ou "
+"l'échelonnement, comme des choix de même niveau entre lesquels le client "
+"tranche, et non l'un des deux comme solution de repli. En dessous, le bot "
+"dit clairement que le seuil n'est pas atteint et que le paiement standard "
+"s'applique. Il n'invente jamais le nombre d'échéances, leur montant ni "
+"leur durée, car l'extension ne vous les demande nulle part : si le client "
+"pose la question, le bot explique que le plan se convient directement "
+"avec vous et l'oriente vers le contact."
+
+#: includes/modules/class-module-documentazione.php:678
 msgid ""
 "When this feature is on, the bot promises the customer the possibility of "
 "paying in installments: it's a real commercial promise, not a decorative "
@@ -1921,7 +1948,7 @@ msgstr ""
 "proposée pourrait rester déçu ou confus en découvrant qu'elle n'est pas "
 "vraiment disponible."
 
-#: includes/modules/class-module-documentazione.php:611
+#: includes/modules/class-module-documentazione.php:680
 msgid ""
 "The percentages together must add up to 100%. If you never work with a "
 "halfway intermediate payment, leave that field empty or at zero: it's not "
@@ -1934,7 +1961,7 @@ msgstr ""
 "utiliser seulement acompte et solde final. N'active le paiement échelonné "
 "que si tu le proposes vraiment en pratique."
 
-#: includes/modules/class-module-documentazione.php:616
+#: includes/modules/class-module-documentazione.php:685
 msgid ""
 "Sets the currency used in the prices the customer sees when the bot writes "
 "an amount in chat. Choose one of the most common currencies or enter a "
@@ -1947,7 +1974,7 @@ msgstr ""
 "place après le montant (1 200 €) ou avant (1 200 $). Par défaut, c'est "
 "l'euro."
 
-#: includes/modules/class-module-documentazione.php:617
+#: includes/modules/class-module-documentazione.php:686
 msgid ""
 "Choose the currency you actually work in and write the price list in that "
 "same currency: the bot will use the symbol you set here, but the figures "
@@ -1960,7 +1987,7 @@ msgstr ""
 "devise n'est pas dans la liste, utilise personnalisé et saisis code et "
 "symbole à la main."
 
-#: includes/modules/class-module-documentazione.php:627
+#: includes/modules/class-module-documentazione.php:696
 msgid ""
 "Where the bot finds links to share and where it takes examples of "
 "work/products from: two different ways of connecting the bot to content that"
@@ -1970,16 +1997,16 @@ msgstr ""
 "travaux/produits : deux façons différentes de relier le bot à un contenu qui"
 " existe déjà sur ton site, au lieu de devoir le réécrire à la main."
 
-#: includes/modules/class-module-documentazione.php:629
+#: includes/modules/class-module-documentazione.php:698
 #: includes/modules/class-module-settings.php:1597
 msgid "Links to site pages"
 msgstr "Liens vers les pages du site"
 
-#: includes/modules/class-module-documentazione.php:630
+#: includes/modules/class-module-documentazione.php:389
 msgid "Pages"
 msgstr "Pages"
 
-#: includes/modules/class-module-documentazione.php:631
+#: includes/modules/class-module-documentazione.php:700
 msgid ""
 "A label + link list the bot can share in chat when useful to the "
 "conversation. The customer always sees a normal clickable link, never the "
@@ -1990,11 +2017,11 @@ msgstr ""
 "jamais l'étiquette : celle-ci ne sert qu'à toi pour les reconnaître ici dans"
 " le panneau."
 
-#: includes/modules/class-module-documentazione.php:632
+#: includes/modules/class-module-documentazione.php:701
 msgid "Why the bot doesn't find these pages on its own:"
 msgstr "Pourquoi le bot ne trouve pas ces pages tout seul :"
 
-#: includes/modules/class-module-documentazione.php:632
+#: includes/modules/class-module-documentazione.php:701
 msgid ""
 "The bot doesn't \"browse\" your site like a visitor would: it doesn't know a"
 " \"Who we are\" page exists unless you explicitly point it out here. This "
@@ -2005,7 +2032,7 @@ msgstr ""
 "indiques explicitement ici. Cette liste est littéralement sa carte des pages"
 " qu'il peut citer."
 
-#: includes/modules/class-module-documentazione.php:633
+#: includes/modules/class-module-documentazione.php:702
 msgid ""
 "Add the most important pages a customer might want to explore during a "
 "conversation: services, about us, contact, FAQ. If you add a row labelled "
@@ -2020,7 +2047,7 @@ msgstr ""
 " quand quelqu'un demande comment vous traitez les données : vérifiez qu'elle"
 " pointe bien vers la bonne page."
 
-#: includes/modules/class-module-documentazione.php:643
+#: includes/modules/class-module-documentazione.php:712
 msgid ""
 "The first page of the menu. It shows how the site is doing and how the bot "
 "is being used, and it holds the tool you need while you are still testing."
@@ -2029,7 +2056,7 @@ msgstr ""
 " bot est utilisé, et contient l'outil dont vous avez besoin pendant que vous"
 " faites encore des essais."
 
-#: includes/modules/class-module-documentazione.php:647
+#: includes/modules/class-module-documentazione.php:716
 msgid ""
 "Total visits, distinct visitors, chats opened, daily average, attempts "
 "stopped by the anti-abuse limits and a ranking of the most visited pages "
@@ -2043,11 +2070,11 @@ msgstr ""
 "chaque visiteur n'est reconnu que pour la journée en cours, jamais suivi "
 "dans le temps, et les données restent sur votre site."
 
-#: includes/modules/class-module-documentazione.php:648
+#: includes/modules/class-module-documentazione.php:717
 msgid "What it is for:"
 msgstr "À quoi cela vous sert :"
 
-#: includes/modules/class-module-documentazione.php:648
+#: includes/modules/class-module-documentazione.php:717
 msgid ""
 "To see whether the bot is opened or ignored, and on which pages. If there "
 "are visits but few chats opened, the problem is usually the button: a colour"
@@ -2058,7 +2085,7 @@ msgstr ""
 "des visites mais peu de chats ouverts, le problème vient généralement du "
 "bouton : couleur peu visible, position, ou message d'accueil désactivé."
 
-#: includes/modules/class-module-documentazione.php:663
+#: includes/modules/class-module-documentazione.php:733
 msgid ""
 "A snapshot of how the bot is configured right now: green means correctly "
 "set, red indicates something still missing, almost always with a direct link"
@@ -2069,20 +2096,20 @@ msgstr ""
 "encore, presque toujours avec un lien direct pour le régler tout de suite "
 "sans avoir à le chercher toi-même dans le menu."
 
-#: includes/modules/class-module-documentazione.php:668
+#: includes/modules/class-module-documentazione.php:738
 msgctxt "status badge example"
 msgid "Configured"
 msgstr "Configuré"
 
-#: includes/modules/class-module-documentazione.php:669
+#: includes/modules/class-module-documentazione.php:739
 msgid "Still empty"
 msgstr "Encore vide"
 
-#: includes/modules/class-module-documentazione.php:672
+#: includes/modules/class-module-documentazione.php:742
 msgid "Why there's a page dedicated just to \"checking\":"
 msgstr "Pourquoi il existe une page dédiée uniquement à « vérifier » :"
 
-#: includes/modules/class-module-documentazione.php:672
+#: includes/modules/class-module-documentazione.php:742
 msgid ""
 "The bot's settings are scattered across many different pages: without a "
 "summary, it would be easy to forget you left an important field empty on a "
@@ -2097,11 +2124,11 @@ msgstr ""
 "existe). Cette page rassemble tout en un seul endroit, de sorte qu'un seul "
 "coup d'œil suffise à savoir si quelque chose manque."
 
-#: includes/modules/class-module-documentazione.php:673
+#: includes/modules/class-module-documentazione.php:743
 msgid "Live key test:"
 msgstr "Test en direct de la clé :"
 
-#: includes/modules/class-module-documentazione.php:673
+#: includes/modules/class-module-documentazione.php:743
 msgid ""
 "sends a real test message to the chosen AI engine: confirms everything "
 "really works, from the key through to the response, not just that the field "
@@ -2111,11 +2138,11 @@ msgstr ""
 "fonctionne vraiment, de la clé jusqu'à la réponse, pas seulement que le "
 "champ a été rempli avec quelque chose qui ressemble à une clé valide."
 
-#: includes/modules/class-module-documentazione.php:674
+#: includes/modules/class-module-documentazione.php:744
 msgid "If you import the wrong file you can go back:"
 msgstr "Si tu importes le mauvais fichier, tu peux revenir en arrière :"
 
-#: includes/modules/class-module-documentazione.php:674
+#: includes/modules/class-module-documentazione.php:744
 msgid ""
 "importing replaces the whole configuration, so before doing it the plugin "
 "sets the current one aside and shows you a button to put it back as it was. "
@@ -2131,11 +2158,11 @@ msgstr ""
 "plugin vous indique combien de réglages ont été appliqués : si vous en lisez"
 " un seul là où vous en attendiez cent, vous le remarquez tout de suite."
 
-#: includes/modules/class-module-documentazione.php:675
+#: includes/modules/class-module-documentazione.php:745
 msgid "Are the keys really encrypted?"
 msgstr "Les clés sont-elles vraiment chiffrées ?"
 
-#: includes/modules/class-module-documentazione.php:675
+#: includes/modules/class-module-documentazione.php:745
 msgid ""
 "One line on the page answers this question by checking the server, not by "
 "guessing. On some very old hosting the component needed for encryption is "
@@ -2149,7 +2176,7 @@ msgstr ""
 "quoi demander à l'assistance de l'hébergeur, plutôt que de vous laisser "
 "croire que vos clés sont en sécurité alors qu'elles ne le sont pas."
 
-#: includes/modules/class-module-documentazione.php:676
+#: includes/modules/class-module-documentazione.php:746
 #: includes/modules/class-module-settings.php:317
 #: includes/modules/class-module-settings.php:694
 #: includes/modules/class-module-settings.php:1457
@@ -2157,7 +2184,7 @@ msgstr ""
 msgid "Support email"
 msgstr "E-mail de support"
 
-#: includes/modules/class-module-documentazione.php:676
+#: includes/modules/class-module-documentazione.php:746
 msgid ""
 "if you do not give one of your own, the WordPress administrator's address is"
 " published in its place: in the chat and in the code of every page of the "
@@ -2169,11 +2196,11 @@ msgstr ""
 "chaque page du site. Cette ligne vous le dit tout de suite, au lieu de vous "
 "le faire découvrir par le spam qui commence à arriver."
 
-#: includes/modules/class-module-documentazione.php:677
+#: includes/modules/class-module-documentazione.php:747
 msgid "Duplicate copies of the plugin:"
 msgstr "Copies en double du plugin :"
 
-#: includes/modules/class-module-documentazione.php:677
+#: includes/modules/class-module-documentazione.php:747
 msgid ""
 "If old Sabriel AI code pasted in by hand is still active on the site (for "
 "example from before it became a plugin), the panel detects it and names it. "
@@ -2185,11 +2212,11 @@ msgstr ""
 "nomme. C'est la situation qui met les sites en erreur pendant une migration,"
 " et sans ce témoin elle serait très difficile à comprendre."
 
-#: includes/modules/class-module-documentazione.php:678
+#: includes/modules/class-module-documentazione.php:748
 msgid "Export / Import configuration:"
 msgstr "Exporter / Importer la configuration :"
 
-#: includes/modules/class-module-documentazione.php:678
+#: includes/modules/class-module-documentazione.php:748
 msgid ""
 "downloads a file with all your current settings: handy as a backup before "
 "major changes, or to copy the same configuration onto another site with "
@@ -2204,7 +2231,7 @@ msgstr ""
 "et séparées par sécurité) : après un import, il faudra les ressaisir à la "
 "main."
 
-#: includes/modules/class-module-documentazione.php:679
+#: includes/modules/class-module-documentazione.php:749
 msgid ""
 "Check this page as soon as you finish configuring a new site, and every time"
 " the bot seems to behave strangely: often the cause of unexpected behavior "
@@ -2215,7 +2242,7 @@ msgstr ""
 "d'un comportement inattendu est justement une ligne rouge restée ici, pas "
 "une vraie erreur dans le fonctionnement du bot."
 
-#: includes/modules/class-module-documentazione.php:691
+#: includes/modules/class-module-documentazione.php:767
 msgid ""
 "This page lists, without beating about the bush, which data leaves your "
 "site, which is kept and for how long, and which limits are worth knowing "
@@ -2230,7 +2257,7 @@ msgstr ""
 " cela dépend de la façon dont vous utilisez le plugin et de l'endroit où "
 "vous vous trouvez."
 
-#: includes/modules/class-module-documentazione.php:692
+#: includes/modules/class-module-documentazione.php:768
 msgid ""
 "This page describes how the plugin works, it is not legal advice. If you "
 "collect customer data in the European Union, have it read by whoever looks "
@@ -2241,12 +2268,12 @@ msgstr ""
 "fais-la lire à la personne qui te suit pour la confidentialité et la "
 "conformité."
 
-#: includes/modules/class-module-documentazione.php:696
+#: includes/modules/class-module-documentazione.php:772
 msgid "The AI service."
 msgstr "Le service d'IA."
 
 #. translators: %s: name of the active AI engine, e.g. Google Gemini
-#: includes/modules/class-module-documentazione.php:700
+#: includes/modules/class-module-documentazione.php:776
 msgid ""
 "Every message the visitor writes in the chat, together with the attachments "
 "they upload and your business information (price list, opening hours, "
@@ -2263,7 +2290,7 @@ msgstr ""
 "temps, c'est le service d'IA qui en décide, pas ce plugin : ce sont ses "
 "conditions qui font foi."
 
-#: includes/modules/class-module-documentazione.php:705
+#: includes/modules/class-module-documentazione.php:781
 msgid ""
 "One special case to be aware of: Anthropic's Fable 5 model requires data to "
 "be kept for 30 days and is not available with the no-retention mode. If that"
@@ -2275,11 +2302,11 @@ msgstr ""
 "mode sans conservation. Si cela pose problème à vos clients, choisissez un "
 "autre modèle sur la page Moteur IA."
 
-#: includes/modules/class-module-documentazione.php:706
+#: includes/modules/class-module-documentazione.php:782
 msgid "Nothing else."
 msgstr "Rien d'autre."
 
-#: includes/modules/class-module-documentazione.php:706
+#: includes/modules/class-module-documentazione.php:782
 msgid ""
 "Outside this one case the plugin sends data to no one else: not to whoever "
 "created it, not to analytics services, not to advertising networks."
@@ -2288,15 +2315,15 @@ msgstr ""
 " : ni à celui qui l'a créée, ni à des services de statistiques, ni à des "
 "régies publicitaires."
 
-#: includes/modules/class-module-documentazione.php:710
+#: includes/modules/class-module-documentazione.php:786
 msgid "What stays saved, and where"
 msgstr "Ce qui reste enregistré, et où"
 
-#: includes/modules/class-module-documentazione.php:711
+#: includes/modules/class-module-documentazione.php:787
 msgid "Visits to the site."
 msgstr "Les visites du site."
 
-#: includes/modules/class-module-documentazione.php:711
+#: includes/modules/class-module-documentazione.php:787
 msgid ""
 "The plugin counts page visits and how many chats are opened. To avoid "
 "counting the same person twice, it gives every visitor a random code, saved "
@@ -2309,7 +2336,7 @@ msgstr ""
 "pas d'adresse IP : seulement un code et les chemins visités, conservés 90 "
 "jours puis effacés d'eux-mêmes."
 
-#: includes/modules/class-module-documentazione.php:712
+#: includes/modules/class-module-documentazione.php:788
 msgid ""
 "Worth knowing: this count does not ask the visitor for consent, so if your "
 "site uses a cookie banner remember to mention it in your privacy notice "
@@ -2321,16 +2348,16 @@ msgstr ""
 "politique au même titre que vos autres outils de statistiques. Il peut être "
 "désactivé : Réglages, onglet Limites. Désactivé, plus rien n'est compté."
 
-#: includes/modules/class-module-documentazione.php:715
+#: includes/modules/class-module-documentazione.php:392
 #: includes/modules/class-module-settings.php:1985
 msgid "Collect visit statistics"
 msgstr "Collecter les statistiques de visite"
 
-#: includes/modules/class-module-documentazione.php:716
+#: includes/modules/class-module-documentazione.php:792
 msgid "What it counts:"
 msgstr "Ce qui est compté :"
 
-#: includes/modules/class-module-documentazione.php:716
+#: includes/modules/class-module-documentazione.php:792
 msgid ""
 "page views, how many different visitors and how many chats were opened. It "
 "is stored on your own site, day by day, and nothing is sent anywhere."
@@ -2339,11 +2366,11 @@ msgstr ""
 "ouverts. Tout reste sur ton site, jour par jour, et rien n'est envoyé nulle "
 "part."
 
-#: includes/modules/class-module-documentazione.php:717
+#: includes/modules/class-module-documentazione.php:793
 msgid "Why it matters in the EU:"
 msgstr "Pourquoi ça compte dans l'UE :"
 
-#: includes/modules/class-module-documentazione.php:717
+#: includes/modules/class-module-documentazione.php:793
 msgid ""
 "to tell one visitor from another the widget builds a short code out of the "
 "browser itself: screen size, language, time zone and similar. No cookie is "
@@ -2362,11 +2389,11 @@ msgstr ""
 "désactive-le : le chat continue de fonctionner, seuls les compteurs se "
 "taisent."
 
-#: includes/modules/class-module-documentazione.php:718
+#: includes/modules/class-module-documentazione.php:794
 msgid "Where the switch is:"
 msgstr "Où se trouve l'interrupteur :"
 
-#: includes/modules/class-module-documentazione.php:718
+#: includes/modules/class-module-documentazione.php:794
 msgid ""
 "Settings, Limits tab. System status also shows whether it is on or off, so "
 "you can check it in one glance."
@@ -2374,11 +2401,11 @@ msgstr ""
 "Réglages, onglet Limites. L'État du système indique aussi si elles sont "
 "actives ou non, d'un simple coup d'œil."
 
-#: includes/modules/class-module-documentazione.php:719
+#: includes/modules/class-module-documentazione.php:795
 msgid "The conversations and the contacts."
 msgstr "Les conversations et les contacts."
 
-#: includes/modules/class-module-documentazione.php:719
+#: includes/modules/class-module-documentazione.php:795
 msgid ""
 "The traffic counts and the whole configuration stay inside your WordPress, "
 "in your database: they are not copied anywhere. Conversations are not saved "
@@ -2389,11 +2416,11 @@ msgstr ""
 "conversations ne sont pas enregistrées sur le site : elles vont au moteur IA"
 " et s'arrêtent là."
 
-#: includes/modules/class-module-documentazione.php:720
+#: includes/modules/class-module-documentazione.php:796
 msgid "The AI service keys."
 msgstr "Les clés des services d'IA."
 
-#: includes/modules/class-module-documentazione.php:720
+#: includes/modules/class-module-documentazione.php:796
 msgid ""
 "They are saved encrypted, so not even by looking inside the database can "
 "they be read in clear. For that to be possible the PHP OpenSSL extension is "
@@ -2413,11 +2440,11 @@ msgstr ""
 "illisibles : le panneau vous le signale et il suffit de les saisir à "
 "nouveau."
 
-#: includes/modules/class-module-documentazione.php:721
+#: includes/modules/class-module-documentazione.php:797
 msgid "When you uninstall."
 msgstr "Quand tu désinstalles."
 
-#: includes/modules/class-module-documentazione.php:721
+#: includes/modules/class-module-documentazione.php:797
 msgid ""
 "If you leave the relevant checkbox on in Settings, uninstalling the plugin "
 "deletes all of its data."
@@ -2425,7 +2452,7 @@ msgstr ""
 "Si vous laissez la case correspondante cochée dans les Réglages, la "
 "désinstallation de l'extension supprime toutes ses données."
 
-#: includes/modules/class-module-documentazione.php:726
+#: includes/modules/class-module-documentazione.php:802
 msgid ""
 "These are two deliberate behaviours, not defects. We write them here because"
 " in some businesses they matter."
@@ -2433,11 +2460,11 @@ msgstr ""
 "Ce sont deux comportements voulus, pas des défauts. Nous les indiquons ici "
 "parce que dans certaines activités ils comptent."
 
-#: includes/modules/class-module-documentazione.php:727
+#: includes/modules/class-module-documentazione.php:803
 msgid "The chat summary goes to the address written in the widget."
 msgstr "Le résumé du chat part à l'adresse saisie dans le widget."
 
-#: includes/modules/class-module-documentazione.php:727
+#: includes/modules/class-module-documentazione.php:803
 msgid ""
 "Anyone chatting can have a copy of the conversation sent to them by email. "
 "That address is not verified with a second confirmation message: it works "
@@ -2456,14 +2483,14 @@ msgstr ""
 "récapitulatifs par heure, et au bas de l'e-mail figure toujours une ligne "
 "qui explique d'où il vient et qu'on peut l'ignorer."
 
-#: includes/modules/class-module-documentazione.php:728
+#: includes/modules/class-module-documentazione.php:804
 msgid ""
 "Behind certain protection services all visitors look like a single one."
 msgstr ""
 "Derrière certains services de protection, les visiteurs semblent n'en former"
 " qu'un."
 
-#: includes/modules/class-module-documentazione.php:728
+#: includes/modules/class-module-documentazione.php:804
 msgid ""
 "The anti-abuse brakes count requests per connection. The plugin already "
 "recognises Cloudflare and works out who the real visitor is. If your site "
@@ -2479,7 +2506,7 @@ msgstr ""
 " connexion : dans ce cas, les limites s'épuisent bien plus vite que prévu. "
 "Cela se règle en indiquant au plugin à quel système faire confiance."
 
-#: includes/modules/class-module-documentazione.php:729
+#: includes/modules/class-module-documentazione.php:806
 msgid ""
 "For developers: the systems to be treated as trusted are added with the "
 "sabriel_ai_range_proxy_attendibili filter."
@@ -2487,7 +2514,7 @@ msgstr ""
 "Pour les développeurs : les systèmes à considérer comme fiables s'ajoutent "
 "avec le filtre sabriel_ai_range_proxy_attendibili."
 
-#: includes/modules/class-module-documentazione.php:739
+#: includes/modules/class-module-documentazione.php:816
 msgid ""
 "This edition is free and complete in itself: chat with three AI engines to "
 "choose from, a customisable widget, nine languages, anti-abuse limits, "
@@ -2501,7 +2528,7 @@ msgstr ""
 " à déverrouiller ni de licences à activer : ce que vous voyez dans le "
 "panneau est tout ce qu'il y a."
 
-#: includes/modules/class-module-documentazione.php:740
+#: includes/modules/class-module-documentazione.php:817
 msgid ""
 "There is also a paid full edition, sold separately, which adds things not "
 "included here: appointments in chat, PDF quotes, lead scoring, a site check "
@@ -2517,12 +2544,12 @@ msgstr ""
 "ensemble de protections pour WordPress. La page « Édition complète » du menu"
 " les énumère une par une et mène à l'achat."
 
-#: includes/modules/class-module-documentazione.php:743
+#: includes/modules/class-module-documentazione.php:820
 msgid "Why the boundary is \"how many sites\" and not \"which functions\":"
 msgstr ""
 "Pourquoi la limite est « combien de sites » et non « quelles fonctions » :"
 
-#: includes/modules/class-module-documentazione.php:743
+#: includes/modules/class-module-documentazione.php:820
 msgid ""
 "An agency managing 10 sites for different clients does not need different "
 "features from someone with a single site: it needs to install the same "
@@ -3302,7 +3329,7 @@ msgstr ""
 msgid "The bot speaks every language"
 msgstr "Le bot parle toutes les langues"
 
-#: includes/modules/class-module-settings.php:154
+#: includes/modules/class-module-documentazione.php:619
 msgid "Tuesday"
 msgstr "Mardi"
 
@@ -3314,11 +3341,11 @@ msgstr "Mercredi"
 msgid "Thursday"
 msgstr "Jeudi"
 
-#: includes/modules/class-module-settings.php:157
+#: includes/modules/class-module-documentazione.php:632
 msgid "Friday"
 msgstr "Vendredi"
 
-#: includes/modules/class-module-settings.php:158
+#: includes/modules/class-module-documentazione.php:632
 msgid "Saturday"
 msgstr "Samedi"
 
@@ -3326,147 +3353,147 @@ msgstr "Samedi"
 msgid "Sunday"
 msgstr "Dimanche"
 
-#: includes/modules/class-module-settings.php:181
+#: includes/modules/class-module-documentazione.php:685
 msgid "Euro"
 msgstr "Euro"
 
-#: includes/modules/class-module-settings.php:182
+#: includes/modules/class-module-settings.php:111
 msgid "US dollar"
 msgstr "Dollar américain"
 
-#: includes/modules/class-module-settings.php:183
+#: includes/modules/class-module-settings.php:112
 msgid "Pound sterling"
 msgstr "Livre sterling"
 
-#: includes/modules/class-module-settings.php:184
+#: includes/modules/class-module-settings.php:113
 msgid "Swiss franc"
 msgstr "Franc suisse"
 
-#: includes/modules/class-module-settings.php:185
+#: includes/modules/class-module-settings.php:114
 msgid "Canadian dollar"
 msgstr "Dollar canadien"
 
-#: includes/modules/class-module-settings.php:186
+#: includes/modules/class-module-settings.php:115
 msgid "Australian dollar"
 msgstr "Dollar australien"
 
-#: includes/modules/class-module-settings.php:187
+#: includes/modules/class-module-settings.php:116
 msgid "Swedish krona"
 msgstr "Couronne suédoise"
 
-#: includes/modules/class-module-settings.php:188
+#: includes/modules/class-module-settings.php:117
 msgid "Norwegian krone"
 msgstr "Couronne norvégienne"
 
-#: includes/modules/class-module-settings.php:189
+#: includes/modules/class-module-settings.php:118
 msgid "Danish krone"
 msgstr "Couronne danoise"
 
-#: includes/modules/class-module-settings.php:190
+#: includes/modules/class-module-settings.php:119
 msgid "Polish złoty"
 msgstr "Złoty polonais"
 
-#: includes/modules/class-module-settings.php:191
+#: includes/modules/class-module-settings.php:120
 msgid "Japanese yen"
 msgstr "Yen japonais"
 
-#: includes/modules/class-module-settings.php:192
+#: includes/modules/class-module-settings.php:121
 msgid "Brazilian real"
 msgstr "Réal brésilien"
 
-#: includes/modules/class-module-settings.php:203
+#: includes/modules/class-module-settings.php:125
 msgid "Italy"
 msgstr "Italie"
 
-#: includes/modules/class-module-settings.php:204
+#: includes/modules/class-module-settings.php:126
 msgid "Germany"
 msgstr "Allemagne"
 
-#: includes/modules/class-module-settings.php:205
+#: includes/modules/class-module-settings.php:127
 msgid "France"
 msgstr "France"
 
-#: includes/modules/class-module-settings.php:206
+#: includes/modules/class-module-settings.php:128
 msgid "Spain"
 msgstr "Espagne"
 
-#: includes/modules/class-module-settings.php:207
+#: includes/modules/class-module-settings.php:129
 msgid "Netherlands"
 msgstr "Pays-Bas"
 
-#: includes/modules/class-module-settings.php:208
+#: includes/modules/class-module-settings.php:130
 msgid "Belgium"
 msgstr "Belgique"
 
-#: includes/modules/class-module-settings.php:209
+#: includes/modules/class-module-settings.php:131
 msgid "Portugal"
 msgstr "Portugal"
 
-#: includes/modules/class-module-settings.php:210
+#: includes/modules/class-module-settings.php:132
 msgid "Austria"
 msgstr "Autriche"
 
-#: includes/modules/class-module-settings.php:211
+#: includes/modules/class-module-settings.php:133
 msgid "Ireland"
 msgstr "Irlande"
 
-#: includes/modules/class-module-settings.php:212
+#: includes/modules/class-module-settings.php:134
 msgid "United Kingdom"
 msgstr "Royaume-Uni"
 
-#: includes/modules/class-module-settings.php:213
+#: includes/modules/class-module-settings.php:135
 msgid "Switzerland"
 msgstr "Suisse"
 
-#: includes/modules/class-module-settings.php:214
+#: includes/modules/class-module-settings.php:136
 msgid "Poland"
 msgstr "Pologne"
 
-#: includes/modules/class-module-settings.php:215
+#: includes/modules/class-module-settings.php:137
 msgid "Sweden"
 msgstr "Suède"
 
-#: includes/modules/class-module-settings.php:216
+#: includes/modules/class-module-settings.php:138
 msgid "Denmark"
 msgstr "Danemark"
 
-#: includes/modules/class-module-settings.php:217
+#: includes/modules/class-module-settings.php:139
 msgid "Greece"
 msgstr "Grèce"
 
-#: includes/modules/class-module-settings.php:218
+#: includes/modules/class-module-settings.php:140
 msgid "Czech Rep."
 msgstr "Rép. tchèque"
 
-#: includes/modules/class-module-settings.php:219
+#: includes/modules/class-module-settings.php:141
 msgid "Hungary"
 msgstr "Hongrie"
 
-#: includes/modules/class-module-settings.php:220
+#: includes/modules/class-module-settings.php:142
 msgid "Romania"
 msgstr "Roumanie"
 
-#: includes/modules/class-module-settings.php:221
+#: includes/modules/class-module-settings.php:143
 msgid "Russia"
 msgstr "Russie"
 
-#: includes/modules/class-module-settings.php:222
+#: includes/modules/class-module-settings.php:70
 msgid "Indonesia"
 msgstr "Indonésie"
 
-#: includes/modules/class-module-settings.php:223
+#: includes/modules/class-module-settings.php:145
 msgid "Mexico"
 msgstr "Mexique"
 
-#: includes/modules/class-module-settings.php:224
+#: includes/modules/class-module-settings.php:146
 msgid "Argentina"
 msgstr "Argentine"
 
-#: includes/modules/class-module-settings.php:225
+#: includes/modules/class-module-settings.php:147
 msgid "Australia (GST)"
 msgstr "Australie (GST)"
 
-#: includes/modules/class-module-settings.php:226
+#: includes/modules/class-module-settings.php:148
 msgid "Canada (federal GST)"
 msgstr "Canada (TPS fédérale)"
 
@@ -3482,7 +3509,7 @@ msgstr "Permission refusée."
 msgid "Invalid language."
 msgstr "Langue invalide."
 
-#: includes/modules/class-module-settings.php:314
+#: includes/modules/class-module-documentazione.php:541
 #: includes/modules/class-module-settings.php:680
 #: includes/modules/class-module-settings.php:1454
 msgid "Business name"
@@ -3522,19 +3549,19 @@ msgstr ""
 msgid "Invalid response from the AI, please try again."
 msgstr "Réponse non valide de l'IA, réessayez."
 
-#: includes/modules/class-module-settings.php:638
+#: includes/modules/class-module-settings.php:662
 msgid "Skip, I'll set it up later from Settings"
 msgstr "Passer, je configurerai plus tard depuis Réglages"
 
-#: includes/modules/class-module-settings.php:638
+#: includes/modules/class-module-documentazione.php:411
 msgid "Skip"
 msgstr "Passer"
 
-#: includes/modules/class-module-settings.php:644
+#: includes/modules/class-module-settings.php:668
 msgid "Welcome to Sabriel AI"
 msgstr "Bienvenue sur Sabriel AI"
 
-#: includes/modules/class-module-settings.php:645
+#: includes/modules/class-module-settings.php:669
 msgid ""
 "A few minutes and your virtual assistant is ready to talk to customers on "
 "behalf of your business. You can change everything at any time, even after "
@@ -3544,27 +3571,27 @@ msgstr ""
 "au nom de votre entreprise. Vous pouvez tout modifier à tout moment, même "
 "après avoir terminé ici."
 
-#: includes/modules/class-module-settings.php:647
+#: includes/modules/class-module-settings.php:671
 msgid "Replies to customers 24/7"
 msgstr "Répond aux clients 24h/24 et 7j/7"
 
-#: includes/modules/class-module-settings.php:648
+#: includes/modules/class-module-settings.php:672
 msgid "Quotes the prices from your price list, without inventing them"
 msgstr "Cite les prix de votre grille tarifaire, sans les inventer"
 
-#: includes/modules/class-module-settings.php:649
+#: includes/modules/class-module-settings.php:673
 msgid "Speaks the language of whoever writes to it, whichever one that is"
 msgstr "Parle la langue de celui qui lui écrit, quelle qu'elle soit"
 
-#: includes/modules/class-module-settings.php:650
+#: includes/modules/class-module-settings.php:674
 msgid "Hands over to a real person when needed"
 msgstr "Passe le relais à une vraie personne quand il le faut"
 
-#: includes/modules/class-module-settings.php:652
+#: includes/modules/class-module-settings.php:676
 msgid "What language should the bot speak to customers?"
 msgstr "Dans quelle langue le bot doit-il parler aux clients ?"
 
-#: includes/modules/class-module-settings.php:653
+#: includes/modules/class-module-settings.php:677
 msgid ""
 "Warning: this choice affects ONLY the bot, that is what it says to your "
 "customers in the chat on the site. It does not change the language of this "
@@ -3577,7 +3604,7 @@ msgstr ""
 "chose distincte."
 
 #. translators: %s: language detected from the site
-#: includes/modules/class-module-settings.php:658
+#: includes/modules/class-module-settings.php:682
 msgid ""
 "Your WordPress site is set to %s, we've already selected it below: feel free"
 " to change it if it isn't the right one for your customers."
@@ -3585,7 +3612,7 @@ msgstr ""
 "Votre site WordPress est configuré en %s, nous l'avons déjà sélectionnée ci-"
 "dessous : changez-la si elle ne convient pas à vos clients."
 
-#: includes/modules/class-module-settings.php:660
+#: includes/modules/class-module-settings.php:684
 msgid ""
 "These 9 are not a technical limit: the AI engine behind the bot can write "
 "many more. They are simply the languages for which the label, the flag and "
@@ -3595,11 +3622,11 @@ msgstr ""
 "maîtrise bien d'autres. Ce sont simplement les langues pour lesquelles le "
 "libellé, le drapeau et les textes du widget sont déjà prêts ici."
 
-#: includes/modules/class-module-settings.php:675
+#: includes/modules/class-module-documentazione.php:537
 msgid "Your business"
 msgstr "Votre entreprise"
 
-#: includes/modules/class-module-settings.php:676
+#: includes/modules/class-module-settings.php:700
 msgid ""
 "The basic details the bot will use to introduce itself and get contacted "
 "back."
@@ -3607,11 +3634,11 @@ msgstr ""
 "Les informations de base que le bot utilisera pour se présenter et être "
 "recontacté."
 
-#: includes/modules/class-module-settings.php:677
+#: includes/modules/class-module-settings.php:701
 msgid "Try filling it in from the site"
 msgstr "Essayer de le remplir depuis le site"
 
-#: includes/modules/class-module-settings.php:686
+#: includes/modules/class-module-settings.php:710
 msgid ""
 "This is the name your customers read at the top of the chat and in the "
 "welcome message. If you leave it empty, your business name is used."
@@ -3619,12 +3646,12 @@ msgstr ""
 "C'est le nom que tes clients lisent en haut du chat et dans le message de "
 "bienvenue. Si tu le laisses vide, le nom de ton activité est utilisé."
 
-#: includes/modules/class-module-settings.php:689
+#: includes/modules/class-module-settings.php:713
 #: includes/modules/class-module-settings.php:1456
 msgid "Motto / tagline (optional)"
 msgstr "Devise / slogan (facultatif)"
 
-#: includes/modules/class-module-settings.php:706
+#: includes/modules/class-module-settings.php:730
 msgid ""
 "Address, VAT number, price list and more stay available in Settings "
 "afterwards: just the essentials here to get started."
@@ -3632,11 +3659,11 @@ msgstr ""
 "Adresse, numéro de TVA, liste de prix et plus restent disponibles ensuite "
 "dans Réglages : ici, juste l'essentiel pour démarrer."
 
-#: includes/modules/class-module-settings.php:710
+#: includes/modules/class-module-settings.php:734
 msgid "What type of business is it?"
 msgstr "Quel type d'entreprise est-ce ?"
 
-#: includes/modules/class-module-settings.php:711
+#: includes/modules/class-module-settings.php:735
 msgid ""
 "Choose the closest match: it fills the bot's tone with a starting point you "
 "can edit however you like."
@@ -3644,11 +3671,11 @@ msgstr ""
 "Choisissez le plus proche : cela remplit le ton du bot avec un point de "
 "départ prêt à modifier comme vous le souhaitez."
 
-#: includes/modules/class-module-settings.php:722
+#: includes/modules/class-module-settings.php:746
 msgid "The bot's brain"
 msgstr "Le cerveau du bot"
 
-#: includes/modules/class-module-settings.php:723
+#: includes/modules/class-module-settings.php:747
 msgid ""
 "Without this the bot can't reply to customers yet: choose which AI to use "
 "and paste its key. You can also skip and do it later from AI Engine, but "
@@ -3658,11 +3685,11 @@ msgstr ""
 "quelle IA utiliser et collez sa clé. Vous pouvez aussi passer cette étape et"
 " le faire plus tard depuis Moteur IA, mais sans clé le bot reste éteint."
 
-#: includes/modules/class-module-settings.php:740
+#: includes/modules/class-module-settings.php:764
 msgid "✓ Key already saved"
 msgstr "✓ Clé déjà enregistrée"
 
-#: includes/modules/class-module-settings.php:761
+#: includes/modules/class-module-settings.php:789
 msgid ""
 "Saved encrypted, never in plain text. You can test it and change it at any "
 "time from AI Engine."
@@ -3670,11 +3697,11 @@ msgstr ""
 "Enregistrée chiffrée, jamais en clair. Vous pouvez la tester et la changer à"
 " tout moment depuis Moteur IA."
 
-#: includes/modules/class-module-settings.php:765
+#: includes/modules/class-module-settings.php:793
 msgid "An extra hand from AI (optional)"
 msgstr "Un coup de main en plus de l'IA (facultatif)"
 
-#: includes/modules/class-module-settings.php:766
+#: includes/modules/class-module-settings.php:794
 msgid ""
 "If you saved a key in the previous step, I can read your site's homepage and"
 " suggest a more tailored motto and starting tone. Just a suggestion: you "
@@ -3685,15 +3712,15 @@ msgstr ""
 " personnalisés. Juste une suggestion : à vous de décider de l'utiliser ou "
 "non."
 
-#: includes/modules/class-module-settings.php:767
+#: includes/modules/class-module-settings.php:795
 msgid "Read my site with AI"
 msgstr "Lire mon site avec l'IA"
 
-#: includes/modules/class-module-settings.php:774
+#: includes/modules/class-module-settings.php:802
 msgid "Ready to go"
 msgstr "Prêt à démarrer"
 
-#: includes/modules/class-module-settings.php:775
+#: includes/modules/class-module-settings.php:803
 msgid ""
 "Press Finish to save. You can always refine colours, logo, price list and "
 "everything else afterwards: this configuration is only the starting point."
@@ -3702,7 +3729,7 @@ msgstr ""
 " les couleurs, le logo, la grille tarifaire et tout le reste : cette "
 "configuration n'est que le point de départ."
 
-#: includes/modules/class-module-settings.php:776
+#: includes/modules/class-module-settings.php:804
 msgid ""
 "One last thing not covered here: the logo. You'll find a dedicated button in"
 " Customization, with automatic syncing there too if your site already has "
@@ -3712,47 +3739,47 @@ msgstr ""
 "dédié dans Personnalisation, avec la synchronisation automatique là aussi si"
 " votre site en a déjà un."
 
-#: includes/modules/class-module-settings.php:780
+#: includes/modules/class-module-settings.php:816
 #: public/partials/widget-markup.php:26
 msgid "Back"
 msgstr "Retour"
 
-#: includes/modules/class-module-settings.php:781
+#: includes/modules/class-module-settings.php:817
 msgid "Next"
 msgstr "Suivant"
 
-#: includes/modules/class-module-settings.php:782
+#: includes/modules/class-module-settings.php:818
 msgid "Finish: save everything"
 msgstr "Terminer : tout enregistrer"
 
-#: includes/modules/class-module-settings.php:860
+#: includes/modules/class-module-settings.php:896
 msgid "This replaces the text already written. Continue?"
 msgstr "Cela remplace le texte déjà écrit. Continuer ?"
 
-#: includes/modules/class-module-settings.php:880
+#: includes/modules/class-module-settings.php:916
 msgid "I couldn't manage it, feel free to fill it in by hand below."
 msgstr "Je n'y suis pas parvenu, remplissez-le vous-même ci-dessous."
 
-#: includes/modules/class-module-settings.php:889
+#: includes/modules/class-module-settings.php:925
 msgid ""
 "I found and filled in what I could: check it and correct anything that needs"
 " it."
 msgstr ""
 "J'ai trouvé et rempli ce que j'ai pu : vérifiez et corrigez si besoin."
 
-#: includes/modules/class-module-settings.php:890
+#: includes/modules/class-module-settings.php:926
 msgid "I didn't find anything new to add."
 msgstr "Je n'ai rien trouvé de nouveau à ajouter."
 
-#: includes/modules/class-module-settings.php:905
+#: includes/modules/class-module-settings.php:941
 msgid "Reading the site…"
 msgstr "Lecture du site…"
 
-#: includes/modules/class-module-settings.php:917
+#: includes/modules/class-module-settings.php:953
 msgid "I couldn't manage it."
 msgstr "Je n'y suis pas parvenu."
 
-#: includes/modules/class-module-settings.php:922
+#: includes/modules/class-module-settings.php:958
 msgid ""
 "The site didn't tell me enough for a useful suggestion: no problem, what "
 "you've written so far is just fine."
@@ -3760,19 +3787,19 @@ msgstr ""
 "Le site ne m'en a pas assez dit pour une suggestion utile : pas de souci, ce"
 " que vous avez écrit jusqu'ici est très bien."
 
-#: includes/modules/class-module-settings.php:926
+#: includes/modules/class-module-settings.php:962
 msgid "Suggested motto:"
 msgstr "Devise suggérée :"
 
-#: includes/modules/class-module-settings.php:928
+#: includes/modules/class-module-settings.php:964
 msgid "Use this suggestion"
 msgstr "Utiliser cette suggestion"
 
-#: includes/modules/class-module-settings.php:935
+#: includes/modules/class-module-settings.php:971
 msgid "Applied."
 msgstr "Appliqué."
 
-#: includes/modules/class-module-settings.php:1001
+#: includes/modules/class-module-settings.php:1054
 msgid ""
 "On (default): the bot replies to every customer in the language the customer"
 " uses to write, whatever it is. Off: the bot always replies only in the "
@@ -3784,7 +3811,7 @@ msgstr ""
 "toujours uniquement dans la langue choisie ci-dessus, même à ceux qui lui "
 "écrivent dans une autre, sauf si le client demande expressément de changer."
 
-#: includes/modules/class-module-settings.php:1007
+#: includes/modules/class-module-settings.php:1060
 msgid ""
 "The assistant will reply to each customer in the language they start writing"
 " in. The language chosen above remains the widget's language (buttons, "
@@ -3796,11 +3823,11 @@ msgstr ""
 "(boutons, libellés et premier message), c'est-à-dire ce que le client voit "
 "avant même d'avoir écrit."
 
-#: includes/modules/class-module-settings.php:1033
+#: includes/modules/class-module-settings.php:1090
 msgid "Language of this panel"
 msgstr "Langue de ce panneau"
 
-#: includes/modules/class-module-settings.php:1034
+#: includes/modules/class-module-settings.php:1091
 msgid ""
 "Just for you and just here: change the language of this plugin's pages. It "
 "does not touch the rest of WordPress, it does not touch the other users and "
@@ -3810,16 +3837,16 @@ msgstr ""
 "extension. Cela ne touche ni le reste de WordPress, ni les autres "
 "utilisateurs, ni ce que voient vos clients."
 
-#: includes/modules/class-module-settings.php:1038
+#: includes/modules/class-module-settings.php:1095
 msgid "Same as the site (default)"
 msgstr "Comme le site (par défaut)"
 
-#: includes/modules/class-module-settings.php:1046
+#: includes/modules/class-module-settings.php:1103
 msgid "It currently follows the language set in WordPress Settings → General."
 msgstr ""
 "Il suit actuellement la langue définie dans Réglages → Général de WordPress."
 
-#: includes/modules/class-module-settings.php:1048
+#: includes/modules/class-module-settings.php:1105
 msgid ""
 "You see this plugin's pages in this language. The rest of WordPress keeps "
 "following Settings → General. Set it back to «Same as the site» to align "
@@ -3829,23 +3856,23 @@ msgstr ""
 "WordPress continue de suivre Réglages → Général. Remettez « Comme le site » "
 "pour aligner aussi ces pages."
 
-#: includes/modules/class-module-settings.php:1086
+#: includes/modules/class-module-settings.php:1143
 msgid "Updating…"
 msgstr "Mise à jour…"
 
-#: includes/modules/class-module-settings.php:1095
+#: includes/modules/class-module-settings.php:1152
 msgid "Error, please try again."
 msgstr "Erreur, veuillez réessayer."
 
-#: includes/modules/class-module-settings.php:1097
+#: includes/modules/class-module-settings.php:1154
 msgid "Connection error."
 msgstr "Erreur de connexion."
 
-#: includes/modules/class-module-settings.php:1108
+#: includes/modules/class-module-settings.php:1165
 msgid "E-commerce"
 msgstr "E-commerce"
 
-#: includes/modules/class-module-settings.php:1109
+#: includes/modules/class-module-settings.php:1166
 msgid ""
 "Reply in a practical, purchase-oriented way. If the customer asks about a "
 "product, give clear information on availability, price and features. For "
@@ -3860,7 +3887,7 @@ msgstr ""
 "le service client si une intervention humaine est nécessaire. Encouragez "
 "l'achat sans être insistant."
 
-#: includes/modules/class-module-settings.php:1112
+#: includes/modules/class-module-settings.php:1169
 msgid "Professional practice"
 msgstr "Cabinet professionnel"
 
@@ -3877,11 +3904,11 @@ msgstr ""
 "consultation. Rassurez sur la confidentialité de ce qui est écrit dans le "
 "chat."
 
-#: includes/modules/class-module-settings.php:1116
+#: includes/modules/class-module-settings.php:1173
 msgid "Beauty / wellness center"
 msgstr "Institut de beauté / bien-être"
 
-#: includes/modules/class-module-settings.php:1117
+#: includes/modules/class-module-settings.php:1174
 msgid ""
 "Reply in a warm, welcoming tone. If the customer asks about a treatment, "
 "briefly explain what it involves and what it costs, then invite them to "
@@ -3893,11 +3920,11 @@ msgstr ""
 "puis invite-le à nous contacter pour fixer un horaire. Sois rassurant avec "
 "ceux qui écrivent pour la première fois."
 
-#: includes/modules/class-module-settings.php:1120
+#: includes/modules/class-module-settings.php:1177
 msgid "Restaurant / bar"
 msgstr "Restauration / bar"
 
-#: includes/modules/class-module-settings.php:1121
+#: includes/modules/class-module-settings.php:1178
 msgid ""
 "Friendly, direct tone. Help with opening hours, questions about the menu and"
 " practical information; for booking a table, point them to direct contact. "
@@ -3910,11 +3937,11 @@ msgstr ""
 "le honnêtement au lieu de l'inventer : pour les allergies, mieux vaut un "
 "appel."
 
-#: includes/modules/class-module-settings.php:1124
+#: includes/modules/class-module-settings.php:1181
 msgid "Medical / dental practice"
 msgstr "Cabinet médical / dentaire"
 
-#: includes/modules/class-module-settings.php:1125
+#: includes/modules/class-module-settings.php:1182
 msgid ""
 "Reassuring, professional tone. NEVER give medical advice, diagnoses or "
 "guidance on drugs or treatments, even if the customer insists: your job is "
@@ -3929,11 +3956,11 @@ msgstr ""
 "visite. Pour tout doute de santé, invite toujours à en parler directement au"
 " médecin."
 
-#: includes/modules/class-module-settings.php:1128
+#: includes/modules/class-module-settings.php:1185
 msgid "Craftsperson / local shop"
 msgstr "Artisan / commerce local"
 
-#: includes/modules/class-module-settings.php:1129
+#: includes/modules/class-module-settings.php:1186
 msgid ""
 "Personal, direct tone, like someone who really knows the craft. Highlight "
 "the handmade quality and the option to customize the work. If the customer "
@@ -3946,11 +3973,11 @@ msgstr ""
 "questions supplémentaires pour bien comprendre avant de proposer une "
 "solution."
 
-#: includes/modules/class-module-settings.php:1132
+#: includes/modules/class-module-settings.php:1189
 msgid "Real estate"
 msgstr "Immobilier"
 
-#: includes/modules/class-module-settings.php:1133
+#: includes/modules/class-module-settings.php:1190
 msgid ""
 "Professional but warm tone. Help house-hunters understand the features of "
 "available properties and arrange a viewing. For those looking to sell or "
@@ -3962,12 +3989,12 @@ msgstr ""
 "informations de base sur le bien et proposez une estimation gratuite."
 
 #. translators: %s: name of the weekday
-#: includes/modules/class-module-settings.php:1271
+#: includes/modules/class-module-settings.php:1328
 msgid "%s: no valid time range, the day has been left closed."
 msgstr "%s : aucune plage horaire valable, la journée a été laissée fermée."
 
 #. translators: 1: starting day; 2: start time; 3: end time; 4: next day
-#: includes/modules/class-module-settings.php:1298
+#: includes/modules/class-module-settings.php:1355
 msgid ""
 "%1$s %2$s → %3$s crosses midnight: we split it into %1$s %2$s → 00:00 and "
 "%4$s 00:00 → %3$s, so the assistant knows you are open on the right day."
@@ -3975,11 +4002,11 @@ msgstr ""
 "%1$s %2$s → %3$s passe minuit : nous l'avons divisé en %1$s %2$s → 00:00 et "
 "%4$s 00:00 → %3$s, ainsi l'assistant sait que vous êtes ouverts le bon jour."
 
-#: includes/modules/class-module-settings.php:1437
+#: includes/modules/class-module-settings.php:1517
 msgid "Settings saved."
 msgstr "Réglages enregistrés."
 
-#: includes/modules/class-module-settings.php:1455
+#: includes/modules/class-module-settings.php:1535
 msgid ""
 "Owner's name (optional: used by the bot when talking about who founded the "
 "business)"
@@ -3987,12 +4014,12 @@ msgstr ""
 "Nom du responsable (facultatif : utilisé par le bot lorsqu'il parle du "
 "fondateur de l'activité)"
 
-#: includes/modules/class-module-settings.php:1458
+#: includes/modules/class-module-settings.php:1538
 msgid "Phone (shown in full, the way you'd write it on a business card)"
 msgstr ""
 "Téléphone (affiché en entier, comme tu l'écrirais sur une carte de visite)"
 
-#: includes/modules/class-module-settings.php:1459
+#: includes/modules/class-module-settings.php:1539
 msgid ""
 "WhatsApp number (digits only, with your country's international prefix and "
 "without the + sign)"
@@ -4000,19 +4027,19 @@ msgstr ""
 "Numéro WhatsApp (chiffres uniquement, avec l'indicatif international de ton "
 "pays et sans le signe +)"
 
-#: includes/modules/class-module-settings.php:1461
+#: includes/modules/class-module-settings.php:1541
 msgid "Address (optional)"
 msgstr "Adresse (facultatif)"
 
-#: includes/modules/class-module-settings.php:1462
+#: includes/modules/class-module-settings.php:1542
 msgid "VAT number (optional)"
 msgstr "N° TVA (facultatif)"
 
-#: includes/modules/class-module-settings.php:1463
+#: includes/modules/class-module-settings.php:1543
 msgid "Year founded (optional)"
 msgstr "Année de création (facultatif)"
 
-#: includes/modules/class-module-settings.php:1464
+#: includes/modules/class-module-settings.php:1544
 msgid ""
 "Service area (optional: the area you cover, or \"remote\" if it doesn't "
 "matter)"
@@ -4020,7 +4047,7 @@ msgstr ""
 "Zone d'intervention (facultatif : la zone que tu couvres, ou \"à distance\" "
 "si ça n'a pas d'importance)"
 
-#: includes/modules/class-module-settings.php:1488
+#: includes/modules/class-module-settings.php:1568
 msgid ""
 "This data replaces what used to be hardcoded: the email/phone in "
 "notifications, the WhatsApp links in the widget, and the identity and price "
@@ -4035,19 +4062,19 @@ msgstr ""
 "l'installation, l'extension ne sait rien d'aucune entreprise en particulier,"
 " c'est vous qui le lui apprenez ici."
 
-#: includes/modules/class-module-settings.php:1500
+#: includes/modules/class-module-settings.php:1580
 msgid "Some times were not saved:"
 msgstr "Certains horaires n'ont pas été enregistrés :"
 
-#: includes/modules/class-module-settings.php:1515
+#: includes/modules/class-module-settings.php:1595
 msgid "Overnight shifts sorted out:"
 msgstr "Créneaux de nuit ajustés :"
 
-#: includes/modules/class-module-settings.php:1527
+#: includes/modules/class-module-settings.php:1607
 msgid "Sync from the site"
 msgstr "Synchroniser depuis le site"
 
-#: includes/modules/class-module-settings.php:1528
+#: includes/modules/class-module-settings.php:1608
 msgid ""
 "Reads real data already present on your WordPress site (name, website, "
 "email, published pages) and suggests it to you: you choose what to accept, "
@@ -4057,22 +4084,22 @@ msgstr ""
 "e-mail, pages publiées) et vous les propose : vous choisissez ce qu'il faut "
 "accepter, rien n'est enregistré sans votre confirmation."
 
-#: includes/modules/class-module-settings.php:1530
+#: includes/modules/class-module-settings.php:1610
 msgid "🔄 Sync from the site"
 msgstr "🔄 Synchroniser depuis le site"
 
-#: includes/modules/class-module-settings.php:1546
+#: includes/modules/class-module-documentazione.php:392
 #: includes/modules/class-module-settings.php:1975
 msgid "Limits"
 msgstr "Limites"
 
-#: includes/modules/class-module-settings.php:1550
+#: includes/modules/class-module-settings.php:1630
 msgid "Identity and contacts"
 msgstr "Identité et contact"
 
 #. translators: 1: example service name; 2: example price in the configured
 #. currency; 3: example description
-#: includes/modules/class-module-settings.php:1566
+#: includes/modules/class-module-settings.php:1646
 msgid ""
 "One line for every service or product you want the bot to know about. The "
 "name and the price are always needed, the description is optional but it "
@@ -4086,40 +4113,40 @@ msgstr ""
 "Exemple : Nom \"%1$s\", Prix \"%2$s\", Description \"%3$s\". Plus la "
 "description est claire, mieux le bot répond aux clients."
 
-#: includes/modules/class-module-settings.php:1567
+#: includes/modules/class-module-settings.php:1647
 #: includes/modules/class-module-settings.php:1574
 #: includes/modules/class-module-settings.php:1586
 msgid "Service name"
 msgstr "Nom de la prestation"
 
-#: includes/modules/class-module-settings.php:1569
+#: includes/modules/class-module-settings.php:1649
 msgid "what's included in the price"
 msgstr "ce qui est compris dans le prix"
 
 #. translators: %1$s: an example amount in the currency configured by the site
 #. owner
-#: includes/modules/class-module-settings.php:1577
+#: includes/modules/class-module-settings.php:1657
 #: includes/modules/class-module-settings.php:1589
 msgid "E.g. %1$s or from %1$s"
 msgstr "Par ex. %1$s ou à partir de %1$s"
 
-#: includes/modules/class-module-settings.php:1578
+#: includes/modules/class-module-settings.php:1658
 #: includes/modules/class-module-settings.php:1590
 msgid "E.g. what's included, duration, quantity"
 msgstr "Par ex. ce qui est compris, durée, quantité"
 
-#: includes/modules/class-module-settings.php:1579
+#: includes/modules/class-module-settings.php:1659
 #: includes/modules/class-module-settings.php:1591
 #: includes/modules/class-module-settings.php:1604
 #: includes/modules/class-module-settings.php:1613
 msgid "Remove this row"
 msgstr "Supprimer cette ligne"
 
-#: includes/modules/class-module-settings.php:1583
+#: includes/modules/class-module-settings.php:1663
 msgid "Add service"
 msgstr "Ajouter un service"
 
-#: includes/modules/class-module-settings.php:1598
+#: includes/modules/class-module-settings.php:1678
 msgid ""
 "The pages the bot can share in chat when it's useful. The label is only to "
 "recognize them here (e.g. \"faq\", \"portfolio\"), the customer in chat "
@@ -4130,20 +4157,20 @@ msgstr ""
 "\"portfolio\"), le client voit toujours dans le chat un lien cliquable "
 "normal."
 
-#: includes/modules/class-module-settings.php:1602
+#: includes/modules/class-module-settings.php:1682
 #: includes/modules/class-module-settings.php:1611
 msgid "Label"
 msgstr "Étiquette"
 
-#: includes/modules/class-module-settings.php:1608
+#: includes/modules/class-module-settings.php:1688
 msgid "Add page"
 msgstr "Ajouter une page"
 
-#: includes/modules/class-module-settings.php:1623
+#: includes/modules/class-module-settings.php:1703
 msgid "Type of business"
 msgstr "Type d'activité"
 
-#: includes/modules/class-module-settings.php:1624
+#: includes/modules/class-module-settings.php:1704
 msgid ""
 "In one sentence, describe your business: the bot uses it to understand your "
 "industry and introduce itself accordingly. E.g.: «Dental practice in Milan, "
@@ -4157,11 +4184,11 @@ msgstr ""
 "front de mer de Bari ». Si vous le laissez vide, le bot se présente "
 "simplement comme l'assistant de votre activité."
 
-#: includes/modules/class-module-settings.php:1625
+#: includes/modules/class-module-settings.php:1705
 msgid "E.g. Dental practice in Milan, implantology and orthodontics"
 msgstr "Ex. Cabinet dentaire à Milan, implantologie et orthodontie"
 
-#: includes/modules/class-module-settings.php:1628
+#: includes/modules/class-module-settings.php:1708
 msgid ""
 "Name, price list and links (on the other tabs) tell the bot WHAT to sell. "
 "Here you write HOW it should talk and behave: how formal or informal, what "
@@ -4177,7 +4204,7 @@ msgstr ""
 "nouveau collègue le premier jour : des phrases simples, pas besoin de "
 "langage technique."
 
-#: includes/modules/class-module-settings.php:1629
+#: includes/modules/class-module-settings.php:1709
 msgid ""
 "Not sure where to start? Choose the business type closest to yours: it fills"
 " the field with a starting point you can edit however you like."
@@ -4196,11 +4223,11 @@ msgstr ""
 "inquiets. N'utilise jamais le mot \"problème\", dis toujours \"situation\". "
 "S'ils demandent un rendez-vous urgent, invite-les à appeler directement..."
 
-#: includes/modules/class-module-settings.php:1642
+#: includes/modules/class-module-settings.php:1722
 msgid "This replaces the text already written below. Continue?"
 msgstr "Cela remplace le texte déjà écrit ci-dessous. Continuer ?"
 
-#: includes/modules/class-module-settings.php:1651
+#: includes/modules/class-module-settings.php:1731
 msgid ""
 "Which language the bot speaks to customers in the chat. This is separate "
 "from the language of this panel, which you choose in the «General» tab "
@@ -4210,7 +4237,7 @@ msgstr ""
 "la langue de ce panneau, que tu choisis dans l'onglet «Général» ci-dessus : "
 "changer l'une ne touche jamais l'autre."
 
-#: includes/modules/class-module-settings.php:1675
+#: includes/modules/class-module-settings.php:1755
 msgid ""
 "These 9 languages aren't a technical limit: the AI engine behind the bot "
 "(Gemini, ChatGPT or Claude, whichever you chose in AI Engine) can actually "
@@ -4225,7 +4252,7 @@ msgstr ""
 "quand même essayer de répondre dans d'autres langues si un client les "
 "utilise."
 
-#: includes/modules/class-module-settings.php:1684
+#: includes/modules/class-module-settings.php:1763
 msgid ""
 "They let the bot say in chat whether you are open right now and when you "
 "reopen. Leave a day as \"closed\" if you do not work that day."
@@ -4234,26 +4261,26 @@ msgstr ""
 "moment et quand vous rouvrez. Laissez un jour sur \"fermé\" si vous ne "
 "travaillez pas ce jour-là."
 
-#: includes/modules/class-module-settings.php:1711
+#: includes/modules/class-module-settings.php:1790
 #: includes/modules/class-module-settings.php:1726
 msgid "Opening time"
 msgstr "Heure d'ouverture"
 
-#: includes/modules/class-module-settings.php:1713
+#: includes/modules/class-module-settings.php:1792
 #: includes/modules/class-module-settings.php:1727
 msgid "Closing time"
 msgstr "Heure de fermeture"
 
-#: includes/modules/class-module-settings.php:1714
+#: includes/modules/class-module-settings.php:1793
 #: includes/modules/class-module-settings.php:1728
 msgid "Remove time range"
 msgstr "Retirer la plage"
 
-#: includes/modules/class-module-settings.php:1718
+#: includes/modules/class-module-settings.php:1797
 msgid "Add time range"
 msgstr "Ajouter une plage"
 
-#: includes/modules/class-module-settings.php:1722
+#: includes/modules/class-module-settings.php:1801
 msgid ""
 "You can add more than one slot for the same day (e.g. lunch and dinner). If "
 "a slot ends earlier than it starts, it is taken to cross midnight (e.g. "
@@ -4270,7 +4297,7 @@ msgstr ""
 " ouverts, car cette heure appartient déjà au samedi. Pour fermer exactement "
 "à minuit, mettez 00:00."
 
-#: includes/modules/class-module-settings.php:1778
+#: includes/modules/class-module-settings.php:1857
 msgid ""
 "How you prefer to be paid for a project. The assistant will use this "
 "structure when it talks about it in chat."
@@ -4278,73 +4305,78 @@ msgstr ""
 "Comment vous préférez être payé pour un projet. L'assistant utilisera cette "
 "structure quand il en parlera dans le chat."
 
-#: includes/modules/class-module-settings.php:1782
+#: includes/modules/class-module-settings.php:1861
 msgid "Doesn't apply to my business (e.g. e-commerce with direct payment)"
 msgstr ""
 "Ne s'applique pas à mon activité (ex. e-commerce avec paiement direct)"
 
-#: includes/modules/class-module-settings.php:1783
+#: includes/modules/class-module-settings.php:1862
 msgid "100% on delivery of the completed project"
 msgstr "100% à la livraison du projet terminé"
 
-#: includes/modules/class-module-settings.php:1784
+#: includes/modules/class-module-settings.php:1863
 msgid "50% deposit + 50% on delivery"
 msgstr "50% d'acompte + 50% à la livraison"
 
-#: includes/modules/class-module-settings.php:1785
+#: includes/modules/class-module-settings.php:1864
 msgid "25% deposit + 25% at the midpoint + 50% on delivery"
 msgstr "25% d'acompte + 25% à mi-projet + 50% à la livraison"
 
-#: includes/modules/class-module-settings.php:1786
+#: includes/modules/class-module-documentazione.php:385
 #: includes/modules/class-module-status.php:875
 msgid "Custom"
 msgstr "Personnalisé"
 
-#: includes/modules/class-module-settings.php:1796
+#: includes/modules/class-module-settings.php:1863
 msgid "% deposit"
 msgstr "% d'acompte"
 
-#: includes/modules/class-module-settings.php:1797
+#: includes/modules/class-module-settings.php:1876
 msgid "% at the midpoint (optional)"
 msgstr "% à mi-parcours (facultatif)"
 
-#: includes/modules/class-module-settings.php:1798
+#: includes/modules/class-module-settings.php:1862
 msgid "% on delivery"
 msgstr "% à la livraison"
 
-#: includes/modules/class-module-settings.php:1826
+#: includes/modules/class-module-settings.php:1905
 msgid "Installment payment"
 msgstr "Paiement échelonné"
 
-#: includes/modules/class-module-settings.php:1827
+#: includes/modules/class-module-settings.php:1906
 msgid ""
 "If enabled, the bot offers installment payment to customers whose project "
-"exceeds the threshold you set below. If disabled, the bot clearly says "
-"installments aren't available if someone asks: never a made-up threshold."
+"reaches or exceeds the threshold you set below: it puts the standard "
+"split and the instalment plan side by side and lets the customer choose. "
+"Below the threshold it says so honestly. If disabled, the bot clearly "
+"says installments aren't available if someone asks: never a made-up "
+"threshold."
 msgstr ""
-"Si activé, le bot propose le paiement échelonné aux clients dont le projet "
-"dépasse le seuil que vous choisissez ci-dessous. Si désactivé, le bot dit "
-"clairement que le paiement échelonné n'est pas disponible si on le lui "
-"demande : jamais un seuil inventé."
+"Si activé, le bot propose le paiement échelonné aux clients dont le "
+"projet atteint ou dépasse le seuil que vous choisissez ci-dessous : il "
+"présente le paiement standard et l'échelonnement côte à côte et laisse le "
+"client choisir. En dessous du seuil, il le dit honnêtement. Si désactivé, "
+"le bot dit clairement que le paiement échelonné n'est pas disponible si "
+"on le lui demande : jamais un seuil inventé."
 
-#: includes/modules/class-module-settings.php:1829
+#: includes/modules/class-module-settings.php:1908
 msgid "Offer installment payment"
 msgstr "Proposer le paiement échelonné"
 
 #. translators: %s: the currency symbol configured by the site owner
-#: includes/modules/class-module-settings.php:1838
+#: includes/modules/class-module-settings.php:1917
 msgid "Minimum threshold to access instalments (%s)"
 msgstr "Seuil minimum pour accéder au paiement en plusieurs fois (%s)"
 
-#: includes/modules/class-module-settings.php:1839
+#: includes/modules/class-module-settings.php:1918
 msgid "E.g. 850"
 msgstr "Ex. 850"
 
-#: includes/modules/class-module-settings.php:1842
+#: includes/modules/class-module-settings.php:1921
 msgid "Allowed topics"
 msgstr "Sujets autorisés"
 
-#: includes/modules/class-module-settings.php:1843
+#: includes/modules/class-module-settings.php:1922
 msgid ""
 "By default the bot always stays focused on your services: it politely "
 "refuses questions unrelated to the work (general knowledge, homework, off-"
@@ -4361,11 +4393,11 @@ msgstr ""
 "vraiment un bot plus permissif, capable de discuter aussi de sujets sans "
 "rapport avec le travail."
 
-#: includes/modules/class-module-settings.php:1845
+#: includes/modules/class-module-settings.php:1924
 msgid "Allow off-topic conversations"
 msgstr "Autoriser les conversations hors sujet"
 
-#: includes/modules/class-module-settings.php:1845
+#: includes/modules/class-module-settings.php:1924
 msgid ""
 "Off (recommended): the bot always stays focused on work. On: the bot can "
 "also answer generic questions or chat unrelated to the services."
@@ -4374,11 +4406,11 @@ msgstr ""
 "Activé : le bot peut aussi répondre à des questions génériques ou bavarder "
 "sans rapport avec les services."
 
-#: includes/modules/class-module-settings.php:1852
+#: includes/modules/class-module-settings.php:1931
 msgid "VAT on prices"
 msgstr "TVA sur les prix"
 
-#: includes/modules/class-module-settings.php:1853
+#: includes/modules/class-module-settings.php:1932
 msgid ""
 "How to treat VAT in the prices the assistant states in chat. Choose your "
 "country and we will fill in the rate."
@@ -4386,19 +4418,19 @@ msgstr ""
 "Comment traiter la TVA dans les prix que l'assistant annonce dans le chat. "
 "Choisissez votre pays, nous mettons le taux."
 
-#: includes/modules/class-module-settings.php:1857
+#: includes/modules/class-module-settings.php:1936
 msgid "The prices you entered in the price list are…"
 msgstr "Les prix que vous avez saisis dans le tarif sont…"
 
-#: includes/modules/class-module-settings.php:1859
+#: includes/modules/class-module-settings.php:1938
 msgid "VAT excluded: they're net amounts"
 msgstr "Hors taxes : ce sont des montants nets"
 
-#: includes/modules/class-module-settings.php:1860
+#: includes/modules/class-module-settings.php:1939
 msgid "VAT included: VAT is already in there"
 msgstr "TTC : la TVA est déjà comprise"
 
-#: includes/modules/class-module-settings.php:1864
+#: includes/modules/class-module-settings.php:1943
 msgid ""
 "Enter net prices in the price list, as usual. If you pick a country below, "
 "the assistant tells customers that the price excludes VAT and states the "
@@ -4409,7 +4441,7 @@ msgstr ""
 "est hors TVA et donne le taux, chaque fois qu'il cite un montant : il ne le "
 "sous-entend jamais."
 
-#: includes/modules/class-module-settings.php:1869
+#: includes/modules/class-module-settings.php:1948
 msgid ""
 "The prices in your list are already the final ones. The assistant quotes "
 "them exactly as you wrote them, adds nothing on top, and if a customer asks "
@@ -4420,28 +4452,28 @@ msgstr ""
 "demande si la TVA est comprise il répond que oui. Utile si vous vendez à des"
 " particuliers."
 
-#: includes/modules/class-module-settings.php:1877
+#: includes/modules/class-module-settings.php:1956
 msgid "(Don't show the VAT line)"
 msgstr "(Ne pas afficher la ligne TVA)"
 
-#: includes/modules/class-module-settings.php:1881
+#: includes/modules/class-module-settings.php:1960
 msgid "United States / no VAT"
 msgstr "États-Unis / pas de TVA"
 
-#: includes/modules/class-module-settings.php:1882
+#: includes/modules/class-module-settings.php:1961
 msgid "Other / custom rate…"
 msgstr "Autre / taux personnalisé…"
 
-#: includes/modules/class-module-settings.php:1885
+#: includes/modules/class-module-settings.php:1964
 msgid "Your rate (%)"
 msgstr "Votre taux (%)"
 
-#: includes/modules/class-module-settings.php:1886
+#: includes/modules/class-module-settings.php:1965
 msgid "e.g. 4"
 msgstr "ex. 4"
 
 #. translators: %s: date the tax rates were checked
-#: includes/modules/class-module-settings.php:1892
+#: includes/modules/class-module-settings.php:1971
 msgid ""
 "STANDARD rates, checked on %s, but they change over time, and this list "
 "doesn't update by itself. If you're under a special or flat-rate scheme, "
@@ -4456,7 +4488,7 @@ msgstr ""
 "de doute, demandez à votre comptable : cette ligne figure sur un document "
 "que vous envoyez à vos clients."
 
-#: includes/modules/class-module-settings.php:1925
+#: includes/modules/class-module-settings.php:2004
 msgid ""
 "The currency of the prices the assistant shows to customers. It applies to "
 "the whole assistant."
@@ -4464,33 +4496,33 @@ msgstr ""
 "La devise des prix que l'assistant montre aux clients. Elle vaut pour tout "
 "l'assistant."
 
-#: includes/modules/class-module-settings.php:1931
+#: includes/modules/class-module-settings.php:2010
 msgid "Other / custom…"
 msgstr "Autre / personnalisée…"
 
-#: includes/modules/class-module-settings.php:1934
+#: includes/modules/class-module-settings.php:2013
 msgid "Code (e.g. AED)"
 msgstr "Code (ex. AED)"
 
-#: includes/modules/class-module-settings.php:1935
+#: includes/modules/class-module-settings.php:2014
 msgid "Symbol (e.g. د.إ)"
 msgstr "Symbole (ex. د.إ)"
 
-#: includes/modules/class-module-settings.php:1937
+#: includes/modules/class-module-settings.php:2016
 msgid "Symbol position"
 msgstr "Position du symbole"
 
 #. translators: %s: example amount with the symbol written AFTER the number
-#: includes/modules/class-module-settings.php:1940
+#: includes/modules/class-module-settings.php:2019
 msgid "After (%s)"
 msgstr "Après (%s)"
 
 #. translators: %s: example amount with the symbol written BEFORE the number
-#: includes/modules/class-module-settings.php:1943
+#: includes/modules/class-module-settings.php:2022
 msgid "Before (%s)"
 msgstr "Avant (%s)"
 
-#: includes/modules/class-module-settings.php:1976
+#: includes/modules/class-module-settings.php:2055
 msgid ""
 "How many times a visitor can use each feature before the bot gently stops "
 "them and suggests direct contact. Empty field = the plugin's long-standing "
@@ -4500,11 +4532,11 @@ msgstr ""
 " bot ne l'arrête gentiment et propose un contact direct. Champ vide = valeur"
 " par défaut historique du plugin."
 
-#: includes/modules/class-module-settings.php:1979
+#: includes/modules/class-module-settings.php:2058
 msgid "Chat messages, every 24 hours"
 msgstr "Messages dans le chat, toutes les 24 heures"
 
-#: includes/modules/class-module-settings.php:1987
+#: includes/modules/class-module-settings.php:2066
 msgid ""
 "To count returning visitors without cookies, the widget builds a short code "
 "from the browser (screen size, language, time zone and similar) and sends it"
@@ -4519,15 +4551,15 @@ msgstr ""
 " désactivez-le si vous ne demandez pas le consentement. Le chat fonctionne "
 "de toute façon."
 
-#: includes/modules/class-module-settings.php:1998
+#: includes/modules/class-module-settings.php:2077
 msgid "Uninstall"
 msgstr "Désinstallation"
 
-#: includes/modules/class-module-settings.php:2000
+#: includes/modules/class-module-settings.php:2079
 msgid "Also delete customer data left over from a previous version"
 msgstr "Supprimer aussi les données clients restées d'une version précédente"
 
-#: includes/modules/class-module-settings.php:2000
+#: includes/modules/class-module-settings.php:2079
 msgid ""
 "The configuration (colors, text, price list, everything else) is always "
 "removed completely when you uninstall the plugin from WordPress, with no "
@@ -4542,11 +4574,11 @@ msgstr ""
 "pas les perdre par erreur si vous désinstallez juste pour mettre à jour ou "
 "réessayer quelque chose."
 
-#: includes/modules/class-module-settings.php:2010
+#: includes/modules/class-module-settings.php:2089
 msgid "Save settings"
 msgstr "Enregistrer les réglages"
 
-#: includes/modules/class-module-settings.php:2065
+#: includes/modules/class-module-settings.php:2144
 msgid ""
 "I didn't find anything new to suggest: you've probably configured everything"
 " already, or the site doesn't have this information yet."
@@ -4554,34 +4586,34 @@ msgstr ""
 "Je n'ai rien trouvé de nouveau à proposer : tu as probablement déjà tout "
 "configuré, ou le site n'a pas encore ces informations."
 
-#: includes/modules/class-module-settings.php:2070
+#: includes/modules/class-module-settings.php:2149
 msgid "General information"
 msgstr "Informations générales"
 
-#: includes/modules/class-module-settings.php:2076
+#: includes/modules/class-module-settings.php:2155
 msgid "Current:"
 msgstr "Actuel :"
 
-#: includes/modules/class-module-settings.php:2081
+#: includes/modules/class-module-settings.php:2160
 msgid "Pages found"
 msgstr "Pages trouvées"
 
-#: includes/modules/class-module-settings.php:2089
+#: includes/modules/class-module-settings.php:2168
 msgid "Apply selected"
 msgstr "Appliquer la sélection"
 
-#: includes/modules/class-module-settings.php:2089
+#: includes/modules/class-module-settings.php:2168
 #: public/partials/widget-markup.php:43
 msgid "Cancel"
 msgstr "Annuler"
 
-#: includes/modules/class-module-settings.php:2106
+#: includes/modules/class-module-settings.php:2185
 msgid "Applied: check the values in the fields above before saving."
 msgstr ""
 "Appliqué : vérifiez les valeurs dans les champs ci-dessus avant "
 "d'enregistrer."
 
-#: includes/modules/class-module-settings.php:2123
+#: includes/modules/class-module-settings.php:2202
 msgid "It wasn't possible to read the site right now."
 msgstr "Il n'a pas été possible de lire le site pour le moment."
 
@@ -5897,19 +5929,19 @@ msgstr ""
 "La mémoire du navigateur est pleine : cette conversation risque de ne pas "
 "être enregistrée."
 
-#: includes/modules/class-module-documentazione.php:0
+#: includes/modules/class-module-documentazione.php:388
 msgid "When the chat summary is sent"
 msgstr "Quand le récapitulatif de la conversation part"
 
-#: includes/modules/class-module-documentazione.php:0
+#: includes/modules/class-module-documentazione.php:388
 msgid "Conversation history"
 msgstr "L'historique des conversations"
 
-#: includes/modules/class-module-documentazione.php:0
+#: includes/modules/class-module-documentazione.php:579
 msgid "How it works:"
 msgstr "Comment ça marche :"
 
-#: includes/modules/class-module-documentazione.php:0
+#: includes/modules/class-module-documentazione.php:579
 msgid ""
 "the conversation summary is not emailed only when the visitor closes the "
 "chat with the X. It is also sent when they leave the page without closing "
@@ -5926,11 +5958,11 @@ msgstr ""
 "dernier arrivé est donc toujours le plus complet et les précédents peuvent "
 "être jetés."
 
-#: includes/modules/class-module-documentazione.php:0
+#: includes/modules/class-module-documentazione.php:580
 msgid "Why there are two routes:"
 msgstr "Pourquoi il y a deux chemins :"
 
-#: includes/modules/class-module-documentazione.php:0
+#: includes/modules/class-module-documentazione.php:580
 msgid ""
 "on a computer the page really does close and the browser gives warning in "
 "time. On a phone it does not: the system freezes the page instead of closing"
@@ -5944,11 +5976,11 @@ msgstr ""
 "le moment où la page cesse simplement d'être visible, ce qui sur téléphone "
 "arrive toujours. Vous n'avez rien à régler : cela fonctionne tout seul."
 
-#: includes/modules/class-module-documentazione.php:0
+#: includes/modules/class-module-documentazione.php:581
 msgid "What to expect while testing:"
 msgstr "À quoi s'attendre pendant les tests :"
 
-#: includes/modules/class-module-documentazione.php:0
+#: includes/modules/class-module-documentazione.php:581
 msgid ""
 "the copy sent to the CUSTOMER is capped at three emails per hour per "
 "address, and that cap is deliberate: the address is typed by the visitor and"
@@ -5968,11 +6000,11 @@ msgstr ""
 "propriétaire, n'a aucun plafond, mais elle doit être activée dans Réglages →"
 " Notifications par e-mail pour vous."
 
-#: includes/modules/class-module-documentazione.php:0
+#: includes/modules/class-module-documentazione.php:586
 msgid "The text of a conversation is never shortened:"
 msgstr "Le texte d'une conversation n'est jamais raccourci :"
 
-#: includes/modules/class-module-documentazione.php:0
+#: includes/modules/class-module-documentazione.php:586
 msgid ""
 "whatever was written stays there, from the first message to the last. What "
 "does have a limit is something else, and there are three separate things "
@@ -5982,11 +6014,11 @@ msgstr ""
 "limite, c'est autre chose : trois éléments distincts qu'on prend facilement "
 "pour une coupure."
 
-#: includes/modules/class-module-documentazione.php:0
+#: includes/modules/class-module-documentazione.php:587
 msgid "1. After five minutes of silence a new conversation begins."
 msgstr "1. Après cinq minutes de silence, une nouvelle conversation commence."
 
-#: includes/modules/class-module-documentazione.php:0
+#: includes/modules/class-module-documentazione.php:587
 msgid ""
 "If the visitor stops and picks up again later, the history shows two entries"
 " instead of one. Nothing has been lost: they are two conversations."
@@ -5994,11 +6026,11 @@ msgstr ""
 "Si le visiteur s'arrête et reprend plus tard, l'historique affiche deux "
 "entrées au lieu d'une. Rien n'est perdu : ce sont deux conversations."
 
-#: includes/modules/class-module-documentazione.php:0
+#: includes/modules/class-module-documentazione.php:588
 msgid "2. The last thirty conversations are kept."
 msgstr "2. Les trente dernières conversations sont conservées."
 
-#: includes/modules/class-module-documentazione.php:0
+#: includes/modules/class-module-documentazione.php:588
 msgid ""
 "When the thirty-first arrives, the oldest one drops out. The cap exists "
 "because the history lives in the visitor's browser storage, which is small "
@@ -6012,11 +6044,11 @@ msgstr ""
 "remplirait et cesserait d'enregistrer justement la conversation en cours. "
 "Trente conversations, c'est bien plus qu'un vrai visiteur n'en fait."
 
-#: includes/modules/class-module-documentazione.php:0
+#: includes/modules/class-module-documentazione.php:589
 msgid "3. The bot remembers the last sixty exchanges."
 msgstr "3. Le bot se souvient des soixante derniers échanges."
 
-#: includes/modules/class-module-documentazione.php:0
+#: includes/modules/class-module-documentazione.php:589
 msgid ""
 "In a very long conversation it may forget how things started, but the text "
 "stays written and readable: it is its memory that stops there, not the "
@@ -6026,11 +6058,11 @@ msgstr ""
 "commencé, mais le texte reste écrit et lisible : c'est sa mémoire qui "
 "s'arrête là, pas l'historique."
 
-#: includes/modules/class-module-documentazione.php:0
+#: includes/modules/class-module-documentazione.php:590
 msgid "If browser storage is full:"
 msgstr "Si la mémoire du navigateur est pleine :"
 
-#: includes/modules/class-module-documentazione.php:0
+#: includes/modules/class-module-documentazione.php:590
 msgid ""
 "the plugin makes room on its own by discarding the oldest conversations and "
 "keeping the one in progress, which is the only one that cannot be recovered."
@@ -6202,7 +6234,7 @@ msgid "Visit plugin site"
 msgstr "Visiter le site de l’extension"
 
 #: includes/class-sabriel-dettagli.php:88
-#: includes/modules/class-module-documentazione.php:712
+#: includes/modules/class-module-documentazione.php:754
 msgid "View details"
 msgstr "Afficher les détails"
 
@@ -6211,19 +6243,19 @@ msgstr "Afficher les détails"
 msgid "More information about %s"
 msgstr "Plus d’informations sur %s"
 
-#: includes/modules/class-module-documentazione.php:350
+#: includes/modules/class-module-documentazione.php:391
 msgid "Plugin details and changelog"
 msgstr "Détails de l’extension et journal des modifications"
 
-#: includes/modules/class-module-documentazione.php:711
+#: includes/modules/class-module-documentazione.php:753
 msgid "Plugins → Installed plugins"
 msgstr "Extensions → Extensions installées"
 
-#: includes/modules/class-module-documentazione.php:713
+#: includes/modules/class-module-documentazione.php:755
 msgid "Where that text comes from:"
 msgstr "D’où vient ce texte :"
 
-#: includes/modules/class-module-documentazione.php:712
+#: includes/modules/class-module-documentazione.php:754
 msgid ""
 "Under the plugin name, next to «Deactivate», there is a «View details» link."
 " It opens the same window WordPress uses for plugins from the official "
@@ -6238,7 +6270,7 @@ msgstr ""
 "sans quitter le tableau de bord. La version installée est également indiquée"
 " sur cette page État du système."
 
-#: includes/modules/class-module-documentazione.php:713
+#: includes/modules/class-module-documentazione.php:755
 msgid ""
 "From the readme.txt file inside the plugin folder, the same one the "
 "WordPress.org page is built from. There is no second copy kept somewhere "
@@ -6253,7 +6285,7 @@ msgstr ""
 
 #. translators: 1: plugin version, e.g. 1.0.0. 2: the date this file was
 #. exported.
-#: includes/modules/class-module-documentazione.php:210
+#: includes/modules/class-module-documentazione.php:243
 msgid "Sabriel AI documentation — version %1$s, exported on %2$s"
 msgstr "Documentation Sabriel AI — version %1$s, exportée le %2$s"
 
@@ -6270,7 +6302,7 @@ msgstr ""
 "peut lire la clé. Demandez à votre hébergeur d'activer OpenSSL, puis "
 "enregistrez à nouveau la clé."
 
-#: includes/modules/class-module-documentazione.php:745
+#: includes/modules/class-module-documentazione.php:748
 msgid ""
 "A colour that is not written as a proper colour is ignored as well, whatever"
 " file it came from: colours end up inside the stylesheet of the chat window,"

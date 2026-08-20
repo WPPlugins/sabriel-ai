@@ -244,7 +244,7 @@ class Sabriel_Module_Status extends Sabriel_Module {
 			'Acconto'              => $this->valore_diagnostica( Sabriel_Module_Settings::get( 'pagamento_acconto_pct' ), 'non impostato' ),
 			'Pagamento intermedio' => $this->valore_diagnostica( Sabriel_Module_Settings::get( 'pagamento_meta_pct' ), 'non impostato' ),
 			'Pagamento a rate'     => Sabriel_Module_Settings::get( 'rate_abilitate' )
-				? 'ATTIVO sopra ' . $this->valore_diagnostica( Sabriel_Module_Settings::get( 'rate_soglia' ), '(soglia non impostata)' )
+				? 'ATTIVO da ' . $this->valore_diagnostica( Sabriel_Module_Settings::get( 'rate_soglia' ), '(soglia non impostata)' ) . ' in su (soglia inclusa)'
 				: 'disattivo',
 		];
 	}

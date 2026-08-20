@@ -4,7 +4,7 @@ Tags: chatbot, ai assistant, live chat, customer support, virtual assistant
 Requires at least: 6.8
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -159,6 +159,12 @@ How that data is handled, and for how long it is kept, is decided by that provid
 7. The documentation, built into the plugin and exportable as a single HTML file.
 
 == Changelog ==
+
+= 1.0.2 =
+* Fixed: when a project's price reached or exceeded the instalment threshold, the assistant could still say the threshold wasn't reached and describe the standard payment as the only option. It now checks the real price against the threshold and, at or above it, puts the standard payment split and the instalment plan on the table together, as equal options for the customer to choose from.
+* The threshold is now explicitly inclusive: a project priced at exactly that figure already qualifies for instalments, matching the "minimum threshold" label in the settings panel.
+* If asked how many instalments there are, of what size, or over what period, the assistant no longer improvises: it explains the plan is agreed with you directly, since the plugin never collects those details.
+* Documentation and System status now describe the threshold consistently with this behaviour.
 
 = 1.0.1 =
 * Description update: added details about the Pro edition's GDPR export/erase tools and site-hardening panel.

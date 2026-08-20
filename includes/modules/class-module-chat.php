@@ -325,7 +325,21 @@ class Sabriel_Module_Chat extends Sabriel_Module {
 		$sys_rate_soglia    = Sabriel_Module_Settings::get( 'rate_soglia' );
 		$sys_rate_soglia_txt = Sabriel_Module_Settings::con_valuta( $sys_rate_soglia );
 		if ( $sys_rate_abilitate && $sys_rate_soglia ) {
-			$sys_rate_clausola = "Rate disponibili per progetti sopra {$sys_rate_soglia_txt}. Se il cliente chiede le rate e il suo progetto e sotto questa soglia, digli con onesta che quella soglia non e ancora raggiunta e le opzioni sono pagamento unico oppure valutare in futuro un progetto piu ampio se e una scelta che ha senso per lui. VIETATO suggerire di aggiungere servizi extra solo per superare artificialmente la soglia, sembrerebbe una manipolazione per fargli spendere di piu e rovinerebbe la fiducia.";
+			/*
+			 * ⚠ QUESTA CLAUSOLA DEVE SPIEGARE PRIMA IL CASO IN CUI LE RATE CI SONO.
+			 * Prima diceva in sei parole che le rate esistono sopra la soglia e poi
+			 * spendeva tutto il resto a spiegare cosa dire a chi sta SOTTO: al modello
+			 * arrivava un solo copione pronto, quello del rifiuto, e nessuna istruzione
+			 * su cosa fare quando la soglia e' superata davvero. Risultato visto dal
+			 * vivo: con soglia 2000 e un pacchetto da 2800 il bot ha risposto che quel
+			 * pacchetto era «sotto la soglia dei 2000», negando le rate a chi ne aveva
+			 * diritto. Mancava anche la cosa piu' importante da dire: sopra soglia le
+			 * due strade CONVIVONO e sceglie il cliente.
+			 * ⚠ Il vecchio testo diceva pure che sotto soglia l'opzione e' il «pagamento
+			 * unico», che contraddice la struttura configurata (es. 50+50).
+			 * La soglia e' MINIMA e INCLUSA, come dice l'etichetta del pannello.
+			 */
+			$sys_rate_clausola = "RATE(regola sul pagamento a rate: leggila tutta prima di rispondere a qualunque domanda sulle rate):La soglia per accedere alle rate e {$sys_rate_soglia_txt}. E una soglia MINIMA e si intende INCLUSA: un progetto che costa esattamente quella cifra ha gia diritto alle rate. Prima di rispondere confronta il prezzo del servizio di cui state parlando in quel momento con la soglia, guardando i numeri veri invece di andare a memoria. CASO A, il prezzo e uguale o superiore alla soglia: le rate SONO disponibili per quel progetto e devi dirlo subito, con chiarezza e in positivo. In questo caso il cliente ha DUE possibilita e sceglie lui: il pagamento standard descritto qui sopra, oppure la rateizzazione. Sono alternative sullo stesso piano, nessuna delle due e un ripiego, e vanno presentate insieme come una scelta sua. CASO B, il prezzo e sotto la soglia: digli con onesta che quella soglia non e ancora raggiunta e che resta il pagamento standard descritto qui sopra, oppure valutare in futuro un progetto piu ampio se e una scelta che ha senso per lui. ⚠ MAI trattare come CASO B un progetto il cui prezzo e uguale o maggiore della soglia: dire a un cliente che il suo progetto e sotto soglia mentre invece la raggiunge e un errore grave, lo confonde e gli nega una cosa a cui ha diritto. Se ti accorgi di averlo detto, correggiti subito e senza girarci intorno. VIETATO suggerire di aggiungere servizi extra solo per superare artificialmente la soglia, sembrerebbe una manipolazione per fargli spendere di piu e rovinerebbe la fiducia. Se il cliente chiede quante rate sono, di che importo o in quanto tempo, quei dettagli non ti sono stati dati: non inventarli mai, spiega con naturalezza che il piano si concorda direttamente e portalo al contatto.";
 		} else {
 			$sys_rate_clausola = 'Pagamento rateale non disponibile per ora. Se il cliente lo chiede, dillo chiaramente e in modo diretto, senza inventare soglie o condizioni.';
 		}

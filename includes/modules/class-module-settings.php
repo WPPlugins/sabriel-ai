@@ -1903,7 +1903,7 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 				<?php } ); ?>
 
 				<h2 style="font-size:14px;margin:22px 0 6px;border-top:1px solid #eee;padding-top:18px"><?php esc_html_e( 'Installment payment', 'sabriel-ai' ); ?></h2>
-				<p style="color:#888;font-size:12px;margin:0 0 12px"><?php esc_html_e( 'If enabled, the bot offers installment payment to customers whose project exceeds the threshold you set below. If disabled, the bot clearly says installments aren\'t available if someone asks: never a made-up threshold.', 'sabriel-ai' ); ?></p>
+				<p style="color:#888;font-size:12px;margin:0 0 12px"><?php esc_html_e( 'If enabled, the bot offers installment payment to customers whose project reaches or exceeds the threshold you set below: it puts the standard split and the instalment plan side by side and lets the customer choose. Below the threshold it says so honestly. If disabled, the bot clearly says installments aren\'t available if someone asks: never a made-up threshold.', 'sabriel-ai' ); ?></p>
 				<label class="sab-toggle-row" style="max-width:400px">
 					<span class="sab-toggle-text"><?php esc_html_e( 'Offer installment payment', 'sabriel-ai' ); ?></span>
 					<span class="sab-toggle">
