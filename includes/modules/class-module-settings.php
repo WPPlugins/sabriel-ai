@@ -1051,7 +1051,7 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 		$id_check    = $prefisso_id . 'sab-lingua-tutte';
 		?>
 		<label class="sab-toggle-row" style="max-width:520px;margin-top:14px">
-			<span class="sab-toggle-text"><?php echo esc_html( self::etichetta_lingua_bot() ); ?><span class="sab-toggle-desc"><?php esc_html_e( 'On (default): the bot replies to every customer in the language the customer uses to write, whatever it is. Off: the bot always replies only in the language chosen above, even to those who write in another one, unless the customer expressly asks to switch.', 'sabriel-ai' ); ?></span></span>
+			<span class="sab-toggle-text"><?php echo esc_html( self::etichetta_lingua_bot() ); ?><span class="sab-toggle-desc"><?php esc_html_e( 'On (default): the bot replies to every customer in the language the customer uses to write, whatever it is. Off: the bot always replies only in the language chosen above, even to those who write in another one and even if they ask it to switch.', 'sabriel-ai' ); ?></span></span>
 			<span class="sab-toggle">
 				<input type="checkbox" name="bot_parla_tutte_le_lingue" id="<?php echo esc_attr( $id_check ); ?>" value="1" <?php checked( $parla_tutte ); ?>>
 				<span class="sab-toggle-slider"></span>

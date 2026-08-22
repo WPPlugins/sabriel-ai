@@ -2,9 +2,9 @@
 Contributors: sabrielagency, gabrieledaprile
 Tags: chatbot, ai assistant, live chat, customer support, virtual assistant
 Requires at least: 6.8
-Tested up to: 7.0
+Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.2
+Stable tag: 1.0.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -108,7 +108,10 @@ Yes, at any time, without losing anything. Each provider keeps its own key.
 
 = Does it work in my language? =
 
-The interface ships in nine languages. The assistant itself replies in whatever language the visitor writes in, whichever one that is.
+The interface ships in nine languages. By default the assistant replies in
+whatever language the visitor writes in, whichever one that is. If you prefer,
+a switch in Settings makes it answer only in the one language you chose, and
+in that case it says so plainly when a visitor asks.
 
 = Does it slow down my site? =
 
@@ -160,6 +163,12 @@ How that data is handled, and for how long it is kept, is decided by that provid
 
 == Changelog ==
 
+= 1.0.3 =
+* The "The bot speaks every language" switch now does exactly what its name says. With it off, the assistant answers in the language you chose and in that one only: a visitor writing in another language, and one who asks it outright to switch, both get a courteous line back in the chosen language and the conversation carries on from there.
+* Asked which languages it speaks, the assistant now answers truthfully for your site: with the switch off it says it replies in that one language, with the switch on it says it follows whichever language the visitor writes in.
+* Panel wording and built-in documentation reworded to match, in all nine languages.
+* Tested with WordPress 7.1.
+
 = 1.0.2 =
 * Fixed: when a project's price reached or exceeded the instalment threshold, the assistant could still say the threshold wasn't reached and describe the standard payment as the only option. It now checks the real price against the threshold and, at or above it, puts the standard payment split and the instalment plan on the table together, as equal options for the customer to choose from.
 * The threshold is now explicitly inclusive: a project priced at exactly that figure already qualifies for instalments, matching the "minimum threshold" label in the settings panel.
@@ -186,6 +195,12 @@ How that data is handled, and for how long it is kept, is decided by that provid
 * Documentation built into the plugin, in all nine languages, exportable as a single HTML file.
 
 == Upgrade Notice ==
+
+= 1.0.3 =
+The language switch now really locks the assistant to a single language when you turn it off, and the assistant describes its own languages accurately.
+
+= 1.0.2 =
+Instalment threshold now read correctly at or above the figure you set.
 
 = 1.0.1 =
 Description update only, no code changes.

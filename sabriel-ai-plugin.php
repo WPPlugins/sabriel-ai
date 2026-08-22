@@ -3,9 +3,9 @@
  * Plugin Name:       Sabriel AI
  * Plugin URI:        https://sabrielagency.com/sabriel-ai-en/
  * Description:       AI chat assistant for your site: answers customers using your own price list, opening hours and tone of voice. Bring your own key for Gemini, OpenAI or Claude.
- * Version:           1.0.2
+ * Version:           1.0.3
  * Requires at least: 6.8
- * Tested up to:      7.0
+ * Tested up to:      7.1
  * Requires PHP:      7.4
  * Author:            Sabriel Agency
  * Author URI:        https://sabrielagency.com/en/home-page-english/
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'SABRIEL_AI_VERSION', '1.0.2' );
+define( 'SABRIEL_AI_VERSION', '1.0.3' );
 
 define( 'SABRIEL_AI_FILE', __FILE__ );
 define( 'SABRIEL_AI_DIR', plugin_dir_path( __FILE__ ) );
