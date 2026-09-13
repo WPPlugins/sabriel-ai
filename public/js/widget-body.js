@@ -475,7 +475,7 @@ async function doSend(){
       if(!liveShown||userAsksLive){
         liveShown=true;liveResumePromise=generateLiveResume();
       }else{
-        rep=rep.replace(/\[LIVE\]/g,'').trim();
+        rep=rep.replace(/\[LIVE\]\s*[.,;:!?]?/g,'').trim();
         hasLive=false;
       }
     }
@@ -908,12 +908,12 @@ function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').
 
 function sabPulisciMarcatoriSpenti(testo,attivi){
 
-  if(!attivi.live)       testo=testo.replace(/\[LIVE\]/gi,'');
-  if(!attivi.booking)    testo=testo.replace(/\[BOOKING\]/gi,'');
-  if(!attivi.autobook)   testo=testo.replace(/\[AUTOBOOK(?::[^\]]*)?\]/gi,'');
-  if(!attivi.preventivo) testo=testo.replace(/\[PREVENTIVO(?::[^\]]*)?\]/gi,'');
-  if(!attivi.portfolio)  testo=testo.replace(/\[PORTFOLIO[^\]]*\]/gi,'');
-  if(!attivi.audit)      testo=testo.replace(/\[SITEAUDIT(?::[^\]]*)?\]/gi,'');
+  if(!attivi.live)       testo=testo.replace(/\[LIVE\]\s*[.,;:!?]?/gi,'');
+  if(!attivi.booking)    testo=testo.replace(/\[BOOKING\]\s*[.,;:!?]?/gi,'');
+  if(!attivi.autobook)   testo=testo.replace(/\[AUTOBOOK(?::[^\]]*)?\]\s*[.,;:!?]?/gi,'');
+  if(!attivi.preventivo) testo=testo.replace(/\[PREVENTIVO(?::[^\]]*)?\]\s*[.,;:!?]?/gi,'');
+  if(!attivi.portfolio)  testo=testo.replace(/\[PORTFOLIO[^\]]*\]\s*[.,;:!?]?/gi,'');
+  if(!attivi.audit)      testo=testo.replace(/\[SITEAUDIT(?::[^\]]*)?\]\s*[.,;:!?]?/gi,'');
   return testo.trim();
 }
 
@@ -949,7 +949,7 @@ function parseMsg(text){
      il grassetto scritto DENTRO il testo di un link. */
   s=s.replace(/\u0001(\d+)\u0001/g,function(m,i){return sabLinkFatti[Number(i)]||'';});
   s=s.replace(/\*\*([^*\n]+)\*\*/g,'<strong>$1</strong>');
-  if(s.indexOf('[LIVE]')>-1){s=s.replace(/\[LIVE\]\s*\.?/g,'<div class="sar-live-wrap">'+buildLiveHTML()+'</div>');}
+  if(s.indexOf('[LIVE]')>-1){s=s.replace(/\[LIVE\]\s*[.,;:!?]?/g,function(){return '<div class="sar-live-wrap">'+buildLiveHTML()+'</div>';});}
   var lines=s.split('\n'),out=[],inL=false;
   lines.forEach(function(ln){
     var tr=ln.replace(/^[\s\u00A0]+/,'');

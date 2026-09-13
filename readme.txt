@@ -1,18 +1,20 @@
 === Sabriel AI ===
 Contributors: sabrielagency, gabrieledaprile
-Tags: chatbot, ai assistant, live chat, customer support, virtual assistant
+Tags: ai chatbot, ai assistant, live chat, customer support, virtual assistant
 Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.3
+Stable tag: 1.0.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-A white-label AI chat assistant. Bring your own key for Gemini, OpenAI or Claude. Your name, logo and colours, 9 languages, no account.
+AI business agent for WordPress. Your own key for Gemini, OpenAI or Claude, your brand, 9 languages, no account and no fee per chat.
 
 == Description ==
 
-Sabriel AI puts a real AI assistant on your site, styled to look like it was built for your brand, not like a widget you bolted on.
+Sabriel AI is an AI assistant that lives inside your own WordPress site. It is not an AI model and it is not a canned FAQ bot: it is the layer that connects your site to the AI engine you choose, with a key that is yours, and puts it to work on your real business details.
+
+A traditional chatbot answers one question and stops there. Sabriel AI carries the conversation: it understands what the visitor is asking, answers from your own price list and business information, tells them when you are open, and hands the conversation to a person when a person is what the situation needs.
 
 You connect **your own API key** for Google Gemini, OpenAI or Anthropic Claude. The key is stored encrypted on your site and is only ever sent to the provider you chose. There is no account to create, no service in the middle, and no data of yours passes through us.
 
@@ -46,6 +48,10 @@ You connect **your own API key** for Google Gemini, OpenAI or Anthropic Claude. 
 * **Currency and VAT**, by country, with the rate filled in for you, and your deposit/balance structure.
 * **Links to your pages.** The assistant cites them naturally when they are relevant, and never invents an address that does not exist.
 * **Anti-abuse limits.** How many messages one visitor gets in 24 hours — a number you set, not one we impose — how many conversation summaries a single address can receive in an hour, and disposable email addresses turned away.
+
+= It costs what the AI costs, and nothing more =
+
+There are no credits to buy and no fee per conversation. You bring your own API key, you see the provider's invoices, you set your own spending limits with them, and you can switch provider whenever you like. The engine page lists every model with its price per million tokens, and points out the cheapest one that handles a chat well.
 
 = Nine languages, out of the box =
 
@@ -84,7 +90,29 @@ It is **not** required and this plugin does not nag you about it: everything des
 4. Pick an AI engine and paste your API key. Google Gemini offers a free tier that is enough to get started.
 5. Save. The chat widget appears on your site right away.
 
+The plugin needs PHP 7.4 or later and WordPress 6.8 or later.
+
 == Frequently Asked Questions ==
+
+= Is Sabriel AI a chatbot? =
+
+It includes a chat, but the label undersells it. A chatbot answers one question. Sabriel AI holds a conversation using what is really written in your settings and in your price list, and it knows when to stop and put the visitor in touch with you.
+
+= Is Sabriel AI its own AI model? =
+
+No. It uses existing models from Google, OpenAI or Anthropic, chosen and paid for by the site owner.
+
+= Do I need to know how to code? =
+
+No. Every setting is a field, a switch or a drop-down in the panel.
+
+= Do I have to buy AI credits from you? =
+
+No. There are no credits and no charge per conversation. You use your own API key and pay the provider directly for what you use.
+
+= What happens when it does not know something? =
+
+It says so and offers to put the visitor in touch with you. It does not invent prices, and it does not invent page addresses.
 
 = Do I need to create an account? =
 
@@ -163,6 +191,11 @@ How that data is handled, and for how long it is kept, is decided by that provid
 
 == Changelog ==
 
+= 1.0.4 =
+* The direct contact card now closes the sentence it belongs to. When the assistant introduced the card in the middle of a sentence, the punctuation that came after it was left hanging under the card as a lone character in the chat bubble.
+* The same tidy-up now applies wherever the plugin removes one of its internal markers from a reply, so no stray comma, colon or full stop is left behind in the bubble.
+* Fixed: contact details containing the characters `$&` or `$'` are printed in the contact card exactly as you typed them.
+
 = 1.0.3 =
 * The "The bot speaks every language" switch now does exactly what its name says. With it off, the assistant answers in the language you chose and in that one only: a visitor writing in another language, and one who asks it outright to switch, both get a courteous line back in the chosen language and the conversation carries on from there.
 * Asked which languages it speaks, the assistant now answers truthfully for your site: with the switch off it says it replies in that one language, with the switch on it says it follows whichever language the visitor writes in.
@@ -195,6 +228,9 @@ How that data is handled, and for how long it is kept, is decided by that provid
 * Documentation built into the plugin, in all nine languages, exportable as a single HTML file.
 
 == Upgrade Notice ==
+
+= 1.0.4 =
+Tidier chat bubbles: no stray punctuation left under the contact card, and contact details always printed as you typed them.
 
 = 1.0.3 =
 The language switch now really locks the assistant to a single language when you turn it off, and the assistant describes its own languages accurately.
