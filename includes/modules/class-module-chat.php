@@ -504,6 +504,122 @@ class Sabriel_Module_Chat extends Sabriel_Module {
 		return array_values( $contents );
 	}
 
+	/*
+	 * ⚠ I LINK DEL NOSTRO SITO CHE NON ESISTONO NON ARRIVANO AL CLIENTE.
+	 * Misurato su un negozio vero: il bot ha scritto «prenota il tuo appuntamento»
+	 * con il link /appuntamenti/, una pagina che su quel sito non e mai esistita, e
+	 * il cliente ci finiva su un 404. Nel prompt la regola c'e gia ed e durissima
+	 * (usa SOLO i link elencati), ma resta una regola scritta: nel codice non c'era
+	 * nessun controllo, quindi quando il modello se ne inventava uno passava intero.
+	 * Qui il link del nostro sito resta SOLO se quella pagina esiste davvero: una
+	 * pagina, un articolo, un prodotto, una categoria, oppure una delle pagine che il
+	 * proprietario ha scritto nelle impostazioni. Se non esiste resta il testo e
+	 * sparisce il collegamento. I link di altri siti non si toccano.
+	 */
+	private function link_del_sito_esiste( $url ) {
+		static $visti = [];
+		$url = trim( (string) $url );
+		if ( isset( $visti[ $url ] ) ) {
+			return $visti[ $url ];
+		}
+		$casa = wp_parse_url( home_url(), PHP_URL_HOST );
+		$suo  = wp_parse_url( $url, PHP_URL_HOST );
+		if ( ! $suo || ! $casa || strtolower( $suo ) !== strtolower( $casa ) ) {
+			$visti[ $url ] = true;
+			return true;
+		}
+		$strada = trim( (string) wp_parse_url( $url, PHP_URL_PATH ), '/' );
+		if ( '' === $strada ) {
+			$visti[ $url ] = true;
+			return true;
+		}
+		/* url_to_postid() capisce solo i permalink «carini»: con i permalink di base
+		   diceva di no anche a pagine che esistono, e il link buono spariva. Percio si
+		   guarda anche l'ultimo pezzo dell'indirizzo come slug. Nel dubbio il link resta. */
+		$esiste = url_to_postid( $url ) > 0;
+		if ( ! $esiste ) {
+			$pezzi = explode( '/', $strada );
+			$slug  = sanitize_title( (string) end( $pezzi ) );
+			if ( '' !== $slug ) {
+				$trovati = get_posts( [
+					'name'                   => $slug,
+					'post_type'              => array_merge( [ 'post', 'page' ], post_type_exists( 'product' ) ? [ 'product' ] : [] ),
+					'post_status'            => 'publish',
+					'numberposts'            => 1,
+					'fields'                 => 'ids',
+					'no_found_rows'          => true,
+					'update_post_meta_cache' => false,
+					'update_post_term_cache' => false,
+				] );
+				$esiste = ! empty( $trovati );
+			}
+		}
+		if ( ! $esiste && class_exists( 'Sabriel_Module_Settings' ) ) {
+			foreach ( explode( '|', (string) Sabriel_Module_Settings::pagine_come_testo() ) as $riga ) {
+				$pezzi = explode( '=', $riga, 2 );
+				if ( isset( $pezzi[1] ) && trim( (string) wp_parse_url( trim( $pezzi[1] ), PHP_URL_PATH ), '/' ) === $strada ) {
+					$esiste = true;
+					break;
+				}
+			}
+		}
+		if ( ! $esiste ) {
+			$pezzi  = explode( '/', $strada );
+			$ultimo = (string) end( $pezzi );
+			foreach ( [ 'product_cat', 'category', 'product_tag', 'post_tag' ] as $tipo ) {
+				if ( taxonomy_exists( $tipo ) && get_term_by( 'slug', $ultimo, $tipo ) ) {
+					$esiste = true;
+					break;
+				}
+			}
+		}
+		$visti[ $url ] = $esiste;
+		return $esiste;
+	}
+
+	private function togli_link_finti( $testo ) {
+		if ( '' === trim( (string) $testo ) || false === strpos( $testo, 'http' ) ) {
+			return $testo;
+		}
+		/* Se qualcosa va storto si tiene il testo originale: le espressioni con /u
+		   tornano null quando dentro ci sono caratteri rotti, e un null qui vorrebbe
+		   dire messaggio vuoto al cliente. Meglio un link di troppo che una risposta
+		   sparita. */
+		$io      = $this;
+		$partito = $testo;
+		$passo   = preg_replace_callback(
+			'/\[([^\]]{1,120})\]\((https?:\/\/[^\s)]+)\)/u',
+			function ( $m ) use ( $io ) {
+				return $io->link_del_sito_esiste( $m[2] ) ? $m[0] : $m[1];
+			},
+			$testo
+		);
+		$testo = ( null === $passo || '' === $passo ) ? $partito : $passo;
+		$passo = preg_replace_callback(
+			'/(?<![\(\]])\bhttps?:\/\/[^\s<>\)\]]+/u',
+			function ( $m ) use ( $io ) {
+				return $io->link_del_sito_esiste( $m[0] ) ? $m[0] : '';
+			},
+			$testo
+		);
+		$testo = ( null === $passo ) ? $testo : $passo;
+		$passo = preg_replace( '/[ \t]{2,}/u', ' ', $testo );
+		return ( null === $passo ) ? $testo : $passo;
+	}
+
+	private function ripulisci_testi_risposta( $roba ) {
+		if ( is_array( $roba ) ) {
+			foreach ( $roba as $chiave => $valore ) {
+				if ( ( 'text' === $chiave || 'content' === $chiave ) && is_string( $valore ) ) {
+					$roba[ $chiave ] = $this->togli_link_finti( $valore );
+				} else {
+					$roba[ $chiave ] = $this->ripulisci_testi_risposta( $valore );
+				}
+			}
+		}
+		return $roba;
+	}
+
 	public function rest_chat_proxy( WP_REST_Request $req ) {
 		$ip = Sabriel_Helpers::get_client_ip();
 		$fp = sanitize_text_field( $req->get_header( 'X-Sab-Fp' ) ?? '' );
@@ -580,7 +696,11 @@ class Sabriel_Module_Chat extends Sabriel_Module {
 			return new WP_REST_Response( $payload, $result['http_status'] );
 		}
 
-		$data = $result['data'];
+		/* La risposta buona passa da qui: i link del nostro sito che non esistono si
+		   tolgono PRIMA di leggere il testo, cosi quello che vede il cliente e quello
+		   che legge il codice qui sotto sono la stessa identica cosa. I marcatori non
+		   vengono toccati: togli_link_finti lavora solo sugli indirizzi web. */
+		$data = $this->ripulisci_testi_risposta( $result['data'] );
 
 		$reply_text = Sabriel_AI_Provider::extract_text( $data );
 
