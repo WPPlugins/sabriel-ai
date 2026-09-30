@@ -640,7 +640,7 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 		 * Il wizard mette tutto in una colonna da 660px e WordPress infila li' dentro
 		 * gli avvisi admin. Quello di Freemius (sito clonato) vuole tre schede
 		 * affiancate: uscivano dallo sfondo giallo e sembrava rotto.
-		 * Non si tocca il loro contenuto — non e' roba nostra e cambia da una versione
+		 * Non si tocca il loro contenuto, non e' roba nostra e cambia da una versione
 		 * all'altra: si mette solo un recinto. `overflow:auto` e' la rete che regge
 		 * qualunque struttura interna abbiano (tabella, flex, griglia).
 		 */
@@ -1040,8 +1040,8 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 	 *
 	 * ⚠ IT PRINTS, IT DOES NOT RETURN. It used to hand back a string that the
 	 * caller echoed, and that echo had no escaping function on it. There is
-	 * nothing to escape here — the markup is written in this method and every
-	 * value inside it already goes through esc_attr()/esc_html() — so the honest
+	 * nothing to escape here: the markup is written in this method and every
+	 * value inside it already goes through esc_attr()/esc_html(), so the honest
 	 * fix is to print it where it is built instead of passing raw HTML around.
 	 * Do not turn it back into a function that returns markup.
 	 */
@@ -1073,7 +1073,7 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 		/**
 	 * Print the panel-language picker.
 	 *
-	 * ⚠ IT PRINTS, IT DOES NOT RETURN — same reason as the switch above.
+	 * ⚠ IT PRINTS, IT DOES NOT RETURN: same reason as the switch above.
 	 */
 	private function render_selettore_lingua_pannello( $prefisso_id = '' ) {
 		$lingue_pannello = self::lingue_pannello();
@@ -1375,7 +1375,7 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 					 * ⚠ NON vuol dire che il sabato diventa un giorno di apertura: la coda e'
 					 * l'unica fascia, e descrizione_orari_per_prompt() la ricuce al venerdi e
 					 * la toglie dall'elenco del sabato. Il bot continua a dire «Sab chiuso,
-					 * Ven 22:00-02:00» — VERIFICATO. Cambia solo la risposta a «siete aperti
+					 * Ven 22:00-02:00»; VERIFICATO. Cambia solo la risposta a «siete aperti
 					 * adesso?» e, nell'edizione completa, quali ore sono prenotabili.
 					 * Non e' piu' un errore: e' una nota, perche' non c'e' niente da riparare.
 					 */
@@ -1877,7 +1877,7 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 					<label style="font-weight:600;font-size:12.5px;grid-column:3;grid-row:1"><?php esc_html_e( '% on delivery', 'sabriel-ai' ); ?></label>
 					<input type="text" inputmode="numeric" name="pagamento_acconto_pct" id="sab-pagamento-acconto" value="<?php echo esc_attr( self::get( 'pagamento_acconto_pct' ) ); ?>" style="grid-column:1;grid-row:2;width:100%;padding:7px 9px;border:1px solid #ccc;border-radius:6px;box-sizing:border-box">
 					<input type="text" inputmode="numeric" name="pagamento_meta_pct" id="sab-pagamento-meta" value="<?php echo esc_attr( self::get( 'pagamento_meta_pct' ) ); ?>" style="grid-column:2;grid-row:2;width:100%;padding:7px 9px;border:1px solid #ccc;border-radius:6px;box-sizing:border-box">
-					<div id="sab-pagamento-consegna-calc" style="grid-column:3;grid-row:2;padding:7px 9px;color:#666;font-size:13px">—</div>
+					<div id="sab-pagamento-consegna-calc" style="grid-column:3;grid-row:2;padding:7px 9px;color:#666;font-size:13px">-</div>
 				</div>
 				<?php Sabriel_Base::script_inline_da( function () { ?>
 				(function(){

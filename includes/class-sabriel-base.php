@@ -45,8 +45,8 @@ class Sabriel_Base {
 	 * translated strings sit; they still have to reach wp_add_inline_style() and
 	 * wp_add_inline_script() as strings. Collecting them used to be done with an
 	 * the buffer opened in one PHP tag and closed in another, which is
-	 * correct but leaves the pairing invisible to anyone — human or static
-	 * analyser — reading a single tag.
+	 * correct but leaves the pairing invisible to anyone: human or static
+	 * analyser: reading a single tag.
 	 *
 	 * Here the buffer is opened and closed three lines apart, and the close sits
 	 * in a `finally`, so it also happens if the callback throws. There is no path
@@ -145,7 +145,7 @@ class Sabriel_Base {
 	 * ⚠ WHY THIS EXISTS. Several helpers here return small pieces of ready HTML:
 	 * the status badges, the menu icons, the flags, the chat examples in the
 	 * manual. Every value that goes into them is already run through esc_html()
-	 * or esc_attr() where it is put together, so echoing them was safe — but
+	 * or esc_attr() where it is put together, so echoing them was safe, but
 	 * "safe if you go and read the other function" is not something a reviewer,
 	 * or a static analyser, can see. Sending them through wp_kses() with an
 	 * explicit allow-list makes the safety visible at the point of output, which
@@ -170,7 +170,7 @@ class Sabriel_Base {
 	 * not list `display` among the CSS properties wp_kses() keeps, so every icon and flag
 	 * in the panel lost its `display:inline-block` and dropped out of line with the text
 	 * next to it. Nothing errors, nothing is logged: the pages just look wrong. Caught by
-	 * comparing the markup before and after the filter, property by property — a test that
+	 * comparing the markup before and after the filter, property by property: a test that
 	 * only counted tags saw nothing.
 	 *
 	 * The filter is added right before the call and removed right after, so no other
@@ -228,7 +228,7 @@ class Sabriel_Base {
 		$chiavi_orfane = [
 			'ai_provider'                          => 'gemini',
 			'ai_model_gemini'                      => class_exists( 'Sabriel_AI_Provider_Gemini' ) ? Sabriel_AI_Provider_Gemini::DEFAULT_MODEL : 'gemini-3.1-flash-lite',
-			'ai_model_openai'                      => class_exists( 'Sabriel_AI_Provider_OpenAI' ) ? Sabriel_AI_Provider_OpenAI::DEFAULT_MODEL : 'gpt-5.6-luna',
+			'ai_model_openai'                      => class_exists( 'Sabriel_AI_Provider_OpenAI' ) ? Sabriel_AI_Provider_OpenAI::DEFAULT_MODEL : 'gpt-6-luna',
 			'ai_model_claude'                      => class_exists( 'Sabriel_AI_Provider_Claude' ) ? Sabriel_AI_Provider_Claude::DEFAULT_MODEL : 'claude-haiku-4-5-20251001',
 			'elimina_dati_alla_disinstallazione'    => false,
 			'limite_msg_giornalieri'                => '',

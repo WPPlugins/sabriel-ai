@@ -4,7 +4,7 @@ Tags: chatbot, ai assistant, live chat, customer support, virtual assistant
 Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.5
+Stable tag: 1.0.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -24,7 +24,7 @@ You connect **your own API key** for Google Gemini, OpenAI or Anthropic Claude. 
 * Take voice messages: speech becomes text inside the visitor's own browser, so no audio ever leaves their device
 * Know your opening hours, and tell a visitor writing at 11pm that you are closed instead of letting them wait
 * Give prices in your currency, with your VAT rate, your deposit and your instalment terms, exactly as you set them
-* Hand the conversation over to a person, with the message already written. The WhatsApp button carries a short briefing the assistant writes on the spot — who is writing, what they were asking, where the conversation had got to — falling back to their last three messages if the engine is slow. The email button opens a message with the conversation already transcribed inside it, trimmed if the chat was very long, because mail links have a length limit that is not ours. The phone button dials the number you set, if you set one
+* Hand the conversation over to a person, with the message already written. The WhatsApp button carries a short briefing the assistant writes on the spot (who is writing, what they were asking, where the conversation had got to) falling back to their last three messages if the engine is slow. The email button opens a message with the conversation already transcribed inside it, trimmed if the chat was very long, because mail links have a length limit that is not ours. The phone button dials the number you set, if you set one
 * Take a written message when nobody is available, from a box inside the chat itself: it reaches your inbox through your own site, without the visitor having to open their mail program
 * Email the visitor a tidy summary of the conversation when they leave, and notify you at the same time
 * Recognise a visitor who comes back from the same device, and pick up from what you already talked about
@@ -32,7 +32,7 @@ You connect **your own API key** for Google Gemini, OpenAI or Anthropic Claude. 
 = What you get in the admin panel =
 
 * **A setup wizard that does the boring part.** It reads your homepage with the AI you just connected and suggests a tagline and a tone of voice for your assistant. It also pulls your business name, website and email straight from WordPress, and your address from WooCommerce if you have it. You approve what you want and skip the rest.
-* **Seven ready-made tones** — e-commerce, professional practice, salon, restaurant, medical practice, craftsperson, estate agency — as a starting point you then edit in your own words.
+* **Seven ready-made tones** (e-commerce, professional practice, salon, restaurant, medical practice, craftsperson, estate agency) as a starting point you then edit in your own words.
 * **A dashboard** with visits, unique visitors, chats opened, daily average, blocked abuse attempts and your most visited pages, over the last 90 days. Counted on your own site, without cookies.
 * **A system status page** that checks the things that actually break: whether your key is readable, whether the server can encrypt it, whether your site can send email at all. With a real test button for each.
 * **Export and import** of the whole configuration, to move a finished setup onto the next site.
@@ -40,12 +40,12 @@ You connect **your own API key** for Google Gemini, OpenAI or Anthropic Claude. 
 = What you control =
 
 * **Your brand.** Logo, bot name and the widget's main colours, with a live preview while you pick them. No credit of ours appears unless you choose to switch it on.
-* **Behaviour and tone.** A plain-text field where you tell the assistant how to talk and what your rules are — including the things that change from one day to the next: closed this evening for a private party, ten per cent off this week, a dish that has run out. Whatever you write there, the assistant knows and says.
+* **Behaviour and tone.** A plain-text field where you tell the assistant how to talk and what your rules are: including the things that change from one day to the next: closed this evening for a private party, ten per cent off this week, a dish that has run out. Whatever you write there, the assistant knows and says.
 * **Your price list.** One row per service, with price and short description. The assistant quotes from it instead of inventing numbers.
 * **Opening hours**, including shifts that cross midnight: the plugin splits them across the two days by itself.
 * **Currency and VAT**, by country, with the rate filled in for you, and your deposit/balance structure.
 * **Links to your pages.** The assistant cites them naturally when they are relevant, and never invents an address that does not exist.
-* **Anti-abuse limits.** How many messages one visitor gets in 24 hours — a number you set, not one we impose — how many conversation summaries a single address can receive in an hour, and disposable email addresses turned away.
+* **Anti-abuse limits.** How many messages one visitor gets in 24 hours (a number you set, not one we impose) how many conversation summaries a single address can receive in an hour, and disposable email addresses turned away.
 
 = Nine languages, out of the box =
 
@@ -59,18 +59,18 @@ There is a full Documentation page in the admin menu, in all nine languages, wit
 
 A paid edition adds, on top of everything above:
 
-* Appointment booking inside the chat, on a calendar of its own — no Google Calendar, no Calendly, no third-party account. It knows your opening hours, how many people fit in each slot and the gap you want between one appointment and the next, and it will not double-book.
+* Appointment booking inside the chat, on a calendar of its own, no Google Calendar, no Calendly, no third-party account. It knows your opening hours, how many people fit in each slot and the gap you want between one appointment and the next, and it will not double-book.
 * Numbered PDF quotes with space for a signature, issued during the conversation, carrying your logo and your own terms and conditions.
-* Lead scoring: every conversation is classified hot, warm or cold with a one-line reason, recalculated whenever the person writes again. Follow-up emails then go out on their own schedule, sent from your own site, each carrying an unsubscribe link — and they stop by themselves as soon as the person has an appointment booked.
-* A free website check the assistant can run for a visitor and hand back as a report: built for web agencies, it looks at what is publicly visible — speed, mobile rendering, headings and metadata, images, security headers, broken links and more — and turns it into a conversation starter instead of a cold quote.
+* Lead scoring: every conversation is classified hot, warm or cold with a one-line reason, recalculated whenever the person writes again. Follow-up emails then go out on their own schedule, sent from your own site, each carrying an unsubscribe link, and they stop by themselves as soon as the person has an appointment booked.
+* A free website check the assistant can run for a visitor and hand back as a report: built for web agencies, it looks at what is publicly visible (speed, mobile rendering, headings and metadata, images, security headers, broken links and more) and turns it into a conversation starter instead of a cold quote.
 * Portfolio and products inside the chat, from wherever you already keep them: WooCommerce, a page of your own, a list you write by hand, your blog, or the portfolio your theme already provides. No rebuilding of a catalogue you have built once already.
-* Knowledge of your site's pages, so the assistant answers from what is actually written on them — nothing to embed, no external index, no snippet to paste anywhere. It reads the pages you tick, writes its own summary of each, and that summary is yours to correct.
+* Knowledge of your site's pages, so the assistant answers from what is actually written on them: nothing to embed, no external index, no snippet to paste anywhere. It reads the pages you tick, writes its own summary of each, and that summary is yours to correct.
 * Client management dashboard: appointments, quotes, checks, analytics and consents in one place.
 * Recoverable history: a visitor keeps the conversation moving from phone to laptop.
 * Mailchimp synchronisation with double opt-in.
 * Wider anti-abuse limits, and far more room for customization: over thirty colours and nine font families.
 * Native GDPR tools. Appointments and quotes plug straight into WordPress's own Export Personal Data and Erase Personal Data tools, so a visitor's "send me my data" or "delete me" request is one click, not a manual database search. Appointments and quotes are anonymised rather than deleted outright, since many countries require you to keep financial records; conversations are deleted in full.
-* Site hardening, in one panel. Nine switches — disable XML-RPC, hide the WordPress version, block user enumeration, limit login attempts, security headers, disable the file editor, hide your readme.txt, hide or move your login page — so you are not installing a second plugin just to close the basics.
+* Site hardening, in one panel. Nine switches (disable XML-RPC, hide the WordPress version, block user enumeration, limit login attempts, security headers, disable the file editor, hide your readme.txt, hide or move your login page) so you are not installing a second plugin just to close the basics.
 
 Nothing here is locked. The paid edition is a separate plugin, not a key that unlocks code you already downloaded: none of the features listed above ship inside this one.
 
@@ -163,6 +163,15 @@ How that data is handled, and for how long it is kept, is decided by that provid
 
 == Changelog ==
 
+= 1.0.6 =
+* AI engine: the model list and prices are up to date (Claude Opus 5.5, Sonnet 5.5 and Fable 5.1, Gemini 3.8 Flash, GPT-6, with GPT-6 Luna now the recommended OpenAI model), always shown at the full list price, with the date they were checked.
+* When the model you use leaves the list, it keeps working: the menu still shows it and a notice on the plugin pages suggests the recommended replacement and its price. The notice disappears as soon as you switch.
+* The newest Claude models are supported: each request is adapted to the model you pick (no temperature where it is no longer accepted, reasoning kept to a minimum), so replies are never cut short.
+* "Test this key" now uses exactly the same request as the chat for all three engines, and a failed test explains the real reason in your language: key refused, credit used up, request limit reached, model not included in Google's free plan, or a busy service.
+* The assistant's replies and all the plugin's texts now use regular punctuation instead of long dashes, in all nine languages.
+* Translations: the unlock notice on the dashboard now uses the correct plural in every language.
+* Documentation updated in all nine languages.
+
 = 1.0.5 =
 * Links to your own site are now checked before the visitor sees them. If the assistant writes a link to a page of your site that does not exist, the link is removed and its words stay, so nobody lands on a 404 page. Links to real pages, posts, products and categories, the pages you listed in the settings and links to other websites stay exactly as they are.
 * Documentation updated in all nine languages.
@@ -189,7 +198,7 @@ How that data is handled, and for how long it is kept, is decided by that provid
 
 = 1.0.0 =
 * First public release.
-* Chat assistant powered by the engine you choose — Google Gemini, OpenAI or Anthropic Claude — with your own API key, stored encrypted on your own site and sent to nobody else. Every model is listed with what it costs, and you can switch engine at any time.
+* Chat assistant powered by the engine you choose (Google Gemini, OpenAI or Anthropic Claude) with your own API key, stored encrypted on your own site and sent to nobody else. Every model is listed with what it costs, and you can switch engine at any time.
 * Answers built from your own price list, business details, opening hours, currency, tax rate and payment terms. When the assistant does not know something it says so, and it never invents a price or a web address: it points visitors to the pages you listed, and to nothing else.
 * Reads images and PDF documents your visitor attaches, when the engine you picked supports them.
 * Takes voice messages: speech becomes text inside the visitor's own browser, so no audio ever leaves their device.
@@ -199,11 +208,14 @@ How that data is handled, and for how long it is kept, is decided by that provid
 * Setup wizard that reads your homepage with the engine you just connected and suggests a tagline and a tone of voice, with seven ready-made tones to start from, and a free-text field where you tell the assistant how to talk.
 * Your brand: bot name, logo and the widget's main colours with a live preview. Any credit under the chat is optional and off by default.
 * Nine languages, in the panel and in the chat. The assistant replies in the language your customer writes in, from their very first message, and follows them if they switch mid-conversation.
-* A daily message cap you decide, with abuse protection, and a ninety-day dashboard — visits, unique visitors, chats opened, blocked attempts and your most visited pages — which you can switch off entirely if you would rather collect nothing.
-* System status page that checks what actually breaks — whether your key is readable, whether the server can encrypt it, whether each engine really answers — plus export and import of the whole configuration to move a finished setup onto the next site.
+* A daily message cap you decide, with abuse protection, and a ninety-day dashboard (visits, unique visitors, chats opened, blocked attempts and your most visited pages) which you can switch off entirely if you would rather collect nothing.
+* System status page that checks what actually breaks (whether your key is readable, whether the server can encrypt it, whether each engine really answers) plus export and import of the whole configuration to move a finished setup onto the next site.
 * Documentation built into the plugin, in all nine languages, exportable as a single HTML file.
 
 == Upgrade Notice ==
+
+= 1.0.6 =
+Up-to-date AI models and prices, support for the newest Claude models, and clearer messages when you test your API key.
 
 = 1.0.5 =
 Links to pages of your site that do not exist are no longer shown to visitors.

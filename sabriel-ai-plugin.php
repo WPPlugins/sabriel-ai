@@ -3,7 +3,7 @@
  * Plugin Name:       Sabriel AI
  * Plugin URI:        https://sabrielagency.com/sabriel-ai-en/
  * Description:       AI chat assistant for your site: answers customers using your own price list, opening hours and tone of voice. Bring your own key for Gemini, OpenAI or Claude.
- * Version:           1.0.5
+ * Version:           1.0.6
  * Requires at least: 6.8
  * Tested up to:      7.1
  * Requires PHP:      7.4
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'SABRIEL_AI_VERSION', '1.0.5' );
+define( 'SABRIEL_AI_VERSION', '1.0.6' );
 
 define( 'SABRIEL_AI_FILE', __FILE__ );
 define( 'SABRIEL_AI_DIR', plugin_dir_path( __FILE__ ) );
@@ -59,7 +59,7 @@ require_once SABRIEL_AI_DIR . 'includes/modules/class-module-documentazione.php'
  * translations shipped in /languages are found and loaded just in time with no call from
  * us. Before 6.8 that registration only happened through load_plugin_textdomain(), and
  * without it those translations would have died silently while the plugin still appeared
- * to work — which is exactly why the minimum was raised instead of keeping a discouraged
+ * to work: which is exactly why the minimum was raised instead of keeping a discouraged
  * function around.
  *
  * If the minimum is ever lowered below 6.8, the call has to come back, or the site will
@@ -78,7 +78,7 @@ require_once SABRIEL_AI_DIR . 'includes/modules/class-module-documentazione.php'
  * reloadable flag: unload_textdomain( $domain ) marks the domain in $l10n_unloaded, which
  * permanently blocks just-in-time reloading. It went unnoticed only because the very next
  * line loaded the domain back by hand. With that line gone, the leftover unload silently
- * pinned every language to English — caught by the locale bench, not by reading the code.
+ * pinned every language to English: caught by the locale bench, not by reading the code.
  * If a handler is ever needed here again, it must pass true as the second argument.
  */
 

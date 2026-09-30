@@ -8,6 +8,23 @@ class Sabriel_AI_Provider_Claude extends Sabriel_AI_Provider {
 
 	const DEFAULT_MODEL = 'claude-haiku-4-5-20251001';
 
+	/**
+	 * Spazio in piu' per il ragionamento interno dei modelli che ragionano sempre
+	 * (Opus 5, Opus 5.5, Fable, Mythos). Quel ragionamento consuma lo STESSO tetto
+	 * della risposta: senza questo spazio, su un tetto stretto (riassunti da 200
+	 * token, avvio guidato da 300, chat della gratuita da 550) il testo usciva
+	 * tagliato o vuoto. Il tetto NON e' una spesa: si paga solo quello che il
+	 * modello usa davvero.
+	 */
+	const RISERVA_RAGIONAMENTO = 4000;
+
+	/**
+	 * Tetto massimo che le regole qui sotto possono raggiungere, riprova compresa.
+	 * Resta molto sotto il massimo di ogni modello e sotto la soglia oltre cui
+	 * Anthropic consiglia lo streaming.
+	 */
+	const TETTO_TOKEN = 20000;
+
 	public static function modello() {
 		return self::modello_sicuro( Sabriel_Base::get( 'ai_model_claude', '' ), self::DEFAULT_MODEL );
 	}
@@ -58,34 +75,82 @@ class Sabriel_AI_Provider_Claude extends Sabriel_AI_Provider {
 			];
 		}
 
-		$payload = [
+		/*
+		 * La richiesta di base e' quella di sempre. adatta_al_modello() la cambia SOLO
+		 * per i modelli che non la accettano piu' (vedi regole_modello()): per Haiku 4.5,
+		 * il modello predefinito, parte identica a prima, byte per byte.
+		 */
+		$sab_regole = self::regole_modello( self::modello() );
+		$sab_base   = [
 			'model'       => self::modello(),
 			'system'      => $system_text,
 			'messages'    => $messages,
 			'temperature' => $generation_config['temperature'] ?? 0.72,
 			'max_tokens'  => $generation_config['maxOutputTokens'] ?? 700,
 		];
+		$payload    = self::adatta_al_modello( $sab_base, $sab_regole );
 
-		$res = wp_remote_post( 'https://api.anthropic.com/v1/messages', [
-			'headers'   => [
-				'Content-Type'      => 'application/json',
-				'x-api-key'         => $apikey,
-				'anthropic-version' => '2023-06-01',
-			],
-			'body'      => wp_json_encode( $payload ),
-			'timeout'   => 22,
-			'sslverify' => true,
-		] );
+		$code = 0;
+		$data = null;
 
-		if ( is_wp_error( $res ) ) {
-			return [ 'ok' => false, 'error' => $res->get_error_message(), 'http_status' => 502 ];
+		/*
+		 * Di norma parte UNA chiamata sola, come prima. Se ne fa una seconda soltanto
+		 * in due casi, ognuno al massimo una volta:
+		 *   1) Anthropic rifiuta un parametro (un modello nuovo non ancora in
+		 *      regole_modello(), oppure un modello che cambia regole): lo si toglie e
+		 *      si riprova; se era il ragionamento, la correzione resta annotata;
+		 *   2) un modello che ragiona ha speso nel ragionamento tutto il tetto e il
+		 *      testo e' tornato vuoto: si riprova con piu' spazio.
+		 * Il primo tentativo resta lungo come prima (vedi SECONDI_MASSIMI_TOTALI); i
+		 * successivi partono solo se resta abbastanza tempo prima che il widget smetta
+		 * di aspettare.
+		 */
+		$sab_scadenza  = microtime( true ) + self::SECONDI_MASSIMI_TOTALI;
+		$sab_allargato = false;
+		for ( $sab_tentativo = 1; $sab_tentativo <= 3; $sab_tentativo++ ) {
+			$sab_rimasti = self::secondi_rimasti( $sab_scadenza );
+			if ( $sab_rimasti < 5 ) {
+				return self::errore_tempo_scaduto();
+			}
+			$res = wp_remote_post( 'https://api.anthropic.com/v1/messages', [
+				'headers'   => [
+					'Content-Type'      => 'application/json',
+					'x-api-key'         => $apikey,
+					'anthropic-version' => '2023-06-01',
+				],
+				'body'      => wp_json_encode( $payload ),
+				'timeout'   => min( self::SECONDI_MASSIMI_TOTALI, $sab_rimasti ),
+				'sslverify' => true,
+			] );
+
+			if ( is_wp_error( $res ) ) {
+				return [ 'ok' => false, 'error' => $res->get_error_message(), 'http_status' => 502 ];
+			}
+
+			$code = wp_remote_retrieve_response_code( $res );
+			$data = json_decode( wp_remote_retrieve_body( $res ), true );
+
+			if ( 3 === $sab_tentativo ) {
+				break;
+			}
+			if ( 400 === $code ) {
+				$sab_corretto = self::togli_parametro_rifiutato( $payload, $data );
+				if ( null === $sab_corretto ) {
+					break;
+				}
+				$payload = $sab_corretto;
+				continue;
+			}
+			if ( ! $sab_allargato && empty( $sab_regole['temperatura'] ) && $code >= 200 && $code < 300 && self::svuotata_dal_ragionamento( $data ) ) {
+				$sab_allargato         = true;
+				$payload['max_tokens'] = min( self::TETTO_TOKEN, (int) $payload['max_tokens'] + self::RISERVA_RAGIONAMENTO );
+				continue;
+			}
+			break;
 		}
 
-		$code = wp_remote_retrieve_response_code( $res );
-		$data = json_decode( wp_remote_retrieve_body( $res ), true );
-
 		if ( 429 === $code || 529 === $code ) {
-			return [ 'ok' => false, 'ai_overload' => true, 'error' => __( 'The AI service is very busy right now.', 'sabriel-ai' ), 'http_status' => 429 ];
+			return [ 'ok' => false, 'ai_overload' => true, 'error' => __( 'The AI service is very busy right now.', 'sabriel-ai' ), 'dettaglio' => self::errore_leggibile( 'Claude (Anthropic)', $code, $data, self::modello() ), 'http_status' => 429 ];
 		}
 		if ( $code < 200 || $code >= 300 ) {
 			$msg = self::errore_leggibile( 'Claude (Anthropic)', $code, $data, self::modello() );
@@ -94,9 +159,9 @@ class Sabriel_AI_Provider_Claude extends Sabriel_AI_Provider {
 
 		$testo = '';
 		/* ⚠ `is_array()` e non solo `?? []`: il ripiego copre il campo ASSENTE, non il
-		   campo di TIPO SBAGLIATO. Se `content` arriva come testo o numero — un proxy
+		   campo di TIPO SBAGLIATO. Se `content` arriva come testo o numero: un proxy
 		   dell'hosting che risponde 200 con un JSON suo, o un cambio di forma della
-		   risposta — il ciclo solleva un avviso PHP. Sui server con la stampa degli
+		   risposta: il ciclo solleva un avviso PHP. Sui server con la stampa degli
 		   errori accesa quell'avviso finisce DENTRO la risposta JSON della chat e il
 		   widget non riesce piu' a leggerla: il visitatore vede la chat rotta.
 		   Gemini e OpenAI questo controllo ce l'hanno gia': qui mancava. */
@@ -107,6 +172,162 @@ class Sabriel_AI_Provider_Claude extends Sabriel_AI_Provider {
 			}
 		}
 		return [ 'ok' => true, 'data' => [ 'candidates' => [ [ 'content' => [ 'parts' => [ [ 'text' => $testo ] ] ] ] ] ], 'http_status' => $code ];
+	}
+
+	/**
+	 * COME VA SCRITTA LA RICHIESTA PER QUESTO MODELLO.
+	 *
+	 * Da Claude 4.7 in poi Anthropic ha cambiato le regole, e il plugin non se ne
+	 * era accorto (verificato sulla documentazione ufficiale, settembre 2026):
+	 *  - la temperatura con un valore diverso dal predefinito da' errore 400 a OGNI
+	 *    messaggio: Opus 4.7, Opus 4.8, Opus 5, Opus 5.5, Sonnet 5, Sonnet 5.5, Fable, Mythos.
+	 *    Toglierla invece non da' mai errore, su nessun modello;
+	 *  - Opus 5, Opus 5.5, Sonnet 5, Sonnet 5.5, Fable e Mythos ragionano da soli prima di
+	 *    rispondere, e il ragionamento consuma lo stesso tetto della risposta. Su
+	 *    Sonnet 5 si spegne con «disabled»; su Sonnet 5.5 «disabled» da' errore 400
+	 *    e il ragionamento iniziale si spegne con «between_tools» (documentazione
+	 *    ufficiale, verificata il 29/09/2026); su Opus 5.5, Fable e Mythos no.
+	 * Haiku 4.5 (il predefinito) e i modelli fino alla 4.6 seguono le regole vecchie:
+	 * per loro la richiesta resta quella di sempre.
+	 *
+	 * Tutto quello che non e' riconosciuto qui (un modello nuovo, o uno scritto a
+	 * mano in «Modello personalizzato») va nella strada piu' prudente: niente
+	 * temperatura e ragionamento al minimo. Se Anthropic dovesse rifiutare anche
+	 * questo, togli_parametro_rifiutato() lo toglie e riprova.
+	 *
+	 * @param string $modello Identificativo del modello.
+	 * @return array temperatura (bool), pensiero ('' | 'spento' | 'tra_strumenti' | 'minimo'), margine (bool).
+	 */
+	private static function regole_modello( $modello ) {
+		$sab_m = strtolower( (string) $modello );
+		if ( preg_match( '/^claude-(?:haiku-4-5|sonnet-4-5|sonnet-4-6|opus-4-5|opus-4-6)(?:-|$)/', $sab_m ) ) {
+			return [ 'temperatura' => true, 'pensiero' => '', 'margine' => false ];
+		}
+		if ( preg_match( '/^claude-sonnet-5-5(?:-\d{8})?$/', $sab_m ) ) {
+			return [ 'temperatura' => false, 'pensiero' => 'tra_strumenti', 'margine' => true ];
+		}
+		/* Solo Sonnet 5 esatto (o con la data in coda): prima la regola prendeva anche
+		   «claude-sonnet-5-5», che a «disabled» risponde con un errore 400. */
+		if ( preg_match( '/^claude-sonnet-5(?:-\d{8})?$/', $sab_m ) ) {
+			return [ 'temperatura' => false, 'pensiero' => 'spento', 'margine' => true ];
+		}
+		if ( preg_match( '/^claude-opus-4-[78](?:-|$)/', $sab_m ) ) {
+			return [ 'temperatura' => false, 'pensiero' => '', 'margine' => true ];
+		}
+		return [ 'temperatura' => false, 'pensiero' => 'minimo', 'margine' => true ];
+	}
+
+	/**
+	 * Applica a una richiesta le regole del suo modello.
+	 *
+	 * Con le regole vecchie (Haiku 4.5) la richiesta esce INTATTA e non si legge
+	 * niente dal database: nessun costo in piu' sul modello che usano quasi tutti.
+	 * Con le regole nuove:
+	 *  - la temperatura si toglie;
+	 *  - il tetto si allarga di meta': il tokenizer nuovo conta circa il 30% di token
+	 *    in piu' per lo stesso testo, e un tetto tarato sui modelli vecchi taglierebbe
+	 *    una risposta che prima ci stava;
+	 *  - su Sonnet 5 il ragionamento si spegne, cosi' risponde come prima: subito e
+	 *    con tutto il tetto per il testo;
+	 *  - su Sonnet 5.5 si spegne il ragionamento iniziale con «between_tools»: senza
+	 *    strumenti la risposta e' solo testo, come Sonnet 5 con «disabled»;
+	 *  - sui modelli che ragionano sempre si chiede il ragionamento minimo e si
+	 *    aggiunge RISERVA_RAGIONAMENTO.
+	 *
+	 * @param array $payload Richiesta di base.
+	 * @param array $regole  Esito di regole_modello().
+	 * @return array
+	 */
+	private static function adatta_al_modello( $payload, $regole ) {
+		if ( ! empty( $regole['temperatura'] ) ) {
+			return $payload;
+		}
+		unset( $payload['temperature'] );
+		if ( ! empty( $regole['margine'] ) ) {
+			$payload['max_tokens'] = (int) ceil( (int) $payload['max_tokens'] * 1.5 );
+		}
+		if ( 'spento' === $regole['pensiero'] ) {
+			$payload['thinking'] = [ 'type' => 'disabled' ];
+		} elseif ( 'tra_strumenti' === $regole['pensiero'] ) {
+			$payload['thinking'] = [ 'type' => 'between_tools' ];
+		} elseif ( 'minimo' === $regole['pensiero'] ) {
+			$payload['output_config'] = [ 'effort' => 'low' ];
+			$payload['max_tokens']   += self::RISERVA_RAGIONAMENTO;
+		}
+		$payload['max_tokens'] = min( self::TETTO_TOKEN, $payload['max_tokens'] );
+
+		/* Le correzioni gia' imparate su questo modello (vedi togli_parametro_rifiutato). */
+		$sab_profilo = get_transient( self::chiave_profilo( $payload['model'] ) );
+		if ( is_array( $sab_profilo ) && ! empty( $sab_profilo['senza_pensiero'] ) ) {
+			unset( $payload['thinking'], $payload['output_config'] );
+		}
+		return $payload;
+	}
+
+	/**
+	 * Nome della memoria breve dove si annota cosa questo modello ha rifiutato,
+	 * cosi' la scoperta si fa una volta sola e non a ogni messaggio.
+	 *
+	 * @param string $modello Identificativo del modello.
+	 * @return string
+	 */
+	private static function chiave_profilo( $modello ) {
+		return 'sab_cla_par_' . md5( (string) $modello );
+	}
+
+	/**
+	 * Anthropic ha rifiutato la richiesta con un 400: se nel messaggio d'errore nomina
+	 * un parametro che abbiamo mandato noi (temperatura, ragionamento o impegno), lo
+	 * si toglie e si riprova. Il ragionamento rifiutato si annota anche per i messaggi
+	 * successivi; la temperatura no, perche' ai modelli nuovi non parte mai e quelli
+	 * vecchi non leggono nessuna annotazione (vedi adatta_al_modello). Qualunque altro 400
+	 * (chiave, credito, richiesta malformata) resta com'e' e arriva a errore_leggibile().
+	 *
+	 * @param array $payload Richiesta appena rifiutata.
+	 * @param mixed $data    Corpo della risposta, gia' decodificato.
+	 * @return array|null Richiesta corretta, oppure null se non c'e' niente da togliere.
+	 */
+	private static function togli_parametro_rifiutato( $payload, $data ) {
+		$sab_msg = ( is_array( $data ) && isset( $data['error']['message'] ) && is_scalar( $data['error']['message'] ) )
+			? strtolower( (string) $data['error']['message'] )
+			: '';
+		if ( '' === $sab_msg ) {
+			return null;
+		}
+		if ( isset( $payload['temperature'] ) && false !== strpos( $sab_msg, 'temperature' ) ) {
+			unset( $payload['temperature'] );
+			return $payload;
+		}
+		$sab_pensiero = isset( $payload['thinking'] ) || isset( $payload['output_config'] );
+		if ( $sab_pensiero && ( false !== strpos( $sab_msg, 'thinking' ) || false !== strpos( $sab_msg, 'effort' ) || false !== strpos( $sab_msg, 'output_config' ) ) ) {
+			unset( $payload['thinking'], $payload['output_config'] );
+			$sab_profilo                   = get_transient( self::chiave_profilo( $payload['model'] ?? '' ) );
+			$sab_profilo                   = is_array( $sab_profilo ) ? $sab_profilo : [];
+			$sab_profilo['senza_pensiero'] = true;
+			set_transient( self::chiave_profilo( $payload['model'] ?? '' ), $sab_profilo, WEEK_IN_SECONDS );
+			return $payload;
+		}
+		return null;
+	}
+
+	/**
+	 * Vero se Anthropic ha risposto bene ma SENZA testo perche' il tetto e' finito:
+	 * con i modelli che ragionano il ragionamento e' invisibile ma consuma dallo
+	 * stesso tetto, e se lo esaurisce il bot resterebbe muto.
+	 *
+	 * @param mixed $data Corpo della risposta, gia' decodificato.
+	 * @return bool
+	 */
+	private static function svuotata_dal_ragionamento( $data ) {
+		if ( ! is_array( $data ) || 'max_tokens' !== ( $data['stop_reason'] ?? '' ) ) {
+			return false;
+		}
+		foreach ( ( isset( $data['content'] ) && is_array( $data['content'] ) ) ? $data['content'] : [] as $sab_blocco ) {
+			if ( is_array( $sab_blocco ) && 'text' === ( $sab_blocco['type'] ?? '' ) && isset( $sab_blocco['text'] ) && is_scalar( $sab_blocco['text'] ) && '' !== trim( (string) $sab_blocco['text'] ) ) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	private static function converti_parti( $parti ) {

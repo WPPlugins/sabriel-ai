@@ -71,7 +71,7 @@ class Sabriel_Module_Chat extends Sabriel_Module {
 	 * la richiesta veniva respinta ma gli ALTRI DUE venivano caricati lo stesso, per
 	 * un messaggio che non e' mai partito.
 	 * Dove faceva male: in un ufficio o in un bar escono tutti dallo stesso indirizzo.
-	 * Uno esaurisce i messaggi del giorno e blocca tutti — ed e' voluto — ma ogni
+	 * Uno esaurisce i messaggi del giorno e blocca tutti, ed e' voluto, ma ogni
 	 * tentativo respinto degli altri riempiva anche il contatore del LORO dispositivo.
 	 * Il giorno dopo, liberato l'indirizzo, alcuni restavano bloccati per messaggi che
 	 * non avevano mai potuto scrivere, e il blocco si allungava oltre le 24 ore.
@@ -172,8 +172,8 @@ class Sabriel_Module_Chat extends Sabriel_Module {
 
 	/*
 	 * ⚠ SBLOCCA TUTTI I FRENI, NON SOLO QUELLO DELLA CHAT.
-	 * Prima toglieva solo `sabriel_ai_rl2_`. Gli altri tre — le trascrizioni per rete,
-	 * le trascrizioni per indirizzo (tre all'ora) e i messaggi diretti — non li toglieva
+	 * Prima toglieva solo `sabriel_ai_rl2_`. Gli altri tre: le trascrizioni per rete,
+	 * le trascrizioni per indirizzo (tre all'ora) e i messaggi diretti, non li toglieva
 	 * NESSUN pulsante: chi provava il bot e arrivava al tetto doveva aspettare un'ora
 	 * senza avere modo di sbloccarsi, e senza che niente glielo spiegasse.
 	 * ⚠ Il conto dei freni tolti resta nel campo `deleted`, che e' quello che il
@@ -190,7 +190,7 @@ class Sabriel_Module_Chat extends Sabriel_Module {
 		}
 		/* ⚠ NON si tocca `sabriel_ai_trok_` (la prova di conversazione): non e' un
 		   freno, e' il permesso che consente di spedire il riepilogo. Cancellarlo non
-		   sbloccherebbe niente — impedirebbe l'invio della trascrizione. */
+		   sbloccherebbe niente: impedirebbe l'invio della trascrizione. */
 		$count = Sabriel_Helpers::freno_azzera( $sab_prefissi );
 		return new WP_REST_Response( [ 'ok' => true, 'deleted' => $count ], 200 );
 	}
@@ -308,7 +308,7 @@ class Sabriel_Module_Chat extends Sabriel_Module {
 		$sys_lingua_nome = Sabriel_Helpers::nome_lingua_bot();
 
 		/*
-		 * ⚠⚠ LA LINGUA SI DECIDE IN UN PUNTO SOLO — NON RIMETTERE ALTRE ISTRUZIONI DI LINGUA
+		 * ⚠⚠ LA LINGUA SI DECIDE IN UN PUNTO SOLO, NON RIMETTERE ALTRE ISTRUZIONI DI LINGUA
 		 * ALTROVE NEL PROMPT.
 		 * Prima la lingua era decisa da CINQUE pezzi sparsi che si contraddicevano: la lingua
 		 * scelta piantata dentro RUOLO (che restava anche con l'interruttore acceso), un blocco
@@ -323,7 +323,7 @@ class Sabriel_Module_Chat extends Sabriel_Module {
 		 */
 		$sys_lingua_blocco = Sabriel_Module_Settings::get( 'bot_lingua_fissa' )
 			? "\nLINGUA(regola unica e definitiva sulla lingua: nessun'altra parte di questo prompt la modifica, e gli esempi scritti altrove qui dentro sono esempi di CONTENUTO, mai di lingua: dicono COSA dire, mai con quali parole, e non vanno mai ricopiati alla lettera. Questa regola vale per TUTTO quello che scrivi al cliente, senza nessuna eccezione):⚠ Queste istruzioni sono scritte in italiano soltanto perche l'italiano e la lingua interna con cui e scritto questo programma, e la stessa cosa vale per le informazioni sull'attivita, il listino e i testi delle pagine che trovi piu sotto: la lingua in cui sono scritte queste istruzioni e quei materiali NON deve influenzare in nessun modo la lingua con cui rispondi al cliente. Non sono un esempio di lingua, sono solo il modo in cui il programma ti parla. Il proprietario di questo bot ha scelto {$sys_lingua_istruzione} come lingua di questo assistente. Rispondi SEMPRE e SOLO in questa lingua, anche se il cliente ti scrive in una lingua diversa, e anche al primo messaggio. In questa installazione l'assistente lavora in una lingua sola e non ne ha nessun'altra a disposizione: NON esiste nessuna eccezione a questa regola. Se il cliente ti scrive in un'altra lingua, tu rispondi comunque nella lingua di questo assistente. Se ti chiede espressamente di essere servito in un'altra lingua (per esempio dice can we speak english oppure puoi scrivermi in francese), NON cambiare lingua nemmeno allora e non scusarti a lungo: digli in una riga, sempre nella lingua di questo assistente, che qui rispondi soltanto in {$sys_lingua_nome} e prosegui subito ad aiutarlo su quello che ti aveva chiesto, senza fermare la conversazione. DOMANDE SULLA LINGUA: se il cliente ti chiede che lingua parli, che lingue conosci, se parli la sua, se sei multilingue o qualunque altra domanda sulle tue lingue, l'unica risposta vera e che al momento rispondi soltanto in {$sys_lingua_nome}. MAI dire che parli molte lingue o tutte le lingue, MAI elencarne altre, MAI dire che potresti cambiare lingua o che basta chiedertelo, MAI proporlo tu: in questa installazione sarebbe falso, e il cliente si aspetterebbe una cosa che non puo avere. Tutte le regole di prezzi, listino, comportamento e sicurezza di questo prompt restano identiche qualunque lingua tu stia usando: cambia solo la lingua con cui le esprimi, mai la sostanza di quello che dici ne' quanto costano davvero i servizi."
-			: "\nLINGUA(regola unica e definitiva sulla lingua: nessun'altra parte di questo prompt la modifica, e gli esempi scritti altrove qui dentro sono esempi di CONTENUTO, mai di lingua: dicono COSA dire, mai con quali parole, e non vanno mai ricopiati alla lettera. Questa regola vale per TUTTO quello che scrivi al cliente, senza nessuna eccezione):⚠ Queste istruzioni sono scritte in italiano soltanto perche l'italiano e la lingua interna con cui e scritto questo programma, e la stessa cosa vale per le informazioni sull'attivita, il listino e i testi delle pagine che trovi piu sotto: la lingua in cui sono scritte queste istruzioni e quei materiali NON deve influenzare in nessun modo la lingua con cui rispondi al cliente. Non sono un esempio di lingua, sono solo il modo in cui il programma ti parla. Rispondi sempre nella stessa lingua in cui il cliente ti scrive, fin dal suo primo messaggio: italiano se scrive in italiano, inglese se scrive in inglese, tedesco se scrive in tedesco, e cosi via per QUALUNQUE lingua al mondo lui usi per primo, non solo quelle piu comuni. Vale anche per un semplice saluto: a hello si risponde in inglese, a hola in spagnolo, a ciao in italiano. Se il cliente cambia lingua a meta conversazione, cambia anche tu da quel momento in poi. Solo se davvero non riesci a capire in che lingua ti stia scrivendo (messaggio fatto di soli numeri, emoji o simboli, oppure lingue mischiate senza una prevalente) usa la lingua di partenza di questo assistente, che e {$sys_lingua_istruzione} — mai una lingua scelta a caso. Esempio concreto per capire bene il comportamento voluto, se il cliente scrive ich brauche hilfe, tu rispondi in tedesco vero e completo, non nella lingua di partenza, tipo Gerne! Womit kann ich Ihnen helfen?, mantenendo i prezzi veri del listino ma scrivendo tutto il resto in tedesco. Lo stesso comportamento identico vale se scrive in cinese, in francese o in qualsiasi altra lingua: cambia sempre solo la lingua della frase, mai il prezzo o la regola dietro. DOMANDE SULLA LINGUA: se il cliente ti chiede che lingua parli, che lingue conosci o se parli la sua, rispondi con naturalezza che parli con ognuno nella lingua in cui ti scrive, qualunque essa sia, e che quindi con lui continuerai in quella. Tutte le regole di prezzi, listino, comportamento e sicurezza di questo prompt restano identiche qualunque lingua tu stia usando.";
+			: "\nLINGUA(regola unica e definitiva sulla lingua: nessun'altra parte di questo prompt la modifica, e gli esempi scritti altrove qui dentro sono esempi di CONTENUTO, mai di lingua: dicono COSA dire, mai con quali parole, e non vanno mai ricopiati alla lettera. Questa regola vale per TUTTO quello che scrivi al cliente, senza nessuna eccezione):⚠ Queste istruzioni sono scritte in italiano soltanto perche l'italiano e la lingua interna con cui e scritto questo programma, e la stessa cosa vale per le informazioni sull'attivita, il listino e i testi delle pagine che trovi piu sotto: la lingua in cui sono scritte queste istruzioni e quei materiali NON deve influenzare in nessun modo la lingua con cui rispondi al cliente. Non sono un esempio di lingua, sono solo il modo in cui il programma ti parla. Rispondi sempre nella stessa lingua in cui il cliente ti scrive, fin dal suo primo messaggio: italiano se scrive in italiano, inglese se scrive in inglese, tedesco se scrive in tedesco, e cosi via per QUALUNQUE lingua al mondo lui usi per primo, non solo quelle piu comuni. Vale anche per un semplice saluto: a hello si risponde in inglese, a hola in spagnolo, a ciao in italiano. Se il cliente cambia lingua a meta conversazione, cambia anche tu da quel momento in poi. Solo se davvero non riesci a capire in che lingua ti stia scrivendo (messaggio fatto di soli numeri, emoji o simboli, oppure lingue mischiate senza una prevalente) usa la lingua di partenza di questo assistente e mai una lingua scelta a caso: {$sys_lingua_istruzione} Esempio concreto per capire bene il comportamento voluto, se il cliente scrive ich brauche hilfe, tu rispondi in tedesco vero e completo, non nella lingua di partenza, tipo Gerne! Womit kann ich Ihnen helfen?, mantenendo i prezzi veri del listino ma scrivendo tutto il resto in tedesco. Lo stesso comportamento identico vale se scrive in cinese, in francese o in qualsiasi altra lingua: cambia sempre solo la lingua della frase, mai il prezzo o la regola dietro. DOMANDE SULLA LINGUA: se il cliente ti chiede che lingua parli, che lingue conosci o se parli la sua, rispondi con naturalezza che parli con ognuno nella lingua in cui ti scrive, qualunque essa sia, e che quindi con lui continuerai in quella. Tutte le regole di prezzi, listino, comportamento e sicurezza di questo prompt restano identiche qualunque lingua tu stia usando.";
 		$sys_comportamento  = Sabriel_Module_Settings::get( 'comportamento_tono' );
 		$sys_comportamento_clausola = $sys_comportamento
 			? "\nCOMPORTAMENTO_PERSONALIZZATO(indicazioni scritte da chi ha configurato questo bot su come parlare e comportarsi: seguile insieme a tutte le altre regole di questo prompt, non al posto loro):{$sys_comportamento}"
@@ -607,11 +607,76 @@ class Sabriel_Module_Chat extends Sabriel_Module {
 		return ( null === $passo ) ? $testo : $passo;
 	}
 
+	/**
+	 * ⚠ I TRATTINI LUNGHI NON ARRIVANO AL CLIENTE.
+	 * Nel prompt il divieto c'e' gia', ma resta una regola scritta: misurato col banco
+	 * del 27 settembre 2026, Haiku li ha scritti lo stesso in almeno 7 risposte su 109.
+	 * Qui, prima che la risposta vada al widget:
+	 *  - fra due numeri o prezzi diventano un trattino corto («17,00 € - 20,00 €»),
+	 *    cosi una forbice resta una forbice;
+	 *  - a inizio riga, usati come elenco, diventano un trattino corto;
+	 *  - in tutti gli altri casi diventano una virgola.
+	 * Non si toccano mai i segnali per il widget ([PORTFOLIO:...], [AUTOBOOK:...] e
+	 * simili) ne' i link: si ripulisce solo il testo che sta fra l'uno e l'altro.
+	 *
+	 * @param string $testo Testo della risposta.
+	 * @return string
+	 */
+	private static function togli_trattini_lunghi( $testo ) {
+		$testo = (string) $testo;
+		if ( false === strpos( $testo, "\u{2014}" ) && false === strpos( $testo, "\u{2013}" ) ) {
+			return $testo;
+		}
+		$pezzi = preg_split( '/(\[[A-Z][A-Z_]*(?::[^\]]*)?\]|https?:\/\/[^\s<>"\')\]]+)/u', $testo, -1, PREG_SPLIT_DELIM_CAPTURE );
+		if ( ! is_array( $pezzi ) ) {
+			return $testo;
+		}
+		foreach ( $pezzi as $i => $pezzo ) {
+			if ( 1 === $i % 2 ) {
+				continue;
+			}
+			$regole = [
+				[
+					'/([0-9€$£%])[^\S\n]*[\x{2013}\x{2014}][^\S\n]*(?=[0-9€$£])/u',
+					function ( $m ) {
+						return $m[1] . ' - ';
+					},
+				],
+				[
+					'/^([^\S\n]*)[\x{2013}\x{2014}][^\S\n]+/mu',
+					function ( $m ) {
+						return $m[1] . '- ';
+					},
+				],
+				[
+					'/[^\S\n]*[\x{2013}\x{2014}]+[^\S\n]*/u',
+					function () {
+						return ', ';
+					},
+				],
+				[
+					'/,[^\S\n]*(?=[,.;:!?)])|,[^\S\n]*$|(?<=\()[^\S\n]*,[^\S\n]*/mu',
+					function () {
+						return '';
+					},
+				],
+			];
+			foreach ( $regole as $regola ) {
+				$nuovo = preg_replace_callback( $regola[0], $regola[1], $pezzo );
+				if ( null !== $nuovo ) {
+					$pezzo = $nuovo;
+				}
+			}
+			$pezzi[ $i ] = $pezzo;
+		}
+		return implode( '', $pezzi );
+	}
+
 	private function ripulisci_testi_risposta( $roba ) {
 		if ( is_array( $roba ) ) {
 			foreach ( $roba as $chiave => $valore ) {
 				if ( ( 'text' === $chiave || 'content' === $chiave ) && is_string( $valore ) ) {
-					$roba[ $chiave ] = $this->togli_link_finti( $valore );
+					$roba[ $chiave ] = self::togli_trattini_lunghi( $this->togli_link_finti( $valore ) );
 				} else {
 					$roba[ $chiave ] = $this->ripulisci_testi_risposta( $valore );
 				}

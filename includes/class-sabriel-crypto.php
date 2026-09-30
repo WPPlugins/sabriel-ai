@@ -10,9 +10,9 @@ class Sabriel_Crypto {
 	 * Whether the last call to encrypt() actually encrypted anything.
 	 *
 	 * ⚠ WHY THIS EXISTS. encrypt() falls back to returning the value unchanged
-	 * when OpenSSL is missing or refuses to work. That fallback is deliberate —
+	 * when OpenSSL is missing or refuses to work. That fallback is deliberate:
 	 * an API key that cannot be encrypted still has to be usable, otherwise the
-	 * bot simply stops working on that server — but doing it in silence was the
+	 * bot simply stops working on that server, but doing it in silence was the
 	 * real defect: the key ended up in the database in plain text and nobody was
 	 * told. Callers can now ask, and warn the person who is saving it.
 	 */
@@ -103,7 +103,7 @@ class Sabriel_Crypto {
 			 * migrazione), non una chiave. Restituendolo com'era, chi chiama credeva
 			 * di avere una chiave buona: il pannello scriveva «presente e cifrata»,
 			 * il pallino rosso restava spento e il bot mandava «sabc1:...» al motore
-			 * AI, che rispondeva 401 — bot muto e nessuno che dicesse perche'.
+			 * AI, che rispondeva 401: bot muto e nessuno che dicesse perche'.
 			 * ⚠ NON vale per le chiavi salvate in chiaro dalle versioni vecchie:
 			 * quelle non hanno il marchio 'sabc1:' e escono intatte dalla riga sopra.
 			 */

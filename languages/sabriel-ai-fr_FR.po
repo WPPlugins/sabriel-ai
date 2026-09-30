@@ -973,8 +973,8 @@ msgid "Each row has a name, a price and a short description. The bot reads them 
 msgstr "Chaque ligne a un nom, un prix et une courte description. Le bot les lit toutes à chaque conversation et s'en sert pour répondre « combien ça coûte ? » avec vos vrais chiffres."
 
 #: includes/modules/class-module-documentazione.php:564
-msgid "The price is a text field, not a number: you can write \"from 900\", \"1,200 – 1,800\", \"on request\". The bot repeats it exactly as you wrote it. Writing a range is perfectly fine; writing two figures without explaining which is which is not."
-msgstr "Le prix est un champ de texte, pas un nombre : vous pouvez écrire « à partir de 900 », « 1 200 – 1 800 », « sur devis ». Le bot le reprend tel que vous l'avez écrit. Écrire une fourchette est parfait ; écrire deux chiffres sans préciser lequel est lequel, non."
+msgid "The price is a text field, not a number: you can write \"from 900\", \"1,200 - 1,800\", \"on request\". The bot repeats it exactly as you wrote it. Writing a range is perfectly fine; writing two figures without explaining which is which is not."
+msgstr "Le prix est un champ de texte, pas un nombre : vous pouvez écrire « à partir de 900 », « 1 200 - 1 800 », « sur devis ». Le bot le reprend tel que vous l'avez écrit. Écrire une fourchette est parfait ; écrire deux chiffres sans préciser lequel est lequel, non."
 
 #: includes/modules/class-module-documentazione.php:565
 msgid "A few clear rows beat twenty rows that look alike: the bot has to be able to tell one service from another. In the description write what is included, not adjectives: that is the part the bot repeats to the customer when asked the difference between two items. If you would rather not show prices in the chat, leave the list empty: the bot says so instead of improvising."
@@ -1124,10 +1124,6 @@ msgstr "Où le bot trouve les liens à partager et d'où il prend les exemples d
 msgid "Links to site pages"
 msgstr "Liens vers les pages du site"
 
-#: includes/modules/class-module-documentazione.php:389
-msgid "Pages"
-msgstr "Pages"
-
 #: includes/modules/class-module-documentazione.php:700
 msgid "A label + link list the bot can share in chat when useful to the conversation. The customer always sees a normal clickable link, never the label: that's only for you to recognize them here in the panel."
 msgstr "Une liste étiquette + lien que le bot peut partager dans le chat quand cela sert la conversation. Le client voit toujours un lien cliquable normal, jamais l'étiquette : celle-ci ne sert qu'à toi pour les reconnaître ici dans le panneau."
@@ -1259,8 +1255,8 @@ msgid "Every message the visitor writes in the chat, together with the attachmen
 msgstr "Chaque message que le visiteur écrit dans le chat, avec les pièces jointes qu'il charge et les informations de votre activité (tarifs, horaires, contacts), est envoyé au service d'IA que vous avez choisi, actuellement %s. C'est le fonctionnement même du bot : sans cet envoi, il n'y aurait aucune réponse. La façon dont ces données sont traitées et pendant combien de temps, c'est le service d'IA qui en décide, pas ce plugin : ce sont ses conditions qui font foi."
 
 #: includes/modules/class-module-documentazione.php:781
-msgid "One special case to be aware of: Anthropic's Fable 5 model requires data to be kept for 30 days and is not available with the no-retention mode. If that is a problem for your clients, pick a different model on the AI Engine page."
-msgstr "Un cas particulier à connaître : le modèle Fable 5 d'Anthropic impose la conservation des données pendant 30 jours et n'est pas disponible avec le mode sans conservation. Si cela pose problème à vos clients, choisissez un autre modèle sur la page Moteur IA."
+msgid "One special case to be aware of: Anthropic's Fable 5.1 model requires data to be kept for 30 days and is not available with the no-retention mode. If that is a problem for your clients, pick a different model on the AI Engine page."
+msgstr "Un cas particulier à connaître : le modèle Fable 5.1 d'Anthropic impose la conservation des données pendant 30 jours et n'est pas disponible avec le mode sans conservation. Si cela pose problème à vos clients, choisissez un autre modèle sur la page Moteur IA."
 
 #: includes/modules/class-module-documentazione.php:782
 msgid "Nothing else."
@@ -3650,7 +3646,7 @@ msgid "One thing worth knowing: a file exported from the complete edition also c
 msgstr "Bon à savoir : un fichier exporté depuis l'édition complète contient aussi des valeurs d'apparence pour lesquelles il n'existe ici aucun réglage. Elles sont ignorées à l'import, et ce que votre site avait déjà reste inchangé. Tout ce que cette édition gère réellement est repris normalement : une configuration déplacée entre deux sites sous cette édition arrive complète."
 
 #: includes/modules/class-module-documentazione.php
-msgid "The language your bot speaks to your customers in: the wording of the widget and the first greeting, and — depending on the switch below — the language it replies in during the chat."
+msgid "The language your bot speaks to your customers in: the wording of the widget and the first greeting, and, depending on the switch below, the language it replies in during the chat."
 msgstr "La langue dans laquelle le bot parle à vos clients : celle des textes du widget et du premier message d'accueil et, selon l'interrupteur ci-dessous, celle dans laquelle il répond dans le chat."
 
 #: includes/modules/class-module-documentazione.php
@@ -3687,8 +3683,8 @@ msgid "How it works:"
 msgstr "Comment ça marche :"
 
 #: includes/modules/class-module-documentazione.php:579
-msgid "the conversation summary is not emailed only when the visitor closes the chat with the X. It is also sent when they leave the page without closing anything: they change page, go back, close the tab, or — on a phone — switch to another app or turn the screen off. Every send contains the whole conversation from the beginning, so the last one to arrive is always the most complete and the earlier ones can be discarded."
-msgstr "le récapitulatif de la conversation n'est pas envoyé par e-mail uniquement quand le visiteur ferme le chat avec la croix. Il part aussi quand il quitte la page sans rien fermer : il change de page, revient en arrière, ferme l'onglet, ou — sur téléphone — passe à une autre application ou éteint l'écran. Chaque envoi contient toute la conversation depuis le début : le dernier arrivé est donc toujours le plus complet et les précédents peuvent être jetés."
+msgid "the conversation summary is not emailed only when the visitor closes the chat with the X. It is also sent when they leave the page without closing anything: they change page, go back, close the tab, or, on a phone, switch to another app or turn the screen off. Every send contains the whole conversation from the beginning, so the last one to arrive is always the most complete and the earlier ones can be discarded."
+msgstr "le récapitulatif de la conversation n'est pas envoyé par e-mail uniquement quand le visiteur ferme le chat avec la croix. Il part aussi quand il quitte la page sans rien fermer : il change de page, revient en arrière, ferme l'onglet, ou, sur téléphone, passe à une autre application ou éteint l'écran. Chaque envoi contient toute la conversation depuis le début : le dernier arrivé est donc toujours le plus complet et les précédents peuvent être jetés."
 
 #: includes/modules/class-module-documentazione.php:580
 msgid "Why there are two routes:"
@@ -3746,61 +3742,64 @@ msgstr "Si la mémoire du navigateur est pleine :"
 msgid "the plugin makes room on its own by discarding the oldest conversations and keeping the one in progress, which is the only one that cannot be recovered. If even that is not enough, the visitor gets a notice in the chat instead of carrying on believing everything is being saved."
 msgstr "l'extension fait de la place toute seule en jetant les conversations les plus anciennes et en gardant celle en cours, la seule qu'on ne peut pas récupérer. Si cela ne suffit toujours pas, le visiteur reçoit un avertissement dans le chat au lieu de continuer à écrire en croyant que tout est enregistré."
 
-#: includes:0
+#: includes/modules/class-module-settings.php:1393
 msgid "%1$s was closed, so we opened it just for the after-midnight tail of the %3$s night shift (00:00 → %2$s). In the chat the assistant still says %1$s is closed and shows the shift on %3$s: this only makes it answer correctly to \"are you open right now?\" between midnight and %2$s."
 msgstr "%1$s était fermé, nous l'avons donc ouvert uniquement pour la fin après minuit du service de nuit du %3$s (00:00 → %2$s). Dans le chat, l'assistant continue de dire que %1$s est fermé et affiche le service le %3$s : cela sert seulement à lui faire répondre correctement à « êtes-vous ouverts en ce moment ? » entre minuit et %2$s."
 
-#: includes:0
+#: includes/modules/class-module-documentazione.php:633
 msgid "If the next day is closed, we open it just for the tail:"
 msgstr "Si le lendemain est fermé, on l'ouvre seulement pour la fin de service :"
 
-#: includes:0
+#: includes/modules/class-module-documentazione.php:583
 msgid "In short, who follows which language:"
 msgstr "En bref, qui suit quelle langue :"
 
-#: includes:0
+#: includes/modules/class-module-documentazione.php:725
 msgid "Removes for everyone the block on the daily message count, on chat summaries (three per hour per address) and on direct messages. Useful when you are the one who hit a limit while testing the bot: real customers, if they are not blocked, will not even notice."
 msgstr "Retire pour tout le monde le blocage du compteur de messages quotidiens, celui des récapitulatifs de conversation (trois par heure et par adresse) et celui des messages directs. Utile quand c'est vous qui avez atteint une limite en testant le bot : les vrais clients, s'ils ne sont pas bloqués, ne s'aperçoivent de rien."
 
-#: includes:0
+#. translators: %d: how many messages per day the current configuration allows
+#: includes/modules/class-module-dashboard.php:110
 msgid "Removes the block on the %d daily message, and the limits on chat summaries and direct messages, for anyone who hit them while you were testing."
-msgstr "Retire le blocage sur %d message par jour, ainsi que les plafonds sur les récapitulatifs de conversation et les messages directs, pour quiconque les a atteints pendant vos tests."
+msgid_plural "Removes the block on the %d daily messages, and the limits on chat summaries and direct messages, for anyone who hit them while you were testing."
+msgstr[0] "Retire le blocage sur %d message par jour, ainsi que les plafonds sur les récapitulatifs de conversation et les messages directs, pour quiconque les a atteints pendant vos tests."
+msgstr[1] "Retire le blocage sur %d messages par jour, ainsi que les plafonds sur les récapitulatifs de conversation et les messages directs, pour quiconque les a atteints pendant vos tests."
 
-#: includes:0
+#: includes/modules/class-module-dashboard.php:141
 msgid "Unlock every anti-abuse limit for everyone: chat messages, chat summaries and direct messages? Only useful for testing, real customers aren't affected unless they're blocked."
 msgstr "Débloquer toutes les limites anti-abus pour tout le monde : messages du chat, récapitulatifs et messages directs ? Utile uniquement pour les tests, les vrais clients ne sont pas concernés sauf s'ils sont bloqués."
 
-#: includes:0
+#: includes/modules/class-module-dashboard.php:109 includes/modules/class-module-documentazione.php:723
 msgid "Unlock the limits"
 msgstr "Débloquer les limites"
 
-#: includes:0
+#: includes/modules/class-module-dashboard.php:155
 msgid "Unlocked %d limits on the server. I've also cleared the memory of the browser you're using now, so if you ran your tests from here the block disappears straight away. If you tested from another phone or browser, open the chat there and reload the page."
 msgstr "%d limites débloquées sur le serveur. J'ai aussi vidé la mémoire du navigateur que vous utilisez : si vous avez testé d'ici, le blocage disparaît tout de suite. Si vous avez testé depuis un autre téléphone ou navigateur, ouvrez-y le chat et rechargez la page."
 
-#: includes:0
+#: includes/modules/class-module-documentazione.php:726
 msgid "Why the summary limit exists:"
 msgstr "Pourquoi ce plafond sur les récapitulatifs :"
 
-#: includes:0
-msgid "a shift like Friday 22:00 → 02:00 ends on Saturday. If Saturday is switched off, the plugin now opens it with that tail alone (00:00 → 02:00) and tells you so with a note. Before, the tail was discarded: between midnight and two the bot answered \"we are closed\" while the place was still full. ⚠ Saturday does not become an opening day: in the chat the bot keeps saying Saturday is closed and shows the shift on Friday. The only thing that changes is the answer to \"are you open right now?\" — and, in the complete edition, which hours can be booked."
-msgstr "un service comme vendredi 22:00 → 02:00 se termine le samedi. Si le samedi est éteint, l'extension l'ouvre désormais avec cette seule fin de service (00:00 → 02:00) et vous le signale par une note. Avant, cette fin était jetée : entre minuit et deux heures le bot répondait « nous sommes fermés » alors que l'établissement était encore plein. ⚠ Le samedi ne devient pas un jour d'ouverture : dans le chat le bot continue de dire que le samedi est fermé et affiche le service le vendredi. La seule chose qui change, c'est la réponse à « êtes-vous ouverts en ce moment ? » — et, dans l'édition complète, quelles heures sont réservables."
+#: includes/modules/class-module-documentazione.php:633
+msgid "a shift like Friday 22:00 → 02:00 ends on Saturday. If Saturday is switched off, the plugin now opens it with that tail alone (00:00 → 02:00) and tells you so with a note. Before, the tail was discarded: between midnight and two the bot answered \"we are closed\" while the place was still full. ⚠ Saturday does not become an opening day: in the chat the bot keeps saying Saturday is closed and shows the shift on Friday. The only thing that changes is the answer to \"are you open right now?\", and, in the complete edition, which hours can be booked."
+msgstr "un service comme vendredi 22:00 → 02:00 se termine le samedi. Si le samedi est éteint, l'extension l'ouvre désormais avec cette seule fin de service (00:00 → 02:00) et vous le signale par une note. Avant, cette fin était jetée : entre minuit et deux heures le bot répondait « nous sommes fermés » alors que l'établissement était encore plein. ⚠ Le samedi ne devient pas un jour d'ouverture : dans le chat le bot continue de dire que le samedi est fermé et affiche le service le vendredi. La seule chose qui change, c'est la réponse à « êtes-vous ouverts en ce moment ? », et, dans l'édition complète, quelles heures sont réservables."
 
-#: includes:0
+#: includes/modules/class-module-documentazione.php:726
 msgid "the address a visitor types in the chat is never verified. Without a cap, someone could have emails sent from your domain to a person over and over. Three per hour per address covers real use with room to spare, and takes the value out of the abuse. If you are testing with your own address and the fourth try in the same hour brings nothing, that is this cap and not a fault: this button clears it straight away."
 msgstr "l'adresse que le visiteur saisit dans le chat n'est jamais vérifiée. Sans plafond, on pourrait envoyer à une personne des e-mails partis de votre domaine les uns après les autres. Trois par heure et par adresse couvrent largement l'usage réel et ôtent tout intérêt à l'abus. Si vous testez avec votre propre adresse et qu'au quatrième essai dans la même heure rien n'arrive, c'est ce plafond et non une panne : ce bouton le retire aussitôt."
 
-#: includes:0
+#: includes/modules/class-module-documentazione.php:808
 msgid "The daily message cap is counted three ways at once."
 msgstr "Le plafond quotidien de messages est compté de trois façons à la fois."
 
-#: includes:0
-msgid "everything follows the language you picked for the bot: what the bot says in the chat, the WhatsApp briefing, the copy that reaches you and the summary that reaches the customer. Set the bot to English and every one of them arrives in English; set it to German and they all arrive in German. It is one single setting. ⚠ Two things are separate and do not change with it: the language of the panel you are looking at now, which you choose just below, and the conversation itself — with «the bot speaks every language» on, the bot answers each customer in the language they wrote in, so the messages inside the summary can be in a different language from the text around them."
-msgstr "tout suit la langue que vous avez choisie pour le bot : ce que le bot dit dans le chat, le récapitulatif WhatsApp, la copie qui vous parvient et le récapitulatif qui parvient au client. Mettez le bot en anglais et ils arrivent tous en anglais ; mettez-le en allemand et ils arrivent tous en allemand. C'est un seul réglage. ⚠ Deux choses restent à part et ne changent pas avec lui : la langue du panneau que vous regardez, que vous choisissez juste en dessous, et la conversation elle-même — avec « le bot parle toutes les langues » activé, le bot répond à chacun dans sa langue, donc les messages à l'intérieur du récapitulatif peuvent être dans une langue différente du texte qui les entoure."
+#: includes/modules/class-module-documentazione.php:583
+msgid "everything follows the language you picked for the bot: what the bot says in the chat, the WhatsApp briefing, the copy that reaches you and the summary that reaches the customer. Set the bot to English and every one of them arrives in English; set it to German and they all arrive in German. It is one single setting. ⚠ Two things are separate and do not change with it: the language of the panel you are looking at now, which you choose just below, and the conversation itself: with «the bot speaks every language» on, the bot answers each customer in the language they wrote in, so the messages inside the summary can be in a different language from the text around them."
+msgstr "tout suit la langue que vous avez choisie pour le bot : ce que le bot dit dans le chat, le récapitulatif WhatsApp, la copie qui vous parvient et le récapitulatif qui parvient au client. Mettez le bot en anglais et ils arrivent tous en anglais ; mettez-le en allemand et ils arrivent tous en allemand. C'est un seul réglage. ⚠ Deux choses restent à part et ne changent pas avec lui : la langue du panneau que vous regardez, que vous choisissez juste en dessous, et la conversation elle-même: avec « le bot parle toutes les langues » activé, le bot répond à chacun dans sa langue, donc les messages à l'intérieur du récapitulatif peuvent être dans une langue différente du texte qui les entoure."
 
-#: includes:0
-msgid "A visitor is stopped when any one of three counts is full: their network address, their device, or the email address they gave. That is why on a shared connection — an office, a cafe, a hotel — one heavy user can stop the others for the rest of the day. A message that gets refused is not counted against anyone: only messages that actually reach the assistant do."
-msgstr "Un visiteur est arrêté dès que l'un des trois compteurs est plein : son adresse réseau, son appareil ou l'e-mail qu'il a laissé. C'est pourquoi sur une connexion partagée — un bureau, un café, un hôtel — un gros consommateur peut bloquer les autres pour le reste de la journée. Un message refusé n'est compté à personne : seuls comptent les messages qui parviennent réellement à l'assistant."
+#: includes/modules/class-module-documentazione.php:808
+msgid "A visitor is stopped when any one of three counts is full: their network address, their device, or the email address they gave. That is why on a shared connection (an office, a cafe, a hotel) one heavy user can stop the others for the rest of the day. A message that gets refused is not counted against anyone: only messages that actually reach the assistant do."
+msgstr "Un visiteur est arrêté dès que l'un des trois compteurs est plein : son adresse réseau, son appareil ou l'e-mail qu'il a laissé. C'est pourquoi sur une connexion partagée (un bureau, un café, un hôtel) un gros consommateur peut bloquer les autres pour le reste de la journée. Un message refusé n'est compté à personne : seuls comptent les messages qui parviennent réellement à l'assistant."
 
 #: includes/class-sabriel-dettagli.php:69
 msgid "Visit plugin site"
@@ -3838,8 +3837,8 @@ msgstr "Du fichier readme.txt situé dans le dossier de l’extension, celui-là
 #. translators: 1: plugin version, e.g. 1.0.0. 2: the date this file was
 #. exported.
 #: includes/modules/class-module-documentazione.php:243
-msgid "Sabriel AI documentation — version %1$s, exported on %2$s"
-msgstr "Documentation Sabriel AI — version %1$s, exportée le %2$s"
+msgid "Sabriel AI documentation: version %1$s, exported on %2$s"
+msgstr "Documentation Sabriel AI: version %1$s, exportée le %2$s"
 
 #: includes/class-sabriel-crypto.php:81
 msgid "This server cannot encrypt (the OpenSSL extension is missing or refused), so the API key was saved in the database as plain text. It works, but anyone who can read your database can read the key. Ask your host to enable OpenSSL, then save the key again."
@@ -3848,3 +3847,69 @@ msgstr "Ce serveur ne peut pas chiffrer (l'extension OpenSSL est absente ou a re
 #: includes/modules/class-module-documentazione.php:748
 msgid "A colour that is not written as a proper colour is ignored as well, whatever file it came from: colours end up inside the stylesheet of the chat window, so only real colour values are accepted there."
 msgstr "Une couleur qui n'est pas écrite comme une véritable valeur de couleur est également ignorée, quel que soit le fichier d'où elle vient : les couleurs se retrouvent dans la feuille de style de la fenêtre de chat, donc seules de vraies valeurs de couleur y sont acceptées."
+
+#: includes/modules/class-module-documentazione.php:467
+msgid "Newest models:"
+msgstr "Modèles les plus récents :"
+
+#: includes/modules/class-module-documentazione.php:467
+msgid "Starting with the newest models (Opus 5.5, Fable 5.1, Sonnet 5.5 and later), Anthropic no longer accepts the temperature setting, and some models reason on their own before answering. The plugin takes care of this by itself: it does not send the temperature to these models, it turns reasoning off on Sonnet 5.5 and keeps it to a minimum on the others, leaving the room needed so that the reply is not cut short. Haiku 4.5, the recommended model, receives the same request as always. The «Test this key» button checks the chosen model with the same request the chat uses, not a simplified one."
+msgstr "À partir des modèles les plus récents (Opus 5.5, Fable 5.1, Sonnet 5.5 et suivants), Anthropic n'accepte plus la température, et certains modèles raisonnent d'eux-mêmes avant de répondre. Le plugin s'en occupe tout seul : il n'envoie pas la température à ces modèles, il désactive le raisonnement sur Sonnet 5.5 et le maintient au minimum sur les autres, en laissant la place nécessaire pour que la réponse ne soit pas coupée. Haiku 4.5, le modèle recommandé, reçoit la même requête que d'habitude. Le bouton « Tester cette clé » teste le modèle choisi avec la même requête que le chat, et non avec une version simplifiée."
+
+#: includes/modules/class-module-documentazione.php:705
+msgid "Long dashes:"
+msgstr "Les tirets longs :"
+
+#: includes/modules/class-module-documentazione.php:705
+msgid "the bot doesn't use them, and if a model writes one anyway, the plugin changes it before the reply reaches the customer: between two numbers or two prices it becomes a short hyphen, so a price range stays readable, and in every other case it becomes a comma. The widget's internal signals and links are never touched."
+msgstr "l'assistant ne les utilise pas, et si un modèle en écrit un quand même, le plugin le remplace avant que la réponse n'arrive au client : entre deux nombres ou deux prix, il devient un trait d'union court, pour qu'une fourchette de prix reste lisible, et dans tous les autres cas il devient une virgule. Les signaux internes du widget et les liens ne sont jamais modifiés."
+
+#: includes/modules/class-module-ai.php:583
+msgid "These are full list prices: temporary discounts from the providers are not shown."
+msgstr "Ce sont les prix pleins du tarif : les remises temporaires des fournisseurs ne sont pas affichées."
+
+#. translators: 1: model removed from the list; 2: recommended replacement; 3: price of the replacement; 4: provider name
+#: includes/modules/class-module-ai.php:158
+msgid "The model «%1$s» your bot is using is no longer in the list of recommended models: we recommend «%2$s» instead (%3$s per 1M tokens, input / output). Your model keeps working as long as %4$s keeps it active."
+msgstr "Le modèle « %1$s » utilisé par le bot ne figure plus dans la liste des modèles recommandés : nous recommandons « %2$s » à la place (%3$s pour 1M de tokens, entrée / sortie). Votre modèle continue de fonctionner tant que %4$s le garde actif."
+
+#. translators: %s: name of the AI Engine page in the menu
+#: includes/modules/class-module-ai.php:169
+msgid "Change it in «%s»"
+msgstr "Le changer dans « %s »"
+
+#. translators: %s: name of the model removed from the list
+#: includes/modules/class-module-ai.php:576
+msgid "%s (no longer in the list)"
+msgstr "%s (ne figure plus dans la liste)"
+
+#. translators: %s: AI engine name
+#: includes/ai-providers/class-sabriel-ai-provider.php:203
+msgid "You have reached the request limit of your %s account (per minute or per day). Wait a few minutes and try again; if it happens often, raise the limit or turn on billing in your provider account."
+msgstr "Vous avez atteint la limite de requêtes de votre compte %s (par minute ou par jour). Attendez quelques minutes et réessayez ; si cela arrive souvent, augmentez la limite ou activez la facturation dans votre compte chez le fournisseur."
+
+#. translators: 1: model id; 2: AI engine name
+#: includes/ai-providers/class-sabriel-ai-provider.php:196
+msgid "The model «%1$s» is not included in the free plan of %2$s: choose another one from the list or turn on billing in your provider account."
+msgstr "Le modèle « %1$s » n'est pas inclus dans l'offre gratuite de %2$s : choisissez-en un autre dans la liste ou activez la facturation dans votre compte chez le fournisseur."
+
+#. translators: %s: AI engine name
+#: includes/ai-providers/class-sabriel-ai-provider.php:210
+msgid "The %s service is overloaded right now: try again in a few minutes."
+msgstr "Le service %s est surchargé en ce moment : réessayez dans quelques minutes."
+
+#: includes/modules/class-module-documentazione.php:446
+msgid "Models removed from the list:"
+msgstr "Modèles retirés de la liste :"
+
+#: includes/modules/class-module-documentazione.php:446
+msgid "when a model leaves the list because a better one has arrived, whoever had chosen it is not left without one: the bot keeps using it as long as the provider keeps it active, the menu still shows it as selected with the words «no longer in the list», and a notice on the plugin pages suggests the recommended replacement and its price. The notice disappears by itself as soon as you choose another model. The prices in the list are full list prices: the providers' temporary promotions are not shown, because they can end from one day to the next."
+msgstr "quand un modèle sort de la liste parce qu'un meilleur est arrivé, ceux qui l'avaient choisi ne restent pas sans rien : le bot continue de l'utiliser tant que le fournisseur le garde actif, le menu l'affiche toujours sélectionné avec la mention « ne figure plus dans la liste » et un avis apparaît sur les pages du plugin avec le modèle recommandé à sa place et son prix. L'avis disparaît tout seul dès que vous choisissez un autre modèle. Les prix de la liste sont les prix pleins du tarif : les promotions temporaires des fournisseurs ne sont pas affichées, car elles peuvent s'arrêter du jour au lendemain."
+
+#: includes/modules/class-module-documentazione.php:447
+msgid "If the key test fails:"
+msgstr "Si le test de la clé échoue :"
+
+#: includes/modules/class-module-documentazione.php:447
+msgid "the message gives the real reason, in the panel's language: key refused, credit used up, request limit reached, model not included in Google's free plan, or service overloaded. With all three engines the «Test this key» button uses the same request as the chat and waits as long as the chat does, so if the test passes, the chat works too."
+msgstr "le message donne la vraie raison, dans la langue du panneau : clé refusée, crédit épuisé, limite de requêtes atteinte, modèle non inclus dans l'offre gratuite de Google ou service surchargé. Avec les trois moteurs, le bouton « Tester cette clé » utilise la même requête que le chat et attend aussi longtemps que le chat : si le test réussit, le chat fonctionne aussi."

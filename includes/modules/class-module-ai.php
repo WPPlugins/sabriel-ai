@@ -14,40 +14,85 @@ class Sabriel_Module_AI extends Sabriel_Module {
 
 	const MODELLI = [
 		'gemini' => [
+			/* Verificati il 28/09/2026 sul listino ufficiale di Google, sempre al prezzo
+			   PIENO: le promozioni finiscono in giorni o mesi e il pannello resterebbe
+			   sbagliato (3.8 Flash costa $0.75 / $3.75 solo fino al 31/12/2026, poi
+			   $1.50 / $7.50). 3.1 Flash-Lite resta il consigliato perche' costa meno di
+			   tutti; Google lo spegne non prima del 7 maggio 2027 e indica 3.5 Flash-Lite
+			   come sostituto: prima di quella data il consigliato va spostato INSIEME a
+			   DEFAULT_MODEL del provider. I modelli tolti stanno in MODELLI_SOSTITUITI. */
 			[ 'gemini-3.1-pro-preview', 'Gemini 3.1 Pro', '$2 / $12', false ],
-
-			[ 'gemini-3.6-flash', 'Gemini 3.6 Flash', '$1.50 / $7.50', false ],
-			[ 'gemini-3.5-flash', 'Gemini 3.5 Flash', '$1.50 / $9', false ],
-			[ 'gemini-3-flash-preview', 'Gemini 3 Flash', '$0.50 / $3', false ],
+			[ 'gemini-3.8-flash', 'Gemini 3.8 Flash', '$1.50 / $7.50', false ],
 			[ 'gemini-3.5-flash-lite', 'Gemini 3.5 Flash-Lite', '$0.30 / $2.50', false ],
 			[ 'gemini-3.1-flash-lite', 'Gemini 3.1 Flash-Lite', '$0.25 / $1.50', true ],
 		],
 		'openai' => [
-
-			[ 'gpt-5.6-sol', 'GPT-5.6 Sol', '$5 / $30', false ],
-			[ 'gpt-5.5', 'GPT-5.5', '$5 / $30', false ],
-			[ 'gpt-5.4', 'GPT-5.4', '$2.50 / $15', false ],
-			[ 'gpt-5.6-terra', 'GPT-5.6 Terra', '$2 / $12', false ],
-			[ 'gpt-5.4-mini', 'GPT-5.4 mini', '$0.75 / $4.50', false ],
-			[ 'gpt-5.6-luna', 'GPT-5.6 Luna', '$0.20 / $1.20', true ],
+			/* Verificati il 28/09/2026 sul listino ufficiale di OpenAI. GPT-6 (Astra, Sol,
+			   Luna) funziona anche con Chat Completions, la strada che usa il plugin.
+			   GPT-6 Luna e' il CONSIGLIATO: costa meno di tutti e la bolletta la paga il
+			   proprietario con la SUA chiave. E' un modello con ragionamento, come lo era
+			   GPT-5.6 Luna: temperatura e max_tokens rifiutati li corregge da solo
+			   correggi_parametro_rifiutato (e se lo ricorda per il modello), lo spazio per
+			   ragionare lo lascia lascia_spazio_al_ragionamento con RISERVA_RAGIONAMENTO,
+			   in class-sabriel-ai-provider-openai.php. Il consigliato va cambiato INSIEME
+			   a DEFAULT_MODEL del provider e al valore di riserva in class-sabriel-base.php:
+			   separati, farebbero comparire «Modello personalizzato» su un sito mai toccato. */
+			[ 'gpt-6-astra', 'GPT-6 Astra', '$10 / $50', false ],
+			[ 'gpt-6-sol', 'GPT-6 Sol', '$2 / $10', false ],
+			[ 'gpt-6-luna', 'GPT-6 Luna', '$0.10 / $0.50', true ],
 		],
 		'claude' => [
-			[ 'claude-fable-5', 'Fable 5', '$10 / $50', false ],
-
-			[ 'claude-opus-5', 'Opus 5', '$5 / $25', false ],
-			[ 'claude-opus-4-8', 'Opus 4.8', '$5 / $25', false ],
-			[ 'claude-sonnet-5', 'Sonnet 5', '$3 / $15', false ],
+			/* Verificati il 29/09/2026 sulla pagina modelli ufficiale di Anthropic: sono
+			   esattamente i quattro modelli attuali (Sonnet 5.5, uscito il 28/09/2026,
+			   sostituisce Sonnet 5 allo stesso prezzo). Le regole su temperatura e
+			   ragionamento per ogni modello stanno in regole_modello() del provider. */
+			[ 'claude-fable-5-1', 'Fable 5.1', '$10 / $50', false ],
+			[ 'claude-opus-5-5', 'Opus 5.5', '$4 / $20', false ],
+			[ 'claude-sonnet-5-5', 'Sonnet 5.5', '$2 / $10', false ],
 			[ 'claude-haiku-4-5-20251001', 'Haiku 4.5', '$1 / $5', true ],
+		],
+	];
+
+	/*
+	 * ⚠ MODELLI TOLTI DALL'ELENCO E IL LORO SOSTITUTO CONSIGLIATO.
+	 * Un modello che esce da MODELLI non sparisce dal sito di chi l'aveva scelto:
+	 * il bot continua a usarlo finche' il fornitore lo tiene acceso, il menu lo
+	 * mostra ancora selezionato con «non piu' in elenco» e sulle pagine del plugin
+	 * compare un avviso col sostituto (avviso_modello_ritirato). L'avviso sparisce
+	 * da solo appena si cambia modello; chi non l'aveva scelto non vede niente.
+	 * PER IL FUTURO: ogni volta che si toglie un modello da MODELLI, qui va aggiunta
+	 * la sua riga, id tolto => [ nome da mostrare, id del sostituto ]. Il sostituto
+	 * deve stare in MODELLI, se no l'avviso non compare (vedi modello_ritirato()).
+	 */
+	const MODELLI_SOSTITUITI = [
+		'gemini' => [
+			'gemini-3.6-flash'       => [ 'Gemini 3.6 Flash', 'gemini-3.8-flash' ],
+			'gemini-3.5-flash'       => [ 'Gemini 3.5 Flash', 'gemini-3.8-flash' ],
+			'gemini-3-flash-preview' => [ 'Gemini 3 Flash', 'gemini-3.8-flash' ],
+		],
+		'openai' => [
+			'gpt-5.6-sol'   => [ 'GPT-5.6 Sol', 'gpt-6-sol' ],
+			'gpt-5.6-terra' => [ 'GPT-5.6 Terra', 'gpt-6-sol' ],
+			'gpt-5.5'       => [ 'GPT-5.5', 'gpt-6-sol' ],
+			'gpt-5.4'       => [ 'GPT-5.4', 'gpt-6-sol' ],
+			'gpt-5.4-mini'  => [ 'GPT-5.4 mini', 'gpt-6-luna' ],
+			'gpt-5.6-luna'  => [ 'GPT-5.6 Luna', 'gpt-6-luna' ],
+		],
+		'claude' => [
+			'claude-fable-5'  => [ 'Fable 5', 'claude-fable-5-1' ],
+			'claude-opus-5'   => [ 'Opus 5', 'claude-opus-5-5' ],
+			'claude-opus-4-8' => [ 'Opus 4.8', 'claude-opus-5-5' ],
+			'claude-sonnet-5' => [ 'Sonnet 5', 'claude-sonnet-5-5' ],
 		],
 	];
 
 	const LISTINI = [
 		'gemini' => 'https://ai.google.dev/gemini-api/docs/pricing',
-		'openai' => 'https://openai.com/api/pricing/',
-		'claude' => 'https://www.anthropic.com/pricing',
+		'openai' => 'https://developers.openai.com/api/docs/pricing',
+		'claude' => 'https://platform.claude.com/docs/en/about-claude/pricing',
 	];
 
-	const MODELLI_VERIFICATI_IL = '2026-08-09';
+	const MODELLI_VERIFICATI_IL = '2026-09-28';
 
 	public static function icona_provider( $slug ) {
 		$loghi = [
@@ -64,6 +109,74 @@ class Sabriel_Module_AI extends Sabriel_Module {
 		return ( '' !== $cls && class_exists( $cls ) ) ? $cls::modello() : '';
 	}
 
+	/**
+	 * Il modello salvato per questo motore e' uno di quelli tolti dall'elenco?
+	 * Restituisce [ nome del modello tolto, id del sostituto, nome del sostituto,
+	 * prezzo del sostituto ], oppure null quando il modello e' in elenco, e'
+	 * scritto a mano o il sostituto non c'e' piu'. Vedi MODELLI_SOSTITUITI.
+	 *
+	 * @param string $chiave gemini, openai o claude.
+	 * @return array|null
+	 */
+	public static function modello_ritirato( $chiave ) {
+		if ( ! isset( self::MODELLI_SOSTITUITI[ $chiave ] ) ) {
+			return null;
+		}
+		$sab_attuale = self::modello_provider( $chiave );
+		if ( ! isset( self::MODELLI_SOSTITUITI[ $chiave ][ $sab_attuale ] ) ) {
+			return null;
+		}
+		list( $sab_nome_vecchio, $sab_id_nuovo ) = self::MODELLI_SOSTITUITI[ $chiave ][ $sab_attuale ];
+		foreach ( self::MODELLI[ $chiave ] as $sab_m ) {
+			if ( $sab_m[0] === $sab_id_nuovo ) {
+				return [ $sab_nome_vecchio, $sab_id_nuovo, $sab_m[1], $sab_m[2] ];
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * Avviso quando il bot usa un modello tolto dall'elenco. Solo per chi puo'
+	 * cambiare le impostazioni, solo sulle pagine di Sabriel AI e solo per il
+	 * motore attivo: sparisce da solo appena si sceglie un altro modello.
+	 */
+	public function avviso_modello_ritirato() {
+		if ( ! current_user_can( 'manage_options' ) || ! function_exists( 'get_current_screen' ) ) {
+			return;
+		}
+		$sab_schermata = get_current_screen();
+		if ( ! $sab_schermata || false === strpos( (string) $sab_schermata->id, 'sabriel-ai' ) ) {
+			return;
+		}
+		$sab_motore = (string) Sabriel_Base::get( 'ai_provider', 'gemini' );
+		$sab_r      = self::modello_ritirato( $sab_motore );
+		if ( null === $sab_r ) {
+			return;
+		}
+		$sab_fornitore = [ 'gemini' => 'Google', 'openai' => 'OpenAI', 'claude' => 'Anthropic' ][ $sab_motore ];
+		printf(
+			'<div class="notice notice-warning sab-avviso"><p>%1$s <a href="%2$s">%3$s</a></p></div>',
+			esc_html(
+				sprintf(
+					/* translators: 1: model removed from the list; 2: recommended replacement; 3: price of the replacement; 4: provider name */
+					__( 'The model «%1$s» your bot is using is no longer in the list of recommended models: we recommend «%2$s» instead (%3$s per 1M tokens, input / output). Your model keeps working as long as %4$s keeps it active.', 'sabriel-ai' ),
+					$sab_r[0],
+					$sab_r[2],
+					$sab_r[3],
+					$sab_fornitore
+				)
+			),
+			esc_url( admin_url( 'admin.php?page=sabriel-ai-motore' ) ),
+			esc_html(
+				sprintf(
+					/* translators: %s: name of the AI Engine page in the menu */
+					__( 'Change it in «%s»', 'sabriel-ai' ),
+					__( 'AI Engine', 'sabriel-ai' )
+				)
+			)
+		);
+	}
+
 	public function get_id() {
 		return 'ai';
 	}
@@ -72,6 +185,7 @@ class Sabriel_Module_AI extends Sabriel_Module {
 
 		add_action( 'admin_menu', [ $this, 'add_submenu' ], 15 );
 		add_action( 'rest_api_init', [ $this, 'register_routes' ] );
+		add_action( 'admin_notices', [ $this, 'avviso_modello_ritirato' ] );
 	}
 
 	public function add_submenu() {
@@ -238,54 +352,47 @@ class Sabriel_Module_AI extends Sabriel_Module {
 			return new WP_REST_Response( [ 'ok' => false, 'error' => __( 'No key saved.', 'sabriel-ai' ) ], 200 );
 		}
 
+		/*
+		 * Tutti e tre i motori si provano sulla STESSA strada della chat: stessa
+		 * richiesta, stessi ritocchi per il modello scelto, stesso tempo massimo.
+		 * Prima Gemini aveva una richiesta scritta a parte che aspettava 15 secondi
+		 * invece di 22: con la chiave gratuita, lenta, il test diceva che non andava
+		 * mentre la chat funzionava. Se il motore rifiuta, «dettaglio» porta il motivo
+		 * vero (credito, limiti del piano, modello non incluso): lo legge solo
+		 * l'amministratore qui, al visitatore della chat resta il messaggio generico.
+		 */
 		if ( 'gemini' === $provider ) {
-
-			$res = wp_remote_post( 'https://generativelanguage.googleapis.com/v1beta/models/' . rawurlencode( Sabriel_AI_Provider_Gemini::modello() ) . ':generateContent', [
-				'headers' => [ 'Content-Type' => 'application/json', 'x-goog-api-key' => $apikey ],
-				'body'    => wp_json_encode( [ 'contents' => [ [ 'role' => 'user', 'parts' => [ [ 'text' => 'rispondi solo con: ok' ] ] ] ], 'generationConfig' => [ 'maxOutputTokens' => 5 ] ] ),
-				'timeout' => 15,
-			] );
+			$sab_motore = new Sabriel_AI_Provider_Gemini();
 		} elseif ( 'openai' === $provider ) {
-
-			$sab_prova = ( new Sabriel_AI_Provider_OpenAI() )->generate(
-				'rispondi solo con: ok',
-				[ [ 'role' => 'user', 'parts' => [ [ 'text' => 'ok' ] ] ] ],
-				[ 'maxOutputTokens' => 16 ]
-			);
-			if ( ! empty( $sab_prova['ok'] ) ) {
-				return new WP_REST_Response( [ 'ok' => true ], 200 );
-			}
-			return new WP_REST_Response( [
-				'ok'    => false,
-				'error' => ( isset( $sab_prova['error'] ) && is_scalar( $sab_prova['error'] ) )
-					? (string) $sab_prova['error']
-					: __( 'Doesn\'t work', 'sabriel-ai' ),
-			], 200 );
+			$sab_motore = new Sabriel_AI_Provider_OpenAI();
 		} else {
-			$res = wp_remote_post( 'https://api.anthropic.com/v1/messages', [
-				'headers' => [ 'Content-Type' => 'application/json', 'x-api-key' => $apikey, 'anthropic-version' => '2023-06-01' ],
-				'body'    => wp_json_encode( [ 'model' => Sabriel_AI_Provider_Claude::modello(), 'max_tokens' => 5, 'messages' => [ [ 'role' => 'user', 'content' => 'rispondi solo con: ok' ] ] ] ),
-				'timeout' => 15,
-			] );
+			$sab_motore = new Sabriel_AI_Provider_Claude();
 		}
-
-		if ( is_wp_error( $res ) ) {
-
-			return new WP_REST_Response( [ 'ok' => false, 'error' => sprintf(
-				/* translators: %s: error message returned by the service */
-				__( 'Connection failed: %s', 'sabriel-ai' ),
-				$res->get_error_message()
-			) ], 200 );
-		}
-		$codice = wp_remote_retrieve_response_code( $res );
-		if ( 200 === $codice ) {
+		$sab_prova = $sab_motore->generate(
+			'rispondi solo con: ok',
+			[ [ 'role' => 'user', 'parts' => [ [ 'text' => 'ok' ] ] ] ],
+			[ 'maxOutputTokens' => 16 ]
+		);
+		if ( ! empty( $sab_prova['ok'] ) ) {
 			return new WP_REST_Response( [ 'ok' => true ], 200 );
 		}
-		$body        = json_decode( wp_remote_retrieve_body( $res ), true );
-		$sab_classe  = [ 'gemini' => 'Sabriel_AI_Provider_Gemini', 'claude' => 'Sabriel_AI_Provider_Claude' ][ $provider ] ?? '';
-		$sab_modello = ( '' !== $sab_classe && class_exists( $sab_classe ) ) ? (string) call_user_func( [ $sab_classe, 'modello' ] ) : '';
-		$msg_errore  = Sabriel_AI_Provider::errore_leggibile( self::PROVIDERS[ $provider ][0], $codice, $body, $sab_modello );
-		return new WP_REST_Response( [ 'ok' => false, 'error' => $msg_errore ], 200 );
+		$sab_errore = '';
+		foreach ( [ 'dettaglio', 'error' ] as $sab_campo ) {
+			if ( '' === $sab_errore && isset( $sab_prova[ $sab_campo ] ) && is_scalar( $sab_prova[ $sab_campo ] ) ) {
+				$sab_errore = (string) $sab_prova[ $sab_campo ];
+			}
+		}
+		if ( '' !== $sab_errore && 502 === ( $sab_prova['http_status'] ?? 0 ) ) {
+			$sab_errore = sprintf(
+				/* translators: %s: connection error message */
+				__( 'Connection failed: %s', 'sabriel-ai' ),
+				$sab_errore
+			);
+		}
+		return new WP_REST_Response( [
+			'ok'    => false,
+			'error' => '' !== $sab_errore ? $sab_errore : __( 'Doesn\'t work', 'sabriel-ai' ),
+		], 200 );
 	}
 
 	public function render_page() {
@@ -457,7 +564,8 @@ class Sabriel_Module_AI extends Sabriel_Module {
 					$modello_corr = self::modello_provider( $chiave );
 					$lista_mod    = self::MODELLI[ $chiave ];
 					$ids_mod      = array_column( $lista_mod, 0 );
-					$is_custom    = ! in_array( $modello_corr, $ids_mod, true );
+					$ritirato     = self::MODELLI_SOSTITUITI[ $chiave ][ $modello_corr ] ?? null;
+					$is_custom    = ! $ritirato && ! in_array( $modello_corr, $ids_mod, true );
 					?>
 					<div style="margin-top:14px;border-top:1px dashed #e3e3e3;padding-top:12px">
 						<label style="font-weight:600;font-size:12.5px;display:block;margin-bottom:6px"><?php esc_html_e( 'Model', 'sabriel-ai' ); ?></label>
@@ -468,11 +576,15 @@ class Sabriel_Module_AI extends Sabriel_Module {
 							?>
 							<option value="<?php echo esc_attr( $mid ); ?>" <?php selected( ! $is_custom && $modello_corr === $mid ); ?>><?php echo esc_html( $mlabel . ': ' . $mprice . ' ' . __( 'per 1M tokens', 'sabriel-ai' ) . $suffisso ); ?></option>
 							<?php endforeach; ?>
+							<?php if ( $ritirato ) : ?>
+							<option value="<?php echo esc_attr( $modello_corr ); ?>" selected="selected"><?php echo esc_html( sprintf( /* translators: %s: name of the model removed from the list */ __( '%s (no longer in the list)', 'sabriel-ai' ), $ritirato[0] ) ); ?></option>
+							<?php endif; ?>
 							<option value="__custom__" <?php selected( $is_custom ); ?>><?php esc_html_e( 'Custom model…', 'sabriel-ai' ); ?></option>
 						</select>
 						<input type="text" name="ai_model_<?php echo esc_attr( $chiave ); ?>_custom" class="sab-model-custom" data-provider="<?php echo esc_attr( $chiave ); ?>" value="<?php echo $is_custom ? esc_attr( $modello_corr ) : ''; ?>" placeholder="<?php echo esc_attr( sprintf( /* translators: %s: example of a model identifier */ __( 'Exact model ID (e.g. %s)', 'sabriel-ai' ), $ids_mod[0] ) ); ?>" style="width:100%;margin-top:8px;padding:8px 10px;border:1px solid #ccc;border-radius:6px;box-sizing:border-box;font-family:monospace;font-size:12.5px;display:<?php echo esc_attr( $is_custom ? 'block' : 'none' ); ?>" autocomplete="off">
 						<p style="color:#888;font-size:11px;margin:8px 0 0;line-height:1.5">
 							<?php echo esc_html( sprintf( /* translators: %s: date the prices were checked */ __( 'Prices in USD per 1M tokens (input / output), billed to your API key. Verified on %s. Some engines charge more above a certain request length (usually 200,000 tokens): the figure here is the standard rate, and with a very long prompt the bill on those models can be higher.', 'sabriel-ai' ), date_i18n( get_option( 'date_format' ), strtotime( self::MODELLI_VERIFICATI_IL ) ) ) ); ?>
+							<?php esc_html_e( 'These are full list prices: temporary discounts from the providers are not shown.', 'sabriel-ai' ); ?>
 							<a href="<?php echo esc_url( self::LISTINI[ $chiave ] ); ?>" target="_blank" rel="noopener" style="color:#1461CC"><?php esc_html_e( 'Official pricing', 'sabriel-ai' ); ?></a>
 						</p>
 					</div>

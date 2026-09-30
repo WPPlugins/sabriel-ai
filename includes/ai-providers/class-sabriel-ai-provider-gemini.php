@@ -73,7 +73,7 @@ class Sabriel_AI_Provider_Gemini extends Sabriel_AI_Provider {
 		}
 
 		if ( 429 === $code || 503 === $code ) {
-			return [ 'ok' => false, 'ai_overload' => true, 'error' => __( 'The AI service is very busy right now.', 'sabriel-ai' ), 'http_status' => 429 ];
+			return [ 'ok' => false, 'ai_overload' => true, 'error' => __( 'The AI service is very busy right now.', 'sabriel-ai' ), 'dettaglio' => self::errore_leggibile( 'Google Gemini', $code, $data, self::modello() ), 'http_status' => 429 ];
 		}
 
 		if ( $code < 200 || $code >= 300 ) {

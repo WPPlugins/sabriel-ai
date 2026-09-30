@@ -505,7 +505,7 @@ ta.addEventListener('keydown',function(e){
 ta.addEventListener('focus',function(){setTimeout(applyVVP,300);});
 /* ⚠⚠ scrollHeight NON comprende il bordo, ma `height` con box-sizing:border-box
      SI'. Scrivendo `height = scrollHeight` si perdevano ogni volta i 3px dei due
-     bordi, il testo sbordava di quei 3px e compariva la barra di scorrimento —
+     bordi, il testo sbordava di quei 3px e compariva la barra di scorrimento:
      anche con una riga sola, e non se ne andava piu' nemmeno cancellando tutto,
      perche' a ogni battuta si riscriveva la stessa altezza sbagliata.
      A riposo non si vedeva, perche' li' l'altezza e' `auto` e il bordo lo conta
@@ -520,7 +520,7 @@ ta.addEventListener('focus',function(){setTimeout(applyVVP,300);});
     ta.style.height=h+'px';
     /* ⚠ scrollHeight e' un INTERO: arrotonda per difetto. Con una riga da 20,3px
        piu' 18 di spaziatura il contenuto e' 38,3 ma scrollHeight risponde 38, e
-       quel terzo di pixel perso basta al browser per tirare fuori la barra —
+       quel terzo di pixel perso basta al browser per tirare fuori la barra:
        ecco perche' ricompariva scrivendo e poi cancellando tutto. Qui si
        verifica il risultato e, solo se serve davvero, si aggiunge un pixel. */
     if(h<90&&ta.scrollHeight>ta.clientHeight){ta.style.height=Math.min(h+1,90)+'px';}
@@ -787,8 +787,8 @@ async function sarSendMsg(btn){
   var testo=msgTa.value.trim();
   btn.disabled=true;btn.textContent=sabT('invioInCorso');
   var nome=user?((user.name+' '+(user.surname||'')).trim()):sabT('utenteAnonimo');
-  var emailU=user?user.email:'—';
-  var telU=user&&user.tel?user.tel:'—';
+  var emailU=user?user.email:'-';
+  var telU=user&&user.tel?user.tel:'-';
   try{
     var risposta=await fetch(sabUrl('/quick-message'),{
       method:'POST',
@@ -996,7 +996,7 @@ window.showRateLimit=showRateLimit;
    ad ogni giro: il titolare si ritrovava una raffica di email, ognuna un pezzo
    della stessa conversazione, invece di una sola alla fine. Per questo su
    `visibilitychange` (mai su `pagehide`, che resta sempre immediato) c'e' un
-   tempo minimo fra un invio e l'altro — MA SOLO SUL COMPUTER: sul telefono
+   tempo minimo fra un invio e l'altro, MA SOLO SUL COMPUTER: sul telefono
    quel tempo non c'e', perche' li' un secondo colpo potrebbe non arrivare mai
    piu' (e' lo stesso motivo per cui questo gancio esiste). Se nel frattempo
    arrivano altri messaggi, non vengono persi: restano "in attesa" (`emaild`

@@ -194,7 +194,7 @@ to{opacity:1;transform:none}}
 .sar-b{padding:8px 11px!important}}
 
 /* ============================================================================
-   ARMATURA CONTRO I TEMI  —  leggere prima di toccare.
+   ARMATURA CONTRO I TEMI: leggere prima di toccare.
    Il widget vive dentro il sito del cliente e subisce il CSS del suo tema.
 
    ⚠⚠ QUI C'ERA UN BLOCCO CHE FACEVA IL DANNO, NON LA CURA. Diceva
@@ -292,7 +292,7 @@ to{opacity:1;transform:none}}
 #sar-ta:focus{border-color:var(--sab-primary)!important}
 
 /* ---------------------------------------------------------------------------
-   BLINDATURA MARGINI E ALTEZZE MINIME  —  difetto misurato su Flatsome,
+   BLINDATURA MARGINI E ALTEZZE MINIME: difetto misurato su Flatsome,
    ma la difesa vale per qualunque tema.
 
    ⚠⚠ MISURA VERA presa dalla console sul sito del cliente, non ipotesi:
@@ -321,7 +321,7 @@ to{opacity:1;transform:none}}
 #sar button,#sar input,#sar select,#sar textarea,#sar fieldset{margin-bottom:0!important;margin-right:0!important}
 #sar-att,#sar-mic,#sar-snd,#sar-ta,#sar-fi{margin:0!important}
 
-/* ⚠⚠ ELENCO OBBLIGATORIO — DA AGGIORNARE SE SI AGGIUNGE UN CONTROLLO CON MARGINE.
+/* ⚠⚠ ELENCO OBBLIGATORIO: DA AGGIORNARE SE SI AGGIUNGE UN CONTROLLO CON MARGINE.
    La regola generale qui sopra e' `#sar button,...` = un id PIU' un tipo, che in
    specificita' BATTE un id da solo. Quindi azzera anche il margine dei pulsanti
    del widget che uno ce l'hanno per davvero. E' successo: #sar-hclear (il tasto
@@ -363,13 +363,13 @@ to{opacity:1;transform:none}}
    resta scavalcabile da chi personalizza. */
 /* LA BARRA DEL CAMPO DI SCRITTURA.
    Primo tentativo: binario rientrato di 10px sopra e sotto, per non entrare
-   negli angoli arrotondati. Funzionava ma era brutto — in un campo alto 90px
+   negli angoli arrotondati. Funzionava ma era brutto: in un campo alto 90px
    restava un mozzicone di 70. Rifatto meglio: la barra tiene un canale largo
    10px, ma il pollice ne occupa solo 4 al centro, perche' ha 3px di bordo
    TRASPARENTE e `background-clip:padding-box` che gli impedisce di dipingerci
    sotto. Cosi' il pollice non tocca mai il bordo del campo e puo' correre per
    quasi tutta l'altezza: bastano 4px di rientro invece di 10.
-   Il conto: con raggio 10, a 3px dal bordo la curva rientra di 2,9px — 4 bastano.
+   Il conto: con raggio 10, a 3px dal bordo la curva rientra di 2,9px; 4 bastano.
    ⚠ Non togliere `background-clip`: senza, il bordo trasparente si colora e il
    pollice torna largo 10px attaccato al bordo. */
 #sar-ta::-webkit-scrollbar{width:10px!important}
@@ -387,7 +387,7 @@ to{opacity:1;transform:none}}
 #sar-tog,#sar-aprm,#sar-att,#sar-mic,#sar-snd{min-height:0!important}
 
 /* ---------------------------------------------------------------------------
-   BARRE DI SCORRIMENTO  —  perche' le regole ::-webkit-scrollbar non facevano
+   BARRE DI SCORRIMENTO: perche' le regole ::-webkit-scrollbar non facevano
    effetto nemmeno con !important.
 
    ⚠⚠ Da Chrome 121 le proprieta' standard `scrollbar-width` e `scrollbar-color`

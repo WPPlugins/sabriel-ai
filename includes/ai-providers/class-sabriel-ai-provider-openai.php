@@ -6,7 +6,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class Sabriel_AI_Provider_OpenAI extends Sabriel_AI_Provider {
 
-	const DEFAULT_MODEL = 'gpt-5.6-luna';
+	const DEFAULT_MODEL = 'gpt-6-luna';
 
 	const RISERVA_RAGIONAMENTO = 8000;
 
@@ -126,7 +126,7 @@ class Sabriel_AI_Provider_OpenAI extends Sabriel_AI_Provider {
 					'http_status' => 402,
 				];
 			}
-			return [ 'ok' => false, 'ai_overload' => true, 'error' => __( 'The AI service is very busy right now.', 'sabriel-ai' ), 'http_status' => 429 ];
+			return [ 'ok' => false, 'ai_overload' => true, 'error' => __( 'The AI service is very busy right now.', 'sabriel-ai' ), 'dettaglio' => self::errore_leggibile( 'OpenAI (ChatGPT)', $code, $data, self::modello() ), 'http_status' => 429 ];
 		}
 		if ( $code < 200 || $code >= 300 ) {
 			$msg = self::errore_leggibile( 'OpenAI (ChatGPT)', $code, $data, self::modello() );

@@ -132,13 +132,22 @@ abstract class Sabriel_AI_Provider {
 				$segnali .= ' ' . strtolower( (string) $errore[ $sab_campo ] );
 			}
 		}
+		/* Google mette il motivo preciso dentro details (per esempio API_KEY_INVALID
+		   per una chiave sbagliata, con codice 400): senza leggerlo usciva la frase
+		   inglese grezza invece di «chiave rifiutata». */
+		$sab_dettagli = ( isset( $errore['details'] ) && is_array( $errore['details'] ) ) ? $errore['details'] : [];
+		foreach ( $sab_dettagli as $sab_d ) {
+			if ( is_array( $sab_d ) && isset( $sab_d['reason'] ) && is_scalar( $sab_d['reason'] ) ) {
+				$segnali .= ' ' . strtolower( (string) $sab_d['reason'] );
+			}
+		}
 
 		$ha = function ( $ago ) use ( $segnali ) {
 			return false !== strpos( $segnali, $ago );
 		};
 
 		// Chiave sbagliata, revocata o scaduta.
-		if ( 401 === $code || $ha( 'invalid_api_key' ) || $ha( 'authentication_error' ) || $ha( 'unauthenticated' ) ) {
+		if ( 401 === $code || $ha( 'invalid_api_key' ) || $ha( 'api_key_invalid' ) || $ha( 'authentication_error' ) || $ha( 'unauthenticated' ) ) {
 			return sprintf(
 				/* translators: %s: name of the AI engine, e.g. OpenAI */
 				__( 'The %s key was refused: it is wrong, it has been revoked, or it has expired. Create a new one on the provider\'s site and paste it in again.', 'sabriel-ai' ),
@@ -164,7 +173,10 @@ abstract class Sabriel_AI_Provider {
 		}
 
 		// Credito finito.
-		if ( $ha( 'insufficient_quota' ) || $ha( 'billing' ) || $ha( 'credit' ) ) {
+		/* Anthropic il credito finito lo scrive solo nel testo («Your credit balance is
+		   too low»), con tipo invalid_request_error: senza guardare la frase precisa
+		   arrivava all'amministratore la frase inglese grezza. */
+		if ( $ha( 'insufficient_quota' ) || $ha( 'billing' ) || $ha( 'credit' ) || false !== stripos( $grezzo, 'credit balance' ) ) {
 			return sprintf(
 				/* translators: %s: name of the AI engine, e.g. OpenAI */
 				__( 'The %s account has run out of credit. Top up the balance or add a payment method in your provider account, then try again.', 'sabriel-ai' ),
@@ -183,6 +195,31 @@ abstract class Sabriel_AI_Provider {
 
 		// Niente di riconosciuto: si riporta la frase del fornitore, che e'
 		// piu' utile di un codice, dicendo almeno da chi arriva.
+		/* Limiti del piano e sovraccarico: nella chat il visitatore vede il messaggio
+		   generico, questo lo legge l'amministratore nel test della chiave. Un limite a
+		   zero (Google) vuol dire che il modello non e' nel piano gratuito. */
+		if ( 429 === $code || $ha( 'rate_limit' ) || $ha( 'resource_exhausted' ) ) {
+			if ( self::limite_gratuito_zero( $errore ) ) {
+				return sprintf(
+					/* translators: 1: model id; 2: AI engine name */
+					__( 'The model «%1$s» is not included in the free plan of %2$s: choose another one from the list or turn on billing in your provider account.', 'sabriel-ai' ),
+					'' !== $modello ? $modello : '?',
+					$nome_motore
+				);
+			}
+			return sprintf(
+				/* translators: %s: AI engine name */
+				__( 'You have reached the request limit of your %s account (per minute or per day). Wait a few minutes and try again; if it happens often, raise the limit or turn on billing in your provider account.', 'sabriel-ai' ),
+				$nome_motore
+			);
+		}
+		if ( 503 === $code || 529 === $code || $ha( 'overloaded' ) || $ha( 'unavailable' ) ) {
+			return sprintf(
+				/* translators: %s: AI engine name */
+				__( 'The %s service is overloaded right now: try again in a few minutes.', 'sabriel-ai' ),
+				$nome_motore
+			);
+		}
 		if ( '' !== $grezzo ) {
 			return sprintf(
 				/* translators: 1: name of the AI engine; 2: the error message returned by that engine, in English */
@@ -198,6 +235,27 @@ abstract class Sabriel_AI_Provider {
 			$nome_motore,
 			$code
 		);
+	}
+
+	/**
+	 * Google dice «limite a zero» quando il modello non fa parte del piano gratuito:
+	 * nei dettagli strutturati (QuotaFailure, quotaValue 0) o nella frase («limit: 0»).
+	 *
+	 * @param array $errore Il campo error della risposta del motore.
+	 * @return bool
+	 */
+	private static function limite_gratuito_zero( $errore ) {
+		$sab_dettagli = ( isset( $errore['details'] ) && is_array( $errore['details'] ) ) ? $errore['details'] : [];
+		foreach ( $sab_dettagli as $sab_d ) {
+			$sab_violazioni = ( is_array( $sab_d ) && isset( $sab_d['violations'] ) && is_array( $sab_d['violations'] ) ) ? $sab_d['violations'] : [];
+			foreach ( $sab_violazioni as $sab_v ) {
+				if ( is_array( $sab_v ) && isset( $sab_v['quotaValue'] ) && is_scalar( $sab_v['quotaValue'] ) && '0' === (string) $sab_v['quotaValue'] ) {
+					return true;
+				}
+			}
+		}
+		$sab_frase = ( isset( $errore['message'] ) && is_scalar( $errore['message'] ) ) ? (string) $errore['message'] : '';
+		return (bool) preg_match( '/limit:\s*0\b/i', $sab_frase );
 	}
 
 	protected static function chiave_o_errore( $opzione, $nome_motore ) {

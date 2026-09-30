@@ -14,7 +14,7 @@ class Sabriel_Module_Branding extends Sabriel_Module {
 	 * ⚠ THIS LIST IS THE PANEL, AND NOTHING ELSE BELONGS IN IT. It used to also
 	 * carry the colours of the widget's fixed design, which had no control anywhere.
 	 * That made the plugin look like it was holding back appearance settings that
-	 * existed in the code — which is not something a plugin published here may do,
+	 * existed in the code: which is not something a plugin published here may do,
 	 * and it was not even true: those colours are simply the design of this edition,
 	 * not settings. They now live in COLORI_TEMA, are never read from the database
 	 * and are never saved to it. If a control is added to the panel, its key comes
@@ -152,7 +152,7 @@ class Sabriel_Module_Branding extends Sabriel_Module {
 	 *
 	 * Two sources, and they do not overlap: a key that has a panel control is read
 	 * from the settings, a key that belongs to the fixed design is read from
-	 * COLORI_TEMA. There is no third case and no switch in between — nothing here
+	 * COLORI_TEMA. There is no third case and no switch in between: nothing here
 	 * is "available but withheld".
 	 */
 	private static function valore_css( $sab_chiave ) {

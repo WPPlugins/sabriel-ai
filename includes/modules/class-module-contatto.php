@@ -115,7 +115,7 @@ class Sabriel_Module_Contatto extends Sabriel_Module {
 				/* translators: %s: business name */
 				__( 'Chat %s', 'sabriel-ai' ),
 				$business_name
-			) . ' – ' . $name . ' <' . $email . '>';
+			) . ' - ' . $name . ' <' . $email . '>';
 			$team_html = '<pre style="font-family:monospace;font-size:13px;line-height:1.6">' . esc_html( implode( "\n", $righe_trascrizione ) ) . '</pre>';
 			$team_head = [ 'Content-Type: text/html; charset=UTF-8', Sabriel_Helpers::intestazione_mittente( $business_name, $support_email ) ];
 			wp_mail( $support_email, $team_subj, $team_html, $team_head );
@@ -186,9 +186,9 @@ class Sabriel_Module_Contatto extends Sabriel_Module {
 
 		/* translators: %s: name of the person who wrote from the chat, or "Visitor". */
 		$oggetto = sprintf( __( 'Chat message - %s', 'sabriel-ai' ), $nome ?: __( 'Visitor', 'sabriel-ai' ) );
-		$html    = '<p><strong>' . esc_html__( 'Name', 'sabriel-ai' ) . ':</strong> ' . esc_html( $nome ?: '—' ) . '</p>'
-			. '<p><strong>' . esc_html__( 'Email', 'sabriel-ai' ) . ':</strong> ' . esc_html( $email ?: '—' ) . '</p>'
-			. '<p><strong>' . esc_html__( 'Phone', 'sabriel-ai' ) . ':</strong> ' . esc_html( $tel ?: '—' ) . '</p>'
+		$html    = '<p><strong>' . esc_html__( 'Name', 'sabriel-ai' ) . ':</strong> ' . esc_html( $nome ?: '-' ) . '</p>'
+			. '<p><strong>' . esc_html__( 'Email', 'sabriel-ai' ) . ':</strong> ' . esc_html( $email ?: '-' ) . '</p>'
+			. '<p><strong>' . esc_html__( 'Phone', 'sabriel-ai' ) . ':</strong> ' . esc_html( $tel ?: '-' ) . '</p>'
 			. '<p><strong>' . esc_html__( 'Message', 'sabriel-ai' ) . ':</strong><br>' . nl2br( esc_html( $testo ) ) . '</p>';
 		$headers = [ 'Content-Type: text/html; charset=UTF-8', Sabriel_Helpers::intestazione_mittente( $business_name, $support_email ) ];
 		if ( $email && is_email( $email ) ) {

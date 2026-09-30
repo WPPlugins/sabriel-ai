@@ -282,7 +282,7 @@ class Sabriel_Module_Status extends Sabriel_Module {
 	/**
 	 * Stessa guardia di campo_riga() in Impostazioni: un campo che e' diventato
 	 * un ELENCO, cast a stringa, da' «Array» e un avviso PHP dentro la pagina
-	 * Stato — proprio quella che si copia e si manda all'assistenza.
+	 * Stato: proprio quella che si copia e si manda all'assistenza.
 	 */
 	private static function campo_riga_diag( $riga, $campo ) {
 		if ( ! is_array( $riga ) || ! isset( $riga[ $campo ] ) || ! is_scalar( $riga[ $campo ] ) ) {
@@ -616,7 +616,7 @@ class Sabriel_Module_Status extends Sabriel_Module {
 		$defaults = Sabriel_Base::get_defaults();
 		/*
 		 * An import writes only keys this plugin actually has a setting for, which is
-		 * what $defaults is. Anything else in the file is ignored — not filtered out
+		 * what $defaults is. Anything else in the file is ignored, not filtered out
 		 * by a special rule, just unknown.
 		 */
 		$out      = [];
@@ -630,7 +630,7 @@ class Sabriel_Module_Status extends Sabriel_Module {
 			 * ⚠ COLOURS ARE CHECKED AS COLOURS, NOT JUST AS TEXT. They are written straight
 			 * into a CSS rule, so a value like `red}body{display:none` would close the rule
 			 * and apply to the entire site. sanitize_text_field() lets that through
-			 * untouched — it only strips tags. A value that is not a colour is dropped and
+			 * untouched: it only strips tags. A value that is not a colour is dropped and
 			 * whatever the site already had stays.
 			 */
 			if ( class_exists( 'Sabriel_Module_Branding' )
