@@ -15,11 +15,38 @@ var PHONE_DISPLAY=(window.SabrielAI&&window.SabrielAI.phoneDisplay)||'';
 var BOT_NAME_LIVE=(window.SabrielAI&&window.SabrielAI.botName)||(window.SabrielAI&&window.SabrielAI.businessName)||'';
 var LOGO_URL_LIVE=(window.SabrielAI&&window.SabrielAI.logoUrl)||'';
 
+/* SITE TIME ZONE (October 2026). "Today" is the SITE's day, not the visitor's device
+   day: visits used to be counted in London days (UTC), so for a site far from London
+   the day of the statistics started at the wrong hour.
+   The time zone comes from wp_localize_script (fusoSito: a name such as Europe/Rome, or
+   an offset such as +02:00) and is worked out here with Intl at every call, so it stays
+   right even on a page cached for days and across daylight saving changes. offsetSito
+   (seconds) is used only when Intl is missing or does not know that zone. A cached page
+   saved before this update has neither: then the device date is used. */
+var SAB_FUSO_NOTO=!!(window.SabrielAI&&('fusoSito' in window.SabrielAI));
+var SAB_FUSO_SITO=(window.SabrielAI&&window.SabrielAI.fusoSito)||'';
+var SAB_OFFSET_SITO=(window.SabrielAI&&Number(window.SabrielAI.offsetSito))||0;
+function sabOggiSito(){
+  var adesso=new Date();
+  if(!SAB_FUSO_NOTO) return {y:adesso.getFullYear(),m:adesso.getMonth(),d:adesso.getDate()};
+  if(SAB_FUSO_SITO&&typeof Intl!=='undefined'&&typeof Intl.DateTimeFormat==='function'){
+    try{
+      var o={};
+      new Intl.DateTimeFormat('en-US',{timeZone:SAB_FUSO_SITO,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(adesso).forEach(function(p){o[p.type]=p.value;});
+      var y=parseInt(o.year,10),m=parseInt(o.month,10),d=parseInt(o.day,10);
+      if(y&&m&&d) return {y:y,m:m-1,d:d};
+    }catch(e){}
+  }
+  var t=new Date(adesso.getTime()+SAB_OFFSET_SITO*1000);
+  return {y:t.getUTCFullYear(),m:t.getUTCMonth(),d:t.getUTCDate()};
+}
+function sabOggiSitoIso(){var o=sabOggiSito();return o.y+'-'+String(o.m+1).padStart(2,'0')+'-'+String(o.d).padStart(2,'0');}
+
 var SAB_STAT_ON=!(window.SabrielAI&&('statistiche' in window.SabrielAI)&&!Number(window.SabrielAI.statistiche));
 function sabTracciaTraffico(datiExtra){
   if(!SAB_STAT_ON) return;
   try{
-    var oggi=new Date().toISOString().slice(0,10);
+    var oggi=sabOggiSitoIso();
     var base=getSabFingerprint()+'|'+oggi;
     var h=0;
     for(var i=0;i<base.length;i++){h=((h<<5)-h)+base.charCodeAt(i);h|=0;}
@@ -60,6 +87,15 @@ function sabParoleChiave(chiave){
 }
 
 var MAX_IMG=(window.SabrielAI&&parseInt(window.SabrielAI.maxAllegatoByte,10))||10*1024*1024;
+/* The attachment limit as the visitor reads it in the notices: the same text PHP writes in the
+   tooltip of the paperclip (Sabriel_Module_Widget::max_allegato_mb_testo(), passed ready as
+   allegatoMax with the unit in the bot language, "Mo" in French), in MB rounded DOWN to one
+   decimal and never 0. Before, the notices said "Maximum 0MB" below 1 MB and dropped the decimals
+   ("5MB" for 5.8 MB), while the tooltip said "1 MB". A page cached before this update does not carry
+   the text: it is worked out here the same way. Between number and unit goes a space that does not
+   break, so a notice never splits "5.8" from "MB". */
+var MAX_IMG_TESTO=((typeof SAB_I18N.allegatoMax==='string'&&SAB_I18N.allegatoMax)?SAB_I18N.allegatoMax:sabMbNumero(MAX_IMG)+' MB').replace(/ /g,'\u00a0');
+function sabMbNumero(byte){var d=Math.max(1,Math.floor(byte*10/1048576));return d%10?(d/10).toFixed(1):String(d/10);}
 
 var LEGGE_PDF=!(window.SabrielAI&&('leggePdf' in window.SabrielAI)&&!window.SabrielAI.leggePdf);
 var SAB_TEMP_EMAIL_DOMAINS=(window.SabrielAI&&window.SabrielAI.emailTemporanee)||[];
@@ -114,28 +150,18 @@ var isOpen=false,sc='',user=null,sess=null,imgQ=null,busy=false,emaild=0,viewHis
 function q(id){return document.getElementById(id)}
 var root=q('sar'),win=q('sar-win'),tog=q('sar-tog'),ndot=q('sar-ndot');
 
-(function applyBubbleIcon(){
-  var scelta=(window.SabrielAI&&window.SabrielAI.bubbleIcon)||'chat';
-  if(scelta==='chat') return;
-  var icEl=tog&&tog.querySelector('.ic');
-  if(!icEl) return;
-  var svgAlt={
-    message:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><polyline points="22 6 12 13 2 6"/></svg>',
-    spark:'<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></svg>',
-    dots:'<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18" cy="12" r="2"/></svg>',
-    robot:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="2"/><circle cx="9" cy="14" r="1" fill="currentColor"/><circle cx="15" cy="14" r="1" fill="currentColor"/><path d="M12 8V4"/><circle cx="12" cy="3" r="1.2" fill="currentColor"/></svg>',
-    headset:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13v-1a8 8 0 0 1 16 0v1"/><rect x="2.5" y="13" width="4" height="6" rx="1.5"/><rect x="17.5" y="13" width="4" height="6" rx="1.5"/></svg>',
-    bell:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
-    smile:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>'
-  };
-  if(svgAlt[scelta]) icEl.innerHTML=svgAlt[scelta];
-})();
 if(root&&document.body&&root.parentNode!==document.body){document.body.appendChild(root);}
 var hbhist=q('sar-hbhist'),hbback=q('sar-hbback');
 var scw=q('sar-sc-w'),scc=q('sar-sc-c'),sch=q('sar-sc-h');
 var msgs=q('sar-msgs'),robanner=q('sar-robanner'),rotext=q('sar-rotext'),roback=q('sar-roback');
 var ia=q('sar-ia'),ap=q('sar-ap'),aprm=q('sar-aprm'),att=q('sar-att'),fi=q('sar-fi'),mic=q('sar-mic');
 var ta=q('sar-ta'),snd=q('sar-snd'),hl=q('sar-hl'),toast=q('sar-toast');
+/* The notices go to the end of <body>, AFTER the widget. #sar and #sar-toast have the same
+   z-index, so the one that comes later in the page is drawn on top. The markup puts the notice
+   first: on phones, where the open chat covers the whole screen, every notice (file too large,
+   wrong format, microphone denied, message not sent...) ended up hidden under the messages.
+   Measured in Chromium at 390x844: hidden before, visible with this line. */
+if(toast&&document.body){document.body.appendChild(toast);}
 
 function isMobile(){return window.innerWidth<=640||window.innerHeight<=500}
 
@@ -143,7 +169,7 @@ var toastT;
 function showToast(msg){toast.textContent=msg;toast.classList.add('show');clearTimeout(toastT);toastT=setTimeout(function(){toast.classList.remove('show')},3200);}
 
 var SAR_HDR='#header-wrapper,.fusion-header-wrapper,.fusion-header,.fusion-tb-header,#masthead,.site-header,#wpadminbar';
-var sabBodyBloccato=false;
+var sabBodyBloccato=false,sabOverscrollPrima='';
 function lockBody(){
   if(!isMobile())return;
   sabBodyBloccato=true;
@@ -151,25 +177,88 @@ function lockBody(){
   document.body.style.position='fixed';document.body.style.top='-'+scrollY+'px';
   document.body.style.width='100%';document.body.style.overflow='hidden';
   document.querySelectorAll(SAR_HDR).forEach(function(el){if(el.dataset.sarOldVis===undefined){el.dataset.sarOldVis=el.style.visibility;}el.style.setProperty('visibility','hidden','important');});
+  /* B28: while the chat covers the screen the page must neither scroll nor reload
+     when dragged down (on Android "pull to refresh" reloaded the site and the
+     conversation was lost). The previous value is saved and unlockBody() puts it
+     back exactly as it was. */
+  sabOverscrollPrima=document.documentElement.style.overscrollBehaviorY;
+  document.documentElement.style.overscrollBehaviorY='none';
 }
 function unlockBody(){
 
   if(!sabBodyBloccato)return;
   sabBodyBloccato=false;
+  document.documentElement.style.overscrollBehaviorY=sabOverscrollPrima||'';
+  if(!document.documentElement.getAttribute('style')){document.documentElement.removeAttribute('style');}
   document.body.style.position='';document.body.style.top='';
   document.body.style.width='';document.body.style.overflow='';
   window.scrollTo(0,scrollY);
   document.querySelectorAll(SAR_HDR).forEach(function(el){el.style.visibility=el.dataset.sarOldVis||'';delete el.dataset.sarOldVis;});
 }
 
+/* B28 (October 2026), CHAT ON PHONES NO LONGER FULL SCREEN WITH THE KEYBOARD OPEN.
+   applyVVP() gives the window the rectangle the browser reports as visible
+   (visualViewport), but it used to read it ONLY when an event arrived. With the 2026
+   Chrome and Android updates, when the keyboard opens or closes the last event can be
+   missing or carry mid-animation numbers: the window kept the wrong size and the site
+   showed underneath (old builds too: the browser changed, not the code).
+   Root fix of that weak point: the window no longer depends on events. While the
+   visible area is moving it is measured again on every frame (requestAnimationFrame)
+   and followed, so the window stays attached to the keyboard without waiting. The
+   following starts with the browser's events, when focus enters or leaves a field of
+   the chat (the keyboard is about to open or close) and when the window is resized;
+   it stops by itself once the numbers stay still. Last safety net for a browser that
+   sends nothing at all: while the chat is open on a phone it is read every 100 ms
+   (reading only: it writes only when the numbers changed).
+   It writes ONLY when the numbers changed: when the browser reports correctly the
+   window behaves exactly as before.
+   The site does not show anyway thanks to the cover in the CSS (#sar-win.open::before).
+   Closing does NOT go through here: unlockBody() and ripristinaBolla() must stay
+   free of width checks. */
+var sabSeguiFino=0,sabSeguiId=0,sabGiroLento=0,sabFondoT=0;
+function sabMisuraFinestra(){
+  var vvp=window.visualViewport;
+  if(!vvp)return false;
+  var h=Math.round(vvp.height)+'px',t=Math.round(vvp.offsetTop)+'px';
+  if(win.style.height===h&&win.style.top===t)return false;
+  win.style.height=h;win.style.top=t;
+  clearTimeout(sabFondoT);sabFondoT=setTimeout(function(){msgs.scrollTop=msgs.scrollHeight;},50);
+  return true;
+}
+function sabSegui(){
+  sabSeguiId=0;
+  if(!isOpen||!isMobile())return;
+  if(sabMisuraFinestra()){sabSeguiFino=Math.max(sabSeguiFino,Date.now()+300);}
+  if(Date.now()<sabSeguiFino){sabSeguiId=requestAnimationFrame(sabSegui);}
+}
+function sabSeguiPer(ms){
+  if(!isOpen||!isMobile()||!window.visualViewport||!window.requestAnimationFrame)return;
+  sabSeguiFino=Math.max(sabSeguiFino,Date.now()+ms);
+  if(!sabSeguiId){sabSeguiId=requestAnimationFrame(sabSegui);}
+  if(!sabGiroLento){sabGiroLento=setInterval(function(){
+    if(!isOpen||!isMobile()){clearInterval(sabGiroLento);sabGiroLento=0;return;}
+    if(sabMisuraFinestra()){sabSeguiPer(300);}
+  },100);}
+}
 function applyVVP(){
   if(!isOpen)return;
   if(!isMobile()){ win.style.height=''; win.style.top=''; return; }
   var vvp=window.visualViewport;
-  if(vvp){win.style.height=Math.round(vvp.height)+'px';win.style.top=Math.round(vvp.offsetTop)+'px';setTimeout(function(){msgs.scrollTop=msgs.scrollHeight;},50);}
+  if(vvp){win.style.height=Math.round(vvp.height)+'px';win.style.top=Math.round(vvp.offsetTop)+'px';setTimeout(function(){msgs.scrollTop=msgs.scrollHeight;},50);sabSeguiPer(600);}
   else{win.style.height=window.innerHeight+'px';win.style.top='0px';}
 }
 if(window.visualViewport){window.visualViewport.addEventListener('resize',applyVVP);window.visualViewport.addEventListener('scroll',applyVVP);}
+/* B28: focus entering or leaving a field of the chat announces the keyboard, so the
+   following starts at once, before the browser says anything. On a computer
+   sabSeguiPer() returns on its first line and does nothing. */
+win.addEventListener('focusin',function(){sabSeguiPer(1200);});
+win.addEventListener('focusout',function(){sabSeguiPer(1200);});
+/* Typing, tapping or clicking inside the chat is activity. Before, the 5 minute countdown only
+   restarted with messages: someone writing a long message saw the chat close in front of them
+   (TESTED with a fake clock). resetInactTimer() only re-arms with the chat open and at least
+   one customer message, as before. */
+['input','keydown','pointerdown'].forEach(function(t){win.addEventListener(t,function(){resetInactTimer();},true);});
+window.addEventListener('resize',function(){sabSeguiPer(600);});
 
 function show(name){
   sc=name;[scw,scc,sch].forEach(function(e){e.classList.remove('on')});
@@ -199,8 +288,15 @@ function openChat(){
     if(!sess){resumeOrStartSess();}
     show('chat');
     var blk=checkLocalBlock();
-    if(blk){
-      showRateLimit(blk.tomorrow);
+    /* The server is asked also when the block saved in the browser is gone but the box of the
+       daily limit is still in the page: its time has run out, another tab lifted it, or the
+       browser could not save it (storage full). Only the server knows whether the limit is
+       really over, so the box goes away and the field works again only when /chat/status says
+       "not blocked" (sabTogliLimite()), as in the complete edition. Before, the box was removed
+       without asking: with the block still active on the server the customer could type, the
+       message was refused and the box came back. */
+    if(blk||document.getElementById('sar-rate-overlay')){
+      if(blk){showRateLimit(blk.tomorrow);}
       try{
         var _fpChk=getSabFingerprint();
         var _emChk=user?user.email:'';
@@ -209,8 +305,7 @@ function openChat(){
           .then(function(d){
             if(d&&d.ok&&!d.blocked){
               try{localStorage.removeItem(getSabBlockKey());}catch(e){}
-              var ovChk=document.getElementById('sar-rate-overlay');
-              if(ovChk)ovChk.style.display='none';
+              sabTogliLimite();
             }
           }).catch(function(){});
       }catch(e){}
@@ -353,11 +448,11 @@ function sabCostruisciMemoria(email){
       try{ when=s.ts?new Date(s.ts).toLocaleDateString(SAB_LOCALE):''; }catch(e){}
       var testi=s.msgs.filter(function(m){return m && m.from==='user' && m.text;}).map(function(m){return String(m.text);});
       var estratto=testi.join(' | ');
-      if(estratto.length>280) estratto=estratto.slice(0,280);
+      if(estratto.length>280) estratto=sabTagliaTesto(estratto,280);
       return (when?('('+when+') '):'')+estratto;
     }).filter(function(x){return x;});
     var out=righe.join(String.fromCharCode(10));
-    if(out.length>900) out=out.slice(0,900);
+    if(out.length>900) out=sabTagliaTesto(out,900);
     return out;
   }catch(e){ return ''; }
 }
@@ -372,12 +467,49 @@ function saveSess(){
 var _avvisoMemoriaDato=false;
 
 function clearMsgs(){while(msgs.lastChild&&msgs.lastChild!==robanner)msgs.removeChild(msgs.lastChild);msgs.insertBefore(robanner,msgs.firstChild);robanner.classList.remove('on');}
+/* The bot replies in the chat summary carry the server's signature.
+   The server signs every real reply (sab_firma_risposta) and /transcript checks it: a bot
+   line without the right signature stays out of the visitor's copy. The latest signatures
+   are kept here, and addBot() attaches the signature to the bubble that comes from that
+   reply: same letters and digits, apart from the square brackets (markers) the widget
+   removes. `g` is the signed text, saved only when it differs from the one shown. The
+   widget's own sentences (welcome, notices) have no signature: the server recognizes them. */
+var sabFirmeBot=[];
+var SAB_RE_NON_LETTERE=(function(){try{return new RegExp('[^\\p{L}\\p{N}]+','gu');}catch(e){return /[\s!-\/:-@\[-`{-~\u00A0-\u00BF\u2000-\u206F]+/g;}})();
+function sabImprontaBot(t){
+  return String(t||'').replace(/\[[^\]]*\]/g,'').replace(SAB_RE_NON_LETTERE,'').toLowerCase();
+}
+function sabRicordaFirmaBot(grezzo,firma){
+  if(typeof grezzo!=='string'||!grezzo||typeof firma!=='string'||!firma)return;
+  sabFirmeBot.push({g:grezzo,f:firma,i:sabImprontaBot(grezzo)});
+  if(sabFirmeBot.length>6)sabFirmeBot.shift();
+}
+function sabFirmaDelTesto(t){
+  if(!sabFirmeBot.length)return null;
+  var imp=sabImprontaBot(t);
+  if(!imp)return null;
+  for(var i=sabFirmeBot.length-1;i>=0;i--){if(sabFirmeBot[i].i===imp)return sabFirmeBot[i];}
+  return null;
+}
+/* The lines for /transcript, the same for the normal send and the one on leaving the page. */
+function sabVociRiepilogo(lista,nome){
+  return lista.map(function(m){
+    var v={from:m.from==='user'?nome:BUSINESS_NAME,text:m.text||(m.img?sabT('imgAllegata'):''),isUser:m.from==='user'};
+    if(m.from!=='user'&&typeof m.f==='string'&&m.f){v.f=m.f;if(typeof m.g==='string')v.g=m.g;}
+    return v;
+  });
+}
 function addBot(text){
   removeTyping();
   var row=mkRow('bot');row.appendChild(mkAvBot());
   var d=document.createElement('div');d.className='sar-b bot';d.innerHTML=parseMsg(text);
   row.appendChild(d);msgs.appendChild(row);scroll();
-  if(sess){sess.hist.push({role:'model',parts:[{text:text}]});sess.msgs.push({from:'bot',text:text});saveSess();}
+  if(sess){
+    var voce={from:'bot',text:text};
+    var firmata=sabFirmaDelTesto(text);
+    if(firmata){voce.f=firmata.f;if(firmata.g!==text)voce.g=firmata.g;}
+    sess.hist.push({role:'model',parts:[{text:text}]});sess.msgs.push(voce);saveSess();
+  }
   resetInactTimer();
 }
 function addUser(text,att){
@@ -444,7 +576,7 @@ async function doSend(){
     if(data&&data.rate_limited){
       removeTyping();
       setLocalBlock(data.retry_after||86400, data.tomorrow||null);
-      window.showRateLimit(data.tomorrow||null);
+      showRateLimit(data.tomorrow||null);
       busy=false;updSnd();
       return;
     }
@@ -465,6 +597,8 @@ async function doSend(){
     }
     var rep=data&&data.candidates&&data.candidates[0]&&data.candidates[0].content&&data.candidates[0].content.parts&&data.candidates[0].content.parts[0]?data.candidates[0].content.parts[0].text:'';
     if(data&&data.sab_transcript_token){ window.sabTranscriptToken=data.sab_transcript_token; try{localStorage.setItem('sab_trtok_v1',data.sab_transcript_token);}catch(e){} }
+    /* The signature is for the EXACT text the server sent, before any cleaning. */
+    if(data&&typeof data.sab_firma_risposta==='string')sabRicordaFirmaBot(rep,data.sab_firma_risposta);
     rep=(rep||'').trim()||sabT('nonHoCapito',NOTIFY);
     rep=rep.replace(/\u2014/g,',').replace(/\u2013/g,'-');
     rep=rep.replace(/^\s*[.\-\u2013\u2014]{1,3}\s*\n+/,'').trim();
@@ -572,17 +706,25 @@ function updSnd(){snd.disabled=(ta.value.trim()===''&&!imgQ)||busy;}
   };
 })();
 
+/* The first time, the notice with the size limit comes first and the file picker opens 900 ms
+   later, as in the complete edition: opened together, on phones the picker covered the screen
+   and the notice could not be read. 900 ms is short enough for the browser to still treat the
+   opening as an answer to the tap. A second tap during the wait opens the picker at once (and only
+   once); a chat closed during the wait opens nothing. */
+var sabAttesaSelettore=0;
 att.addEventListener('click',function(){
-
+  if(sabAttesaSelettore){clearTimeout(sabAttesaSelettore);sabAttesaSelettore=0;fi.click();return;}
   if(!attInfoShown){
     attInfoShown=true;
-    showToast(sabT('allegatoLimite',Math.floor(MAX_IMG/1048576)+'MB'));
+    showToast(sabT('allegatoLimite',MAX_IMG_TESTO));
+    sabAttesaSelettore=setTimeout(function(){sabAttesaSelettore=0;if(isOpen){fi.click();}},900);
+    return;
   }
   fi.click();
 });
 fi.addEventListener('change',function(e){
   var f=e.target.files[0];if(!f)return;
-  if(f.size>MAX_IMG){showToast(sabT('allegatoTroppoGr',Math.floor(MAX_IMG/1048576)+'MB'));e.target.value='';return;}
+  if(f.size>MAX_IMG){showToast(sabT('allegatoTroppoGr',MAX_IMG_TESTO));e.target.value='';return;}
   var isPdf=f.type==='application/pdf';
 
   if(isPdf&&!LEGGE_PDF){showToast(sabT('allegatoNientePdf'));e.target.value='';return;}
@@ -602,9 +744,10 @@ fi.addEventListener('change',function(e){
     }else{
       var testImg=new Image();
       testImg.onload=function(){
-        imgQ={b64:url.split(',')[1],mime:f.type,url:url,name:f.name,isPdf:isPdf};
+        var pronta=sabImmagineAdatta(testImg,f.type,f.size),pUrl=pronta?pronta.url:url,pMime=pronta?pronta.mime:f.type;
+        imgQ={b64:pUrl.split(',')[1],mime:pMime,url:pUrl,name:f.name,isPdf:isPdf};
         ap.innerHTML='';
-        var img=document.createElement('img');img.src=url;img.alt=sabT('allegatoAnteprima');
+        var img=document.createElement('img');img.src=pUrl;img.alt=sabT('allegatoAnteprima');
         ap.appendChild(img);
         ap.appendChild(aprm);ap.classList.add('on');updSnd();
       };
@@ -616,6 +759,32 @@ fi.addEventListener('change',function(e){
   };
   rd.readAsDataURL(f);e.target.value='';
 });
+/* The image made ready for every AI engine, or null when it is fine as it is.
+   Gemini does not accept GIF and OpenAI only still ones: a GIF is sent as PNG (its
+   first frame). Claude refuses images over 8000 pixels per side or too heavy: over
+   2560 pixels on the long side the photo is scaled down. The original is kept when
+   the copy is not needed and not lighter, when it exceeds the widget limit or when
+   the browser cannot make it. */
+function sabImmagineAdatta(im,tipo,peso){
+  var LATO=2560,w=im.naturalWidth||im.width,h=im.naturalHeight||im.height;
+  if(!w||!h)return null;
+  var gif=(tipo==='image/gif'),lungo=Math.max(w,h);
+  if(!gif&&lungo<=LATO)return null;
+  var k=(lungo>LATO)?LATO/lungo:1,cw=Math.max(1,Math.round(w*k)),ch=Math.max(1,Math.round(h*k));
+  var jpg=(tipo==='image/jpeg'),mime=jpg?'image/jpeg':'image/png',out='';
+  try{
+    var cv=document.createElement('canvas');cv.width=cw;cv.height=ch;
+    var cx=cv.getContext('2d');if(!cx)return null;
+    if(jpg){cx.fillStyle='#fff';cx.fillRect(0,0,cw,ch);}
+    cx.drawImage(im,0,0,cw,ch);
+    out=jpg?cv.toDataURL(mime,0.9):cv.toDataURL(mime);
+  }catch(e){return null;}
+  if(!out||out.indexOf('data:'+mime+';base64,')!==0)return null;
+  var nuovo=Math.ceil((out.length-out.indexOf(',')-1)*3/4);
+  if(nuovo>MAX_IMG)return null;
+  if(!gif&&lungo<=8000&&nuovo>=peso)return null;
+  return {url:out,mime:mime};
+}
 aprm.addEventListener('click',clearAP);
 function clearAP(){imgQ=null;ap.innerHTML='';ap.appendChild(aprm);ap.classList.remove('on');updSnd();}
 
@@ -625,7 +794,7 @@ roback.addEventListener('click',exitViewHist);
 function renderHist(){
   var all=getSess();hl.innerHTML='';
   var nuova=document.createElement('div');nuova.id='sar-newchat';
-  nuova.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span>'+sabT('cronNuovaConv')+'</span>';
+  nuova.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span>'+sabEsc(sabT('cronNuovaConv'))+'</span>';
   nuova.addEventListener('click',function(){saveSess();sendEmail();startSess();show('chat');});
   hl.appendChild(nuova);
 
@@ -640,7 +809,10 @@ function renderHist(){
     var full=(s.user?((s.user.name||'')+' '+(s.user.surname||'')).trim():sabT('utenteAnonimo'));
     var prv=s.msgs.find(function(m){return m.from==='user';});
     prv=prv?(prv.text||sabT('imgBreve')):'';
-    d.innerHTML='<div class="sar-hii"><div class="sar-hin">'+esc(full)+'</div><div class="sar-hid">'+dt+' \u00B7 '+tm+' \u00B7 '+s.msgs.length+' msg</div><div class="sar-hip">'+esc(prv)+'</div></div><button class="sar-hdel" title="'+sabEscAttr(sabT('cronElimina'))+'">\u2715</button>';
+    /* The number of messages goes through a translated phrase in label form ("Messages: 5"), right
+       with any number in every language. A page from an old cache without the phrase keeps the
+       previous "5 msg" instead of showing the name of the key. */
+    d.innerHTML='<div class="sar-hii"><div class="sar-hin">'+esc(full)+'</div><div class="sar-hid">'+dt+' \u00B7 '+tm+' \u00B7 '+sabEsc(typeof SAB_I18N.cronNumMsg==='string'?sabT('cronNumMsg',s.msgs.length):s.msgs.length+' msg')+'</div><div class="sar-hip">'+esc(prv)+'</div></div><button class="sar-hdel" title="'+sabEscAttr(sabT('cronElimina'))+'">\u2715</button>';
     d.querySelector('.sar-hdel').addEventListener('click',function(ev){ev.stopPropagation();setSess(getSess().filter(function(x){return x.id!==s.id;}));renderHist();});
     d.addEventListener('click',function(){viewSession(s);});
     hl.appendChild(d);
@@ -688,9 +860,7 @@ async function sendEmail(){
   var nome=((user.name+' '+(user.surname||'')).trim());
   var data=new Date(tsSnapshot).toLocaleString(SAB_LOCALE);
 
-  var userMsgs=msgsSnapshot.map(function(m){
-    return{from:m.from==='user'?nome:BUSINESS_NAME,text:m.text||(m.img?sabT('imgAllegata'):''),isUser:m.from==='user'};
-  });
+  var userMsgs=sabVociRiepilogo(msgsSnapshot,nome);
 
   /* ⚠ La risposta va guardata: un 403 o un 429 passavano per invii riusciti e
      `emaild` restava alzato, quindi nemmeno l'uscita dalla pagina riprovava. */
@@ -739,7 +909,7 @@ function buildWaLink(){
     body='\n\n'+sabT('waUltimiMsg')+'\n'+um.map(function(m){return '- '+(m.text||sabT('imgBreve'));}).join('\n');
   }
   var txt='\uD83D\uDD14 '+sabT('waChatDa')+' '+info+body+sabT('rispondiQui');
-  return 'https://wa.me/'+WA_NUM.replace(/[^0-9]/g,'')+'?text='+encodeURIComponent(txt.substring(0,950));
+  return 'https://wa.me/'+WA_NUM.replace(/[^0-9]/g,'')+'?text='+encodeURIComponent(sabTagliaTesto(txt,950));
 }
 document.addEventListener('click', function(e){
   var waBtn = e.target.closest && e.target.closest('.sar-lbtn-wa');
@@ -765,17 +935,17 @@ function buildMailLink(){
   var sub=sabT('emailOggetto',BUSINESS_NAME)+(user?' - '+user.name:'');
   var body=sabT('emailCorpo')+(user?sabT('emailNome',(user.name+' '+(user.surname||'')).trim())+'\n'+sabT('emailEmail',user.email)+'\n':'');
   if(sess&&sess.msgs.length>0){body+='\n'+sabT('mailChatSep')+'\n'+sess.msgs.map(function(m){return(m.from==='user'?(user?user.name:sabT('utenteAnonimo')):BOT_NAME_LIVE)+': '+(m.text||sabT('imgBreve'));}).join('\n');}
-  return 'mailto:'+NOTIFY+'?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body.substring(0,1800));
+  return 'mailto:'+NOTIFY+'?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(sabTagliaTesto(body,1800));
 }
 function buildLiveHTML(){
   var waIcon='<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>';
-  return '<p class="sar-live-txt">'+sabT('liveContattaci')+'</p>'
-    +(WA_NUM?'<a href="'+sabEscAttr(buildWaLink())+'" target="_blank" rel="noopener" class="sar-lbtn sar-lbtn-wa">'+waIcon+' '+sabT('liveWhatsapp')+'</a>':'')
-    +(NOTIFY?'<a href="'+sabEscAttr(buildMailLink())+'" class="sar-lbtn sar-lbtn-em">'+sabT('scriviViaEmail')+'</a>':'')
+  return '<p class="sar-live-txt">'+sabEsc(sabT('liveContattaci'))+'</p>'
+    +(WA_NUM?'<a href="'+sabEscAttr(buildWaLink())+'" target="_blank" rel="noopener" class="sar-lbtn sar-lbtn-wa">'+waIcon+' '+sabEsc(sabT('liveWhatsapp'))+'</a>':'')
+    +(NOTIFY?'<a href="'+sabEscAttr(buildMailLink())+'" class="sar-lbtn sar-lbtn-em">'+sabEsc(sabT('scriviViaEmail'))+'</a>':'')
     +(PHONE_DISPLAY?'<a href="tel:'+sabEscAttr(PHONE_DISPLAY.replace(/[^0-9+]/g,''))+'" class="sar-lbtn sar-lbtn-em">\uD83D\uDCDE '+sabEsc(PHONE_DISPLAY)+'</a>':'')
     +'<div class="sar-msg-box">'
     +'<textarea class="sar-msg-ta" placeholder="'+sabEscAttr(sabT('oppureScrivi'))+'"></textarea>'
-    +'<button type="button" class="sar-msg-send">'+sabT('invioMessaggio')+'</button>'
+    +'<button type="button" class="sar-msg-send">'+sabEsc(sabT('invioMessaggio'))+'</button>'
     +'</div>';
 }
 
@@ -789,6 +959,11 @@ async function sarSendMsg(btn){
   var nome=user?((user.name+' '+(user.surname||'')).trim()):sabT('utenteAnonimo');
   var emailU=user?user.email:'-';
   var telU=user&&user.tel?user.tel:'-';
+  /* ⚠ M12 (chat 9): if the server says no with a real sentence (for example too many
+     messages in an hour), that sentence is shown: before, the visitor always read
+     «Sending error. Please try again.» and kept retrying for nothing. Never an
+     internal code: only texts with a space inside. */
+  var sabMsgServer='';
   try{
     var risposta=await fetch(sabUrl('/quick-message'),{
       method:'POST',
@@ -796,13 +971,16 @@ async function sarSendMsg(btn){
       body:JSON.stringify({nome:nome,email:emailU,telefono:telU,messaggio:testo})
     });
     var risultato=await risposta.json();
-    if(!risultato.ok) throw new Error(risultato.error||sabT('invioKo'));
+    if(!risultato.ok){
+      if(typeof risultato.error==='string'&&/\s/.test(risultato.error)) sabMsgServer=risultato.error;
+      throw new Error(risultato.error||sabT('invioKo'));
+    }
     box.innerHTML='<div style="text-align:center;padding:12px;background:#f0fdf4;border-radius:10px;'
       +'font-size:13px;color:#15803d;font-weight:600">'
-      +''+sabT('invioOk')+'</div>';
+      +''+sabEsc(sabT('invioOk'))+'</div>';
   }catch(e){
     btn.disabled=false;btn.textContent=sabT('invioMessaggio');
-    showToast(sabT('invioErrore'));
+    showToast(sabMsgServer||sabT('invioErrore'));
   }
 }
 
@@ -814,10 +992,14 @@ async function sarSendMsg(btn){
   if(wlogoEl){ wlogoEl.style.backgroundImage='none'; wlogoEl.innerHTML='<img src="'+sabEscAttr(LOGO_URL_LIVE)+'" alt="" style="width:100%;height:100%;object-fit:contain;border-radius:9px">'; }
 })();
 
+/* The placeholder the field had before the daily limit replaced it, to put it back when the limit
+   is over. Saved only the first time: while the limit lasts showRateLimit() runs again at every
+   reopening, and by then the field already says "Daily limit reached". */
+var sabSegnapostoPrima=null;
 function showRateLimit(tomorrow){
   var taEl=document.getElementById('sar-ta');
   var sndEl=document.getElementById('sar-snd');
-  if(taEl){taEl.disabled=true;taEl.placeholder=sabT('limiteGiornaliero');}
+  if(taEl){if(sabSegnapostoPrima===null){sabSegnapostoPrima=taEl.placeholder;}taEl.disabled=true;taEl.placeholder=sabT('limiteGiornaliero');}
   if(sndEl) sndEl.disabled=true;
 
   var existing=document.getElementById('sar-rate-overlay');
@@ -830,22 +1012,37 @@ function showRateLimit(tomorrow){
 
   var whenText=tomorrow?sabT('limiteDal',tomorrow):sabT('limiteDomani');
 
+  /* Translations and the date go in as TEXT (sabEsc), like oppureScrivi and cronElimina already
+     did: a language pack is loaded before the plugin's own files and must not be able to put
+     markup into the chat. None of these phrases carries markup of its own. */
   var overlay=document.createElement('div');
   overlay.className='sar-rate-overlay';
   overlay.id='sar-rate-overlay';
   overlay.innerHTML=
     '<div class="sar-rate-icon">\uD83D\uDD12</div>'
-    +'<div class="sar-rate-tag">'+sabEsc(BOT_NAME_LIVE)+' &middot; '+sabT('statoOnline')+'</div>'
-    +'<div class="sar-rate-title">'+sabT('limiteTitolo')+'</div>'
-    +'<div class="sar-rate-sub">'+sabT('limiteRaggiunto')+'</div>'
-    +'<div class="sar-rate-when">\uD83D\uDCC5\u00a0'+whenText+'</div>'
+    +'<div class="sar-rate-tag">'+sabEsc(BOT_NAME_LIVE)+' &middot; '+sabEsc(sabT('statoOnline'))+'</div>'
+    +'<div class="sar-rate-title">'+sabEsc(sabT('limiteTitolo'))+'</div>'
+    +'<div class="sar-rate-sub">'+sabEsc(sabT('limiteRaggiunto'))+'</div>'
+    +'<div class="sar-rate-when">\uD83D\uDCC5\u00a0'+sabEsc(whenText)+'</div>'
     +'<div class="sar-rate-divider"></div>'
-    +'<div class="sar-rate-cta-label">'+sabT('limiteContattaci')+'</div>'
+    +'<div class="sar-rate-cta-label">'+sabEsc(sabT('limiteContattaci'))+'</div>'
     +'<div class="sar-rate-btns">'
     +(WA_NUM?'<a class="sar-rate-btn wa" href="https://wa.me/'+sabEscAttr(WA_NUM.replace(/[^0-9]/g,''))+'" target="_blank" rel="noopener">WhatsApp</a>':'')
-    +(NOTIFY?'<a class="sar-rate-btn em" href="mailto:'+sabEscAttr(NOTIFY)+'">'+sabT('limiteEmail')+'</a>':'')
+    +(NOTIFY?'<a class="sar-rate-btn em" href="mailto:'+sabEscAttr(NOTIFY)+'">'+sabEsc(sabT('limiteEmail'))+'</a>':'')
     +'</div>';
   container.appendChild(overlay);
+}
+/* The daily limit is over: /chat/status says so (after "Unlock the limits", or on another network
+   when the count was on the IP), or its time has run out. Hiding the box was not enough: the field
+   and the send button stayed disabled with "Daily limit reached" until the page was reloaded, and
+   the box came back on closing the profile or an old conversation (they show it again with
+   display ''). Now the box is removed and the field gets back its placeholder and works again; the
+   send button follows the field as usual (updSnd). */
+function sabTogliLimite(){
+  var ov=document.getElementById('sar-rate-overlay');
+  if(ov&&ov.parentNode){ov.parentNode.removeChild(ov);}
+  if(ta){ta.disabled=false;if(sabSegnapostoPrima!==null){ta.placeholder=sabSegnapostoPrima;sabSegnapostoPrima=null;}}
+  updSnd();
 }
 function getSabFingerprint(){
   var d=[
@@ -895,14 +1092,14 @@ function mkAvBot(){
   if(LOGO_URL_LIVE){
     var img=document.createElement('img');img.src=LOGO_URL_LIVE;img.alt='';
     img.style.width='100%';img.style.height='100%';img.style.objectFit='contain';
-    img.onerror=function(){av.innerHTML='<span style="font-size:10px;font-weight:800;color:var(--sab-name-color)">'+sabEsc(BOT_NAME_LIVE.charAt(0).toUpperCase())+'</span>';};
+    img.onerror=function(){av.innerHTML='<span style="font-size:10px;font-weight:800;color:var(--sab-name-color)">'+sabEsc(sabIniziale(BOT_NAME_LIVE))+'</span>';};
     av.appendChild(img);
   } else {
-    av.innerHTML='<span style="font-size:10px;font-weight:800;color:var(--sab-name-color)">'+sabEsc(BOT_NAME_LIVE.charAt(0).toUpperCase())+'</span>';
+    av.innerHTML='<span style="font-size:10px;font-weight:800;color:var(--sab-name-color)">'+sabEsc(sabIniziale(BOT_NAME_LIVE))+'</span>';
   }
   return av;
 }
-function mkAvUser(){var av=document.createElement('div');av.className='sar-av-sm user';av.textContent=(user&&user.name)?user.name.charAt(0).toUpperCase():'U';return av;}
+function mkAvUser(){var av=document.createElement('div');av.className='sar-av-sm user';av.textContent=(user&&user.name)?sabIniziale(user.name):'U';return av;}
 function mkRow(cls){var r=document.createElement('div');r.className='sar-msg-row '+cls;return r;}
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 
@@ -960,13 +1157,18 @@ function parseMsg(text){
   return out.join('');
 }
 
+/* The close that follows the inactivity notice is remembered, so whoever goes back to using
+   the chat in those 3.5 seconds does not see it close (resetInactTimer cancels it). */
+var sabInactChiusura=null;
 function resetInactTimer(){
   clearTimeout(inactTimer);
+  clearTimeout(sabInactChiusura);sabInactChiusura=null;
   if(!isOpen||!sess||sess.msgs.filter(function(m){return m.from==='user';}).length===0)return;
   inactTimer=setTimeout(function(){
     if(!isOpen||!sess)return;
     addBot(sabT('chatInattiva'));
-    setTimeout(function(){
+    sabInactChiusura=setTimeout(function(){
+      sabInactChiusura=null;
       if(isOpen){
         isOpen=false;win.classList.remove('open');tog.classList.remove('open');
         tog.setAttribute('aria-expanded','false');
@@ -977,13 +1179,31 @@ function resetInactTimer(){
     },3500);
   },INACT_MS);
 }
-function stopInactTimer(){clearTimeout(inactTimer);inactTimer=null;}
+function stopInactTimer(){clearTimeout(inactTimer);inactTimer=null;clearTimeout(sabInactChiusura);sabInactChiusura=null;}
 
 function sabEsc(s){var d=document.createElement('div');d.textContent=String(s==null?'':s);return d.innerHTML;}
+/* A text is shortened ONLY between one character and the next, never in the middle of an
+   emoji. In JavaScript an emoji (like any character above U+FFFF) takes TWO positions, and
+   cutting between them leaves half a character: encodeURIComponent() then throws «URI
+   malformed» (the contact card did not appear and the reopened chat went back to the details
+   form), and inside a request the server rejects it as invalid JSON (the bot answered «I did
+   not understand» to every message). Both measured on the test bench. */
+function sabTagliaTesto(s,n){s=String(s==null?'':s);if(s.length<=n)return s;var c=s.charCodeAt(n-1);return s.substring(0,(c>=0xD800&&c<=0xDBFF)?n-1:n);}
+/* The initial (of the bot or of the customer) is the first whole CHARACTER, in capitals: the
+   same letter PHP writes in the header and on the welcome screen
+   (Sabriel_Module_Branding::iniziale). charAt(0) took half an emoji and drew a broken box.
+   The character is the one a reader sees (Intl.Segmenter, like \X in PHP): a flag or an
+   emoji made of several pieces stays whole. Where Intl.Segmenter is missing, or breaks,
+   the first code point is used. */
+var sabSegmenter=null;
+function sabIniziale(s){s=String(s==null?'':s);var c='';if(sabSegmenter!==false){try{if(!sabSegmenter)sabSegmenter=(typeof Intl!=='undefined'&&typeof Intl.Segmenter==='function')?new Intl.Segmenter():false;if(sabSegmenter){var g=sabSegmenter.segment(s).containing(0);c=g?g.segment:'';}}catch(e){sabSegmenter=false;}}if(!c)c=Array.from(s)[0]||'';return c.toUpperCase();}
 function sabEscAttr(s){return sabEsc(s).replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
 
-window.sarSendMsg=sarSendMsg;
-window.showRateLimit=showRateLimit;
+/* sarSendMsg() and showRateLimit() stay inside the widget: nothing outside it calls them (the
+   send button of the contact card goes through the delegated click above, doSend() calls
+   showRateLimit directly). As window.sarSendMsg and window.showRateLimit they were global names
+   without a prefix: another script of the page with the same name would replace them, or be
+   replaced. */
 
 /* ⚠⚠ DUE GANCI, NON UNO. NON togliere `visibilitychange`: sul telefono il
    sistema CONGELA la pagina invece di chiuderla (cambio applicazione, schermo
@@ -1015,9 +1235,7 @@ function sabRiepilogoDiUscita(viaPagehide){
   var _emaildPrima=emaild;
   emaild=_umBeacon;
   var nome=user.name+' '+(user.surname||'');
-  var beaconMsgs=sess.msgs.map(function(m){
-    return{from:m.from==='user'?nome:BUSINESS_NAME,text:m.text||(m.img?sabT('imgAllegata'):''),isUser:m.from==='user'};
-  });
+  var beaconMsgs=sabVociRiepilogo(sess.msgs,nome);
 
   var dataOra=new Date().toLocaleString(SAB_LOCALE);
   function sabPacchettoBeacon(msgs){

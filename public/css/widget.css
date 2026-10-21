@@ -15,7 +15,13 @@
 @keyframes sarPulseWhite{0%{box-shadow:0 0 0 0 rgba(255,255,255,0.65)}
 50%{box-shadow:0 0 6px 3px rgba(255,255,255,0.55)}
 100%{box-shadow:0 0 0 0 rgba(255,255,255,0.65)}}
-#sar-win{width:378px;max-width:calc(100vw - 40px);height:548px;max-height:calc(100vh - 40px);background:var(--sab-chat-bg);border:1px solid rgba(0,0,0,0.09);border-radius:20px;display:flex;flex-direction:column;overflow:hidden;margin-bottom:12px;box-shadow:0 22px 70px rgba(0,0,0,0.13),0 6px 22px rgba(0,0,0,0.07);opacity:0;transform:translateY(20px) scale(0.96);pointer-events:none;visibility:hidden;transition:opacity .26s cubic-bezier(.32,.72,0,1),transform .26s cubic-bezier(.32,.72,0,1),visibility 0s linear .26s}
+/* B51: max-height is NOT "screen minus 40". Below the window sit the round button
+   (56px), its margin (12px) and the distance from the bottom (28px): 96px in all.
+   With 40 the chat went past the top of the screen as soon as the browser window
+   was less than 644px tall (a 1366x768 laptop with the browser bars) and the header
+   with its buttons ended up off screen. 116 = 96 + 20 of breathing room on top.
+   Above 664px of height nothing changes: the chat stays 548px tall as before. */
+#sar-win{width:378px;max-width:calc(100vw - 40px);height:548px;max-height:calc(100vh - 116px);background:var(--sab-chat-bg);border:1px solid rgba(0,0,0,0.09);border-radius:20px;display:flex;flex-direction:column;overflow:hidden;margin-bottom:12px;box-shadow:0 22px 70px rgba(0,0,0,0.13),0 6px 22px rgba(0,0,0,0.07);opacity:0;transform:translateY(20px) scale(0.96);pointer-events:none;visibility:hidden;transition:opacity .26s cubic-bezier(.32,.72,0,1),transform .26s cubic-bezier(.32,.72,0,1),visibility 0s linear .26s}
 /* ⚠ `visibility`, NON solo `opacity`. Con la sola trasparenza la finestra resta
    nel documento a tutti gli effetti: `pointer-events:none` ferma il mouse ma NON
    la tastiera, quindi i pulsanti della chat chiusa restavano nel giro del
@@ -58,6 +64,10 @@
 #sar-sbtn:hover{box-shadow:inset 0 0 0 999px rgba(255,255,255,.14);transform:translateY(-1px)}
 #sar-sbtn:active{transform:none}
 .sar-priv{font-size:10.5px;color:#c0c0c0;text-align:center;margin-top:12px;line-height:1.55}
+/* The "Privacy policy" link keeps the colour of its line and stays underlined. Without this rule
+   it took the link colour of the theme: with a dark theme and light links it came out white on
+   white. #sar in front so that a theme rule loaded later (a:link, a:visited) cannot win. */
+#sar .sar-priv a{color:inherit;text-decoration:underline}
 #sar-sc-c{background:var(--sab-bg)}
 #sar-msgs{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 13px;display:flex;flex-direction:column;gap:12px;scroll-behavior:smooth}
 #sar-msgs::-webkit-scrollbar{width:3px}
@@ -71,7 +81,12 @@
 .sar-av-sm{width:32px;height:32px;border-radius:50%;flex-shrink:0;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;letter-spacing:0;box-sizing:border-box}
 .sar-av-sm.bot{background:var(--sab-avatar-bg);padding:2px}
 .sar-av-sm.bot img{width:100%;height:100%;object-fit:contain;display:block}
-.sar-av-sm.user{background:var(--sab-primary);color:var(--sab-user-bubble-text)}
+/* The customer's initial (and the x that removes an attachment, #sar-aprm) sit on the primary
+   colour, so their text takes the same pair as the primary buttons, "Start the conversation"
+   first: the light contrast colour, which the panel describes as the text on primary buttons.
+   Before they were fixed light colours (#f2f2f2 and #fff), unreadable on a light primary such as
+   yellow, and this edition has no control to change them. */
+.sar-av-sm.user{background:var(--sab-primary);color:var(--sab-bg)}
 .sar-b{padding:10px 14px;border-radius:15px;font-size:13.5px;line-height:1.56;word-break:break-word;animation:bin .22s ease both;min-width:0;flex:1}
 @keyframes bin{from{opacity:0;transform:translateY(5px)}
 to{opacity:1;transform:none}}
@@ -96,7 +111,7 @@ to{opacity:1;transform:none}}
 #sar-ap{display:none;padding:6px 0 8px;align-items:center;gap:8px}
 #sar-ap.on{display:flex}
 #sar-ap img{width:52px;height:52px;object-fit:cover;border-radius:7px;border:1.5px solid #e0e0e0}
-#sar-aprm{background:var(--sab-primary);color:var(--sab-send-icon);border:none;border-radius:50%;width:20px;height:20px;font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;line-height:1}
+#sar-aprm{background:var(--sab-primary);color:var(--sab-bg);border:none;border-radius:50%;width:20px;height:20px;font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;line-height:1}
 #sar-ir{display:flex;align-items:flex-end;gap:7px}
 #sar-att{width:36px;height:36px;flex-shrink:0;background:none;border:1.5px solid var(--sab-border-color);border-radius:9px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:border-color .15s,background .15s;outline:none;color:var(--sab-icon-color)}
 #sar-att:hover{border-color:#aaa;background:#f5f5f5}
@@ -112,6 +127,11 @@ to{opacity:1;transform:none}}
 #sar-mic.sar-mic-on{background:#fef2f2;border-color:#ef4444;animation:sabMicPulse 1.4s ease-in-out infinite}
 @keyframes sabMicPulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.35)}
 50%{box-shadow:0 0 0 6px rgba(239,68,68,0)}}
+/* A visible ring for whoever moves with the keyboard. Bubble, header buttons, attachment,
+   microphone and send have outline:none, so Tab went through them without showing where it was.
+   :focus-visible shows up only with the keyboard: a mouse click or a tap looks as before.
+   Same rule as the complete edition, with the buttons this edition has. */
+#sar-att:focus-visible,#sar-mic:focus-visible,#sar-snd:focus-visible,#sar-aprm:focus-visible,.sar-hb:focus-visible,#sar-tog:focus-visible,#sar-sbtn:focus-visible,.sar-lbtn:focus-visible,.sar-msg-send:focus-visible{outline:2px solid var(--sab-secondary);outline-offset:2px}
 #sar-sc-h{background:var(--sab-panel-bg)}
 
 #sar-hl{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px;display:flex;flex-direction:column;gap:7px}
@@ -135,7 +155,7 @@ to{opacity:1;transform:none}}
 .sar-lbtn{display:flex;align-items:center;justify-content:center;gap:7px;padding:10px 14px;border-radius:10px;font-size:13px;font-weight:600;text-decoration:none;transition:opacity .18s;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:rgba(0,0,0,0.1);min-height:44px}
 .sar-lbtn:hover{opacity:.82}
 .sar-lbtn-wa{background:#25D366;color:#fff}
-.sar-lbtn-em{background:var(--sab-bg);color:#111;border:1px solid #e0e0e0}
+.sar-lbtn-em{background:var(--sab-bg);color:var(--sab-primary);border:1px solid #e0e0e0}
 .sar-msg-box{margin-top:10px;margin-bottom:10px;display:flex;flex-direction:column;gap:8px}
 .sar-msg-box textarea{width:100%;padding:10px 12px;border:1.5px solid #e0e0e0;border-radius:10px;font-size:13px;font-family:inherit;resize:none;outline:none;height:72px;box-sizing:border-box;transition:border-color .15s;background:var(--sab-input-bg);color:var(--sab-input-text)}
 .sar-msg-box textarea:focus{border-color:var(--sab-primary)}
@@ -182,7 +202,25 @@ to{opacity:1;transform:none}}
 #sar-ta{font-size:16px}
 .sar-b{max-width:88%;font-size:14px}
 .sar-f input{font-size:16px}
-#sar-toast{bottom:80px}}
+/* B52: below 16px Safari on iPhone zooms the page in when the field is tapped, and
+   the full-screen chat slides off to the side. #sar-ta and .sar-f input already had
+   it; the box for writing a message to the owner did not. */
+.sar-msg-box textarea{font-size:16px}
+#sar-toast{bottom:80px}
+/* B28 (October 2026): COVER under the open chat. The window takes the height the
+   browser reports as visible; when that number is wrong or late (it happens on
+   Android with the keyboard open) the rest of the screen showed the site, which
+   could even be scrolled. The cover fills the whole screen with the chat background,
+   sits BEHIND header, messages and input (z-index -1 inside #sar-win) and taps on it
+   reach the chat, not the links of the site.
+   It works because .open has transform:none: a fixed box with no transformed
+   ancestor is sized on the screen and the window's overflow:hidden does not clip it.
+   If #sar-win.open ever gets transform, filter, contain or will-change, the cover
+   would be trapped inside the window and stop covering.
+   overscroll-behavior: at the top or bottom of a chat list, dragging no longer
+   passes to the page underneath. */
+#sar-win.open::before{content:"";position:fixed;top:0;left:0;right:0;bottom:0;background:var(--sab-chat-bg);z-index:-1}
+#sar-msgs,#sar-hl,#sar-sc-w,#sar-profbox{overscroll-behavior:contain}}
 @media(max-height:500px){
 #sar-hdr{padding:7px 12px!important}
 #sar-av{width:26px!important;height:26px!important;padding:2px}
@@ -290,6 +328,17 @@ to{opacity:1;transform:none}}
 #sar-ir{gap:7px!important;align-items:flex-end!important}
 #sar-ta,#sar-ta:focus{min-height:36px!important;max-height:90px!important;padding:9px 13px!important;background:var(--sab-input-bg)!important;border:1.5px solid var(--sab-border-color)!important;line-height:1.45!important;resize:none!important}
 #sar-ta:focus{border-color:var(--sab-primary)!important}
+/* B54: phone held sideways. The @media(max-height:500px) block above gives the
+   field 6px top and bottom, but the armour rule just above (same specificity,
+   !important, written later) cancelled it. And the padding:6px 10px !important of
+   #sar-ia removed the room for the system bar at the bottom of the screen that the
+   phone block gives it. The SAME values of the sideways block are restated here,
+   after the armour. Without a system area env() is 0 and it stays 6px: identical
+   to the original design. */
+@media(max-height:500px){
+  #sar-ta,#sar-ta:focus{padding-top:6px!important;padding-bottom:6px!important}
+  #sar-ia{padding-bottom:max(6px,env(safe-area-inset-bottom,6px))!important}
+}
 
 /* ---------------------------------------------------------------------------
    BLINDATURA MARGINI E ALTEZZE MINIME: difetto misurato su Flatsome,

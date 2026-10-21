@@ -27,7 +27,7 @@ msgstr "https://sabrielagency.com/en/home-page-english/"
 #. Description of the plugin
 #: sabriel-ai-plugin.php
 msgid "AI chat assistant for your site: answers customers using your own price list, opening hours and tone of voice. Bring your own key for Gemini, OpenAI or Claude."
-msgstr "ИИ-ассистент в чате для вашего сайта: отвечает клиентам, опираясь на ваш прайс-лист, часы работы и манеру общения. Ключ Gemini, OpenAI или Claude: ваш собственный."
+msgstr "ИИ-ассистент в чате для вашего сайта: отвечает клиентам, опираясь на ваш прайс-лист, часы работы и манеру общения. Используется ваш собственный ключ Gemini, OpenAI или Claude."
 
 #. Author of the plugin
 #: sabriel-ai-plugin.php
@@ -90,12 +90,12 @@ msgstr "Ошибка %1$s, код %2$d"
 #. translators: %s: name of the AI engine, e.g. Gemini
 #: includes/ai-providers/class-sabriel-ai-provider.php:166
 msgid "The API key %s is saved but no longer readable: this happens when WordPress security keys change or the site is moved. Go to Sabriel AI → AI Engine and enter it again."
-msgstr "Ключ API %s сохранён, но больше не читается: так бывает, когда меняются ключи безопасности WordPress или сайт переносят. Зайдите в Sabriel AI → Движок ИИ и введите его заново."
+msgstr "Ключ API %s сохранён, но больше не читается: так бывает, когда меняются ключи безопасности WordPress или сайт переносят. Зайдите в Sabriel AI → ИИ-движок и введите его заново."
 
 #. translators: %s: name of the AI engine, e.g. Gemini
 #: includes/ai-providers/class-sabriel-ai-provider.php:178
 msgid "API key %s not configured. Go to Sabriel AI → AI Engine."
-msgstr "API-ключ %s не настроен. Перейдите в Sabriel AI → Движок ИИ."
+msgstr "API-ключ %s не настроен. Перейдите в Sabriel AI → ИИ-движок."
 
 #: includes/class-sabriel-base.php:120
 msgid "enabled"
@@ -170,7 +170,7 @@ msgstr "нажмите, чтобы выбрать"
 
 #: includes/modules/class-module-ai.php:400
 msgid "The engine with the blue border is the active one. Tap another card to change it."
-msgstr "Движок с синей рамкой: активный. Нажмите другую карточку, чтобы сменить."
+msgstr "Активен движок с синей рамкой. Нажмите другую карточку, чтобы сменить."
 
 #: includes/modules/class-module-ai.php:402
 msgid "Model and key"
@@ -202,7 +202,7 @@ msgstr "Примечание:"
 
 #: includes/modules/class-module-ai.php:437
 msgid "this engine can't read the PDFs customers attach in chat, only images. If you choose it, the paperclip button stops offering PDFs on its own and the bot no longer promises to read them: if a customer has one, they're asked to paste the text instead. The other engines do read PDFs."
-msgstr "эта модель не умеет читать PDF, которые клиенты прикрепляют в чате: только изображения. Если выбрать её, кнопка скрепки сама перестаёт предлагать PDF, а бот больше не обещает их прочитать: если у клиента есть PDF, ему предложат вставить текст. Остальные модели PDF читают."
+msgstr "эта модель не умеет читать PDF, которые клиенты прикрепляют в чате, только изображения. Если выбрать её, кнопка скрепки сама перестаёт предлагать PDF, а бот больше не обещает их прочитать: если у клиента есть PDF, ему предложат вставить текст. Остальные модели PDF читают."
 
 #: includes/modules/class-module-ai.php:440 includes/modules/class-module-settings.php:761
 msgid "•••••••••••••••••••• (leave empty to keep it unchanged)"
@@ -592,7 +592,7 @@ msgstr "Главная страница (/)"
 
 #: includes/modules/class-module-dashboard.php:103
 msgid "Anonymous counting, without cookies: each visitor is recognised only for that same day, never tracked over time. \"Security blocks\" are attempts stopped automatically because they came too often (see Settings → Limits): a few are normal, many at once can mean an abuse attempt. Data kept for 90 days."
-msgstr "Анонимный подсчёт, без cookie: каждый посетитель распознаётся только в пределах текущего дня и никогда не отслеживается во времени. «Блокировки безопасности»: это попытки, автоматически остановленные из-за слишком частых обращений (см. Настройки → Лимиты): несколько; это нормально, много сразу может означать попытку злоупотребления. Данные хранятся 90 дней."
+msgstr "Анонимный подсчёт, без cookie: каждый посетитель распознаётся только в пределах текущего дня и никогда не отслеживается во времени. «Блокировки безопасности» означают попытки, автоматически остановленные из-за слишком частых обращений (см. Настройки → Лимиты): несколько таких блокировок в порядке вещей, а много сразу может означать попытку злоупотребления. Данные хранятся 90 дней."
 
 #: includes/modules/class-module-dashboard.php:106 includes/modules/class-module-documentazione.php:721
 msgid "Tools"
@@ -705,7 +705,7 @@ msgstr "Полное издание"
 
 #: includes/modules/class-module-documentazione.php:411
 msgid "The first screen you see after activating the plugin. It exists for a specific reason: the most important fields (AI engine, language, basic identity) are scattered across different pages of the panel. Without a guide, a first-time administrator would have to discover on their own where each one is. The wizard lines them up, one after another, in the order they're really needed. Finishing it isn't mandatory: you can skip it at any time (the \"Skip\" button at the top doesn't lose anything you've already written) and configure everything later from the normal pages, where exactly the same fields live: the wizard isn't a \"special\" place, it's just the same configuration presented in a more convenient order the first time."
-msgstr "Первый экран, который вы видите после активации плагина. Он существует по конкретной причине: самые важные поля (ИИ-движок, язык, базовая идентичность) разбросаны по разным страницам панели. Без руководства новичок-администратор должен был бы сам обнаружить, где находится каждое. Мастер настройки выстраивает их по порядку, одно за другим, в том порядке, в каком они действительно нужны. Завершать его не обязательно: вы можете пропустить его в любой момент (кнопка «Пропустить» вверху не теряет ничего из того, что вы уже написали) и настроить всё позже с обычных страниц, где живут точно те же поля: мастер настройки не является «особым» местом, это просто та же конфигурация, представленная в более удобном порядке в первый раз."
+msgstr "Первый экран, который вы видите после активации плагина. Он существует по конкретной причине: самые важные поля (ИИ-движок, язык, базовая идентичность) разбросаны по разным страницам панели. Без руководства новичок-администратор должен был бы сам обнаружить, где находится каждое. Мастер настройки выстраивает их по порядку, одно за другим, в том порядке, в каком они действительно нужны. Завершать его не обязательно: вы можете пропустить его в любой момент (кнопка «Пропустить» вверху не теряет ничего из того, что вы уже написали) и настроить всё позже с обычных страниц, где живут точно те же поля: мастер настройки не является «особым» местом, а представляет собой ту же конфигурацию, показанную в более удобном порядке в первый раз."
 
 #: includes/modules/class-module-documentazione.php:415 includes/modules/class-module-documentazione.php:391 includes/modules/class-module-documentazione.php:402 includes/modules/class-module-documentazione.php:440 includes/modules/class-module-documentazione.php:466 includes/modules/class-module-documentazione.php:492 includes/modules/class-module-documentazione.php:499 includes/modules/class-module-documentazione.php:514 includes/modules/class-module-documentazione.php:531 includes/modules/class-module-documentazione.php:538 includes/modules/class-module-documentazione.php:553 includes/modules/class-module-documentazione.php:571 includes/modules/class-module-documentazione.php:616 includes/modules/class-module-documentazione.php:631 includes/modules/class-module-documentazione.php:647 includes/modules/class-module-documentazione.php:653
 msgid "What it does:"
@@ -713,7 +713,7 @@ msgstr "Что это делает:"
 
 #: includes/modules/class-module-documentazione.php:415
 msgid "Which language the bot replies in to clients in the chat. This is not the language of the panel you are looking at: they are two separate things and they never affect one another. You choose the panel's language in the dropdown provided (under Settings, General tab): as long as «Same as the site» is set there, the panel follows the WordPress language; if instead you pick a language of your own, from that moment the panel stays on it even when the site language changes, until you set «Same as the site» again."
-msgstr "На каком языке бот отвечает клиентам в чате. Это не язык той панели, которую вы сейчас видите: это две отдельные вещи, и они никогда не влияют друг на друга. Язык панели выбирается в отдельном выпадающем списке (в Настройках, вкладка «Общее»): пока там стоит «Как на сайте», панель следует языку WordPress; если же вы выберете свой язык, с этого момента панель останется на нём даже при смене языка сайта; пока вы снова не поставите «Как на сайте»."
+msgstr "На каком языке бот отвечает клиентам в чате. Это не язык той панели, которую вы сейчас видите: это две отдельные вещи, и они никогда не влияют друг на друга. Язык панели выбирается в отдельном выпадающем списке (в Настройках, вкладка «Общее»): пока там стоит «Как на сайте», панель следует языку WordPress; если же вы выберете свой язык, с этого момента панель останется на нём даже при смене языка сайта, пока вы снова не поставите «Как на сайте»."
 
 #: includes/modules/class-module-documentazione.php:416
 msgid "Why this distinction exists:"
@@ -721,7 +721,7 @@ msgstr "Почему существует это различие:"
 
 #: includes/modules/class-module-documentazione.php:416
 msgid "Whoever installs the plugin and whoever uses it to talk to the bot are almost always different people: you configure the site in Italian, but the customers writing in chat could be Spanish, English, any nationality. If the panel and the bot shared the same language, changing one would change the other without you wanting it: that's why they're two completely separate settings, even though they resemble each other."
-msgstr "Тот, кто устанавливает плагин, и тот, кто использует его для общения с ботом,: почти всегда разные люди: вы настраиваете сайт на итальянском, но клиенты, пишущие в чате, могут быть испанцами, англичанами, любой национальности. Если бы панель и бот использовали один язык, изменение одного меняло бы и другое без вашего желания: поэтому это две полностью раздельные настройки, даже если они похожи."
+msgstr "Тот, кто устанавливает плагин, и тот, кто использует его для общения с ботом, почти всегда разные люди: вы настраиваете сайт на итальянском, но клиенты, пишущие в чате, могут быть испанцами, англичанами, любой национальности. Если бы панель и бот использовали один язык, изменение одного меняло бы и другое без вашего желания: поэтому это две полностью раздельные настройки, даже если они похожи."
 
 #: includes/modules/class-module-documentazione.php:417 includes/modules/class-module-documentazione.php:397 includes/modules/class-module-documentazione.php:461 includes/modules/class-module-documentazione.php:478 includes/modules/class-module-documentazione.php:533 includes/modules/class-module-documentazione.php:566 includes/modules/class-module-documentazione.php:611 includes/modules/class-module-documentazione.php:617 includes/modules/class-module-documentazione.php:633
 msgid "How to configure it best:"
@@ -757,11 +757,11 @@ msgstr "Почему смена движка ничего не ломает:"
 
 #: includes/modules/class-module-documentazione.php:437
 msgid "The chosen engine affects ONLY how the bot processes the NEXT message: your configuration, texts and already recorded data stay exactly where they were. You can try an engine for a week, switch it, and no customer data is touched: it is a switch on \"who thinks\", not on \"what has already been saved\"."
-msgstr "Выбранный движок влияет ТОЛЬКО на то, как бот обработает СЛЕДУЮЩЕЕ сообщение: настройки, тексты и уже сохранённые данные остаются ровно там, где были. Можно попробовать один движок неделю, сменить его: и никакие данные клиентов не затрагиваются: это переключатель «кто думает», а не «что уже сохранено»."
+msgstr "Выбранный движок влияет ТОЛЬКО на то, как бот обработает СЛЕДУЮЩЕЕ сообщение: настройки, тексты и уже сохранённые данные остаются ровно там, где были. Можно попробовать один движок неделю, сменить его, и никакие данные клиентов не затрагиваются: это переключатель «кто думает», а не «что уже сохранено»."
 
 #: includes/modules/class-module-documentazione.php:438
 msgid "Google Gemini is the cheapest choice and has a generous free tier, good for starting without spending anything at first. ChatGPT and Claude are excellent alternatives if you already have a subscription or a personal preference: the quality of responses for the type of conversations this bot handles (commercial chat, not complex creative tasks) is comparable across all three."
-msgstr "Google Gemini: самый экономичный выбор с щедрым бесплатным уровнем, подходящим для начала без затрат поначалу. ChatGPT и Claude: отличные альтернативы, если у вас уже есть подписка или личное предпочтение: качество ответов для типа разговоров, которые ведёт этот бот (коммерческий чат, а не сложные творческие задачи), сопоставимо у всех трёх."
+msgstr "Google Gemini является самым экономичным выбором и предлагает щедрый бесплатный уровень, подходящий, чтобы поначалу обойтись без затрат. ChatGPT и Claude станут отличной альтернативой, если у вас уже есть подписка или личное предпочтение: качество ответов для того типа разговоров, которые ведёт этот бот (коммерческий чат, а не сложные творческие задачи), у всех трёх сопоставимо."
 
 #: includes/modules/class-module-documentazione.php:441
 msgid "Model choice"
@@ -801,7 +801,7 @@ msgstr "Нажмите «Get API key», затем «Create API key»."
 
 #: includes/modules/class-module-documentazione.php:451
 msgid "Copy the generated key and paste it into the panel field. New keys begin with \"AQ.\"; older ones begin with \"AIza\" and Google stops accepting them in September 2026, so if yours is an old one create a new key now."
-msgstr "Скопируйте созданный ключ и вставьте его в поле в панели. Новые ключи начинаются с \"AQ.\"; старые начинаются с \"AIza\", и с сентября 2026 года Google их больше не принимает, если у вас старый, создайте новый прямо сейчас."
+msgstr "Скопируйте созданный ключ и вставьте его в поле в панели. Новые ключи начинаются с \"AQ.\"; старые начинаются с \"AIza\", и с сентября 2026 года Google их больше не принимает, так что, если у вас старый, создайте новый прямо сейчас."
 
 #: includes/modules/class-module-documentazione.php:452 includes/modules/class-module-documentazione.php:418 includes/modules/class-module-documentazione.php:425 includes/modules/class-module-documentazione.php:493 includes/modules/class-module-documentazione.php:515
 msgid "Good to know:"
@@ -853,7 +853,7 @@ msgstr "как и OpenAI, требует способ оплаты и не им�
 
 #: includes/modules/class-module-documentazione.php:467
 msgid "When the server allows it (almost always) every key is encrypted before being saved in the database, and not even by looking inside WordPress or the database can it be read in clear. If your server is missing the PHP OpenSSL extension, encryption is not possible: you are told right away, in a warning above the form, the moment you save the key, and the System status page keeps saying so in the «Key encryption available» row. In any case, do not share the key with anyone: it is tied to your account and to your usage costs, exactly like a password."
-msgstr "Когда сервер это позволяет (почти всегда) каждый ключ шифруется перед сохранением в базе данных, и даже заглянув в WordPress или в саму базу, прочитать его нельзя. Если на вашем сервере нет расширения PHP OpenSSL, шифрование невозможно: вы узнаете об этом сразу: предупреждение появится над формой в момент сохранения ключа, и страница «Состояние системы» продолжит сообщать об этом в строке «Шифрование ключей доступно». В любом случае не передавайте ключ никому: он привязан к вашему аккаунту и к вашим расходам, как обычный пароль."
+msgstr "Когда сервер это позволяет (почти всегда), каждый ключ шифруется перед сохранением в базе данных, и даже заглянув в WordPress или в саму базу, прочитать его нельзя. Если на вашем сервере нет расширения PHP OpenSSL, шифрование невозможно. Вы узнаете об этом сразу: предупреждение появится над формой в момент сохранения ключа, и страница «Состояние системы» продолжит сообщать об этом в строке «Шифрование ключей доступно». В любом случае не передавайте ключ никому: он привязан к вашему аккаунту и к вашим расходам, как обычный пароль."
 
 #: includes/modules/class-module-documentazione.php:477
 msgid "The look of the chat widget: everything the customer sees visually, unlike Behaviour (the next section), which is about what the bot SAYS, not how it looks."
@@ -861,7 +861,7 @@ msgstr "Внешний вид виджета чата: всё, что клиен
 
 #: includes/modules/class-module-documentazione.php:479
 msgid "Identity: Bot name and Logo"
-msgstr "Идентичность: Имя бота и Логотип"
+msgstr "Идентичность: имя бота и логотип"
 
 #: includes/modules/class-module-documentazione.php:481
 msgid "The name the bot uses to introduce itself and the logo shown in the chat header and as the button icon."
@@ -878,7 +878,7 @@ msgstr "Здравствуйте! Я %1$s, цифровой помощник %2$
 
 #: includes/modules/class-module-documentazione.php:496
 msgid "Hi! I'm Luna, the digital assistant for Fiori & Co. How can I help you?"
-msgstr "Привет! Я Луна, цифровой ассистент Fiori & Co. Чем могу помочь?"
+msgstr "Здравствуйте! Я Луна, цифровой ассистент Fiori & Co. Чем могу помочь?"
 
 #: includes/modules/class-module-documentazione.php:498
 msgid "I'd like some information"
@@ -890,7 +890,7 @@ msgstr "Почему собственное имя вместо «Виртуал
 
 #: includes/modules/class-module-documentazione.php:501
 msgid "A name gives the customer something to address (\"Hi Luna, I have a question\") instead of talking to an anonymous entity: a small difference, but in the writer's experience it changes the tone of the whole conversation, making it feel more like writing to a person at the company than filling out a form."
-msgstr "Имя даёт клиенту к кому обратиться («Привет, Луна, у меня вопрос») вместо разговора с анонимной сущностью: небольшая разница, но в опыте пишущего она меняет тон всего разговора, делая его больше похожим на переписку с человеком из компании, чем на заполнение формы."
+msgstr "Имя даёт клиенту того, к кому можно обратиться («Привет, Луна, у меня вопрос») вместо разговора с анонимной сущностью: небольшая разница, но в опыте пишущего она меняет тон всего разговора, делая его больше похожим на переписку с человеком из компании, чем на заполнение формы."
 
 #: includes/modules/class-module-documentazione.php:502
 msgid "A short, easy-to-say name. A square, simple logo that stays readable even very small: the chat button icon is tiny, a logo with too much detail or small text gets completely lost at that size."
@@ -974,7 +974,7 @@ msgstr "В каждой строке есть название, цена и кр
 
 #: includes/modules/class-module-documentazione.php:564
 msgid "The price is a text field, not a number: you can write \"from 900\", \"1,200 - 1,800\", \"on request\". The bot repeats it exactly as you wrote it. Writing a range is perfectly fine; writing two figures without explaining which is which is not."
-msgstr "Цена: это текстовое поле, а не число: можно написать «от 900», «1 200 - 1 800», «по запросу». Бот передаёт её ровно так, как вы написали. Указать диапазон (нормально; написать две цифры, не объяснив, какая из них какая) нет."
+msgstr "Цена является текстовым полем, а не числом: можно написать «от 900», «1 200 - 1 800», «по запросу». Бот передаёт её ровно так, как вы написали. Указать диапазон вполне нормально, а вот написать две цифры, не объяснив, какая из них какая, нельзя."
 
 #: includes/modules/class-module-documentazione.php:565
 msgid "A few clear rows beat twenty rows that look alike: the bot has to be able to tell one service from another. In the description write what is included, not adjectives: that is the part the bot repeats to the customer when asked the difference between two items. If you would rather not show prices in the chat, leave the list empty: the bot says so instead of improvising."
@@ -1002,7 +1002,7 @@ msgstr "Почему качество этого текста важнее лю�
 
 #: includes/modules/class-module-documentazione.php:596
 msgid "A vague instruction (\"be professional\") gives the bot nothing specific to YOUR field to base itself on: it stays generic, and sounds like any other virtual assistant. A concrete instruction (\"never use the word 'cheap', let's say 'affordable'; if they ask for a discount, reply that our prices are already calculated to the minimum to guarantee work quality\") gives the bot a real distinctive character, that sounds like YOUR business and not like any old chatbot."
-msgstr "Расплывчатая инструкция («будь профессиональным») не даёт боту ничего специфичного для ВАШЕЙ отрасли, на что можно опереться: она остаётся общей и звучит как любой другой виртуальный ассистент. Конкретная инструкция («никогда не используй слово 'дешёвый', скажем 'доступный'; если просят скидку, отвечай, что наши цены уже рассчитаны по минимуму для гарантии качества работы») придаёт боту настоящий отличительный характер, звучащий как ВАШ бизнес, а не как обычный чат-бот."
+msgstr "Расплывчатая инструкция («будьте профессиональны») не даёт боту ничего специфичного для ВАШЕЙ отрасли, на что можно опереться: она остаётся общей и звучит как любой другой виртуальный ассистент. Конкретная инструкция («никогда не используйте слово 'дешёвый', скажем 'доступный'; если просят скидку, отвечайте, что наши цены уже рассчитаны по минимуму для гарантии качества работы») придаёт боту настоящий отличительный характер, звучащий как ВАШ бизнес, а не как обычный чат-бот."
 
 #: includes/modules/class-module-documentazione.php:597
 msgid "Write it as you'd explain it to a new colleague on their first day of work: simple sentences, no need for technical language. Think of the 3-4 questions you get most often and how you'd want them handled, write them here explicitly instead of hoping the bot will \"figure it out on its own\". The presets for business type fill the field with an already-written starting point: start with one close to your field and edit it with your business's real details, instead of writing everything from scratch or leaving it generic."
@@ -1010,7 +1010,7 @@ msgstr "Напишите это так, как объяснили бы ново�
 
 #: includes/modules/class-module-documentazione.php:611
 msgid "Why \"on\" is almost always the right advice:"
-msgstr "Почему «включено»: почти всегда правильный совет:"
+msgstr "Почему «включено» почти всегда правильный совет:"
 
 #: includes/modules/class-module-documentazione.php:611
 msgid "Imagine a German tourist writing in German to your Italian bot: with this on, the bot replies in German, which is the natural and welcoming experience. If you turn it off, the bot always replies only in the language you chose above, even to those writing in another one."
@@ -1110,7 +1110,7 @@ msgstr "Проценты в сумме должны составлять 100%. �
 
 #: includes/modules/class-module-documentazione.php:685
 msgid "Sets the currency used in the prices the customer sees when the bot writes an amount in chat. Choose one of the most common currencies or enter a custom one, and decide whether the symbol goes after the amount (1,200 €) or before ($1,200). The default is Euro."
-msgstr "Задаёт валюту, в которой клиент видит цены, когда бот называет сумму в чате. Выберите одну из распространённых валют или укажите свою и решите, ставить ли символ после суммы (1 200 €) или перед ней ($1 200). По умолчанию: евро."
+msgstr "Задаёт валюту, в которой клиент видит цены, когда бот называет сумму в чате. Выберите одну из распространённых валют или укажите свою и решите, ставить ли символ после суммы (1 200 €) или перед ней ($1 200). По умолчанию используется евро."
 
 #: includes/modules/class-module-documentazione.php:686
 msgid "Choose the currency you actually work in and write the price list in that same currency: the bot will use the symbol you set here, but the figures stay the ones you write in the price list. If your currency is not in the list, use custom and enter code and symbol by hand."
@@ -1183,7 +1183,7 @@ msgstr "Почему существует страница, посвящённа
 
 #: includes/modules/class-module-documentazione.php:742
 msgid "The bot's settings are scattered across many different pages: without a summary, it would be easy to forget you left an important field empty on a page you don't visit often (the AI key, for example, is configured once and then it's easy to forget it exists). This page gathers everything in one place, so a single glance is enough to know if something's missing."
-msgstr "Настройки бота разбросаны по многим разным страницам: без сводки было бы легко забыть, что вы оставили важное поле пустым на странице, которую редко посещаете (ключ ИИ, например, настраивается один раз, а потом легко забыть о его существовании). Эта страница собирает всё в одном месте, так что одного взгляда достаточно, чтобы узнать, чего-то не хватает ли."
+msgstr "Настройки бота разбросаны по многим разным страницам: без сводки было бы легко забыть, что вы оставили важное поле пустым на странице, которую редко посещаете (ключ ИИ, например, настраивается один раз, а потом легко забыть о его существовании). Эта страница собирает всё в одном месте, так что одного взгляда достаточно, чтобы узнать, не хватает ли чего-то."
 
 #: includes/modules/class-module-documentazione.php:743
 msgid "Live key test:"
@@ -1199,7 +1199,7 @@ msgstr "Если импортировали не тот файл, можно в�
 
 #: includes/modules/class-module-documentazione.php:744
 msgid "importing replaces the whole configuration, so before doing it the plugin sets the current one aside and shows you a button to put it back as it was. If the file you pick contains no Sabriel AI setting at all, it is rejected without touching anything, and when it does go through, the plugin tells you how many settings it applied: if you read one where you expected a hundred, you notice straight away."
-msgstr "импорт заменяет всю конфигурацию, поэтому перед этим плагин откладывает нынешнюю в сторону и показывает кнопку, чтобы вернуть всё как было. Если в выбранном файле нет ни одной настройки Sabriel AI, он будет отклонён без каких-либо изменений; а когда импорт удаётся, плагин сообщает, сколько настроек применено: если вы увидите одну там, где ждали сотню, вы заметите это сразу."
+msgstr "импорт заменяет всю конфигурацию, поэтому перед этим плагин откладывает нынешнюю в сторону и показывает кнопку, чтобы вернуть всё как было. Если в выбранном файле нет ни одной настройки Sabriel AI, он будет отклонён без каких-либо изменений, а когда импорт удаётся, плагин сообщает, сколько настроек применено: если вы увидите одну там, где ждали сотню, вы заметите это сразу."
 
 #: includes/modules/class-module-documentazione.php:745
 msgid "Are the keys really encrypted?"
@@ -1207,7 +1207,7 @@ msgstr "Ключи действительно зашифрованы?"
 
 #: includes/modules/class-module-documentazione.php:745
 msgid "One line on the page answers this question by checking the server, not by guessing. On some very old hosting the component needed for encryption is missing: in that case a red box appears explaining what to ask your host's support team, instead of letting you believe your keys are safe when they are not."
-msgstr "Одна строка на странице отвечает на этот вопрос, проверяя сервер, а не гадая. На некоторых очень старых хостингах отсутствует компонент, нужный для шифрования: в таком случае появляется красная рамка с объяснением, о чём спросить поддержку хостинга; вместо того чтобы позволить вам считать ключи защищёнными, когда это не так."
+msgstr "Одна строка на странице отвечает на этот вопрос, проверяя сервер, а не гадая. На некоторых очень старых хостингах отсутствует компонент, нужный для шифрования: в таком случае появляется красная рамка с объяснением, о чём спросить поддержку хостинга, вместо того чтобы позволить вам считать ключи защищёнными, когда это не так."
 
 #: includes/modules/class-module-documentazione.php:746 includes/modules/class-module-settings.php:317 includes/modules/class-module-settings.php:694 includes/modules/class-module-settings.php:1457 includes/modules/class-module-status.php:840
 msgid "Support email"
@@ -1300,7 +1300,7 @@ msgstr "Почему это важно в ЕС:"
 
 #: includes/modules/class-module-documentazione.php:793
 msgid "to tell one visitor from another the widget builds a short code out of the browser itself: screen size, language, time zone and similar. No cookie is written and nothing leaves your site, but under European rules reading those characteristics still counts as accessing the visitor's device, so it has to be declared, or consented to, like any other analytics. If you would rather not deal with it, switch it off: the chat keeps working, only the counters go quiet."
-msgstr "чтобы отличить одного посетителя от другого, виджет составляет короткий код из самого браузера: размер экрана, язык, часовой пояс и тому подобное. Никакие cookie не записываются и ничего не покидает ваш сайт, но по европейским правилам само чтение этих характеристик уже считается доступом к устройству посетителя, поэтому его нужно указать или получить на него согласие, как для любой другой аналитики. Не хотите с этим разбираться: просто выключите: чат продолжит работать, замолчат только счётчики."
+msgstr "чтобы отличить одного посетителя от другого, виджет составляет короткий код из самого браузера: размер экрана, язык, часовой пояс и тому подобное. Никакие cookie не записываются и ничего не покидает ваш сайт, но по европейским правилам само чтение этих характеристик уже считается доступом к устройству посетителя, поэтому его нужно указать или получить на него согласие, как для любой другой аналитики. Если не хотите с этим разбираться, просто выключите его: чат продолжит работать, замолчат только счётчики."
 
 #: includes/modules/class-module-documentazione.php:794
 msgid "Where the switch is:"
@@ -1316,7 +1316,7 @@ msgstr "Разговоры и контакты."
 
 #: includes/modules/class-module-documentazione.php:795
 msgid "The traffic counts and the whole configuration stay inside your WordPress, in your database: they are not copied anywhere. Conversations are not saved on the site: they go to the AI engine and end there."
-msgstr "Счётчики трафика и вся конфигурация остаются внутри вашего WordPress, в вашей базе данных: никуда не копируются. Переписка на сайте не сохраняется: она уходит в ИИ-движок и остаётся там."
+msgstr "Счётчики трафика и вся конфигурация остаются внутри вашего WordPress, в вашей базе данных: никуда не копируются. Переписка на сайте не сохраняется: она уходит в ИИ-движок, и на этом всё."
 
 #: includes/modules/class-module-documentazione.php:796
 msgid "The AI service keys."
@@ -1324,7 +1324,7 @@ msgstr "Ключи сервисов ИИ."
 
 #: includes/modules/class-module-documentazione.php:796
 msgid "They are saved encrypted, so not even by looking inside the database can they be read in clear. For that to be possible the PHP OpenSSL extension is needed: it is there almost always, and the System status page tells you whether it really is on your server. If it is missing, the key stays written in clear and there you see it stated plainly. If one day the WordPress security keys change or you move the site, the encrypted keys may become unreadable: the panel tells you and you just enter them again."
-msgstr "Они сохраняются в зашифрованном виде, поэтому их не прочитать даже заглянув в базу данных. Для этого нужно расширение PHP OpenSSL: оно есть почти всегда, а страница «Состояние системы» показывает, есть ли оно на вашем сервере. Если его нет, ключ остаётся записанным открытым текстом, и там об этом прямо сказано. Если однажды поменяются ключи безопасности WordPress или вы перенесёте сайт, зашифрованные ключи могут стать нечитаемыми: панель сообщит об этом, и достаточно ввести их заново."
+msgstr "Они сохраняются в зашифрованном виде, поэтому их не прочитать, даже если заглянуть в базу данных. Для этого нужно расширение PHP OpenSSL: оно есть почти всегда, а страница «Состояние системы» показывает, есть ли оно на вашем сервере. Если его нет, ключ остаётся записанным открытым текстом, и там об этом прямо сказано. Если однажды поменяются ключи безопасности WordPress или вы перенесёте сайт, зашифрованные ключи могут стать нечитаемыми: панель сообщит об этом, и достаточно ввести их заново."
 
 #: includes/modules/class-module-documentazione.php:797
 msgid "When you uninstall."
@@ -1364,11 +1364,11 @@ msgstr "Это издание бесплатное и самодостаточн
 
 #: includes/modules/class-module-documentazione.php:817
 msgid "There is also a paid full edition, sold separately, which adds things not included here: appointments in chat, PDF quotes, lead scoring, a site check on a prospective customer, portfolio, recoverable conversation history, reading of your site's pages, a Mailchimp connection and a protection pack for WordPress. The \"Complete edition\" page in the menu lists them one by one and leads to the purchase."
-msgstr "Существует также платное полное издание, продаваемое отдельно: оно добавляет то, чего здесь нет; запись на приём прямо в чате, коммерческие предложения в PDF, оценку заявок, проверку сайта потенциального клиента, портфолио, восстанавливаемую историю переписки, чтение страниц вашего сайта, подключение к Mailchimp и набор защит для WordPress. Страница «Полное издание» в меню перечисляет их по пунктам и ведёт к покупке."
+msgstr "Существует также платное полное издание, которое продаётся отдельно и добавляет то, чего здесь нет: запись на приём прямо в чате, коммерческие предложения в PDF, оценку заявок, проверку сайта потенциального клиента, портфолио, восстанавливаемую историю переписки, чтение страниц вашего сайта, подключение к Mailchimp и набор защит для WordPress. Страница «Полное издание» в меню перечисляет их по пунктам и ведёт к покупке."
 
 #: includes/modules/class-module-documentazione.php:820
 msgid "Why the boundary is \"how many sites\" and not \"which functions\":"
-msgstr "Почему граница: это «сколько сайтов», а не «какие функции»:"
+msgstr "Почему граница проходит по принципу «сколько сайтов», а не «какие функции»:"
 
 #: includes/modules/class-module-documentazione.php:820
 msgid "An agency managing 10 sites for different clients does not need different features from someone with a single site: it needs to install the same plugin several times. That is why the two paid plans contain the same things and differ only in the number of sites."
@@ -1397,7 +1397,7 @@ msgstr "Ключи API хранятся в зашифрованном виде �
 #. translators: %d: how many AI models the plugin offers.
 #: includes/modules/class-module-prezzi.php:49
 msgid "%d models with their cost per million tokens shown upfront; the recommended model is the least expensive, because we earn nothing on your usage"
-msgstr "%d моделей с указанием стоимости за миллион токенов; рекомендуемая модель: самая дешёвая, потому что на вашем расходе мы ничего не зарабатываем"
+msgstr "%d моделей с указанием стоимости за миллион токенов; рекомендуемая модель самая дешёвая, потому что на вашем расходе мы ничего не зарабатываем"
 
 #: includes/modules/class-module-prezzi.php:50
 msgid "The assistant replies in the language the visitor writes in"
@@ -1421,7 +1421,7 @@ msgstr "Ваш прайс-лист, по строке на услугу: асс�
 
 #: includes/modules/class-module-prezzi.php:59
 msgid "Links to your own pages, cited only where they are relevant to the question"
-msgstr "Ссылки на ваши собственные страницы, приводятся только там, где они уместны по вопросу"
+msgstr "Ссылки на ваши собственные страницы, которые приводятся только там, где они уместны по вопросу"
 
 #: includes/modules/class-module-prezzi.php:60
 msgid "Behaviour and tone of voice defined by you, in your own wording"
@@ -1553,7 +1553,7 @@ msgstr "Бесплатная проверка сайта"
 
 #: includes/modules/class-module-prezzi.php:128
 msgid "Built for businesses that sell websites: agencies, freelance designers and SEO consultants. When a visitor already has a site the usual pitch does not land, so the assistant requests the address, retrieves the page, runs up to twenty-five technical checks across security, search visibility, speed and trust, and returns a scored PDF report listing the issues found. It states the problems and not the remedies, by design: the remedies are the conversation you wanted. When a check cannot answer with certainty the report says so and names it, rather than scoring it as a failure on a document you send to a prospect. A free assessment of something they already own is the most reliable way to obtain a name and an email address."
-msgstr "Сделано для тех, кто продаёт сайты: агентств, дизайнеров-фрилансеров и SEO-консультантов. Если у посетителя сайт уже есть, обычные аргументы не работают: поэтому ассистент запрашивает адрес, загружает страницу, выполняет до двадцати пяти технических проверок по четырём областям (безопасность, видимость в поиске, скорость и доверие) и выдаёт PDF-отчёт с оценкой и списком найденных проблем. Он называет проблемы и никогда не называет решения, и это сделано намеренно: решения; это и есть тот разговор, которого вы хотели. Если проверка не может ответить с уверенностью, отчёт прямо пишет об этом и называет её, вместо того чтобы засчитать её как провал в документе, который вы отправляете потенциальному клиенту. Бесплатный анализ того, чем человек уже владеет: самый надёжный способ получить имя и адрес почты."
+msgstr "Сделано для тех, кто продаёт сайты: агентств, дизайнеров-фрилансеров и SEO-консультантов. Если у посетителя сайт уже есть, обычные аргументы не работают, поэтому ассистент запрашивает адрес, загружает страницу, выполняет до двадцати пяти технических проверок по четырём областям (безопасность, видимость в поиске, скорость и доверие) и выдаёт PDF-отчёт с оценкой и списком найденных проблем. Он называет проблемы и никогда не называет решения, и это сделано намеренно: решения и есть тот разговор, которого вы хотели. Если проверка не может ответить с уверенностью, отчёт прямо пишет об этом и называет её, вместо того чтобы засчитать её как провал в документе, который вы отправляете потенциальному клиенту. Бесплатный анализ того, чем человек уже владеет, является самым надёжным способом получить имя и адрес почты."
 
 #: includes/modules/class-module-prezzi.php:131
 msgid "Recoverable conversation history"
@@ -1569,7 +1569,7 @@ msgstr "Портфолио и товары в чате"
 
 #: includes/modules/class-module-prezzi.php:136
 msgid "Describing a piece of work is one thing, showing it is another. When a visitor asks to see examples, the assistant presents your work inside the conversation, with image and price, sourced from wherever it already lives: WooCommerce, your theme's own content types, a page or the blog. Nothing is uploaded twice. For photographers, makers, retailers and anyone whose work is more persuasive than a description of it."
-msgstr "Описать работу (одно, показать её) другое. Когда посетитель просит показать примеры, ассистент выводит ваши работы прямо в разговор, с изображением и ценой, взятые оттуда, где они уже лежат: WooCommerce, типы контента вашей темы, страница или блог. Ничего не загружается дважды. Для фотографов, мастеров, магазинов и всех, чьи работы убеждают лучше, чем их описание."
+msgstr "Одно дело описать работу, и совсем другое показать её. Когда посетитель просит показать примеры, ассистент выводит ваши работы прямо в разговор, с изображением и ценой, взятые оттуда, где они уже лежат: WooCommerce, типы контента вашей темы, страница или блог. Ничего не загружается дважды. Для фотографов, мастеров, магазинов и всех, чьи работы убеждают лучше, чем их описание."
 
 #: includes/modules/class-module-prezzi.php:139
 msgid "Mailchimp synchronisation"
@@ -1593,7 +1593,7 @@ msgstr "Знание сайта"
 
 #: includes/modules/class-module-prezzi.php:148
 msgid "By default the assistant knows your business details and your price list, not the content of your pages. Here you select the pages that matter and the model reads each one and writes a concise summary into its own instructions. It is bound to the save action, so an edited page is reflected within five minutes, automatically, with nothing to trigger by hand. No embeddings are involved, which means no second provider key and no second invoice: behaviour is identical on Gemini, OpenAI and Claude."
-msgstr "По умолчанию ассистент знает данные вашей компании и ваш прайс-лист, но не содержание ваших страниц. Здесь вы отмечаете важные страницы, и модель читает каждую и записывает краткую выжимку в собственные инструкции. Это привязано к сохранению, поэтому изменённая страница учитывается в течение пяти минут, сама по себе, без запуска вручную. Никаких эмбеддингов не используется, а значит: ни второго ключа у другого поставщика, ни второго счёта: поведение одинаково на Gemini, OpenAI и Claude."
+msgstr "По умолчанию ассистент знает данные вашей компании и ваш прайс-лист, но не содержание ваших страниц. Здесь вы отмечаете важные страницы, и модель читает каждую и записывает краткую выжимку в собственные инструкции. Это привязано к сохранению, поэтому изменённая страница учитывается в течение пяти минут, сама по себе, без запуска вручную. Никаких эмбеддингов не используется, а значит, не нужны ни второй ключ у другого поставщика, ни второй счёт, и поведение одинаково на Gemini, OpenAI и Claude."
 
 #: includes/modules/class-module-prezzi.php:151
 msgid "Full customization"
@@ -1706,7 +1706,7 @@ msgstr "Как проходит переход."
 
 #: includes/modules/class-module-prezzi.php:259
 msgid "The complete edition is a separate package, downloaded after purchase, that replaces this one. Settings, appearance and conversations are preserved: nothing is lost."
-msgstr "Полная редакция: это отдельный пакет, загружаемый после покупки, который заменяет этот. Настройки, оформление и разговоры сохраняются: ничего не теряется."
+msgstr "Полная редакция представляет собой отдельный пакет, который загружается после покупки и заменяет этот. Настройки, оформление и разговоры сохраняются: ничего не теряется."
 
 #. translators: %s: link to the author's website
 #: includes/modules/class-module-prezzi.php:265
@@ -2099,7 +2099,7 @@ msgstr "Ваш сайт на WordPress настроен на %s, мы уже в�
 
 #: includes/modules/class-module-settings.php:684
 msgid "These 9 are not a technical limit: the AI engine behind the bot can write many more. They are simply the languages for which the label, the flag and the widget texts are already ready here."
-msgstr "Эти 9: не технический предел: движок ИИ за ботом владеет гораздо большим числом языков. Это просто те языки, для которых здесь уже готовы название, флаг и тексты виджета."
+msgstr "Эти 9 языков не технический предел: движок ИИ за ботом владеет гораздо большим числом языков. Это просто те языки, для которых здесь уже готовы название, флаг и тексты виджета."
 
 #: includes/modules/class-module-documentazione.php:537
 msgid "Your business"
@@ -2211,7 +2211,7 @@ msgstr "Не удалось."
 
 #: includes/modules/class-module-settings.php:958
 msgid "The site didn't tell me enough for a useful suggestion: no problem, what you've written so far is just fine."
-msgstr "Сайт не дал мне достаточно информации для полезного предложения: не беда, то, что вы написали до сих пор, вполне подходит."
+msgstr "Сайт не дал мне достаточно информации для полезного предложения. Не беда: то, что вы написали до сих пор, вполне подходит."
 
 #: includes/modules/class-module-settings.php:962
 msgid "Suggested motto:"
@@ -2247,7 +2247,7 @@ msgstr "Как на сайте (по умолчанию)"
 
 #: includes/modules/class-module-settings.php:1103
 msgid "It currently follows the language set in WordPress Settings → General."
-msgstr "Сейчас следует языку, заданному в Настройки → Общие WordPress."
+msgstr "Сейчас следует языку, заданному в WordPress в разделе «Настройки → Общие»."
 
 #: includes/modules/class-module-settings.php:1105
 msgid "You see this plugin's pages in this language. The rest of WordPress keeps following Settings → General. Set it back to «Same as the site» to align these pages too."
@@ -2279,7 +2279,7 @@ msgstr "Профессиональная практика"
 
 #: includes/modules/class-module-settings.php:1113
 msgid "Keep a professional, discreet tone. Never give legal, tax or specialist advice in chat: your job is to gather the essential details of the request and offer a real consultation. Reassure about the confidentiality of what's written in chat."
-msgstr "Сохраняйте профессиональный и сдержанный тон. Никогда не давайте юридических, налоговых или специализированных советов в чате: ваша задача собрать основную информацию о запросе и предложить реальную консультацию. Успокойте по поводу конфиденциальности написанного в чате."
+msgstr "Сохраняйте профессиональный и сдержанный тон. Никогда не давайте юридических, налоговых или специализированных советов в чате: ваша задача состоит в том, чтобы собрать основную информацию о запросе и предложить реальную консультацию. Успокойте по поводу конфиденциальности написанного в чате."
 
 #: includes/modules/class-module-settings.php:1173
 msgid "Beauty / wellness center"
@@ -2287,7 +2287,7 @@ msgstr "Салон красоты / велнес-центр"
 
 #: includes/modules/class-module-settings.php:1174
 msgid "Reply in a warm, welcoming tone. If the customer asks about a treatment, briefly explain what it involves and what it costs, then invite them to contact us to arrange a time. Be reassuring with people writing for the first time."
-msgstr "Отвечай тёплым и приветливым тоном. Если клиент спрашивает о процедуре, кратко объясни, в чём она состоит и сколько стоит, а затем предложи связаться с нами, чтобы договориться о времени. Будь ободряющим с теми, кто пишет впервые."
+msgstr "Отвечайте тёплым и приветливым тоном. Если клиент спрашивает о процедуре, кратко объясните, в чём она состоит и сколько стоит, а затем предложите связаться с нами, чтобы договориться о времени. Будьте ободряющим с теми, кто пишет впервые."
 
 #: includes/modules/class-module-settings.php:1177
 msgid "Restaurant / bar"
@@ -2295,7 +2295,7 @@ msgstr "Ресторан / бар"
 
 #: includes/modules/class-module-settings.php:1178
 msgid "Friendly, direct tone. Help with opening hours, questions about the menu and practical information; for booking a table, point them to direct contact. If you do not know a particular dish or ingredient, say so honestly instead of making it up: better to send them to a phone call for allergies."
-msgstr "Дружелюбный и прямой тон. Помогай с часами работы, вопросами по меню и практической информацией; для брони столика направляй к прямому контакту. Если не знаешь конкретное блюдо или ингредиент, скажи честно, а не выдумывай: при аллергиях лучше позвонить."
+msgstr "Дружелюбный и прямой тон. Помогайте с часами работы, вопросами по меню и практической информацией; для брони столика направляйте к прямому контакту. Если вы не знаете конкретное блюдо или ингредиент, скажите честно, а не выдумывайте: при аллергиях лучше позвонить."
 
 #: includes/modules/class-module-settings.php:1181
 msgid "Medical / dental practice"
@@ -2303,7 +2303,7 @@ msgstr "Медицинский / стоматологический кабине
 
 #: includes/modules/class-module-settings.php:1182
 msgid "Reassuring, professional tone. NEVER give medical advice, diagnoses or guidance on drugs or treatments, even if the customer insists: your job is only to give practical information about the practice and to point people to direct contact for booking a visit. For any health concern, always invite them to speak to the doctor directly."
-msgstr "Успокаивающий, профессиональный тон. НИКОГДА не давай медицинских советов, диагнозов или указаний по лекарствам и лечению, даже если клиент настаивает: твоя задача только давать практическую информацию о клинике и направлять к прямому контакту для записи на приём. При любых сомнениях о здоровье всегда предлагай обсудить это напрямую с врачом."
+msgstr "Успокаивающий, профессиональный тон. НИКОГДА не давайте медицинских советов, диагнозов или указаний по лекарствам и лечению, даже если клиент настаивает: ваша задача только давать практическую информацию о клинике и направлять к прямому контакту для записи на приём. При любых сомнениях о здоровье всегда предлагайте обсудить это напрямую с врачом."
 
 #: includes/modules/class-module-settings.php:1185
 msgid "Craftsperson / local shop"
@@ -2369,7 +2369,7 @@ msgstr "Эти данные заменяют то, что раньше было 
 
 #: includes/modules/class-module-settings.php:1580
 msgid "Some times were not saved:"
-msgstr "Некоторое время не было сохранено:"
+msgstr "Некоторые часы работы не были сохранены:"
 
 #: includes/modules/class-module-settings.php:1595
 msgid "Overnight shifts sorted out:"
@@ -2461,7 +2461,7 @@ msgstr "Не знаете, с чего начать? Выберите тип б�
 
 #: includes/modules/class-module-settings.php:1635
 msgid "E.g. Reply warmly and reassuringly, many customers write worried. Never use the word \"problem\", always say \"situation\". If they ask for an urgent appointment, invite them to call directly..."
-msgstr "Например: Отвечай тепло и успокаивающе, многие клиенты пишут встревоженными. Никогда не используй слово «проблема», говори «ситуация». Если просят срочный приём, предложи позвонить напрямую..."
+msgstr "Например: Отвечайте тепло и успокаивающе, многие клиенты пишут встревоженными. Никогда не используйте слово «проблема», говорите «ситуация». Если просят срочный приём, предложите позвонить напрямую..."
 
 #: includes/modules/class-module-settings.php:1722
 msgid "This replaces the text already written below. Continue?"
@@ -2469,7 +2469,7 @@ msgstr "Это заменит уже написанный ниже текст. �
 
 #: includes/modules/class-module-settings.php:1731
 msgid "Which language the bot speaks to customers in the chat. This is separate from the language of this panel, which you choose in the «General» tab above: changing one never affects the other."
-msgstr "На каком языке бот говорит с клиентами в чате. Это отдельная настройка от языка этой панели, который выбирается на вкладке «Общие» выше: изменение одного никогда не влияет на другое."
+msgstr "На каком языке бот говорит с клиентами в чате. Это отдельная настройка от языка этой панели, который выбирается на вкладке «Общее» выше: изменение одного никогда не влияет на другое."
 
 #: includes/modules/class-module-settings.php:1755
 msgid "These 9 languages aren't a technical limit: the AI engine behind the bot (Gemini, ChatGPT or Claude, whichever you chose in AI Engine) can actually write in many more. These are just the languages this page offers a ready-made label and a pre-tuned tone for: the bot can still try to reply in other languages if a customer uses one."
@@ -2497,7 +2497,7 @@ msgstr "Добавить интервал"
 
 #: includes/modules/class-module-settings.php:1801
 msgid "You can add more than one slot for the same day (e.g. lunch and dinner). If a slot ends earlier than it starts, it is taken to cross midnight (e.g. Friday 19:00 → 02:00): on saving we split it between the two days ourselves, Friday until 00:00 and Saturday from 00:00, so that at one in the morning the assistant knows you are still open, because that hour already belongs to Saturday. To close exactly at midnight, put 00:00."
-msgstr "Можно добавить несколько интервалов на один день (например, обед и ужин). Если интервал заканчивается раньше, чем начинается, считается, что он переходит за полночь (например, пятница 19:00 → 02:00): при сохранении мы сами разделим его между двумя днями, пятница до 00:00 и суббота с 00:00, так в час ночи ассистент знает, что вы ещё открыты, ведь этот час относится уже к субботе. Чтобы закрыться ровно в полночь, поставьте 00:00."
+msgstr "Можно добавить несколько интервалов на один день (например, обед и ужин). Если интервал заканчивается раньше, чем начинается, считается, что он переходит за полночь (например, пятница 19:00 → 02:00): при сохранении мы сами разделим его между двумя днями, пятница до 00:00 и суббота с 00:00, чтобы в час ночи ассистент знал, что вы ещё открыты, ведь этот час относится уже к субботе. Чтобы закрыться ровно в полночь, поставьте 00:00."
 
 #: includes/modules/class-module-settings.php:1857
 msgid "How you prefer to be paid for a project. The assistant will use this structure when it talks about it in chat."
@@ -2541,7 +2541,7 @@ msgstr "Оплата в рассрочку"
 
 #: includes/modules/class-module-settings.php:1906
 msgid "If enabled, the bot offers installment payment to customers whose project reaches or exceeds the threshold you set below: it puts the standard split and the instalment plan side by side and lets the customer choose. Below the threshold it says so honestly. If disabled, the bot clearly says installments aren't available if someone asks: never a made-up threshold."
-msgstr "Если включено, бот предлагает оплату в рассрочку клиентам, чей проект достигает выбранного ниже порога или превышает его: он ставит рядом стандартную схему оплаты и рассрочку и даёт клиенту выбрать. Ниже порога бот честно об этом говорит. Если выключено, бот чётко говорит, что рассрочка недоступна, если кто-то спрашивает: никогда не придуманный порог."
+msgstr "Если включено, бот предлагает оплату в рассрочку клиентам, чей проект достигает выбранного ниже порога или превышает его: он ставит рядом стандартную схему оплаты и рассрочку и даёт клиенту выбрать. Ниже порога бот честно об этом говорит. Если выключено, бот чётко говорит, что рассрочка недоступна, если кто-то спрашивает, и никогда не выдумывает порог."
 
 #: includes/modules/class-module-settings.php:1908
 msgid "Offer installment payment"
@@ -2811,7 +2811,7 @@ msgstr "В этом файле нет настроек Sabriel AI, поэтом�
 #. translators: %d: number of settings imported from the file
 #: includes/modules/class-module-status.php:715
 msgid "Configuration imported: %d settings applied. The previous configuration has been set aside, you can restore it with the button below. Check the main pages again to make sure everything is as expected."
-msgstr "Конфигурация импортирована: применено настроек; %d. Предыдущая конфигурация отложена, вы можете вернуть её кнопкой ниже. Проверьте основные страницы, чтобы убедиться, что всё как задумано."
+msgstr "Конфигурация импортирована. Применено настроек: %d. Предыдущая конфигурация отложена, вы можете вернуть её кнопкой ниже. Проверьте основные страницы, чтобы убедиться, что всё как задумано."
 
 #: includes/modules/class-module-status.php:726
 msgid "There is no previous configuration to restore."
@@ -2914,7 +2914,7 @@ msgstr "Отсутствует"
 
 #: includes/modules/class-module-status.php:797
 msgid "(the key is saved but can no longer be decrypted: this usually happens after changing the security keys in wp-config.php or migrating the site. The bot can't work until you re-enter it under AI Engine.)"
-msgstr "(ключ сохранён, но больше не расшифровывается: обычно это происходит после смены ключей безопасности в wp-config.php или переноса сайта. Бот не может работать, пока вы не введёте его заново в разделе «Движок ИИ».)"
+msgstr "(ключ сохранён, но больше не расшифровывается: обычно это происходит после смены ключей безопасности в wp-config.php или переноса сайта. Бот не может работать, пока вы не введёте его заново в разделе «ИИ-движок».)"
 
 #: includes/modules/class-module-status.php:799
 msgid "Go to AI Engine →"
@@ -2954,7 +2954,7 @@ msgstr "Нет: ключи API остаются в открытом виде"
 
 #: includes/modules/class-module-status.php:830
 msgid "This server is missing the PHP OpenSSL extension, so the AI engine keys are saved in the database exactly as they are, unprotected. Anyone able to read the database (a backup left in the wrong place, another plugin, a stolen login) sees them in plain text and can use them at your expense. Ask your host to enable the PHP OpenSSL extension: as soon as it is active, save the key again from AI Engine and it will be protected."
-msgstr "На этом сервере отсутствует расширение OpenSSL для PHP, поэтому ключи движков ИИ сохраняются в базе данных как есть, без защиты. Тот, кто сможет прочитать базу (резервная копия, оказавшаяся не в том месте, другой плагин, украденный доступ), увидит их в открытом виде и сможет пользоваться ими за ваш счёт. Попросите хостинг включить расширение OpenSSL для PHP: как только оно заработает, сохраните ключ заново в разделе «Движок ИИ», и он будет защищён."
+msgstr "На этом сервере отсутствует расширение OpenSSL для PHP, поэтому ключи движков ИИ сохраняются в базе данных как есть, без защиты. Тот, кто сможет прочитать базу (резервная копия, оказавшаяся не в том месте, другой плагин, украденный доступ), увидит их в открытом виде и сможет пользоваться ими за ваш счёт. Попросите хостинг включить расширение OpenSSL для PHP: как только оно заработает, сохраните ключ заново в разделе «ИИ-движок», и он будет защищён."
 
 #: includes/modules/class-module-status.php:845
 msgid "You have not set a support email: in its place the plugin uses the WordPress administrator's one shown above, and publishes it in the chat, in the emails it sends to customers and in the code of every page of the site. Set one of your own in the Settings."
@@ -3044,7 +3044,7 @@ msgstr "Пока нет"
 
 #: includes/modules/class-module-status.php:918
 msgid "(no failure seen, this isn't proof that sending works yet: use the button below)"
-msgstr "(сбоев не зафиксировано, это ещё не доказательство, что отправка работает: используйте кнопку ниже)"
+msgstr "(сбоев не зафиксировано, но это ещё не доказательство, что отправка работает: используйте кнопку ниже)"
 
 #. translators: %s: subject of the email that failed to send
 #: includes/modules/class-module-status.php:927
@@ -3137,11 +3137,11 @@ msgstr "Перед прикреплением: скройте данные ва�
 
 #: includes/modules/class-module-status.php:1023
 msgid "Names, emails, phone numbers, the content of conversations: these are personal data of people who have not authorised anyone to share them. We do not need them to understand a bug: the description is usually enough. If a screenshot contains them, black them out first, or do not attach it at all."
-msgstr "Имена, адреса почты, телефоны, содержание переписок: это персональные данные людей, которые никому не разрешали ими делиться. Нам они не нужны, чтобы разобраться в ошибке: обычно достаточно описания. Если на снимке экрана они есть, сначала закрасьте их или не прикрепляйте снимок вовсе."
+msgstr "Имена, адреса почты, телефоны, содержание переписок относятся к персональным данным людей, которые никому не разрешали ими делиться. Нам они не нужны, чтобы разобраться в ошибке: обычно достаточно описания. Если на снимке экрана они есть, сначала закрасьте их или не прикрепляйте снимок вовсе."
 
 #: includes/modules/class-module-status.php:1027
 msgid "I confirm that I've checked that what I'm sending doesn't contain third parties' personal data, and that I'm sharing it on my own initiative. I take responsibility for the content of the report."
-msgstr "Подтверждаю, что проверил: то, что я отправляю, не содержит персональных данных третьих лиц, и что я делюсь этим по собственной инициативе. Я беру на себя ответственность за содержание сообщения."
+msgstr "Подтверждаю, что отправляемое проверено и не содержит персональных данных третьих лиц и что я делюсь им по собственной инициативе. Я беру на себя ответственность за содержание сообщения."
 
 #: includes/modules/class-module-status.php:1030
 msgid "Send report"
@@ -3192,7 +3192,7 @@ msgstr "Здравствуйте, %1$s! Я ассистент %2$s. Чем мо�
 #. translators: %s: business contact email
 #: includes/modules/class-module-widget.php:137
 msgid "I didn't quite get that. Could you rephrase, or write to us at %s"
-msgstr "Я не совсем понял. Переформулируйте, пожалуйста, или напишите нам на %s"
+msgstr "Я не совсем понял. Можете переформулировать или написать нам на %s?"
 
 #. translators: %s: support contact
 #: includes/modules/class-module-widget.php:140
@@ -3304,9 +3304,9 @@ msgid ""
 "CONVERSATION:\n"
 "%4$s"
 msgstr ""
-"Проанализируй этот разговор и составь сводку от ТРЕТЬЕГО ЛИЦА для команды %1$s, которая будет отвечать в WhatsApp. Чтобы читалась с одного взгляда.\n"
+"Проанализируйте этот разговор и составьте сводку от ТРЕТЬЕГО ЛИЦА для команды %1$s, которая будет отвечать в WhatsApp. Чтобы читалась с одного взгляда.\n"
 "\n"
-"Отвечай ТОЛЬКО в этом формате:\n"
+"Отвечайте ТОЛЬКО в этом формате:\n"
 "\n"
 "Клиент %2$s обратился через чат.\n"
 "\n"
@@ -3644,10 +3644,10 @@ msgid "One small favour, if you feel like it"
 msgstr "Небольшая просьба, если захотите"
 
 msgid "This plugin is given away and there is no account, no trial and no limit behind it. If you want to help, switch this on: a small \"Powered by Sabriel AI\" line appears under the chat, linking back to the author. It changes nothing else, and Customization lets you switch it off again whenever you like."
-msgstr "Этот плагин отдаётся бесплатно: ни аккаунта, ни пробного периода, ни ограничений. Хотите помочь: включите это: под чатом появится небольшая строка «Powered by Sabriel AI» со ссылкой на автора. Больше ничего не меняется, а в разделе «Оформление» её можно снова выключить в любой момент."
+msgstr "Этот плагин отдаётся бесплатно: ни аккаунта, ни пробного периода, ни ограничений. Если хотите помочь, включите эту надпись: под чатом появится небольшая строка «Powered by Sabriel AI» со ссылкой на автора. Больше ничего не меняется, а в разделе «Персонализация» её можно снова выключить в любой момент."
 
 msgid "One thing worth knowing: a file exported from the complete edition also carries appearance values that this edition has no control for. Those are skipped on import, and whatever your site already had is left as it was. Everything this edition does manage comes across normally, so a configuration moved between two sites running this edition arrives complete."
-msgstr "Важно знать: файл, выгруженный из полной версии, несёт в себе и параметры оформления, для которых здесь нет никаких настроек. При импорте они пропускаются, а то, что уже было на вашем сайте, остаётся как было. Всё, чем эта версия действительно управляет, переносится нормально: настройка, перенесённая между двумя сайтами с этой версией, приходит полной."
+msgstr "Важно знать: файл, выгруженный из полной версии, несёт в себе и параметры оформления, для которых здесь нет никаких настроек. При импорте они пропускаются, а то, что уже было на вашем сайте, остаётся как было. Всё, чем эта версия действительно управляет, переносится нормально, поэтому настройка, перенесённая между двумя сайтами с этой версией, приходит полной."
 
 #: includes/modules/class-module-documentazione.php
 msgid "The language your bot speaks to your customers in: the wording of the widget and the first greeting, and, depending on the switch below, the language it replies in during the chat."
@@ -3668,7 +3668,7 @@ msgstr "Бот сам понимает, когда запрос не по ваш
 
 #: includes/modules/class-module-documentazione.php
 msgid "The split is only how the plugin stores it: the bot does not read it out split. It says «Monday 15:00-02:00», not «Monday until 00:00» and «Tuesday from 00:00», which made customers think you close at midnight."
-msgstr "Разделение: лишь способ хранения в плагине: бот не пересказывает смену разделённой. Он говорит «понедельник 15:00-02:00», а не «понедельник до 00:00» и «вторник с 00:00», из-за чего клиенты думали, что вы закрываетесь в полночь."
+msgstr "Разделение нужно лишь для хранения в плагине: бот не пересказывает смену разделённой. Он говорит «понедельник 15:00-02:00», а не «понедельник до 00:00» и «вторник с 00:00», из-за чего клиенты думали, что вы закрываетесь в полночь."
 
 #: includes/modules/class-module-widget.php:0
 msgid "Your browser storage is full: this conversation may not be saved."
@@ -3704,7 +3704,7 @@ msgstr "Чего ожидать при проверке:"
 
 #: includes/modules/class-module-documentazione.php:581
 msgid "the copy sent to the CUSTOMER is capped at three emails per hour per address, and that cap is deliberate: the address is typed by the visitor and nobody verifies it, so without the cap someone could bombard a person with emails sent from your domain. If you are testing the bot with your own address and nothing arrives on the fourth try within the same hour, it is not a fault: it is that cap. The copy that reaches YOU as the owner has no cap, but it has to be switched on under Settings → Email notifications to you."
-msgstr "копия, уходящая КЛИЕНТУ, ограничена тремя письмами в час на один адрес, и это ограничение сделано намеренно: адрес вводит сам посетитель и никто его не проверяет, поэтому без ограничения человека можно было бы засыпать письмами, отправленными с вашего домена. Если вы проверяете бота на собственном адресе и на четвёртой попытке в течение того же часа ничего не приходит: это не поломка, а именно это ограничение. У копии, которая приходит ВАМ как владельцу, ограничения нет, но её надо включить в разделе Настройки → Уведомления по электронной почте для вас."
+msgstr "копия, уходящая КЛИЕНТУ, ограничена тремя письмами в час на один адрес, и это ограничение сделано намеренно: адрес вводит сам посетитель и никто его не проверяет, поэтому без ограничения человека можно было бы засыпать письмами, отправленными с вашего домена. Если вы проверяете бота на собственном адресе и на четвёртой попытке в течение того же часа ничего не приходит, это не поломка, а именно это ограничение. У копии, которая приходит ВАМ как владельцу, ограничения нет, но её надо включить в разделе Настройки → Уведомления по электронной почте для вас."
 
 #: includes/modules/class-module-documentazione.php:586
 msgid "The text of a conversation is never shortened:"
@@ -3728,7 +3728,7 @@ msgstr "2. Хранятся последние тридцать разговор
 
 #: includes/modules/class-module-documentazione.php:588
 msgid "When the thirty-first arrives, the oldest one drops out. The cap exists because the history lives in the visitor's browser storage, which is small and shared with everything else on the site: without a limit it would fill up and stop saving the very conversation in progress. Thirty conversations are far more than a real visitor ever has."
-msgstr "Когда появляется тридцать первый, самый старый выпадает. Ограничение существует потому, что история хранится в памяти браузера посетителя, а она невелика и делится со всем остальным на сайте: без ограничения она заполнилась бы и перестала сохранять как раз текущий разговор. Тридцать разговоров: гораздо больше, чем бывает у настоящего посетителя."
+msgstr "Когда появляется тридцать первый, самый старый выпадает. Ограничение существует потому, что история хранится в памяти браузера посетителя, а она невелика и делится со всем остальным на сайте: без ограничения она заполнилась бы и перестала сохранять как раз текущий разговор. Тридцать разговоров намного больше, чем бывает у настоящего посетителя."
 
 #: includes/modules/class-module-documentazione.php:589
 msgid "3. The bot remembers the last sixty exchanges."
@@ -3744,7 +3744,7 @@ msgstr "Если память браузера переполнена:"
 
 #: includes/modules/class-module-documentazione.php:590
 msgid "the plugin makes room on its own by discarding the oldest conversations and keeping the one in progress, which is the only one that cannot be recovered. If even that is not enough, the visitor gets a notice in the chat instead of carrying on believing everything is being saved."
-msgstr "плагин сам освобождает место, отбрасывая самые старые разговоры и сохраняя текущий: единственный, который нельзя восстановить. Если и этого не хватает, посетитель получает предупреждение в чате, а не продолжает писать в уверенности, что всё сохраняется."
+msgstr "плагин сам освобождает место, отбрасывая самые старые разговоры и сохраняя текущий, единственный, который нельзя восстановить. Если и этого не хватает, посетитель получает предупреждение в чате, а не продолжает писать в уверенности, что всё сохраняется."
 
 #: includes/modules/class-module-settings.php:1393
 msgid "%1$s was closed, so we opened it just for the after-midnight tail of the %3$s night shift (00:00 → %2$s). In the chat the assistant still says %1$s is closed and shows the shift on %3$s: this only makes it answer correctly to \"are you open right now?\" between midnight and %2$s."
@@ -3756,7 +3756,7 @@ msgstr "Если следующий день закрыт, мы открывае
 
 #: includes/modules/class-module-documentazione.php:583
 msgid "In short, who follows which language:"
-msgstr "Коротко: кто какому языку следует:"
+msgstr "Коротко о том, кто какому языку следует:"
 
 #: includes/modules/class-module-documentazione.php:725
 msgid "Removes for everyone the block on the daily message count, on chat summaries (three per hour per address) and on direct messages. Useful when you are the one who hit a limit while testing the bot: real customers, if they are not blocked, will not even notice."
@@ -3780,7 +3780,7 @@ msgstr "Снять ограничения"
 
 #: includes/modules/class-module-dashboard.php:155
 msgid "Unlocked %d limits on the server. I've also cleared the memory of the browser you're using now, so if you ran your tests from here the block disappears straight away. If you tested from another phone or browser, open the chat there and reload the page."
-msgstr "На сервере снято ограничений: %d. Я также очистил память браузера, которым вы пользуетесь сейчас, если вы проверяли отсюда, блокировка исчезнет сразу. Если вы проверяли с другого телефона или браузера, откройте чат там и перезагрузите страницу."
+msgstr "На сервере снято ограничений: %d. Я также очистил память браузера, которым вы пользуетесь сейчас, так что, если вы проверяли отсюда, блокировка исчезнет сразу. Если вы проверяли с другого телефона или браузера, откройте чат там и перезагрузите страницу."
 
 #: includes/modules/class-module-documentazione.php:726
 msgid "Why the summary limit exists:"
@@ -3788,11 +3788,11 @@ msgstr "Почему существует ограничение на сводк
 
 #: includes/modules/class-module-documentazione.php:633
 msgid "a shift like Friday 22:00 → 02:00 ends on Saturday. If Saturday is switched off, the plugin now opens it with that tail alone (00:00 → 02:00) and tells you so with a note. Before, the tail was discarded: between midnight and two the bot answered \"we are closed\" while the place was still full. ⚠ Saturday does not become an opening day: in the chat the bot keeps saying Saturday is closed and shows the shift on Friday. The only thing that changes is the answer to \"are you open right now?\", and, in the complete edition, which hours can be booked."
-msgstr "смена вроде пятницы 22:00 → 02:00 заканчивается в субботу. Если суббота выключена, теперь плагин открывает её только этим остатком (00:00 → 02:00) и сообщает вам об этом примечанием. Раньше остаток отбрасывался: с полуночи до двух бот отвечал «мы закрыты», пока заведение было ещё полным. ⚠ Суббота не становится днём работы: в чате бот по-прежнему говорит, что суббота закрыта, и показывает смену в пятницу. Меняется только ответ на вопрос «вы сейчас открыты?», и, в полной редакции, какие часы доступны для брони."
+msgstr "смена вроде пятницы 22:00 → 02:00 заканчивается в субботу. Если суббота выключена, теперь плагин открывает её только этим остатком (00:00 → 02:00) и сообщает вам об этом примечанием. Раньше остаток отбрасывался: с полуночи до двух бот отвечал «мы закрыты», пока заведение было ещё полным. ⚠ Суббота не становится днём работы: в чате бот по-прежнему говорит, что суббота закрыта, и показывает смену в пятницу. Меняется только ответ на вопрос «вы сейчас открыты?», а в полной редакции ещё и то, какие часы доступны для брони."
 
 #: includes/modules/class-module-documentazione.php:726
 msgid "the address a visitor types in the chat is never verified. Without a cap, someone could have emails sent from your domain to a person over and over. Three per hour per address covers real use with room to spare, and takes the value out of the abuse. If you are testing with your own address and the fourth try in the same hour brings nothing, that is this cap and not a fault: this button clears it straight away."
-msgstr "Адрес, который посетитель вводит в чате, никогда не проверяется. Без ограничения человеку можно было бы раз за разом слать письма с вашего домена. Три в час на один адрес с запасом покрывают настоящее использование и лишают злоупотребление смысла. Если вы проверяете на собственном адресе и на четвёртой попытке в течение того же часа ничего не приходит: это оно, а не поломка: эта кнопка снимает его сразу."
+msgstr "Адрес, который посетитель вводит в чате, никогда не проверяется. Без ограничения человеку можно было бы раз за разом слать письма с вашего домена. Три в час на один адрес с запасом покрывают настоящее использование и лишают злоупотребление смысла. Если вы проверяете на собственном адресе и на четвёртой попытке в течение того же часа ничего не приходит, это именно оно, а не поломка: эта кнопка снимает его сразу."
 
 #: includes/modules/class-module-documentazione.php:808
 msgid "The daily message cap is counted three ways at once."
@@ -3800,7 +3800,7 @@ msgstr "Дневной лимит сообщений считается сраз
 
 #: includes/modules/class-module-documentazione.php:583
 msgid "everything follows the language you picked for the bot: what the bot says in the chat, the WhatsApp briefing, the copy that reaches you and the summary that reaches the customer. Set the bot to English and every one of them arrives in English; set it to German and they all arrive in German. It is one single setting. ⚠ Two things are separate and do not change with it: the language of the panel you are looking at now, which you choose just below, and the conversation itself: with «the bot speaks every language» on, the bot answers each customer in the language they wrote in, so the messages inside the summary can be in a different language from the text around them."
-msgstr "всё следует языку, выбранному для бота: то, что бот говорит в чате, сводка для WhatsApp, копия, приходящая вам, и сводка, приходящая клиенту. Поставьте боту английский, все придут на английском; поставьте немецкий, все придут на немецком. Это одна-единственная настройка. ⚠ Две вещи остаются отдельно и с ней не меняются: язык панели, которую вы сейчас видите и выбираете чуть ниже, и сам разговор; при включённом «бот говорит на всех языках» бот отвечает каждому на его языке, поэтому сообщения внутри сводки могут быть на другом языке, чем текст вокруг них."
+msgstr "всё следует языку, выбранному для бота: то, что бот говорит в чате, сводка для WhatsApp, копия, приходящая вам, и сводка, приходящая клиенту. Если поставить боту английский, всё придёт на английском; если немецкий, всё придёт на немецком. Это одна-единственная настройка. ⚠ Две вещи остаются отдельно и с ней не меняются: язык панели, которую вы сейчас видите и выбираете чуть ниже, и сам разговор. При включённом «бот говорит на всех языках» бот отвечает каждому на его языке, поэтому сообщения внутри сводки могут быть на другом языке, чем текст вокруг них."
 
 #: includes/modules/class-module-documentazione.php:808
 msgid "A visitor is stopped when any one of three counts is full: their network address, their device, or the email address they gave. That is why on a shared connection (an office, a cafe, a hotel) one heavy user can stop the others for the rest of the day. A message that gets refused is not counted against anyone: only messages that actually reach the assistant do."
@@ -3837,7 +3837,7 @@ msgstr "Под названием плагина, рядом с «Деактив
 
 #: includes/modules/class-module-documentazione.php:755
 msgid "From the readme.txt file inside the plugin folder, the same one the WordPress.org page is built from. There is no second copy kept somewhere else, so what you read in that window is always what really shipped with the version installed on this site."
-msgstr "Из файла readme.txt в папке плагина: того самого, из которого собирается страница на WordPress.org. Второй копии где-либо ещё нет: то, что вы читаете в этом окне, всегда соответствует тому, что действительно поставлено с версией, установленной на этом сайте."
+msgstr "Из файла readme.txt в папке плагина, того самого, из которого собирается страница на WordPress.org. Второй копии где-либо ещё нет: то, что вы читаете в этом окне, всегда соответствует тому, что действительно поставлено с версией, установленной на этом сайте."
 
 #. translators: 1: plugin version, e.g. 1.0.0. 2: the date this file was
 #. exported.
@@ -3918,3 +3918,806 @@ msgstr "Если проверка ключа не прошла:"
 #: includes/modules/class-module-documentazione.php:447
 msgid "the message gives the real reason, in the panel's language: key refused, credit used up, request limit reached, model not included in Google's free plan, or service overloaded. With all three engines the «Test this key» button uses the same request as the chat and waits as long as the chat does, so if the test passes, the chat works too."
 msgstr "сообщение называет настоящую причину на языке панели: ключ отклонён, кредит закончился, достигнут лимит запросов, модель не входит в бесплатный тариф Google или сервис перегружен. Для всех трёх движков кнопка «Проверить этот ключ» отправляет тот же запрос, что и чат, и ждёт столько же, сколько чат: если проверка прошла, чат тоже работает."
+
+#: includes/modules/class-module-documentazione.php
+msgid "The chat on phones"
+msgstr "Чат на телефоне"
+
+#: includes/modules/class-module-documentazione.php
+msgid "on a phone the chat opens full screen and stays that way when the keyboard comes up: the window follows the keyboard as it opens and closes and always fills all the free space, so the page of the site cannot be seen or tapped by mistake."
+msgstr "на телефоне чат открывается на весь экран и остаётся таким, даже когда появляется клавиатура: окно следует за клавиатурой, пока она открывается и закрывается, и всегда занимает всё свободное место, поэтому страница сайта не видна и её нельзя случайно задеть."
+
+#: includes/modules/class-module-documentazione.php
+msgid "while the chat is open the page underneath stays still: it does not scroll and does not reload when dragged down. When the chat closes, with the X, with the «Minimize» button or by itself after a few minutes of silence, the page goes back exactly to where it was. On computers and large tablets the chat stays a window in the corner, as always."
+msgstr "пока чат открыт, страница под ним стоит на месте: она не прокручивается и не перезагружается, если потянуть вниз. Когда чат закрывается, крестиком, кнопкой «Свернуть» или сам после нескольких минут тишины, страница возвращается ровно туда, где была. На компьютере и на больших планшетах чат, как и раньше, остаётся окном в углу."
+
+#. translators: %s: date the prices were checked
+#: includes/modules/class-module-ai.php
+msgid "Prices in USD per 1M tokens (input / output), billed to your API key. Verified on %s. Some models cost more once a request goes past a certain length, and the threshold differs from model to model (you will find it in the official price list): the figure here is the standard rate, and with a very long prompt the bill on those models can be higher."
+msgstr "Цены в долларах за 1 млн токенов (ввод / вывод), списываются по вашему API-ключу. Проверено %s. Некоторые модели стоят дороже, когда запрос превышает определённую длину, и этот порог у каждой модели свой (его можно найти в официальном прайс-листе): здесь указан обычный тариф, а при очень длинном запросе счёт по таким моделям может быть выше."
+
+#: includes/modules/class-module-documentazione.php
+msgid "Starting with the newest models (Opus 5.5, Fable 5.1, Sonnet 5.5, Haiku 5.5 and later), Anthropic no longer accepts the temperature setting, and some models reason on their own before answering. The plugin takes care of this by itself: it does not send the temperature to these models, it turns reasoning off on Sonnet 5.5 and Haiku 5.5 and keeps it to a minimum on the others, leaving the room needed so that the reply is not cut short. Haiku 5.5 is the recommended model; if you still use Haiku 4.5, it receives the same request as always. The «Test this key» button checks the chosen model with the same request the chat uses, not a simplified one."
+msgstr "Начиная с новейших моделей (Opus 5.5, Fable 5.1, Sonnet 5.5, Haiku 5.5 и более поздних), Anthropic больше не принимает параметр температуры, а некоторые модели сами рассуждают перед ответом. Плагин решает это сам: этим моделям он не передаёт температуру, на Sonnet 5.5 и Haiku 5.5 отключает рассуждение, а на остальных держит его на минимуме, оставляя достаточно места, чтобы ответ не обрывался. Рекомендуемой моделью является Haiku 5.5; если вы всё ещё используете Haiku 4.5, она получает тот же запрос, что и всегда. Кнопка «Проверить этот ключ» проверяет выбранную модель тем же запросом, что и чат, а не упрощённым."
+
+#: includes/modules/class-module-documentazione.php
+msgid "Gemini 3.1 Pro and 3.8 Flash:"
+msgstr "Gemini 3.1 Pro и 3.8 Flash:"
+
+#: includes/modules/class-module-documentazione.php
+msgid "by default these models reason at length before answering, and on Gemini that reasoning uses the same room as the answer. The plugin asks them for brief reasoning, which Google recommends for chats and which also makes them answer sooner, and leaves extra room: this way the answer never comes back cut short or empty. If it happened anyway, it retries once by itself with more room before replying to the visitor. With the Flash-Lite models, the recommended one included, nothing changes."
+msgstr "эти модели по умолчанию долго рассуждают перед ответом, и в Gemini это рассуждение расходует то же место, что и ответ. Плагин просит их рассуждать кратко, как Google рекомендует для чатов, что ещё и ускоряет ответ, и оставляет дополнительное место: так ответ никогда не приходит обрезанным или пустым. Если это всё же случится, плагин сам повторит попытку один раз с большим запасом, прежде чем ответить посетителю. С моделями Flash-Lite, включая рекомендуемую, ничего не меняется."
+
+#: includes/modules/class-module-documentazione.php
+msgid "The plugin counts page visits and how many chats are opened. To avoid counting the same person twice, it builds a short code out of the browser, which changes every day, without saving anything on the visitor's device. There is no name, no email, no IP address: just that code and the paths visited, kept for 90 days and then deleted automatically."
+msgstr "Плагин считает посещения страниц и количество открытых чатов. Чтобы не посчитать одного и того же человека дважды, он получает из браузера короткий код, который меняется каждый день, и ничего не сохраняет на устройстве посетителя. Ни имени, ни адреса электронной почты, ни IP-адреса: только этот код и посещённые пути, которые хранятся 90 дней и затем удаляются сами."
+
+#: includes/modules/class-module-documentazione.php:448
+msgid "Photos the customer attaches in the chat:"
+msgstr "Фото, которые клиент прикрепляет в чате:"
+
+#: includes/modules/class-module-documentazione.php:448
+msgid "the three engines do not accept the same images: Gemini does not read GIFs, ChatGPT only still ones, and Claude refuses photos larger than 8000 pixels per side. So before sending it, the widget turns a GIF into a still image (its first frame) and shrinks photos larger than 2560 pixels on the long side, which is already more than the engines actually look at: this way the same photo works with any engine, and it is also sent faster. Smaller photos and PDFs are sent as they are."
+msgstr "три движка принимают не одни и те же изображения: Gemini не читает GIF, ChatGPT принимает только неподвижные, а Claude отклоняет фото больше 8000 пикселей по стороне. Поэтому перед отправкой виджет превращает GIF в неподвижное изображение (первый кадр) и уменьшает фото, у которых длинная сторона больше 2560 пикселей, а это уже больше, чем движки на самом деле рассматривают: так одно и то же фото работает с любым движком и к тому же уходит быстрее. Фото поменьше и PDF отправляются как есть."
+
+#: includes/modules/class-module-documentazione.php:463
+msgid "Copy the generated key and paste it into the panel field. New keys begin with \"AQ.\"; older ones begin with \"AIza\" and Google is phasing them out, so if yours is an old one, create a new key now."
+msgstr "Скопируйте созданный ключ и вставьте его в поле в панели. Новые ключи начинаются с \"AQ.\"; старые начинаются с \"AIza\", и Google постепенно от них отказывается, поэтому если у вас старый, создайте новый прямо сейчас."
+
+#: includes/modules/class-module-documentazione.php:558
+msgid "If you leave the business name empty:"
+msgstr "Если оставить название компании пустым:"
+
+#: includes/modules/class-module-documentazione.php:558
+msgid "in the chat and in the emails the site name appears in its place, and if that is missing too, the site address: no message goes out with an empty name or with «WordPress» as the sender."
+msgstr "в чате и в письмах вместо него появляется название сайта, а если нет и его, то адрес сайта: ни одно сообщение не уходит с пустым именем или с отправителем «WordPress»."
+
+#: includes/modules/class-module-documentazione.php:496
+msgid "The initial instead of the logo:"
+msgstr "Первая буква вместо логотипа:"
+
+#: includes/modules/class-module-documentazione.php:496
+msgid "if you do not choose a logo, the initial of the bot name appears in its place, always in capitals: it is the same letter in the header, on the welcome screen, next to every message and in the preview on this page. If the name starts with an emoji, the whole emoji appears."
+msgstr "если вы не выбрали логотип, на его месте появляется первая буква имени бота, всегда заглавная: это одна и та же буква в заголовке, на экране приветствия, рядом с каждым сообщением и в предпросмотре на этой странице. Если имя начинается с эмодзи, появляется эмодзи целиком."
+
+#: includes/modules/class-module-documentazione.php:604
+msgid "The chat does not close while the customer is using it:"
+msgstr "Чат не закрывается, пока клиент им пользуется:"
+
+#: includes/modules/class-module-documentazione.php:604
+msgid "if nothing happens for five minutes the chat closes by itself, but typing, tapping or clicking inside the window counts as activity: someone writing a long message does not see it close in front of them."
+msgstr "если пять минут ничего не происходит, чат закрывается сам, но набор текста, касания и щелчки внутри окна считаются активностью: тот, кто пишет длинное сообщение, не увидит, как чат закрывается у него на глазах."
+
+#: includes/modules/class-module-documentazione.php:608
+msgid "Emoji and shortened texts:"
+msgstr "Эмодзи и сокращённые тексты:"
+
+#: includes/modules/class-module-documentazione.php:608
+msgid "when the widget shortens a long text (the summary of previous conversations that helps the bot remember the customer, the message already prepared for WhatsApp and for email) it always cuts between one character and the next, never in the middle of an emoji. A broken emoji made the message unreadable for the site: the bot could no longer reply to that customer and the buttons to contact you did not appear."
+msgstr "когда виджет сокращает длинный текст (сводку прошлых разговоров, которая помогает боту помнить клиента, готовое сообщение для WhatsApp и для письма), он всегда обрезает его между символами и никогда посередине эмодзи. Разорванный эмодзи делал сообщение нечитаемым для сайта: бот больше не мог отвечать этому клиенту, а кнопки для связи с вами не появлялись."
+
+#: includes/modules/class-module-documentazione.php:543
+msgid "Email and phone buttons:"
+msgstr "Кнопки почты и телефона:"
+
+#: includes/modules/class-module-documentazione.php:543
+msgid "the text of the email and phone buttons in the chat takes your primary colour, the same pair you already keep readable on the primary buttons, so they stay readable whatever contrast colour you pick."
+msgstr "надпись на кнопках почты и телефона в чате берёт ваш основной цвет, то есть ту же пару цветов, которая у вас и так читается на основных кнопках, поэтому они остаются читаемыми, какой бы контрастный цвет вы ни выбрали."
+
+#: includes/modules/class-module-documentazione.php:615
+msgid "Larger text in the message box on phones:"
+msgstr "Более крупный текст в поле сообщения на телефоне:"
+
+#: includes/modules/class-module-documentazione.php:615
+msgid "on a phone the box where the visitor writes you a message has slightly larger text, like the rest of the chat fields: this way Safari on iPhone does not zoom the page in when it is tapped, and the chat stays whole on the screen."
+msgstr "на телефоне в поле, где посетитель пишет вам сообщение, текст чуть крупнее, как и в остальных полях чата: так Safari на iPhone не увеличивает страницу при касании, и чат целиком остаётся на экране."
+
+#: includes/modules/class-module-documentazione.php:616
+msgid "Phone held sideways:"
+msgstr "Телефон в горизонтальном положении:"
+
+#: includes/modules/class-module-documentazione.php:616
+msgid "when the phone is turned, the chat tightens its margins to leave more room for the messages, and the field where you type stays above the system bar at the bottom of the screen."
+msgstr "если повернуть телефон, чат уменьшает свои отступы, чтобы оставить больше места сообщениям, а поле ввода остаётся над системной панелью внизу экрана."
+
+#: includes/modules/class-module-documentazione.php:617
+msgid "Laptops with a short screen:"
+msgstr "На ноутбуках с невысоким экраном:"
+
+#: includes/modules/class-module-documentazione.php:617
+msgid "on a computer the chat window always fits inside the screen, bot name and buttons included: if there is not enough height it gets a little shorter instead of going past the top edge."
+msgstr "на компьютере окно чата всегда целиком помещается на экране, вместе с именем бота и кнопками: если не хватает высоты, оно немного укорачивается, а не выходит за верхний край."
+
+#: includes/modules/class-module-documentazione.php:827
+msgid "The day of the statistics:"
+msgstr "День в статистике:"
+
+#: includes/modules/class-module-documentazione.php:827
+msgid "visits are counted in the days of your site's time zone (WordPress Settings, General), not in London days: the day starts at your site's midnight. On the day of the update a few hours of visits may land on the neighbouring day, once only."
+msgstr "посещения считаются по дням часового пояса вашего сайта (Настройки, Общие в WordPress), а не по лондонским дням: сутки начинаются в полночь по времени сайта. В день обновления несколько часов посещений могут попасть на соседний день, но только один раз."
+
+#: includes/modules/class-module-branding.php:263
+msgid "Primary color (header, links, chat buttons)"
+msgstr "Основной цвет (шапка, ссылки, кнопки чата)"
+
+#: includes/modules/class-module-branding.php:264
+msgid "Secondary color (links, bot bubble border)"
+msgstr "Дополнительный цвет (ссылки, рамка облачков бота)"
+
+#: includes/modules/class-module-branding.php:265
+msgid "Bot name color in the header"
+msgstr "Цвет имени бота в шапке"
+
+#: includes/modules/class-module-branding.php:267
+msgid "Header icons: profile, history, minimize, close"
+msgstr "Значки в шапке: профиль, история, свернуть, закрыть"
+
+#: includes/modules/class-module-branding.php:269
+msgid "Light contrast color (text on primary buttons, neutral backgrounds and dividers)"
+msgstr "Светлый контрастный цвет (текст на основных кнопках, нейтральные фоны и разделители)"
+
+#: includes/modules/class-module-branding.php:287
+msgid "resets the bot name, the logo and every color to their starting values. Your current customizations are lost and cannot be recovered. Conversations and the other settings are left untouched."
+msgstr "сбрасывает имя бота, логотип и все цвета к исходным значениям. Ваши текущие настройки внешнего вида будут потеряны без возможности восстановления. Переписки и остальные настройки не затрагиваются."
+
+#: includes/modules/class-module-branding.php:335
+msgid "Color"
+msgstr "Цвет"
+
+#: includes/modules/class-module-branding.php:373 includes/modules/class-module-branding.php:374
+msgid "Hover here to see the hover color"
+msgstr "Наведите мышь сюда, чтобы увидеть цвет при наведении"
+
+#: includes/modules/class-module-branding.php:505
+msgid "Your site doesn't have a logo set yet (Appearance → Customize → Site Identity in WordPress)."
+msgstr "На вашем сайте ещё не задан логотип (Внешний вид → Настроить → Свойства сайта в WordPress)."
+
+#: includes/modules/class-module-branding.php:283
+msgid "Are you sure? Everything goes back to its starting values: bot name, logo and the colors. Conversations and the other settings are left alone."
+msgstr "Уверены? Всё вернётся к исходным значениям: имя бота, логотип и цвета. Переписка и остальные настройки не затрагиваются."
+
+#: includes/modules/class-module-dashboard.php:103
+msgid "Anonymous counting, without cookies: each visitor is recognized only for that same day, never tracked over time. \"Security blocks\" are attempts stopped automatically because they came too often (see Settings → Limits): a few are normal, many at once can mean an abuse attempt. Data kept for 90 days."
+msgstr "Анонимный подсчёт, без cookie: каждый посетитель распознаётся только в пределах текущего дня и никогда не отслеживается во времени. «Блокировки безопасности» означают попытки, автоматически остановленные из-за слишком частых обращений (см. Настройки → Лимиты): несколько таких блокировок в порядке вещей, а много сразу может означать попытку злоупотребления. Данные хранятся 90 дней."
+
+#. translators: %1$s: business name; %2$s: customer name; %3$s: label of the
+#. advice line; %4$s: conversation text
+#: includes/modules/class-module-widget.php:173
+msgid ""
+"Analyze this conversation and write a briefing in the THIRD PERSON for the team at %1$s who will reply on WhatsApp. Readable at a glance.\n"
+"\n"
+"Reply ONLY in this format:\n"
+"\n"
+"The customer %2$s got in touch via chat.\n"
+"\n"
+"WHAT THEY WANT: [what they are looking for]\n"
+"WHAT THEY ASKED: [main questions]\n"
+"SITUATION: [the customer's sector or type of business, budget, urgency, other relevant details]\n"
+"MAIN CONCERN: [their uncertainty or objection]\n"
+"%3$s [tone advice in 1 sentence]\n"
+"\n"
+"CONVERSATION:\n"
+"%4$s"
+msgstr ""
+"Проанализируйте этот разговор и составьте сводку от ТРЕТЬЕГО ЛИЦА для команды %1$s, которая будет отвечать в WhatsApp. Чтобы читалась с одного взгляда.\n"
+"\n"
+"Отвечайте ТОЛЬКО в этом формате:\n"
+"\n"
+"Клиент %2$s обратился через чат.\n"
+"\n"
+"ЧТО ХОЧЕТ: [что ищет]\n"
+"О ЧЁМ СПРАШИВАЛ: [основные вопросы]\n"
+"СИТУАЦИЯ: [сфера или вид деятельности клиента, бюджет, срочность, другие важные детали]\n"
+"ГЛАВНОЕ СОМНЕНИЕ: [его неуверенность или возражение]\n"
+"%3$s [совет по тону в 1 предложение]\n"
+"\n"
+"РАЗГОВОР:\n"
+"%4$s"
+
+#: includes/modules/class-module-prezzi.php:140
+msgid "Nobody joins your mailing list by accident. The visitor checks the box in the chat and then confirms from the email: genuine double opt-in, with one-click unsubscribe. It operates alongside lead scoring, so with that disabled nothing is recorded and the box is never displayed. For businesses running a newsletter that has to stand up to scrutiny on how the list was built."
+msgstr "Никто не попадает в вашу рассылку случайно. Посетитель ставит галочку в чате и затем подтверждает из письма: настоящий double opt-in с отпиской в один клик. Работает вместе с оценкой контактов, поэтому при её отключении ничего не записывается и галочка даже не появляется. Для тех, кто рассылает новостную рассылку, которая должна выдержать проверку того, как собрана база."
+
+#. translators: 1: name of the AI engine; 2: model ID typed by the user
+#: includes/modules/class-module-ai.php:334
+#, php-format
+msgid "The custom model for %1$s was not saved: «%2$s» contains characters that model IDs never have (only letters, digits, dot, hyphen and underscore are allowed). The previous one is still in place."
+msgstr "Своя модель для %1$s не сохранена: в «%2$s» есть символы, которых не бывает в ID моделей (допускаются только буквы, цифры, точка, дефис и знак подчёркивания). Прежняя модель осталась на месте."
+
+#: includes/modules/class-module-dashboard.php:76
+msgid "Visit statistics are turned off: you can turn them on in Settings → Limits. While they stay off, this section stays empty."
+msgstr "Статистика посещений выключена: включить её можно в «Настройках», на вкладке «Лимиты». Пока она выключена, этот раздел остаётся пустым."
+
+#: includes/modules/class-module-dashboard.php:86
+msgid "Visit statistics are turned off (Settings → Limits): visits, visitors and opened chats are no longer counted. Below you see the ones collected before, for the 30 days this Dashboard shows; they are deleted after 90 days. Security blocks are always counted."
+msgstr "Статистика посещений выключена («Настройки → Лимиты»): посещения, посетители и открытые чаты больше не считаются. Ниже вы видите данные, собранные раньше, за те 30 дней, которые показывает эта Панель управления; через 90 дней они удаляются. Блокировки безопасности считаются всегда."
+
+#. translators: %d: how many chat limits were unlocked; label form, the number goes after the colon
+#: includes/modules/class-module-dashboard.php:177
+#, php-format
+msgid "Limits unlocked on the server: %d. I've also cleared the memory of the browser you're using now, so if you ran your tests from here the block disappears straight away. If you tested from another phone or browser, open the chat there and reload the page."
+msgstr "На сервере снято ограничений: %d. Я также очистил память браузера, которым вы пользуетесь сейчас, так что, если вы проверяли отсюда, блокировка исчезнет сразу. Если вы проверяли с другого телефона или браузера, откройте чат там и перезагрузите страницу."
+
+#: includes/modules/class-module-documentazione.php:427
+msgid "Pressing Enter in a field no longer closes the wizard halfway: it ends only when you press «Finish: save everything» on the last step, or when you choose to skip it. In the text boxes Enter still starts a new line."
+msgstr "Нажатие Enter в поле больше не закрывает мастер на полпути: он завершается, только когда вы нажимаете «Завершить: сохранить всё» на последнем шаге или когда решаете его пропустить. В текстовых полях Enter по-прежнему переносит строку."
+
+#: includes/modules/class-module-documentazione.php:431
+msgid "If your WordPress profile has a language of its own (Users → Profile), that is the one that counts for you: «Same as the site» follows your profile language. The flag and the line under the menu tell you which language is in use."
+msgstr "Если в вашем профиле WordPress задан свой язык (Пользователи → Профиль), для вас действует именно он: «Как на сайте» следует языку вашего профиля. Флаг и строка под выпадающим списком показывают, какой язык сейчас используется."
+
+#: includes/modules/class-module-documentazione.php:434
+msgid "Dates and numbers:"
+msgstr "Даты и числа:"
+
+#: includes/modules/class-module-documentazione.php:434
+msgid "month and weekday names follow the language of the text around them: the panel's language in the panel, the bot's language in the chat, and the chosen language in the exported documentation, even when WordPress itself is in another language. Sentences that count something agree with the number (1 day, 2 days), also in languages with more plural forms, such as Russian."
+msgstr "названия месяцев и дней недели следуют языку окружающего текста: в панели это язык панели, в чате это язык бота, а в выгруженной документации это выбранный язык, даже когда сам WordPress на другом языке. Фразы, в которых что-то считается, согласуются с числом (1 день, 2 дня), в том числе в языках с несколькими формами множественного числа, как русский."
+
+#: includes/modules/class-module-documentazione.php:456
+msgid "Your engine stays private:"
+msgstr "Ваш движок остаётся скрытым:"
+
+#: includes/modules/class-module-documentazione.php:456
+msgid "the visitor's browser receives only the text of each reply. The name of the engine and of the model never reach it, not even in the technical data a curious visitor can read in the browser, so a site you deliver under your own brand does not reveal which engine it runs on."
+msgstr "браузер посетителя получает только текст каждого ответа. Название движка и модели до него никогда не доходят, даже в технических данных, которые любопытный посетитель может посмотреть в браузере, поэтому сайт, который вы сдаёте под своим брендом, не выдаёт, на каком движке он работает."
+
+#: includes/modules/class-module-documentazione.php:457
+msgid "The tooltip of the attachment button gives the largest file your server accepts, to one decimal place written the way the bot language writes it (for example 5.8 MB in English, 5,8 MB in Italian), and the notices about a file that is too big use the same number."
+msgstr "Подсказка на кнопке вложений показывает самый большой файл, который принимает ваш сервер, с одним десятичным знаком, записанным так, как его пишут в языке бота (например, 5.8 MB по-английски, 5,8 MB по-итальянски), и уведомления о слишком большом файле используют то же число."
+
+#: includes/modules/class-module-documentazione.php:464
+msgid "If the name you type contains characters that model names never have (spaces, for example), it is not saved: a red notice tells you so and the previous model stays in use."
+msgstr "Если во введённом вами названии есть символы, которых не бывает в названиях моделей (например, пробелы), оно не сохраняется: об этом сообщает красное уведомление, а в работе остаётся прежняя модель."
+
+#: includes/modules/class-module-documentazione.php:500
+msgid "The look of the chat widget: everything the customer sees visually, unlike Behavior (a few sections further on), which is about what the bot SAYS, not how it looks."
+msgstr "Внешний вид виджета чата: всё, что клиент видит глазами, в отличие от раздела «Поведение» (несколькими разделами дальше), где речь о том, что бот ГОВОРИТ, а не как он выглядит."
+
+#: includes/modules/class-module-documentazione.php:504
+msgid "The name the bot uses to introduce itself and the logo shown in the chat header, on the welcome screen and next to every message from the bot."
+msgstr "Имя, которое бот использует для представления, и логотип, показанный в заголовке чата, на экране приветствия и рядом с каждым сообщением бота."
+
+#: includes/modules/class-module-documentazione.php:526
+msgid "A short, easy-to-say name. A square, simple logo that stays readable even very small: in the chat it sits inside a small circle, in the header and next to every message, and a logo with too much detail or small text gets completely lost at that size."
+msgstr "Короткое, легко произносимое имя. Квадратный и простой логотип, который остаётся читаемым даже в очень маленьком размере: в чате он показывается в маленьком кружке, в заголовке и рядом с каждым сообщением, а логотип со слишком большим количеством деталей или мелким текстом полностью теряется при таком размере."
+
+#: includes/modules/class-module-documentazione.php:534
+msgid "Resetting the appearance does not touch this switch: it is a choice you made, not a color."
+msgstr "Сброс внешнего вида не трогает этот переключатель: это ваш выбор, а не цвет."
+
+#: includes/modules/class-module-documentazione.php:539
+msgid "The primary color tints the chat header, the links and the words in bold inside the messages, and the button that starts the conversation. The secondary colors the line beside the bot's messages and a few details. The bot's messages themselves are always dark text on a white background, and the round chat button in the corner keeps its own dark color."
+msgstr "Основной цвет окрашивает заголовок чата, ссылки и слова, выделенные жирным, внутри сообщений, а также кнопку, которая начинает разговор. Дополнительный окрашивает линию рядом с сообщениями бота и некоторые детали. Сами сообщения бота всегда написаны тёмным текстом на белом фоне, а круглая кнопка чата в углу сохраняет свой тёмный цвет."
+
+#: includes/modules/class-module-documentazione.php:551
+msgid "Use your brand colors: it's the first thing a visitor notices about the widget. The preview updates live as you change them, so try different combinations before saving. Avoid colors that are too light for the main one: the bot's name in the header and the label of the button on the welcome screen sit on top of it, and their default colors are light."
+msgstr "Используйте цвета вашего бренда: это первое, что замечает посетитель в виджете. Предпросмотр обновляется в реальном времени по мере их изменения, поэтому попробуйте разные комбинации перед сохранением. Избегайте слишком светлых цветов для основного: поверх него находятся имя бота в заголовке и надпись на кнопке на экране приветствия, а их цвета по умолчанию светлые."
+
+#: includes/modules/class-module-documentazione.php:552
+msgid "the text of the email and phone buttons in the chat takes your primary color, the same pair you already keep readable on the primary buttons, so they stay readable whatever contrast color you pick."
+msgstr "надпись на кнопках почты и телефона в чате берёт ваш основной цвет, то есть ту же пару цветов, которая у вас и так читается на основных кнопках, поэтому они остаются читаемыми, какой бы контрастный цвет вы ни выбрали."
+
+#: includes/modules/class-module-documentazione.php:553
+msgid "The visitor's initial and the attachment's x:"
+msgstr "Инициал посетителя и крестик у вложения:"
+
+#: includes/modules/class-module-documentazione.php:553
+msgid "they sit on the primary color and use the light contrast color, the same pair as the main buttons, and in the preview on the Customization page the visitor's initial follows your colors live. If you choose a light primary color, set the light contrast color to a dark shade and they stay readable together with the buttons."
+msgstr "они находятся на основном цвете и используют светлый контрастный цвет, ту же пару, что и основные кнопки, а в предпросмотре на странице «Персонализация» инициал посетителя следует вашим цветам в реальном времени. Если вы выбираете светлый основной цвет, задайте для светлого контрастного цвета тёмный оттенок, и они останутся читаемыми вместе с кнопками."
+
+#: includes/modules/class-module-documentazione.php:554
+msgid "Keyboard:"
+msgstr "Клавиатура:"
+
+#: includes/modules/class-module-documentazione.php:554
+msgid "whoever moves through the chat with the Tab key sees a ring in your secondary color around the button they are on: the chat button, the header buttons, the attachment, the microphone and send."
+msgstr "тот, кто перемещается по чату клавишей Tab, видит кольцо вашего дополнительного цвета вокруг кнопки, на которой он находится: кнопки чата, кнопок заголовка, вложения, микрофона и отправки."
+
+#: includes/modules/class-module-documentazione.php:569
+msgid "The WhatsApp number must include the international prefix: that is the format WhatsApp expects, and without the prefix WhatsApp cannot tell which country the number belongs to. A plus sign or spaces do no harm, because the plugin keeps only the digits. The phone, instead, can be written out in full, as on a business card: it is shown as you wrote it, and to place a call the plugin uses only its digits and the plus sign."
+msgstr "Номер WhatsApp пишется с международным кодом: этого требует сам WhatsApp, а без кода WhatsApp не поймёт, из какой страны номер. Знак плюс или пробелы не мешают, потому что плагин оставляет только цифры. Телефон, наоборот, можно писать полностью, как на визитке: он показывается так, как вы его написали, а для звонка плагин берёт из него только цифры и знак плюс."
+
+#: includes/modules/class-module-documentazione.php:570
+msgid "If you type a support email that WordPress does not recognize as valid (for example without the full domain after the @ sign), it is not saved: a notice tells you so and the field keeps its previous value."
+msgstr "Если вы впишете адрес поддержки, который WordPress не признаёт действительным (например, без полного домена после знака @), он не сохранится: об этом сообщит уведомление, а поле сохранит прежнее значение."
+
+#: includes/modules/class-module-documentazione.php:572
+msgid "After saving:"
+msgstr "После сохранения:"
+
+#: includes/modules/class-module-documentazione.php:572
+msgid "the Settings page reopens on the tab you saved from, even if you had opened it from a link that pointed to another tab."
+msgstr "страница «Настройки» снова открывается на той вкладке, с которой вы сохраняли, даже если вы открыли её по ссылке, которая вела на другую вкладку."
+
+#: includes/modules/class-module-documentazione.php:578
+msgid "If you only work remotely, write it in the service area instead of leaving it empty: the bot stops answering vaguely about the area and says it plainly. If you have no VAT number, just leave the field empty."
+msgstr "Если вы работаете только удалённо, так и напишите в зоне работы, а не оставляйте поле пустым: бот перестанет отвечать про район расплывчато и скажет прямо. Если налогового номера нет, просто оставьте поле пустым."
+
+#: includes/modules/class-module-documentazione.php:595
+msgid "Very long price lists:"
+msgstr "Очень длинные прайс-листы:"
+
+#: includes/modules/class-module-documentazione.php:595
+msgid "every hosting accepts only a limited number of fields per save (the PHP setting max_input_vars). If the Settings page sends more, for example because of a very long price list, nothing is saved and a notice tells you what to ask your hosting provider, instead of saving half the page and emptying the settings further down."
+msgstr "каждый хостинг принимает за одно сохранение лишь ограниченное число полей (настройка PHP max_input_vars). Если страница «Настройки» отправляет больше, например из-за очень длинного прайс-листа, ничего не сохраняется, и уведомление подсказывает, что попросить у вашего хостинг-провайдера, вместо того чтобы сохранить полстраницы и опустошить настройки ниже."
+
+#: includes/modules/class-module-documentazione.php:595
+msgid "The same notice also appears when the page was opened before an update of the plugin and saved after it, and the notice names that cause first: the page it shows is already the new one, so it is enough to make your changes again there and save."
+msgstr "То же уведомление появляется и тогда, когда страница была открыта до обновления плагина, а сохранена после него, и уведомление в первую очередь называет эту причину: показанная страница уже новая, поэтому достаточно заново внести там свои изменения и сохранить."
+
+#: includes/modules/class-module-documentazione.php:606
+msgid "The average customer writes fast and imprecisely. The bot stays impeccable even with the fields below left at their default values: the most delicate behaviors (when to hand over to a human, how to handle awkward questions about prices) are already solidly written into the bot's basic operation, BEFORE you write anything here. These fields fine-tune the tone: you are not building safe behavior from scratch, that already exists; you are adjusting the personality on top of a base that holds anyway."
+msgstr "Обычный клиент пишет быстро и неточно. Бот всё равно остаётся безупречным, даже если поля ниже оставлены со значениями по умолчанию: самые тонкие моменты (когда передать разговор человеку, как отвечать на неудобные вопросы о ценах) уже надёжно заложены в базовую работу бота, ЕЩЁ ДО того, как вы что-то здесь напишете. Эти поля лишь дополнительно настраивают тон: вы не создаёте безопасное поведение с нуля, оно уже есть; вы настраиваете характер поверх основы, которая держит в любом случае."
+
+#: includes/modules/class-module-documentazione.php:611
+msgid "the copy sent to the CUSTOMER is capped at three emails per hour per address, and that cap is deliberate: the address is typed by the visitor and nobody verifies it, so without the cap someone could bombard a person with emails sent from your domain. If you are testing the bot with your own address and nothing arrives on the fourth try within the same hour, it is not a fault: it is that cap. The copy that reaches YOU as the owner needs no switching on: every time a summary is sent, a copy goes to your support email (or, if that is empty, to the WordPress administrator's address). It travels together with the customer's copy, though: when a cap stops the customer's copy, yours is not sent either."
+msgstr "копия, уходящая КЛИЕНТУ, ограничена тремя письмами в час на один адрес, и это ограничение сделано намеренно: адрес вводит сам посетитель и никто его не проверяет, поэтому без ограничения человека можно было бы засыпать письмами, отправленными с вашего домена. Если вы проверяете бота на собственном адресе и на четвёртой попытке в течение того же часа ничего не приходит, это не поломка, а именно это ограничение. Копию, которая приходит ВАМ как владельцу, включать не нужно: каждый раз, когда отправляется сводка, копия уходит на ваш адрес поддержки (а если он пуст, на адрес администратора WordPress). Но она идёт вместе с копией клиента: когда ограничение останавливает копию клиента, ваша тоже не отправляется."
+
+#: includes/modules/class-module-documentazione.php:628
+msgid "Notices on phones:"
+msgstr "Уведомления на телефонах:"
+
+#: includes/modules/class-module-documentazione.php:628
+msgid "the short notices of the chat (a file that is too big or in a format it does not take, the microphone being blocked) appear above the chat window, also when it fills the whole screen."
+msgstr "короткие уведомления чата (файл слишком большой или в неподдерживаемом формате, микрофон заблокирован) появляются над окном чата, даже когда оно занимает весь экран."
+
+#: includes/modules/class-module-documentazione.php:680
+msgid "How the payment for a project is split (deposit, halfway through the work, on final delivery) and whether to offer installments from a threshold amount of your choosing upwards. The bot uses this structure when a customer asks how payment works."
+msgstr "Как разбита оплата проекта (аванс, в середине работы, при финальной сдаче) и предлагать ли рассрочку начиная с выбранной вами суммы. Бот использует эту схему, когда клиент спрашивает, как происходит оплата."
+
+#: includes/modules/class-module-documentazione.php:717
+msgid "No payment split: the bot never offers deposits and, if the customer asks how to pay, points them to the normal purchase process of your site."
+msgstr "Без разбивки оплаты: бот никогда не предлагает аванс и, если клиент спрашивает, как платить, направляет его к обычному процессу покупки на вашем сайте."
+
+#: includes/modules/class-module-documentazione.php:733
+msgid "What the bot actually says about installments:"
+msgstr "Что бот на самом деле говорит о рассрочке:"
+
+#: includes/modules/class-module-documentazione.php:733
+msgid "The threshold is a minimum and it counts as included: a project priced at exactly that figure already qualifies. At or above it the bot puts the two routes on the table together, the standard split or the installment plan, as equal choices for the customer to pick from rather than one of them as a fallback. Below it the bot says plainly that the threshold is not reached and the standard split stands. It never invents how many installments there are, of what size, or over how long, because the plugin never asks you for those: if the customer asks, the bot says the plan is agreed with you directly and points them to contact."
+msgstr "Порог задаёт минимум и считается включённым: проект стоимостью ровно в эту сумму уже подходит под рассрочку. Начиная с неё бот выкладывает оба варианта сразу, стандартную схему оплаты или рассрочку, как равноценные, из которых выбирает клиент, а не один из них как запасной. Ниже порога бот прямо говорит, что порог не достигнут и остаётся стандартная схема. Он никогда не выдумывает, сколько платежей, какого размера и на какой срок, потому что плагин нигде вас об этом не спрашивает: если клиент спросит, бот объяснит, что план согласуется напрямую с вами, и направит его к контакту."
+
+#: includes/modules/class-module-documentazione.php:756
+msgid "Add the most important pages a customer might want to explore during a conversation: services, about us, contact, FAQ. If you add a row labeled exactly \"privacy\", the bot knows it is your privacy notice and offers it when someone asks how you handle data: check that it really points to the right page."
+msgstr "Добавьте самые важные страницы, которые клиент может захотеть открыть во время разговора: услуги, о нас, контакты, FAQ. Если вы добавите строку с меткой ровно \"privacy\", бот поймёт, что это ваша политика конфиденциальности, и предложит её, когда спросят, как вы обращаетесь с данными: проверьте, что ссылка действительно ведёт на нужную страницу."
+
+#: includes/modules/class-module-documentazione.php:772
+msgid "Total visits, distinct visitors, chats opened, daily average, attempts stopped by the anti-abuse limits and a ranking of the most visited pages over the last 30 days. Counting is anonymous and cookie-free: each visitor is recognized only for that same day, never tracked over time, and the data stays on your site."
+msgstr "Всего визитов, уникальных посетителей, открытых чатов, среднее за день, попытки, остановленные защитой от злоупотреблений, и рейтинг самых посещаемых страниц за последние 30 дней. Подсчёт анонимный и без cookie: каждый посетитель распознаётся только в пределах текущего дня и никогда не отслеживается во времени, а данные остаются на вашем сайте."
+
+#: includes/modules/class-module-documentazione.php:773
+msgid "To see whether the bot is opened or ignored, and which pages get the most visits. If there are visits but few chats opened, look at the bottom right corner of your pages, where the chat button sits: another chat, a cookie banner or a «back to top» button in the same corner draws attention away from it."
+msgstr "Понять, открывают бота или игнорируют и какие страницы посещают больше всего. Если визиты есть, а чатов открывают мало, посмотрите на правый нижний угол ваших страниц, где находится кнопка чата: другой чат, баннер о cookie или кнопка «наверх» в том же углу отвлекают от неё внимание."
+
+#: includes/modules/class-module-documentazione.php:774
+msgid "With the statistics off:"
+msgstr "При выключенной статистике:"
+
+#: includes/modules/class-module-documentazione.php:774
+msgid "the Dashboard says so. With no data yet it tells you where to turn them back on; above older data a notice reminds you that new visits are not being counted, while those already collected stay visible for the 30 days the Dashboard shows and are deleted after 90 days. System status says so too, on the «Site traffic tracking» line, and security blocks are counted anyway."
+msgstr "Панель управления об этом сообщает. Если данных ещё нет, она подсказывает, где снова включить статистику; над более старыми данными уведомление напоминает, что новые посещения не считаются, а уже собранные остаются видимыми в течение тех 30 дней, которые показывает Панель управления, и удаляются через 90 дней. «Состояние системы» тоже об этом сообщает, в строке «Отслеживание трафика сайта», а блокировки безопасности всё равно считаются."
+
+#: includes/modules/class-module-documentazione.php:775
+msgid "How long visits are kept:"
+msgstr "Сколько хранятся посещения:"
+
+#: includes/modules/class-module-documentazione.php:775
+msgid "visit data is kept for 90 days and then deleted on its own: the cleanup runs every day, so no day stays longer."
+msgstr "данные о посещениях хранятся 90 дней, а потом удаляются сами: очистка проходит каждый день, поэтому ни один день не хранится дольше."
+
+#: includes/modules/class-module-documentazione.php:776
+msgid "Pages with non-Latin addresses:"
+msgstr "Страницы с нелатинскими адресами:"
+
+#: includes/modules/class-module-documentazione.php:776
+msgid "pages whose address is in Cyrillic, in Greek or with accented letters appear in «Most visited pages» with their real address, each on its own line."
+msgstr "страницы, чей адрес написан кириллицей, по-гречески или с диакритическими знаками, появляются в списке «Самые посещаемые страницы» со своим настоящим адресом, каждая в своей строке."
+
+#: includes/modules/class-module-documentazione.php:777
+msgid "Shared connections:"
+msgstr "Общие соединения:"
+
+#: includes/modules/class-module-documentazione.php:777
+msgid "visits coming from one single connection (an office, a school) are counted up to an hourly cap, so that a single source cannot inflate the numbers; when the hour is over, counting starts again on its own."
+msgstr "посещения с одного и того же соединения (офис, школа) считаются до почасового предела, чтобы один источник не мог раздуть цифры; когда час проходит, подсчёт сам начинается заново."
+
+#: includes/modules/class-module-documentazione.php:782
+msgid "Whoever had hit the limit can write again as soon as they reopen the chat, without reloading the page."
+msgstr "Тот, кто упёрся в лимит, может снова писать, как только заново откроет чат, без перезагрузки страницы."
+
+#: includes/modules/class-module-documentazione.php:804
+msgid "Every value in the file is checked with the same rules as the panel: one that cannot be used (an invalid email, a language that does not exist, a badly written color) is not applied, its default value takes its place, and the message names it. A file made only of unusable values is not imported, and the message names the wrong values."
+msgstr "Каждое значение из файла проверяется по тем же правилам, что и в панели: значение, которое нельзя использовать (неверный адрес почты, несуществующий язык, неправильно записанный цвет), не применяется, его место занимает значение по умолчанию, и сообщение его называет. Файл, состоящий только из непригодных значений, не импортируется, а сообщение называет неверные значения."
+
+#: includes/modules/class-module-documentazione.php:808
+msgid "A color that is not written as a proper color is not applied either, whatever file it came from, and the default color takes its place: colors end up inside the stylesheet of the chat window, so only real color values are accepted there."
+msgstr "Цвет, записанный не как настоящее значение цвета, тоже не применяется, из какого бы файла он ни пришёл, и его место занимает цвет по умолчанию: цвета попадают в таблицу стилей окна чата, поэтому там принимаются только настоящие значения цвета."
+
+#: includes/modules/class-module-documentazione.php:809
+msgid "Copy technical info and report a problem:"
+msgstr "Скопировать техническую информацию и сообщить о проблеме:"
+
+#: includes/modules/class-module-documentazione.php:809
+msgid "the «Copy technical info for support» button copies a complete summary of the installation to paste into a message, and the «Found a problem? Report it» form on the same page sends that same summary to the plugin author together with what you write. Email addresses that appear in the last sending error are masked, only the domain stays, so your customers' addresses do not end up in a report. If the screenshot you attach is larger than your server accepts, the report goes anyway and the page tells you the screenshot did not arrive; if the file is so large that the server throws away the whole request, a notice at the top of the page tells you and nothing is sent. The screenshot is kept only in the server's temporary folder, and deleted once the report has been sent."
+msgstr "кнопка «Скопировать техническую информацию для поддержки» копирует полную сводку об установке, чтобы вставить её в сообщение, а форма «Нашли проблему? Сообщите о ней» на той же странице отправляет ту же сводку автору плагина вместе с тем, что вы напишете. Адреса почты, которые встречаются в последней ошибке отправки, скрываются, остаётся только домен, поэтому адреса ваших клиентов не попадают в сообщение. Если приложенный скриншот больше, чем принимает ваш сервер, сообщение всё равно уходит, а страница говорит, что скриншот не дошёл; если файл настолько большой, что сервер отбрасывает весь запрос, об этом говорит уведомление вверху страницы, и ничего не отправляется. Скриншот хранится только во временной папке сервера и удаляется, как только сообщение отправлено."
+
+#: includes/modules/class-module-documentazione.php:809
+msgid "The «Last recorded send failure» line also shows the subject of the email that did not go out, with the addresses masked the same way. For this plugin's emails that carry the visitor's details in the subject, such as your copy of a chat summary, it keeps a subject without the visitor's name and address, so not even a failed email leaves them in your database."
+msgstr "Строка «Последняя зафиксированная ошибка отправки» показывает также тему письма, которое не ушло, с адресами, скрытыми тем же способом. Для писем этого плагина, в теме которых есть данные посетителя, например для вашей копии сводки чата, сохраняется тема без имени и адреса посетителя, так что даже неотправленное письмо не оставляет их в вашей базе данных."
+
+#: includes/modules/class-module-documentazione.php:843
+msgid "The visitor's name."
+msgstr "Имя посетителя."
+
+#: includes/modules/class-module-documentazione.php:843
+msgid "The first name the visitor gives can reach the AI service too: it is in the greeting that opens the chat, which is part of the conversation, and the briefing prepared for WhatsApp is written by the AI service with their full name."
+msgstr "Имя, которое называет посетитель, тоже может попасть в сервис ИИ: оно есть в приветствии, которое открывает чат и входит в разговор, а сводку для WhatsApp сервис ИИ составляет с его полным именем."
+
+#: includes/modules/class-module-documentazione.php:844
+msgid "The line under the welcome form."
+msgstr "Строка под приветственной формой."
+
+#: includes/modules/class-module-documentazione.php:844
+msgid "Before starting, the visitor reads what their details are used for and that the conversation is processed by an artificial intelligence service, followed by a link to your privacy policy when that page is set and published in WordPress (Settings, Privacy). The link takes the color of the line and is underlined, so it stays visible even with themes that color links white."
+msgstr "Перед началом посетитель читает, для чего нужны его данные и что разговор обрабатывается сервисом искусственного интеллекта, а затем видит ссылку на вашу политику конфиденциальности, если эта страница задана и опубликована в WordPress (Настройки, Конфиденциальность). Ссылка окрашена в цвет строки и подчёркнута, поэтому остаётся заметной даже в темах, которые делают ссылки белыми."
+
+#: includes/modules/class-module-documentazione.php:845
+msgid "Voice messages."
+msgstr "Голосовые сообщения."
+
+#: includes/modules/class-module-documentazione.php:845
+msgid "If a visitor uses the microphone button, the speech is turned into text by their own browser, which usually does it on its maker's servers: Chrome sends the audio to Google, Edge to Microsoft, and Safari may send it to Apple, under that company's own terms. Your site never receives the audio and the plugin stores none of it: only the resulting text arrives, like a typed message."
+msgstr "Если посетитель пользуется кнопкой микрофона, речь в текст превращает его собственный браузер, обычно на серверах своего производителя: Chrome отправляет аудио в Google, Edge отправляет его в Microsoft, а Safari может отправлять его в Apple, на условиях этой компании. Ваш сайт никогда не получает аудио, а плагин ничего из него не хранит: приходит только полученный текст, как набранное сообщение."
+
+#: includes/modules/class-module-documentazione.php:846
+msgid "The emails."
+msgstr "Письма."
+
+#: includes/modules/class-module-documentazione.php:846
+msgid "When the visitor closes the chat or leaves the page, the summary of the conversation is emailed to you, at your support email, and to the address the visitor gave in the chat. The messages a visitor writes to you from the box inside the chat reach you by email too. They leave through your site's own mail system, so they also pass through whatever email service your site uses to send mail."
+msgstr "Когда посетитель закрывает чат или уходит со страницы, сводка разговора отправляется по почте вам, на ваш адрес поддержки, и на адрес, который посетитель указал в чате. Сообщения, которые посетитель пишет вам из окошка внутри чата, тоже приходят вам по почте. Они уходят через почтовую систему вашего сайта, поэтому проходят и через тот почтовый сервис, который ваш сайт использует для отправки почты."
+
+#: includes/modules/class-module-documentazione.php:847
+msgid "Outside these cases the plugin sends data to no one else: not to whoever created it (unless you yourself send a problem report from the System status page), not to analytics services, not to advertising networks."
+msgstr "Кроме этих случаев, плагин не отправляет данные никому: ни создателю (если только вы сами не отправите сообщение о проблеме со страницы «Состояние системы»), ни сервисам статистики, ни рекламным сетям."
+
+#: includes/modules/class-module-documentazione.php:853
+msgid "Worth knowing: this count does not ask the visitor for consent, so if your site uses a cookie banner remember to mention it in your privacy notice alongside your other analytics tools. It can be switched off: Settings, Limits tab. Turn it off and no visit is counted at all."
+msgstr "Важно знать: этот подсчёт не спрашивает согласия посетителя, поэтому, если на сайте есть баннер о cookie, укажите его в политике вместе с другими инструментами статистики. Его можно выключить: Настройки, вкладка Лимиты. В выключенном состоянии не считается ни одно посещение."
+
+#: includes/modules/class-module-documentazione.php:858
+msgid "to tell one visitor from another the widget builds a short code out of nine characteristics of the browser: the way the browser identifies itself, its language, the screen size and color depth, the time zone, the number of processor cores, the platform, whether cookies are enabled and how many plugins it reports. No cookie is written and the code never leaves your site, but under European rules reading those characteristics still counts as accessing the visitor's device, so it has to be declared, or consented to, like any other analytics. If you would rather not collect statistics, switch them off: the chat keeps working, only the counters go quiet."
+msgstr "чтобы отличить одного посетителя от другого, виджет составляет короткий код из девяти характеристик браузера: как браузер себя представляет, его язык, размер экрана и глубина цвета, часовой пояс, число ядер процессора, платформа, включены ли cookie и о скольких плагинах сообщает браузер. Никакие cookie не записываются, и код никогда не покидает ваш сайт, но по европейским правилам само чтение этих характеристик уже считается доступом к устройству посетителя, поэтому его нужно указать или получить на него согласие, как для любой другой аналитики. Если не хотите собирать статистику, выключите её: чат продолжит работать, замолчат только счётчики."
+
+#: includes/modules/class-module-documentazione.php:859
+msgid "The same code also protects the chat:"
+msgstr "Тот же код защищает и чат:"
+
+#: includes/modules/class-module-documentazione.php:859
+msgid "the widget sends it to your site with every chat message and with each check on the daily limit, because that limit is counted per device as well as per connection and per email address. This does not depend on the statistics switch: it happens even with the statistics off, so mention it in your privacy notice too. On your site the code is kept only in scrambled form, inside counters that disappear after 24 hours."
+msgstr "виджет отправляет его на ваш сайт с каждым сообщением чата и при каждой проверке дневного лимита, потому что этот лимит считается не только по соединению и по адресу почты, но и по устройству. Это не зависит от переключателя статистики: так происходит и при выключенной статистике, поэтому упомяните это и в своей политике конфиденциальности. На вашем сайте код хранится только в перемешанном виде, в счётчиках, которые исчезают через 24 часа."
+
+#: includes/modules/class-module-documentazione.php:861
+msgid "The traffic counts and the whole configuration stay inside your WordPress, in your database: they are not copied anywhere. Conversations and the visitor's contact details are not saved in your database: the visitor's own browser keeps them for the chat history, the messages go to the AI engine to get the replies, and the summary reaches you and the visitor by email, as described in «What leaves your site»."
+msgstr "Счётчики трафика и вся конфигурация остаются внутри вашего WordPress, в вашей базе данных: никуда не копируются. Переписка и контактные данные посетителя в вашей базе данных не сохраняются: их хранит для истории чата браузер самого посетителя, сообщения уходят в ИИ-движок, чтобы получить ответы, а сводка приходит вам и посетителю по почте, как описано в разделе «Что покидает ваш сайт»."
+
+#: includes/modules/class-module-documentazione.php:863
+msgid "Deleting the plugin from the Plugins screen always removes its whole configuration, the AI keys, the visit counters and its scheduled tasks. The switch «Also delete customer data left over from a previous version» (Settings, Limits tab) is off by default and only concerns that: customer data left on the site by an earlier version, such as appointments, quotes and saved conversations of the complete edition. Switch it on before uninstalling if you want those deleted too."
+msgstr "Удаление плагина на странице «Плагины» всегда стирает всю его конфигурацию, ключи ИИ, счётчики посещений и запланированные задачи. Переключатель «Также удалить данные клиентов, оставшиеся от предыдущей версии» (Настройки, вкладка Лимиты) по умолчанию выключен и касается только этого: данных клиентов, оставленных на сайте более ранней версией, например записей, смет и сохранённых разговоров полного издания. Включите его перед удалением, если хотите стереть и их."
+
+#: includes/modules/class-module-documentazione.php:864
+msgid "visits are counted in the days of your site's time zone (WordPress Settings, General), not in London days: the day starts at your site's midnight. On the day of the update a few hours of visits may land on the neighboring day, once only."
+msgstr "посещения считаются по дням часового пояса вашего сайта (Настройки, Общие в WordPress), а не по лондонским дням: сутки начинаются в полночь по времени сайта. В день обновления несколько часов посещений могут попасть на соседний день, но только один раз."
+
+#: includes/modules/class-module-documentazione.php:869
+msgid "These are three deliberate behaviors, not defects. We write them here because in some businesses they matter."
+msgstr "Это три намеренных решения, а не недостатки. Мы указываем их здесь, потому что в некоторых видах деятельности они важны."
+
+#: includes/modules/class-module-documentazione.php:871
+msgid "The anti-abuse brakes count requests per connection. The plugin already recognizes Cloudflare and works out who the real visitor is. If your site sits behind a different system instead (nginx, Varnish, AWS or Sucuri, for example), every visitor may look like the same connection: in that case the limits run out far sooner than expected. It is fixed by telling the plugin which system to trust."
+msgstr "Ограничители против злоупотреблений считают запросы по соединению. Cloudflare плагин уже распознаёт и определяет настоящего посетителя. Если же ваш сайт находится за другой системой (например, nginx, Varnish, AWS или Sucuri), все посетители могут выглядеть как одно и то же соединение: тогда лимиты исчерпываются гораздо раньше, чем ожидалось. Решается это указанием плагину, какой системе доверять."
+
+#: includes/modules/class-module-documentazione.php:883
+msgid "This edition is free and complete in itself: chat with three AI engines to choose from, a customizable widget, nine languages, anti-abuse limits, traffic analysis and direct contact by email. There are no locked features to unlock and no licenses to activate: what you see in the panel is all there is."
+msgstr "Это издание бесплатное и самодостаточное: чат с тремя ИИ-движками на выбор, настраиваемый виджет, девять языков, защита от злоупотреблений, анализ трафика и прямой контакт по e-mail. Здесь нет заблокированных функций, которые надо разблокировать, и нет лицензий для активации: то, что вы видите в панели, и есть всё."
+
+#: includes/modules/class-module-documentazione.php:887
+msgid "An agency managing 10 sites for different clients does not need different features from someone with a single site: it needs to install the same plugin several times. That is why the three paid plans contain the same things and differ only in the number of sites."
+msgstr "Агентству, которое ведёт 10 сайтов разных клиентов, не нужны иные функции, чем владельцу одного сайта: ему нужно установить тот же плагин несколько раз. Поэтому все три платных тарифа содержат одно и то же и различаются только числом сайтов."
+
+#: includes/modules/class-module-prezzi.php:61
+msgid "No additional account, license or third-party service required"
+msgstr "Не требуется ни дополнительный аккаунт, ни лицензия, ни сторонний сервис"
+
+#. translators: %d: how many AI models the plugin offers.
+#: includes/modules/class-module-prezzi.php:65
+#, php-format
+msgid "%d model with its cost per million tokens shown upfront; the recommended model is the least expensive, because we earn nothing on your usage"
+msgid_plural "%d models with their cost per million tokens shown upfront; the recommended model is the least expensive, because we earn nothing on your usage"
+msgstr[0] "%d модель с указанием стоимости за миллион токенов; рекомендуемая модель самая дешёвая, потому что на вашем расходе мы ничего не зарабатываем"
+msgstr[1] "%d модели с указанием стоимости за миллион токенов; рекомендуемая модель самая дешёвая, потому что на вашем расходе мы ничего не зарабатываем"
+msgstr[2] "%d моделей с указанием стоимости за миллион токенов; рекомендуемая модель самая дешёвая, потому что на вашем расходе мы ничего не зарабатываем"
+
+#: includes/modules/class-module-prezzi.php:74
+msgid "An assistant that improvises a price or a page you do not offer costs you the inquiry. This one answers only from the material you supply: your price list, your pages, your tone of voice."
+msgstr "Ассистент, придумавший цену или страницу, которых у вас нет, стоит вам обращения. Этот отвечает только по материалам, которые вы предоставили: ваш прайс-лист, ваши страницы, ваш стиль общения."
+
+#: includes/modules/class-module-prezzi.php:78
+msgid "Behavior and tone of voice defined by you, in your own wording"
+msgstr "Поведение и стиль общения задаёте вы, своими словами"
+
+#: includes/modules/class-module-prezzi.php:83
+msgid "Conversations are not limited to typed text. A customer can photograph a component, attach a document or dictate a message: their browser turns the speech into text, most browsers on their maker's own servers, and only that text reaches your site and the AI provider."
+msgstr "Разговор не ограничивается набранным текстом. Клиент может сфотографировать деталь, приложить документ или надиктовать сообщение: речь в текст превращает его браузер, у большинства браузеров это происходит на серверах их производителя, и до вашего сайта и поставщика ИИ доходит только этот текст."
+
+#: includes/modules/class-module-prezzi.php:86
+msgid "Voice messages turned into text by the visitor's browser: your site and the AI provider receive the text only, never the audio"
+msgstr "Голосовые сообщения превращает в текст браузер посетителя: ваш сайт и поставщик ИИ получают только текст, никогда не аудио"
+
+#: includes/modules/class-module-prezzi.php:91
+msgid "The assistant recognizes the limits of what it can resolve. At that point it hands the conversation to you on WhatsApp, by email or by phone, with a summary already prepared."
+msgstr "Ассистент понимает предел того, что он может решить. В этот момент он передаёт разговор вам в WhatsApp, по email или по телефону, вместе с уже готовой сводкой."
+
+#: includes/modules/class-module-prezzi.php:94
+msgid "A contact form that delivers the inquiry straight to your inbox"
+msgstr "Форма обратной связи, доставляющая обращение прямо в ваш почтовый ящик"
+
+#: includes/modules/class-module-prezzi.php:100
+msgid "The widget carries your logo, your name and your colors. A visitor returning from the same device resumes the conversation where it ended."
+msgstr "Виджет несёт ваш логотип, ваше имя и ваши цвета. Посетитель, вернувшийся с того же устройства, продолжает разговор с того места, где он прервался."
+
+#: includes/modules/class-module-prezzi.php:102
+msgid "Logo, assistant name and the widget's primary colors, with a live preview"
+msgstr "Логотип, имя ассистента и основные цвета виджета, с живым предпросмотром"
+
+#: includes/modules/class-module-prezzi.php:103
+msgid "Returning visitors are recognized on the same device and continue from where they left off"
+msgstr "Вернувшиеся посетители распознаются на том же устройстве и продолжают с того места, где остановились"
+
+#: includes/modules/class-module-prezzi.php:108
+msgid "AI usage is billed to you, so the plugin limits what a single visitor can consume. Until a key is saved for the engine you chose, or if the saved one can no longer be read, the widget stays hidden from visitors, rather than failing in front of your customers."
+msgstr "Расход ИИ оплачиваете вы, поэтому плагин ограничивает то, сколько может израсходовать один посетитель. Пока для выбранного движка не сохранён ключ или пока сохранённый ключ нельзя прочитать, виджет остаётся скрытым от посетителей, а не ломается на глазах у ваших клиентов."
+
+#: includes/modules/class-module-prezzi.php:111
+msgid "With no key saved, or one that can no longer be read, visitors do not see the widget at all"
+msgstr "Если ключ не сохранён или больше не читается, посетители вообще не видят виджет"
+
+#: includes/modules/class-module-prezzi.php:130
+msgid "The free edition includes a dashboard with the widget's traffic figures. The complete edition turns it into the operational center of the plugin: appointments to confirm, reschedule or cancel; every quote issued, with amount and current status; the results of each site audit; full analytics on conversations, qualified leads, quotes and bookings; and the consent register, retained with dates as evidence. Your data stays exportable at any time in a file that opens in Excel."
+msgstr "Бесплатная редакция включает панель с показателями трафика виджета. Полная редакция превращает её в операционный центр плагина: записи, которые нужно подтвердить, перенести или отменить; каждая выставленная смета с суммой и текущим статусом; результаты каждой проверки сайта; полная аналитика по разговорам, квалифицированным контактам, сметам и записям; и реестр согласий, хранимый с датами как доказательство. Ваши данные в любой момент выгружаются в файл, который открывается в Excel."
+
+#: includes/modules/class-module-prezzi.php:142
+msgid "Every conversation is reviewed by the model and classified as hot, warm or cold, with a one-line rationale. The classification is recalculated whenever the contact writes again, so an accidentally closed chat does not leave a lead marked cold. Follow-ups then go out on their own: day three and seven for hot leads, day six and fourteen for warm ones, stopping automatically if a booking or a quote occurs in the meantime. Six per contact over their entire lifetime, never more, with one-click unsubscribe. For businesses receiving more inquiries than they can follow up by hand."
+msgstr "Каждый разговор перечитывается моделью и относится к горячим, тёплым или холодным, с одной строкой обоснования. Оценка пересчитывается каждый раз, когда контакт пишет снова, поэтому случайно закрытый чат не оставляет контакт помеченным как холодный. Напоминания затем уходят сами: день третий и седьмой для горячих, шестой и четырнадцатый для тёплых, и останавливаются автоматически, если за это время появилась запись или смета. Шесть на контакт за всё время, не больше, с отпиской в один клик. Для тех, кто получает больше обращений, чем успевает отработать вручную."
+
+#: includes/modules/class-module-prezzi.php:157
+msgid "Mailchimp synchronization"
+msgstr "Синхронизация с Mailchimp"
+
+#: includes/modules/class-module-prezzi.php:166
+msgid "By default the assistant knows your business details and your price list, not the content of your pages. Here you select the pages that matter and the model reads each one and writes a concise summary into its own instructions. It is bound to the save action, so an edited page is reflected within five minutes, automatically, with nothing to trigger by hand. No embeddings are involved, which means no second provider key and no second invoice: behavior is identical on Gemini, OpenAI and Claude."
+msgstr "По умолчанию ассистент знает данные вашей компании и ваш прайс-лист, но не содержание ваших страниц. Здесь вы отмечаете важные страницы, и модель читает каждую и записывает краткую выжимку в собственные инструкции. Это привязано к сохранению, поэтому изменённая страница учитывается в течение пяти минут, сама по себе, без запуска вручную. Никаких эмбеддингов не используется, а значит, не нужны ни второй ключ у другого поставщика, ни второй счёт, и поведение одинаково на Gemini, OpenAI и Claude."
+
+#: includes/modules/class-module-prezzi.php:170
+msgid "The free edition covers the essentials: logo, name and primary colors. The complete edition exposes every value, more than thirty of them, from the window background to the message bubbles, the panels, the input bar and the header icons with their opacity. It adds nine embedded font families, the shape and icon of the launcher, a greeting bubble that opens on its own, and a field for custom CSS where an option does not reach. For agencies delivering a finished site to a client."
+msgstr "Бесплатная редакция покрывает главное: логотип, имя и основные цвета. Полная редакция открывает каждое значение, более тридцати, от фона окна до пузырей сообщений, панелей, строки ввода и значков заголовка с их прозрачностью. Добавляются девять встроенных семейств шрифтов, форма и значок кнопки, приветственный пузырь, открывающийся сам, и поле для собственного CSS там, куда настройка не дотягивается. Для агентств, сдающих клиенту готовый сайт."
+
+#. translators: %d: how many AI models the plugin offers.
+#: includes/modules/class-module-prezzi.php:187
+#, php-format
+msgid "%d model, with its cost shown upfront"
+msgid_plural "%d models, with their cost shown upfront"
+msgstr[0] "%d модель с указанием стоимости"
+msgstr[1] "%d модели с указанием стоимости"
+msgstr[2] "%d моделей с указанием стоимости"
+
+#: includes/modules/class-module-prezzi.php:196
+msgid "Logo, assistant name and the widget's primary colors"
+msgstr "Логотип, имя ассистента и основные цвета виджета"
+
+#: includes/modules/class-module-prezzi.php:203
+msgid "Full customization: over thirty colors and nine font families"
+msgstr "Полная настройка: более тридцати цветов и девять семейств шрифтов"
+
+#: includes/modules/class-module-prezzi.php:211
+msgid "Mailchimp synchronization with double opt-in"
+msgstr "Синхронизация с Mailchimp с double opt-in"
+
+#. translators: label proposed in Page links for the terms and conditions page; short and lowercase, like "faq" or "privacy"
+#: includes/modules/class-module-settings.php:372
+msgid "terms"
+msgstr "условия"
+
+#. translators: label proposed in Page links for the "about us" page; short and lowercase, like "faq" or "privacy"
+#: includes/modules/class-module-settings.php:374
+msgid "about us"
+msgstr "о нас"
+
+#. translators: %s: the email address typed by the user and refused
+#: includes/modules/class-module-settings.php:566
+#, php-format
+msgid "The support email «%s» was not saved because WordPress does not recognize it as a valid address: check that a full domain follows the @ sign, as in name@yourdomain.com. The field has been left as it was."
+msgstr "Адрес поддержки «%s» не сохранён, потому что WordPress не признаёт его действительным адресом: проверьте, что после знака @ идёт полный домен, как в name@yourdomain.com. Поле оставлено как было."
+
+#: includes/modules/class-module-settings.php:869
+msgid "Press Finish to save. You can always refine colors, logo, price list and everything else afterwards: this configuration is only the starting point."
+msgstr "Нажмите «Завершить», чтобы сохранить. Цвета, логотип, прайс-лист и всё остальное можно донастроить в любой момент: эта настройка лишь отправная точка."
+
+#: includes/modules/class-module-settings.php:873
+msgid "One small favor, if you feel like it"
+msgstr "Небольшая просьба, если захотите"
+
+#: includes/modules/class-module-settings.php:1215
+msgid "It currently follows the language chosen in your WordPress profile (Users → Profile), which for you comes before the one in Settings → General."
+msgstr "Сейчас следует языку, выбранному в вашем профиле WordPress (Пользователи → Профиль), который для вас важнее языка, заданного в разделе «Настройки → Общие»."
+
+#: includes/modules/class-module-settings.php:1219
+msgid "You see this plugin's pages in this language. The rest of WordPress keeps following the language of your profile (Users → Profile). Set it back to «Same as the site» to align these pages too."
+msgstr "Страницы этого плагина вы видите на этом языке. Остальной WordPress по-прежнему следует языку вашего профиля (Пользователи → Профиль). Верните «Как на сайте», чтобы выровнять и эти страницы."
+
+#: includes/modules/class-module-settings.php:1570
+msgid "Settings not saved: the form did not arrive whole, and saving it like that would have emptied the settings further down, so everything has been left as it was. If you have just updated the plugin, the page you saved from was still the one of the previous version: this page is already the new one, so make your changes again here and save. If it happens again, your hosting accepts only a limited number of fields at a time (the PHP setting max_input_vars) and this page, for example with a very long price list, sends more: ask your hosting provider to raise max_input_vars (for example to 5000), then save again."
+msgstr "Настройки не сохранены: форма дошла не целиком, и такое сохранение опустошило бы настройки ниже, поэтому всё оставлено как было. Если вы только что обновили плагин, страница, с которой вы сохраняли, была ещё от предыдущей версии: эта страница уже новая, так что внесите свои изменения здесь заново и сохраните. Если это повторится, значит, ваш хостинг принимает за один раз лишь ограниченное число полей (настройка PHP max_input_vars), а эта страница, например с очень длинным прайс-листом, отправляет больше: попросите хостинг-провайдера увеличить max_input_vars (например, до 5000), затем сохраните снова."
+
+#. translators: example label of a row in Page links, for the products page; short and lowercase, like "portfolio"
+#: includes/modules/class-module-settings.php:1760
+msgid "products"
+msgstr "товары"
+
+#. translators: example label of a row in Page links, for the blog articles page; short and lowercase, like "portfolio"
+#: includes/modules/class-module-settings.php:1762
+msgid "articles"
+msgstr "статьи"
+
+#: includes/modules/class-module-settings.php:2112
+msgid "If enabled, the bot offers installment payment to customers whose project reaches or exceeds the threshold you set below: it puts the standard split and the installment plan side by side and lets the customer choose. Below the threshold it says so honestly. If disabled, the bot clearly says installments aren't available if someone asks: never a made-up threshold."
+msgstr "Если включено, бот предлагает оплату в рассрочку клиентам, чей проект достигает выбранного ниже порога или превышает его: он ставит рядом стандартную схему оплаты и рассрочку и даёт клиенту выбрать. Ниже порога бот честно об этом говорит. Если выключено, бот чётко говорит, что рассрочка недоступна, если кто-то спрашивает, и никогда не выдумывает порог."
+
+#. translators: %s: the currency symbol configured by the site owner
+#: includes/modules/class-module-settings.php:2123
+#, php-format
+msgid "Minimum threshold to access installments (%s)"
+msgstr "Минимальная сумма для рассрочки (%s)"
+
+#. translators: %s: date the tax rates were checked
+#: includes/modules/class-module-settings.php:2177
+#, php-format
+msgid "STANDARD rates, checked on %s, but they change over time, and this list doesn't update by itself. If you're under a special or flat-rate scheme, apply a reduced rate, or a lot of time has passed since that date, choose \"Other\" and enter yours. When in doubt, ask your accountant: the assistant quotes this rate to your customers in the chat."
+msgstr "ОБЫЧНЫЕ ставки, проверены %s, но они со временем меняются, и этот список не обновляется сам. Если вы работаете по особому или упрощённому режиму, применяете пониженную ставку или с той даты прошло много времени, выберите \"Другое\" и укажите свою. В случае сомнений спросите бухгалтера: ассистент называет эту ставку вашим клиентам в чате."
+
+#: includes/modules/class-module-settings.php:2274
+msgid "To count returning visitors without cookies, the widget builds a short code from the browser (screen size, language, time zone and similar) and sends it with the page address. Nothing leaves your site and no cookie is written, but in the EU this counts as accessing the device: turn it off if you do not ask for consent. When it is off, visits are no longer counted. When a visitor uses the chat, though, the same code is still built and sent to your site with their messages, because the chat's protections against abuse need it: mention it in your privacy notice. The chat keeps working either way."
+msgstr "Чтобы считать возвращающихся без использования cookie, виджет получает из браузера короткий код (размер экрана, язык, часовой пояс и тому подобное) и отправляет его вместе с адресом страницы. С вашего сайта ничего не уходит и никакие cookie не записываются, но в ЕС это считается доступом к устройству: отключите, если вы не запрашиваете согласие. В выключенном состоянии посещения больше не считаются. Но когда посетитель пользуется чатом, тот же код всё равно формируется и отправляется на ваш сайт вместе с его сообщениями, потому что он нужен защите чата от злоупотреблений: упомяните его в своей политике конфиденциальности. Чат работает в любом случае."
+
+#. translators: %s: largest file size this server accepts, for example «2 MB»
+#: includes/modules/class-module-status.php:687
+#, php-format
+msgid "The screenshot did not go, though: this server only accepts files up to %s. If we need it, we will ask for it in our reply."
+msgstr "Но скриншот не отправился: этот сервер принимает файлы только до %s. Если он нам понадобится, мы попросим его в ответе."
+
+#: includes/modules/class-module-status.php:691
+msgid "The screenshot did not go, though: the server could not receive it. If we need it, we will ask for it in our reply."
+msgstr "Но скриншот не отправился: сервер не смог его принять. Если он нам понадобится, мы попросим его в ответе."
+
+#. translators: %s: largest request size this server accepts, for example «8 MB»
+#: includes/modules/class-module-status.php:1194
+#, php-format
+msgid "The file you chose is over this server's limit (%s): the server threw away the whole request, so nothing was sent or imported. Try again with a smaller file."
+msgstr "Выбранный вами файл превышает лимит этого сервера (%s): сервер отбросил весь запрос, поэтому ничего не отправлено и не импортировано. Попробуйте файл поменьше."
+
+#. translators: 1: how many settings in the file had a value that cannot be used, 2: their names, separated by commas
+#: includes/modules/class-module-status.php:1247
+#, php-format
+msgid "None of the settings in this file can be applied: %1$d had a value that cannot be used (%2$s). The file was not imported and your configuration has stayed as it was."
+msgid_plural "None of the settings in this file can be applied: %1$d had values that cannot be used (%2$s). The file was not imported and your configuration has stayed as it was."
+msgstr[0] "Ни одну из настроек этого файла нельзя применить: %1$d настройка имела значение, которое нельзя использовать (%2$s). Файл не был импортирован, и ваша конфигурация осталась прежней."
+msgstr[1] "Ни одну из настроек этого файла нельзя применить: %1$d настройки имели значения, которые нельзя использовать (%2$s). Файл не был импортирован, и ваша конфигурация осталась прежней."
+msgstr[2] "Ни одну из настроек этого файла нельзя применить: %1$d настроек имели значения, которые нельзя использовать (%2$s). Файл не был импортирован, и ваша конфигурация осталась прежней."
+
+#. translators: %d: number of settings imported from the file
+#: includes/modules/class-module-status.php:1263
+#, php-format
+msgid "Configuration imported: %d setting applied. The previous configuration has been set aside, you can restore it with the button below. Check the main pages again to make sure everything is as expected."
+msgid_plural "Configuration imported: %d settings applied. The previous configuration has been set aside, you can restore it with the button below. Check the main pages again to make sure everything is as expected."
+msgstr[0] "Конфигурация импортирована: применена %d настройка. Предыдущая конфигурация отложена, вы можете вернуть её кнопкой ниже. Проверьте основные страницы, чтобы убедиться, что всё как задумано."
+msgstr[1] "Конфигурация импортирована: применены %d настройки. Предыдущая конфигурация отложена, вы можете вернуть её кнопкой ниже. Проверьте основные страницы, чтобы убедиться, что всё как задумано."
+msgstr[2] "Конфигурация импортирована: применено %d настроек. Предыдущая конфигурация отложена, вы можете вернуть её кнопкой ниже. Проверьте основные страницы, чтобы убедиться, что всё как задумано."
+
+#. translators: %1$d: how many settings in the file had a value that cannot be used; %2$s: their technical names, separated by commas
+#: includes/modules/class-module-status.php:1271
+#, php-format
+msgid "%1$d setting in the file had a value that cannot be used (%2$s): it was not applied, and its default value applies."
+msgid_plural "%1$d settings in the file had values that cannot be used (%2$s): they were not applied, and their default values apply."
+msgstr[0] "%1$d настройка в файле имела значение, которое нельзя использовать (%2$s): она не применена, и действует её значение по умолчанию."
+msgstr[1] "%1$d настройки в файле имели значения, которые нельзя использовать (%2$s): они не применены, и действуют их значения по умолчанию."
+msgstr[2] "%1$d настроек в файле имели значения, которые нельзя использовать (%2$s): они не применены, и действуют их значения по умолчанию."
+
+#: includes/modules/class-module-status.php:1342
+msgid "off: visit statistics are turned off in the Settings"
+msgstr "выключено: статистика посещений отключена в Настройках"
+
+#. translators: %d: number of visits
+#: includes/modules/class-module-status.php:1346
+#, php-format
+msgid "active, %d visit in the last 7 days"
+msgid_plural "active, %d visits in the last 7 days"
+msgstr[0] "активно, %d посещение за последние 7 дней"
+msgstr[1] "активно, %d посещения за последние 7 дней"
+msgstr[2] "активно, %d посещений за последние 7 дней"
+
+#: includes/modules/class-module-status.php:1371
+msgid "AI engine selected"
+msgstr "Выбранный ИИ-движок"
+
+#: includes/modules/class-module-status.php:1375
+msgid "(no key: the bot cannot answer yet)"
+msgstr "(нет ключа: бот пока не может отвечать)"
+
+#: includes/modules/class-module-status.php:1399
+msgid "(this server cannot encrypt: the key stays in plain text in the database and will not encrypt itself. See the «Key encryption available» row below.)"
+msgstr "(этот сервер не умеет шифровать: ключ остаётся в базе данных в открытом виде и сам не зашифруется. См. строку «Шифрование ключей доступно» ниже.)"
+
+#: includes/modules/class-module-status.php:1455
+msgid "Still to be completed (identity, price list, behavior)"
+msgstr "Ещё не завершено (идентичность, прайс-лист, поведение)"
+
+#: includes/modules/class-module-status.php:1469
+msgid "Customized"
+msgstr "Изменённые"
+
+#: includes/modules/class-module-status.php:1610
+msgid "Names, emails, phone numbers, the content of conversations: these are personal data of people who have not authorized anyone to share them. We do not need them to understand a bug: the description is usually enough. If a screenshot contains them, black them out first, or do not attach it at all."
+msgstr "Имена, адреса почты, телефоны, содержание переписок относятся к персональным данным людей, которые никому не разрешали ими делиться. Нам они не нужны, чтобы разобраться в ошибке: обычно достаточно описания. Если на снимке экрана они есть, сначала закрасьте их или не прикрепляйте снимок вовсе."
+
+#: includes/modules/class-module-status.php:1621
+msgid "Download a file with the whole configuration (identity, price list, colors, opening hours, everything except the AI keys: those stay on this site only) to keep it safe or to copy it to another installation."
+msgstr "Скачайте файл со всей конфигурацией (данные о компании, прайс-лист, цвета, часы работы, всё кроме ключей ИИ: они остаются только на этом сайте), чтобы сохранить её или перенести на другую установку."
+
+#. translators: %s: number of megabytes, already written with the decimal separator of the language (e.g. 5, 5.8 or 0.6). Only the unit needs translating, e.g. "Mo" in French, "МБ" in Russian.
+#: includes/modules/class-module-widget.php:218
+#, php-format
+msgid "%s MB"
+msgstr "%s МБ"
+
+#. translators: %d: number of messages in the saved conversation. The number comes after the label and the colon, so the label does not change with the number (this form is right for 1 too).
+#: includes/modules/class-module-widget.php:234
+#, php-format
+msgid "Messages: %d"
+msgstr "Сообщений: %d"
+
+#: public/partials/widget-markup.php:94
+msgid "Your details are used to reply to you and follow up on your request. The conversation is processed by an artificial intelligence service to generate the answers."
+msgstr "Ваши данные нужны, чтобы ответить вам и сопровождать ваш запрос. Разговор обрабатывается сервисом искусственного интеллекта для формирования ответов."
+
+#. translators: %s: business name. Label of a chat summary line that the site cannot recognize as written by the bot.
+#: includes/modules/class-module-contatto.php:120
+#, php-format
+msgid "%s (unverified line)"
+msgstr "%s (непроверенная строка)"
+
+#: includes/modules/class-module-documentazione.php:870
+msgid "In that copy, the bot's replies are only the ones the bot really wrote in that chat. In the summary that reaches you, a line the site cannot recognize as written by the bot (for example in a conversation started before a plugin update) is marked «unverified line», and it is left out of the visitor's copy."
+msgstr "В этой копии ответы бота только те, которые бот действительно написал в этом чате. В сводке, которая приходит вам, строка, которую сайт не может распознать как написанную ботом (например, в разговоре, начатом до обновления плагина), помечена как «непроверенная строка», а в копии для посетителя её нет."
+
+#: includes/modules/class-module-documentazione.php:428
+msgid "A field written wrong:"
+msgstr "Неправильно заполненное поле:"
+
+#: includes/modules/class-module-documentazione.php:428
+msgid "when a value is not valid, the setup wizard and the Settings open the step or tab of that field and point to it. For the website, if https:// is missing at the start, the message says how to write it."
+msgstr "если значение недопустимо, мастер настройки и настройки открывают шаг или вкладку этого поля и указывают на него. Если в адресе сайта в начале нет https://, сообщение подскажет, как его написать."
+
+#: includes/modules/class-module-documentazione.php:871
+msgid "Links to the pages of your own site and to your support email stay clickable; links to other sites are shown with their full address, so the reader always sees where they lead."
+msgstr "Ссылки на страницы вашего сайта и на ваш адрес поддержки остаются кликабельными; ссылки на другие сайты показываются с полным адресом, чтобы читатель всегда видел, куда они ведут."
+
+#. translators: %s: the address the person typed, with https:// added in front
+#: includes/modules/class-module-settings.php:950 includes/modules/class-module-settings.php:2345
+#, php-format
+msgid "The address is missing https:// at the start. Write it like this: %s"
+msgstr "В начале адреса нет https://. Напишите его так: %s"
+
+#: includes/modules/class-module-documentazione.php:845
+msgid "Before starting, the visitor reads what their details are used for and that the conversation is processed by an artificial intelligence service, followed by a link to your privacy policy: the page of the «privacy» row in Settings, Page links or, if there is none, the page set and published in WordPress (Settings, Privacy). The link takes the color of the line and is underlined, so it stays visible even with themes that color links white."
+msgstr "Перед началом посетитель читает, для чего нужны его данные и что разговор обрабатывается сервисом искусственного интеллекта, а затем видит ссылку на вашу политику конфиденциальности: страницу из строки «privacy» в разделе «Настройки, Ссылки на страницы» или, если её нет, страницу, заданную и опубликованную в WordPress (Настройки, Конфиденциальность). Ссылка окрашена в цвет строки и подчёркнута, поэтому остаётся заметной даже в темах, которые делают ссылки белыми."

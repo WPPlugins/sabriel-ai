@@ -229,7 +229,7 @@ class Sabriel_Base {
 			'ai_provider'                          => 'gemini',
 			'ai_model_gemini'                      => class_exists( 'Sabriel_AI_Provider_Gemini' ) ? Sabriel_AI_Provider_Gemini::DEFAULT_MODEL : 'gemini-3.1-flash-lite',
 			'ai_model_openai'                      => class_exists( 'Sabriel_AI_Provider_OpenAI' ) ? Sabriel_AI_Provider_OpenAI::DEFAULT_MODEL : 'gpt-6-luna',
-			'ai_model_claude'                      => class_exists( 'Sabriel_AI_Provider_Claude' ) ? Sabriel_AI_Provider_Claude::DEFAULT_MODEL : 'claude-haiku-4-5-20251001',
+			'ai_model_claude'                      => class_exists( 'Sabriel_AI_Provider_Claude' ) ? Sabriel_AI_Provider_Claude::DEFAULT_MODEL : 'claude-haiku-5-5',
 			'elimina_dati_alla_disinstallazione'    => false,
 			'limite_msg_giornalieri'                => '',
 

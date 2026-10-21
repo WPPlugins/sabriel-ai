@@ -91,8 +91,20 @@ class Sabriel_Crypto {
 
 	public static function decrypt( $valore ) {
 		$valore = (string) $valore;
-		if ( '' === $valore || 0 !== strpos( $valore, 'sabc1:' ) || ! function_exists( 'openssl_decrypt' ) ) {
+		if ( '' === $valore || 0 !== strpos( $valore, 'sabc1:' ) ) {
 			return $valore;
+		}
+		/*
+		 * WITHOUT openssl_decrypt() AN ENCRYPTED KEY CANNOT BE READ: EMPTY.
+		 * The condition above used to hand it back as it was, «sabc1:...»: the widget
+		 * showed up (the key looked present), the AI engine received «sabc1:...» as the
+		 * key, answered 401 and the bot stayed silent. It happens when the site is moved
+		 * to a server without OpenSSL. Empty means "unreadable", as for the damaged value
+		 * below: System Status reports it and the owner saves the key again. Keys without
+		 * the 'sabc1:' mark (stored in plain text) still come out unchanged above.
+		 */
+		if ( ! function_exists( 'openssl_decrypt' ) ) {
+			return '';
 		}
 		$raw = base64_decode( substr( $valore, 6 ), true );
 		if ( false === $raw || strlen( $raw ) < 17 ) {

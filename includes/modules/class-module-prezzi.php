@@ -58,11 +58,11 @@ class Sabriel_Module_Prezzi extends Sabriel_Module {
 				__( 'You connect your own account with Google, OpenAI or Anthropic. There is no intermediary service and no separate subscription: your site communicates directly with the provider you choose, and that provider bills you directly.', 'sabriel-ai' ),
 				[
 					__( 'AI assistant powered by your own key: Google Gemini, OpenAI or Anthropic Claude, interchangeable at any time', 'sabriel-ai' ),
-					__( 'No additional account, licence or third-party service required', 'sabriel-ai' ),
+					__( 'No additional account, license or third-party service required', 'sabriel-ai' ),
 					__( 'API keys stored encrypted and transmitted only to the provider you selected', 'sabriel-ai' ),
 					sprintf(
 						/* translators: %d: how many AI models the plugin offers. */
-						__( '%d models with their cost per million tokens shown upfront; the recommended model is the least expensive, because we earn nothing on your usage', 'sabriel-ai' ),
+						_n( '%d model with its cost per million tokens shown upfront; the recommended model is the least expensive, because we earn nothing on your usage', '%d models with their cost per million tokens shown upfront; the recommended model is the least expensive, because we earn nothing on your usage', self::quanti_modelli(), 'sabriel-ai' ),
 						self::quanti_modelli()
 					),
 					__( 'The assistant replies in the language the visitor writes in', 'sabriel-ai' ),
@@ -71,44 +71,44 @@ class Sabriel_Module_Prezzi extends Sabriel_Module {
 			],
 			[
 				__( 'What the assistant is allowed to say', 'sabriel-ai' ),
-				__( 'An assistant that improvises a price or a page you do not offer costs you the enquiry. This one answers only from the material you supply: your price list, your pages, your tone of voice.', 'sabriel-ai' ),
+				__( 'An assistant that improvises a price or a page you do not offer costs you the inquiry. This one answers only from the material you supply: your price list, your pages, your tone of voice.', 'sabriel-ai' ),
 				[
 					__( 'Your price list, one line per service: the assistant quotes from it instead of improvising', 'sabriel-ai' ),
 					__( 'Links to your own pages, cited only where they are relevant to the question', 'sabriel-ai' ),
-					__( 'Behaviour and tone of voice defined by you, in your own wording', 'sabriel-ai' ),
+					__( 'Behavior and tone of voice defined by you, in your own wording', 'sabriel-ai' ),
 				],
 			],
 			[
 				__( 'What visitors are able to send', 'sabriel-ai' ),
-				__( 'Conversations are not limited to typed text. A customer can photograph a component, attach a document or dictate a message: speech is transcribed on their own device, so no audio is ever transmitted.', 'sabriel-ai' ),
+				__( 'Conversations are not limited to typed text. A customer can photograph a component, attach a document or dictate a message: their browser turns the speech into text, most browsers on their maker\'s own servers, and only that text reaches your site and the AI provider.', 'sabriel-ai' ),
 				[
 					__( 'Reads images attached by visitors, and PDF documents on the providers that support them', 'sabriel-ai' ),
-					__( 'Voice messages transcribed inside the visitor\'s browser: the provider receives text only, the audio never leaves the device', 'sabriel-ai' ),
+					__( 'Voice messages turned into text by the visitor\'s browser: your site and the AI provider receive the text only, never the audio', 'sabriel-ai' ),
 				],
 			],
 			[
 				__( 'Escalation to a human', 'sabriel-ai' ),
-				__( 'The assistant recognises the limits of what it can resolve. At that point it hands the conversation to you on WhatsApp, by email or by phone, with a summary already prepared.', 'sabriel-ai' ),
+				__( 'The assistant recognizes the limits of what it can resolve. At that point it hands the conversation to you on WhatsApp, by email or by phone, with a summary already prepared.', 'sabriel-ai' ),
 				[
 					__( 'WhatsApp opens with the message pre-written: who the visitor is, what they need and what was discussed. Nothing to repeat for them, no transcript to read for you', 'sabriel-ai' ),
-					__( 'A contact form that delivers the enquiry straight to your inbox', 'sabriel-ai' ),
+					__( 'A contact form that delivers the inquiry straight to your inbox', 'sabriel-ai' ),
 					__( 'A conversation summary sent by email to both the visitor and you', 'sabriel-ai' ),
 				],
 			],
 			[
 				__( 'How the chat presents itself', 'sabriel-ai' ),
-				__( 'The widget carries your logo, your name and your colours. A visitor returning from the same device resumes the conversation where it ended.', 'sabriel-ai' ),
+				__( 'The widget carries your logo, your name and your colors. A visitor returning from the same device resumes the conversation where it ended.', 'sabriel-ai' ),
 				[
-					__( 'Logo, assistant name and the widget\'s primary colours, with a live preview', 'sabriel-ai' ),
-					__( 'Returning visitors are recognised on the same device and continue from where they left off', 'sabriel-ai' ),
+					__( 'Logo, assistant name and the widget\'s primary colors, with a live preview', 'sabriel-ai' ),
+					__( 'Returning visitors are recognized on the same device and continue from where they left off', 'sabriel-ai' ),
 				],
 			],
 			[
 				__( 'Cost control and safeguards', 'sabriel-ai' ),
-				__( 'AI usage is billed to you, so the plugin limits what a single visitor can consume. If no valid key is configured the widget stays hidden, rather than failing in front of your customers.', 'sabriel-ai' ),
+				__( 'AI usage is billed to you, so the plugin limits what a single visitor can consume. Until a key is saved for the engine you chose, or if the saved one can no longer be read, the widget stays hidden from visitors, rather than failing in front of your customers.', 'sabriel-ai' ),
 				[
 					__( 'Abuse protection: daily message cap per visitor, summary cap per address, disposable email addresses rejected', 'sabriel-ai' ),
-					__( 'With no working key the widget does not render at all: no broken chat on your site', 'sabriel-ai' ),
+					__( 'With no key saved, or one that can no longer be read, visitors do not see the widget at all', 'sabriel-ai' ),
 				],
 			],
 			[
@@ -127,7 +127,7 @@ class Sabriel_Module_Prezzi extends Sabriel_Module {
 		return [
 			[
 				__( 'Client management dashboard', 'sabriel-ai' ),
-				__( 'The free edition includes a dashboard with the widget\'s traffic figures. The complete edition turns it into the operational centre of the plugin: appointments to confirm, reschedule or cancel; every quote issued, with amount and current status; the results of each site audit; full analytics on conversations, qualified leads, quotes and bookings; and the consent register, retained with dates as evidence. Your data stays exportable at any time in a file that opens in Excel.', 'sabriel-ai' ),
+				__( 'The free edition includes a dashboard with the widget\'s traffic figures. The complete edition turns it into the operational center of the plugin: appointments to confirm, reschedule or cancel; every quote issued, with amount and current status; the results of each site audit; full analytics on conversations, qualified leads, quotes and bookings; and the consent register, retained with dates as evidence. Your data stays exportable at any time in a file that opens in Excel.', 'sabriel-ai' ),
 			],
 			[
 				__( 'PDF quotes', 'sabriel-ai' ),
@@ -139,7 +139,7 @@ class Sabriel_Module_Prezzi extends Sabriel_Module {
 			],
 			[
 				__( 'Lead scoring and analytics', 'sabriel-ai' ),
-				__( 'Every conversation is reviewed by the model and classified as hot, warm or cold, with a one-line rationale. The classification is recalculated whenever the contact writes again, so an accidentally closed chat does not leave a lead marked cold. Follow-ups then go out on their own: day three and seven for hot leads, day six and fourteen for warm ones, stopping automatically if a booking or a quote occurs in the meantime. Six per contact over their entire lifetime, never more, with one-click unsubscribe. For businesses receiving more enquiries than they can follow up by hand.', 'sabriel-ai' ),
+				__( 'Every conversation is reviewed by the model and classified as hot, warm or cold, with a one-line rationale. The classification is recalculated whenever the contact writes again, so an accidentally closed chat does not leave a lead marked cold. Follow-ups then go out on their own: day three and seven for hot leads, day six and fourteen for warm ones, stopping automatically if a booking or a quote occurs in the meantime. Six per contact over their entire lifetime, never more, with one-click unsubscribe. For businesses receiving more inquiries than they can follow up by hand.', 'sabriel-ai' ),
 			],
 			[
 				__( 'Free website audit', 'sabriel-ai' ),
@@ -154,8 +154,8 @@ class Sabriel_Module_Prezzi extends Sabriel_Module {
 				__( 'Describing a piece of work is one thing, showing it is another. When a visitor asks to see examples, the assistant presents your work inside the conversation, with image and price, sourced from wherever it already lives: WooCommerce, your theme\'s own content types, a page or the blog. Nothing is uploaded twice. For photographers, makers, retailers and anyone whose work is more persuasive than a description of it.', 'sabriel-ai' ),
 			],
 			[
-				__( 'Mailchimp synchronisation', 'sabriel-ai' ),
-				__( 'Nobody joins your mailing list by accident. The visitor ticks the box in the chat and then confirms from the email: genuine double opt-in, with one-click unsubscribe. It operates alongside lead scoring, so with that disabled nothing is recorded and the box is never displayed. For businesses running a newsletter that has to stand up to scrutiny on how the list was built.', 'sabriel-ai' ),
+				__( 'Mailchimp synchronization', 'sabriel-ai' ),
+				__( 'Nobody joins your mailing list by accident. The visitor checks the box in the chat and then confirms from the email: genuine double opt-in, with one-click unsubscribe. It operates alongside lead scoring, so with that disabled nothing is recorded and the box is never displayed. For businesses running a newsletter that has to stand up to scrutiny on how the list was built.', 'sabriel-ai' ),
 			],
 			[
 				__( 'Security pack', 'sabriel-ai' ),
@@ -163,11 +163,11 @@ class Sabriel_Module_Prezzi extends Sabriel_Module {
 			],
 			[
 				__( 'Site knowledge', 'sabriel-ai' ),
-				__( 'By default the assistant knows your business details and your price list, not the content of your pages. Here you select the pages that matter and the model reads each one and writes a concise summary into its own instructions. It is bound to the save action, so an edited page is reflected within five minutes, automatically, with nothing to trigger by hand. No embeddings are involved, which means no second provider key and no second invoice: behaviour is identical on Gemini, OpenAI and Claude.', 'sabriel-ai' ),
+				__( 'By default the assistant knows your business details and your price list, not the content of your pages. Here you select the pages that matter and the model reads each one and writes a concise summary into its own instructions. It is bound to the save action, so an edited page is reflected within five minutes, automatically, with nothing to trigger by hand. No embeddings are involved, which means no second provider key and no second invoice: behavior is identical on Gemini, OpenAI and Claude.', 'sabriel-ai' ),
 			],
 			[
 				__( 'Full customization', 'sabriel-ai' ),
-				__( 'The free edition covers the essentials: logo, name and primary colours. The complete edition exposes every value, more than thirty of them, from the window background to the message bubbles, the panels, the input bar and the header icons with their opacity. It adds nine embedded font families, the shape and icon of the launcher, a greeting bubble that opens on its own, and a field for custom CSS where an option does not reach. For agencies delivering a finished site to a client.', 'sabriel-ai' ),
+				__( 'The free edition covers the essentials: logo, name and primary colors. The complete edition exposes every value, more than thirty of them, from the window background to the message bubbles, the panels, the input bar and the header icons with their opacity. It adds nine embedded font families, the shape and icon of the launcher, a greeting bubble that opens on its own, and a field for custom CSS where an option does not reach. For agencies delivering a finished site to a client.', 'sabriel-ai' ),
 			],
 		];
 	}
@@ -184,7 +184,7 @@ class Sabriel_Module_Prezzi extends Sabriel_Module {
 			[
 				sprintf(
 					/* translators: %d: how many AI models the plugin offers. */
-					__( '%d models, with their cost shown upfront', 'sabriel-ai' ),
+					_n( '%d model, with its cost shown upfront', '%d models, with their cost shown upfront', self::quanti_modelli(), 'sabriel-ai' ),
 					self::quanti_modelli()
 				),
 				true,
@@ -193,14 +193,14 @@ class Sabriel_Module_Prezzi extends Sabriel_Module {
 			[ __( 'Answers drawn from your price list and your business details, never improvised, with links to your pages when they help', 'sabriel-ai' ), true ],
 			[ __( 'Images, PDF documents and voice messages from visitors', 'sabriel-ai' ), true ],
 			[ __( 'Escalation to you on WhatsApp, by email or by phone', 'sabriel-ai' ), true ],
-			[ __( 'Logo, assistant name and the widget\'s primary colours', 'sabriel-ai' ), true ],
+			[ __( 'Logo, assistant name and the widget\'s primary colors', 'sabriel-ai' ), true ],
 			[ __( 'Daily message cap set by you, abuse protection included', 'sabriel-ai' ), true ],
 			[ __( 'Dashboard with the widget\'s traffic statistics', 'sabriel-ai' ), true ],
 			[ __( 'System status page and complete documentation', 'sabriel-ai' ), true ],
 			[ __( 'No Sabriel AI credit unless you switch it on: by default the widget carries only your name', 'sabriel-ai' ), true ],
 			[ __( 'Updates straight from WordPress.org, like any other plugin', 'sabriel-ai' ), true ],
 			[ __( 'Client management dashboard: appointments, quotes, audits, analytics and consents', 'sabriel-ai' ), false ],
-			[ __( 'Full customization: over thirty colours and nine font families', 'sabriel-ai' ), false ],
+			[ __( 'Full customization: over thirty colors and nine font families', 'sabriel-ai' ), false ],
 			[ __( 'Appointment booking', 'sabriel-ai' ), false ],
 			[ __( 'Numbered PDF quotes with space for a signature', 'sabriel-ai' ), false ],
 			[ __( 'Lead scoring and analytics', 'sabriel-ai' ), false ],
@@ -208,7 +208,7 @@ class Sabriel_Module_Prezzi extends Sabriel_Module {
 			[ __( 'Recoverable history and returning-customer memory', 'sabriel-ai' ), false ],
 			[ __( 'Portfolio and products inside the chat', 'sabriel-ai' ), false ],
 			[ __( 'Knowledge of your site\'s pages', 'sabriel-ai' ), false ],
-			[ __( 'Mailchimp synchronisation with double opt-in', 'sabriel-ai' ), false ],
+			[ __( 'Mailchimp synchronization with double opt-in', 'sabriel-ai' ), false ],
 			[ __( 'Security pack', 'sabriel-ai' ), false ],
 		];
 	}

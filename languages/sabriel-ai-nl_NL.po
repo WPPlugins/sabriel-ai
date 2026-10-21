@@ -59,22 +59,22 @@ msgstr "De sleutel %s is geweigerd: hij is onjuist, ingetrokken of verlopen. Maa
 #. engine
 #: includes/ai-providers/class-sabriel-ai-provider.php:104
 msgid "The model \"%1$s\" does not exist on %2$s, or your account has no access to it. Pick another one from the model list."
-msgstr "Het model \"%1$s\" bestaat niet bij %2$s, of uw account heeft er geen toegang toe. Kies een ander uit de modellenlijst."
+msgstr "Het model \"%1$s\" bestaat niet bij %2$s, of je account heeft er geen toegang toe. Kies een ander uit de modellenlijst."
 
 #. translators: %s: name of the AI engine, e.g. OpenAI
 #: includes/ai-providers/class-sabriel-ai-provider.php:111
 msgid "The chosen model does not exist on %s, or your account has no access to it. Pick another one from the model list."
-msgstr "Het gekozen model bestaat niet bij %s, of uw account heeft er geen toegang toe. Kies een ander uit de modellenlijst."
+msgstr "Het gekozen model bestaat niet bij %s, of je account heeft er geen toegang toe. Kies een ander uit de modellenlijst."
 
 #. translators: %s: name of the AI engine, e.g. OpenAI
 #: includes/ai-providers/class-sabriel-ai-provider.php:120
 msgid "The %s account has run out of credit. Top up the balance or add a payment method in your provider account, then try again."
-msgstr "Het account %s heeft geen tegoed meer. Vul het saldo aan of voeg een betaalmethode toe in uw account bij de aanbieder en probeer het opnieuw."
+msgstr "Het account %s heeft geen tegoed meer. Vul het saldo aan of voeg een betaalmethode toe in je account bij de aanbieder en probeer het opnieuw."
 
 #. translators: %s: name of the AI engine, e.g. Google Gemini
 #: includes/ai-providers/class-sabriel-ai-provider.php:129
 msgid "%s refused the request: the key is valid but not allowed to use this service. Check the restrictions on the key in your provider account."
-msgstr "%s heeft het verzoek geweigerd: de sleutel is geldig maar mag deze dienst niet gebruiken. Controleer de beperkingen van de sleutel in uw account bij de aanbieder."
+msgstr "%s heeft het verzoek geweigerd: de sleutel is geldig maar mag deze dienst niet gebruiken. Controleer de beperkingen van de sleutel in je account bij de aanbieder."
 
 #. translators: 1: name of the AI engine; 2: the error message returned by
 #. that engine, in English
@@ -134,7 +134,7 @@ msgstr "Toegang geweigerd"
 #. the engine the key actually belongs to
 #: includes/modules/class-module-ai.php:324 includes/modules/class-module-settings.php:582
 msgid "The key in the %1$s field belongs to %2$s, so it was not saved. Each engine needs its own key: check you pasted it into the right box."
-msgstr "De sleutel in het veld %1$s hoort bij %2$s, dus is hij niet opgeslagen. Elke engine heeft zijn eigen sleutel nodig: controleer of u hem in het juiste vak hebt geplakt."
+msgstr "De sleutel in het veld %1$s hoort bij %2$s, dus is hij niet opgeslagen. Elke engine heeft zijn eigen sleutel nodig: controleer of je hem in het juiste vak hebt geplakt."
 
 #: includes/modules/class-module-ai.php:344
 msgid "AI Engine saved."
@@ -142,7 +142,7 @@ msgstr "AI-engine opgeslagen."
 
 #: includes/modules/class-module-ai.php:351
 msgid "Choose which AI powers the bot's replies and enter its key. You can save several keys at once and switch engine whenever you like: the widget on your site keeps working exactly the same, whichever engine you pick."
-msgstr "Kies welke AI de bot laat antwoorden en voer de bijbehorende sleutel in. U kunt meerdere sleutels tegelijk opslaan en op elk moment van engine wisselen: de widget op de site blijft precies hetzelfde werken, welke engine u ook kiest."
+msgstr "Kies welke AI de bot laat antwoorden en voer de bijbehorende sleutel in. Je kunt meerdere sleutels tegelijk opslaan en op elk moment van engine wisselen: de widget op de site blijft precies hetzelfde werken, welke engine je ook kiest."
 
 #: includes/modules/class-module-ai.php:363
 msgid "Choose the engine"
@@ -202,7 +202,7 @@ msgstr "Let op:"
 
 #: includes/modules/class-module-ai.php:437
 msgid "this engine can't read the PDFs customers attach in chat, only images. If you choose it, the paperclip button stops offering PDFs on its own and the bot no longer promises to read them: if a customer has one, they're asked to paste the text instead. The other engines do read PDFs."
-msgstr "deze engine kan de pdf's die klanten in de chat toevoegen niet lezen, alleen afbeeldingen. Kiest u deze, dan biedt de paperclipknop vanzelf geen pdf's meer aan en belooft de bot niet langer ze te kunnen lezen: heeft een klant er een, dan wordt gevraagd de tekst te plakken. De andere engines lezen pdf's wel."
+msgstr "deze engine kan de pdf's die klanten in de chat toevoegen niet lezen, alleen afbeeldingen. Kies je deze, dan biedt de paperclipknop vanzelf geen pdf's meer aan en belooft de bot niet langer ze te kunnen lezen: heeft een klant er een, dan wordt gevraagd de tekst te plakken. De andere engines lezen pdf's wel."
 
 #: includes/modules/class-module-ai.php:440 includes/modules/class-module-settings.php:761
 msgid "•••••••••••••••••••• (leave empty to keep it unchanged)"
@@ -273,7 +273,7 @@ msgstr "✗ Verbindingsfout"
 
 #: includes/modules/class-module-ai.php:519
 msgid "Remove this key? If this is the active engine, the bot may stop replying until you choose another one."
-msgstr "Deze sleutel verwijderen? Als dit de actieve engine is, stopt de bot mogelijk met antwoorden totdat u een andere kiest."
+msgstr "Deze sleutel verwijderen? Als dit de actieve engine is, stopt de bot mogelijk met antwoorden totdat je een andere kiest."
 
 #: includes/modules/class-module-ai.php:527
 msgid "I couldn't remove it, please try again."
@@ -293,11 +293,11 @@ msgstr "Weergave hersteld naar de beginwaarden."
 
 #: includes/modules/class-module-branding.php:194
 msgid "Appearance saved: this is how your visitors will see it."
-msgstr "Weergave opgeslagen: zo zullen uw bezoekers het zien."
+msgstr "Weergave opgeslagen: zo zullen je bezoekers het zien."
 
 #: includes/modules/class-module-branding.php:210
 msgid "Every part of the widget can be customized on its own. Change a value and watch the preview update right away, before you even save."
-msgstr "Elk onderdeel van de widget is afzonderlijk aan te passen. Wijzig de waarden en zie de voorvertoning meteen bijwerken, nog voordat u opslaat."
+msgstr "Elk onderdeel van de widget is afzonderlijk aan te passen. Wijzig de waarden en zie de voorvertoning meteen bijwerken, nog voordat je opslaat."
 
 #: includes/modules/class-module-branding.php:221 includes/modules/class-module-documentazione.php:385
 msgid "Identity"
@@ -329,7 +329,7 @@ msgstr "🔄 Logo van de site gebruiken"
 
 #: includes/modules/class-module-branding.php:253
 msgid "If you don't choose one, the bot's initial is shown on a colored circle instead (below)."
-msgstr "Als u er geen kiest, wordt de initiaal van de botnaam op een gekleurde cirkel getoond (hieronder)."
+msgstr "Als je er geen kiest, wordt de initiaal van de botnaam op een gekleurde cirkel getoond (hieronder)."
 
 #: includes/modules/class-module-branding.php:254
 msgid "Important: use a square image (e.g. 512×512 pixels), PNG format with a transparent background, not a rectangle, and not a solid white or colored background. The logo is shown whole inside a circle: if the file isn't square or isn't transparent, that background/edge will show around the artwork."
@@ -417,7 +417,7 @@ msgstr "Ga hier met de muis overheen om de hoverkleur te zien"
 
 #: includes/modules/class-module-branding.php:385
 msgid "Hi! How can I help you today?"
-msgstr "Hallo! Hoe kan ik u vandaag helpen?"
+msgstr "Hallo! Hoe kan ik je vandaag helpen?"
 
 #: includes/modules/class-module-branding.php:388
 msgid "I'd like a quote"
@@ -522,7 +522,7 @@ msgstr "hier is de samenvatting van je gesprek met onze digitale assistent."
 #. translators: %s: business name
 #: includes/modules/class-module-contatto.php:137
 msgid "The summary of your chat with %s"
-msgstr "De samenvatting van uw chat met %s"
+msgstr "De samenvatting van je chat met %s"
 
 #: includes/modules/class-module-contatto.php:149
 msgid "Empty message"
@@ -560,7 +560,7 @@ msgstr "Algemene siteanalyse"
 
 #: includes/modules/class-module-dashboard.php:65
 msgid "No data yet: as soon as the site gets its first visits (even just your own, by opening any page to try it), this section fills in on its own."
-msgstr "Nog geen gegevens: zodra de site zijn eerste bezoeken ontvangt (ook al is het alleen die van uzelf, door een willekeurige pagina te proberen openen), vult deze sectie zich vanzelf."
+msgstr "Nog geen gegevens: zodra de site zijn eerste bezoeken ontvangt (ook al is het alleen je eigen bezoek, door te proberen een willekeurige pagina te openen), vult deze sectie zich vanzelf."
 
 #: includes/modules/class-module-dashboard.php:69
 msgid "Total visits"
@@ -592,7 +592,7 @@ msgstr "Homepage (/)"
 
 #: includes/modules/class-module-dashboard.php:103
 msgid "Anonymous counting, without cookies: each visitor is recognised only for that same day, never tracked over time. \"Security blocks\" are attempts stopped automatically because they came too often (see Settings → Limits): a few are normal, many at once can mean an abuse attempt. Data kept for 90 days."
-msgstr "Anonieme telling, zonder cookies: elke bezoeker wordt alleen voor die dag herkend, nooit in de tijd gevolgd. \"Veiligheidsblokkades\" zijn pogingen die automatisch zijn gestopt omdat ze te vaak kwamen (zie Instellingen → Limieten): een paar is normaal, veel tegelijk kan wijzen op misbruik. Gegevens worden 90 dagen bewaard."
+msgstr "Anonieme telling, zonder cookies: elke bezoeker wordt alleen voor die dag herkend, nooit in de tijd gevolgd. \"Beveiligingsblokkades\" zijn pogingen die automatisch zijn gestopt omdat ze te vaak kwamen (zie Instellingen → Limieten): een paar is normaal, veel tegelijk kan wijzen op misbruik. Gegevens worden 90 dagen bewaard."
 
 #: includes/modules/class-module-dashboard.php:106 includes/modules/class-module-documentazione.php:721
 msgid "Tools"
@@ -853,7 +853,7 @@ msgstr "vereist net als OpenAI een betaalmethode en heeft geen permanent gratis 
 
 #: includes/modules/class-module-documentazione.php:467
 msgid "When the server allows it (almost always) every key is encrypted before being saved in the database, and not even by looking inside WordPress or the database can it be read in clear. If your server is missing the PHP OpenSSL extension, encryption is not possible: you are told right away, in a warning above the form, the moment you save the key, and the System status page keeps saying so in the «Key encryption available» row. In any case, do not share the key with anyone: it is tied to your account and to your usage costs, exactly like a password."
-msgstr "Waar de server het toelaat (bijna altijd) wordt elke sleutel versleuteld voordat hij in de database wordt opgeslagen, en zelfs door in WordPress of in de database te kijken lees je hem niet. Ontbreekt op jouw server de PHP-extensie OpenSSL, dan is versleuteling niet mogelijk: krijg je het meteen te horen, met een waarschuwing boven het formulier, op het moment dat je de sleutel opslaat, en de pagina Systeemstatus blijft het aangeven in de regel «Sleutelversleuteling beschikbaar». Deel de sleutel in geen geval met anderen: hij is gekoppeld aan jouw account en jouw gebruikskosten, net als een wachtwoord."
+msgstr "Waar de server het toelaat (bijna altijd) wordt elke sleutel versleuteld voordat hij in de database wordt opgeslagen, en zelfs door in WordPress of in de database te kijken lees je hem niet. Ontbreekt op jouw server de PHP-extensie OpenSSL, dan is versleuteling niet mogelijk: krijg je het meteen te horen, met een waarschuwing boven het formulier, op het moment dat je de sleutel opslaat, en de pagina Systeemstatus blijft het aangeven in de regel «Versleuteling van sleutels beschikbaar». Deel de sleutel in geen geval met anderen: hij is gekoppeld aan jouw account en jouw gebruikskosten, net als een wachtwoord."
 
 #: includes/modules/class-module-documentazione.php:477
 msgid "The look of the chat widget: everything the customer sees visually, unlike Behaviour (the next section), which is about what the bot SAYS, not how it looks."
@@ -1030,7 +1030,7 @@ msgstr "Ze laten de bot in ELK gesprek weten of het bedrijf op dit moment open o
 
 #: includes/modules/class-module-documentazione.php:623 includes/modules/class-module-settings.php:153
 msgid "Monday"
-msgstr "Maandag"
+msgstr "maandag"
 
 #: includes/modules/class-module-documentazione.php:384 includes/modules/class-module-settings.php:1705
 msgid "Open"
@@ -1146,7 +1146,7 @@ msgstr "Vangnet:"
 
 #: includes/modules/class-module-documentazione.php
 msgid "If the assistant ever writes a link to a page of your site that does not exist, that link is removed before the visitor sees it: the words stay, the broken link goes, so nobody lands on a 404 page. A link stays when it leads to a real page, post, product or category of your site, or to one of the pages listed here. Links to other websites are never touched."
-msgstr "Als de assistent een link schrijft naar een pagina van uw site die niet bestaat, wordt die link verwijderd voordat de bezoeker hem ziet: de woorden blijven, de kapotte link verdwijnt, en niemand komt op een 404-pagina terecht. Een link blijft staan als hij naar een echte pagina, een bericht, een product of een categorie van uw site leidt, of naar een van de pagina's in deze lijst. Links naar andere websites worden nooit aangeraakt."
+msgstr "Als de assistent een link schrijft naar een pagina van je site die niet bestaat, wordt die link verwijderd voordat de bezoeker hem ziet: de woorden blijven, de kapotte link verdwijnt, en niemand komt op een 404-pagina terecht. Een link blijft staan als hij naar een echte pagina, een bericht, een product of een categorie van je site leidt, of naar een van de pagina's in deze lijst. Links naar andere websites worden nooit aangeraakt."
 
 #: includes/modules/class-module-documentazione.php:712
 msgid "The first page of the menu. It shows how the site is doing and how the bot is being used, and it holds the tool you need while you are still testing."
@@ -1380,11 +1380,11 @@ msgstr "De AI-engine, en wie die beheert"
 
 #: includes/modules/class-module-prezzi.php:44
 msgid "You connect your own account with Google, OpenAI or Anthropic. There is no intermediary service and no separate subscription: your site communicates directly with the provider you choose, and that provider bills you directly."
-msgstr "U koppelt uw eigen account bij Google, OpenAI of Anthropic. Er is geen tussenliggende dienst en geen apart abonnement: uw site communiceert rechtstreeks met de aanbieder die u kiest, en die aanbieder factureert u rechtstreeks."
+msgstr "Je koppelt je eigen account bij Google, OpenAI of Anthropic. Er is geen tussenliggende dienst en geen apart abonnement: je site communiceert rechtstreeks met de aanbieder die je kiest, en die aanbieder factureert je rechtstreeks."
 
 #: includes/modules/class-module-prezzi.php:46
 msgid "AI assistant powered by your own key: Google Gemini, OpenAI or Anthropic Claude, interchangeable at any time"
-msgstr "AI-assistent met uw eigen sleutel: Google Gemini, OpenAI of Anthropic Claude, op elk moment uitwisselbaar"
+msgstr "AI-assistent met je eigen sleutel: Google Gemini, OpenAI of Anthropic Claude, op elk moment uitwisselbaar"
 
 #: includes/modules/class-module-prezzi.php:47
 msgid "No additional account, licence or third-party service required"
@@ -1392,7 +1392,7 @@ msgstr "Geen extra account, licentie of dienst van derden vereist"
 
 #: includes/modules/class-module-prezzi.php:48
 msgid "API keys stored encrypted and transmitted only to the provider you selected"
-msgstr "API-sleutels versleuteld opgeslagen en uitsluitend verzonden naar de aanbieder die u hebt gekozen"
+msgstr "API-sleutels versleuteld opgeslagen en uitsluitend verzonden naar de aanbieder die je hebt gekozen"
 
 #. translators: %d: how many AI models the plugin offers.
 #: includes/modules/class-module-prezzi.php:49
@@ -1413,19 +1413,19 @@ msgstr "Wat de assistent mag zeggen"
 
 #: includes/modules/class-module-prezzi.php:56
 msgid "An assistant that improvises a price or a page you do not offer costs you the enquiry. This one answers only from the material you supply: your price list, your pages, your tone of voice."
-msgstr "Een assistent die een prijs of een pagina verzint die u niet aanbiedt, kost u de aanvraag. Deze antwoordt uitsluitend op basis van het materiaal dat u aanlevert: uw prijslijst, uw pagina's, uw toon."
+msgstr "Een assistent die een prijs of een pagina verzint die je niet aanbiedt, kost je de aanvraag. Deze antwoordt uitsluitend op basis van het materiaal dat je aanlevert: je prijslijst, je pagina's, je toon."
 
 #: includes/modules/class-module-prezzi.php:58
 msgid "Your price list, one line per service: the assistant quotes from it instead of improvising"
-msgstr "Uw prijslijst, één regel per dienst: de assistent citeert daaruit in plaats van te improviseren"
+msgstr "Je prijslijst, één regel per dienst: de assistent citeert daaruit in plaats van te improviseren"
 
 #: includes/modules/class-module-prezzi.php:59
 msgid "Links to your own pages, cited only where they are relevant to the question"
-msgstr "Links naar uw eigen pagina's, alleen aangehaald waar ze relevant zijn voor de vraag"
+msgstr "Links naar je eigen pagina's, alleen aangehaald waar ze relevant zijn voor de vraag"
 
 #: includes/modules/class-module-prezzi.php:60
 msgid "Behaviour and tone of voice defined by you, in your own wording"
-msgstr "Gedrag en toon door u bepaald, in uw eigen bewoordingen"
+msgstr "Gedrag en toon door jou bepaald, in je eigen bewoordingen"
 
 #: includes/modules/class-module-prezzi.php:64
 msgid "What visitors are able to send"
@@ -1449,19 +1449,19 @@ msgstr "Overdracht aan een echt persoon"
 
 #: includes/modules/class-module-prezzi.php:73
 msgid "The assistant recognises the limits of what it can resolve. At that point it hands the conversation to you on WhatsApp, by email or by phone, with a summary already prepared."
-msgstr "De assistent herkent de grens van wat hij kan oplossen. Op dat punt draagt hij het gesprek aan u over via WhatsApp, e-mail of telefoon, met een samenvatting die al klaarligt."
+msgstr "De assistent herkent de grens van wat hij kan oplossen. Op dat punt draagt hij het gesprek aan jou over via WhatsApp, e-mail of telefoon, met een samenvatting die al klaarligt."
 
 #: includes/modules/class-module-prezzi.php:75
 msgid "WhatsApp opens with the message pre-written: who the visitor is, what they need and what was discussed. Nothing to repeat for them, no transcript to read for you"
-msgstr "WhatsApp opent met het bericht al geschreven: wie de bezoeker is, wat hij nodig heeft en waarover is gesproken. Niets te herhalen voor hem, geen transcript te lezen voor u"
+msgstr "WhatsApp opent met het bericht al geschreven: wie de bezoeker is, wat hij nodig heeft en waarover is gesproken. Niets te herhalen voor hem, geen transcript te lezen voor jou"
 
 #: includes/modules/class-module-prezzi.php:76
 msgid "A contact form that delivers the enquiry straight to your inbox"
-msgstr "Een contactformulier dat de aanvraag rechtstreeks in uw inbox aflevert"
+msgstr "Een contactformulier dat de aanvraag rechtstreeks in je inbox aflevert"
 
 #: includes/modules/class-module-prezzi.php:77
 msgid "A conversation summary sent by email to both the visitor and you"
-msgstr "Een samenvatting van het gesprek per e-mail naar zowel de bezoeker als uzelf"
+msgstr "Een samenvatting van het gesprek per e-mail naar zowel de bezoeker als jou"
 
 #: includes/modules/class-module-prezzi.php:81
 msgid "How the chat presents itself"
@@ -1469,7 +1469,7 @@ msgstr "Hoe de chat zich presenteert"
 
 #: includes/modules/class-module-prezzi.php:82
 msgid "The widget carries your logo, your name and your colours. A visitor returning from the same device resumes the conversation where it ended."
-msgstr "De widget draagt uw logo, uw naam en uw kleuren. Een bezoeker die terugkeert vanaf hetzelfde apparaat hervat het gesprek waar het eindigde."
+msgstr "De widget draagt je logo, je naam en je kleuren. Een bezoeker die terugkeert vanaf hetzelfde apparaat hervat het gesprek waar het eindigde."
 
 #: includes/modules/class-module-prezzi.php:84
 msgid "Logo, assistant name and the widget's primary colours, with a live preview"
@@ -1485,7 +1485,7 @@ msgstr "Kostenbeheersing en beveiligingen"
 
 #: includes/modules/class-module-prezzi.php:90
 msgid "AI usage is billed to you, so the plugin limits what a single visitor can consume. If no valid key is configured the widget stays hidden, rather than failing in front of your customers."
-msgstr "Het AI-verbruik wordt aan u gefactureerd, dus beperkt de plugin wat één bezoeker kan verbruiken. Is er geen geldige sleutel ingesteld, dan blijft de widget verborgen in plaats van dat hij hapert waar uw klanten bij zijn."
+msgstr "Het AI-verbruik wordt aan jou gefactureerd, dus beperkt de plugin wat één bezoeker kan verbruiken. Is er geen geldige sleutel ingesteld, dan blijft de widget verborgen in plaats van dat hij hapert waar je klanten bij zijn."
 
 #: includes/modules/class-module-prezzi.php:92
 msgid "Abuse protection: daily message cap per visitor, summary cap per address, disposable email addresses rejected"
@@ -1493,7 +1493,7 @@ msgstr "Misbruikbescherming: daglimiet aan berichten per bezoeker, limiet aan sa
 
 #: includes/modules/class-module-prezzi.php:93
 msgid "With no working key the widget does not render at all: no broken chat on your site"
-msgstr "Zonder werkende sleutel wordt de widget helemaal niet weergegeven: geen kapotte chat op uw site"
+msgstr "Zonder werkende sleutel wordt de widget helemaal niet weergegeven: geen kapotte chat op je site"
 
 #: includes/modules/class-module-prezzi.php:97
 msgid "Monitoring and support"
@@ -1505,7 +1505,7 @@ msgstr "De verkeerscijfers van de widget, een diagnosepagina die precies aangeef
 
 #: includes/modules/class-module-prezzi.php:100
 msgid "Widget traffic statistics, stored entirely on your own site"
-msgstr "Verkeersstatistieken van de widget, volledig opgeslagen op uw eigen site"
+msgstr "Verkeersstatistieken van de widget, volledig opgeslagen op je eigen site"
 
 #: includes/modules/class-module-prezzi.php:101
 msgid "A system status page listing what is incomplete and where to correct it"
@@ -1521,7 +1521,7 @@ msgstr "Dashboard voor klantbeheer"
 
 #: includes/modules/class-module-prezzi.php:112
 msgid "The free edition includes a dashboard with the widget's traffic figures. The complete edition turns it into the operational centre of the plugin: appointments to confirm, reschedule or cancel; every quote issued, with amount and current status; the results of each site audit; full analytics on conversations, qualified leads, quotes and bookings; and the consent register, retained with dates as evidence. Your data stays exportable at any time in a file that opens in Excel."
-msgstr "De gratis editie bevat een dashboard met de verkeerscijfers van de widget. De volledige editie maakt er het operationele centrum van de plugin van: afspraken om te bevestigen, te verzetten of te annuleren; elke uitgebrachte offerte, met bedrag en actuele status; de resultaten van elke site-analyse; volledige analyse van gesprekken, gekwalificeerde contacten, offertes en boekingen; en het toestemmingsregister, met datums bewaard als bewijs. Uw gegevens blijven op elk moment te exporteren, in een bestand dat opent in Excel."
+msgstr "De gratis editie bevat een dashboard met de verkeerscijfers van de widget. De volledige editie maakt er het operationele centrum van de plugin van: afspraken om te bevestigen, te verzetten of te annuleren; elke uitgebrachte offerte, met bedrag en actuele status; de resultaten van elke site-analyse; volledige analyse van gesprekken, gekwalificeerde contacten, offertes en boekingen; en het toestemmingsregister, met datums bewaard als bewijs. Je gegevens blijven op elk moment te exporteren, in een bestand dat opent in Excel."
 
 #: includes/modules/class-module-prezzi.php:115
 msgid "PDF quotes"
@@ -1529,7 +1529,7 @@ msgstr "PDF-offertes"
 
 #: includes/modules/class-module-prezzi.php:116
 msgid "The assistant issues a formal quotation during the conversation: priced from your own list, VAT applied as you configured it, your terms appended, and a numbered PDF carrying your logo with space for a signature. The figure is always calculated from your list, so a visitor cannot dictate a price and have it issued. Files are stored in a protected directory, outside the site's public media library. For businesses that quote work rather than sell from a cart."
-msgstr "De assistent brengt tijdens het gesprek een formele offerte uit: geprijsd vanuit uw eigen lijst, met btw toegepast zoals u die hebt ingesteld, uw voorwaarden erbij, en een genummerde PDF met uw logo en ruimte voor een handtekening. Het bedrag wordt altijd berekend vanuit uw lijst, dus een bezoeker kan geen bedrag dicteren en laten uitbrengen. Bestanden staan in een beschermde map, buiten de openbare mediabibliotheek van de site. Voor wie werk verkoopt dat begroot wordt in plaats van in een winkelwagen gaat."
+msgstr "De assistent brengt tijdens het gesprek een formele offerte uit: geprijsd vanuit je eigen lijst, met btw toegepast zoals je die hebt ingesteld, je voorwaarden erbij, en een genummerde PDF met je logo en ruimte voor een handtekening. Het bedrag wordt altijd berekend vanuit je lijst, dus een bezoeker kan geen bedrag dicteren en laten uitbrengen. Bestanden staan in een beschermde map, buiten de openbare mediabibliotheek van de site. Voor wie werk verkoopt dat begroot wordt in plaats van in een winkelwagen gaat."
 
 #: includes/modules/class-module-prezzi.php:119 includes/modules/class-module-prezzi.php:177
 msgid "Appointment booking"
@@ -1537,7 +1537,7 @@ msgstr "Afspraken boeken"
 
 #: includes/modules/class-module-prezzi.php:120
 msgid "A booking calendar inside the chat, aware of your opening hours, the capacity of each slot and the buffer between appointments. Visitors can also book conversationally: the assistant checks the day, the available hours and existing reservations before confirming, and never reports a booking it did not complete. Rescheduling and cancellation run through a signed link sent by email, so nobody can alter another person's appointment. For appointment-based businesses: practices, clinics, salons, consultants and workshops."
-msgstr "Een boekingsagenda in de chat, die uw openingstijden kent, de capaciteit van elk tijdvak en de speling tussen twee afspraken. Bezoekers kunnen ook al pratend boeken: de assistent controleert de dag, de vrije uren en bestaande reserveringen voordat hij bevestigt, en meldt nooit een boeking die hij niet heeft afgerond. Verzetten en annuleren loopt via een ondertekende link per e-mail, zodat niemand de afspraak van een ander kan wijzigen. Voor bedrijven die op afspraak werken: praktijken, klinieken, salons, adviseurs en werkplaatsen."
+msgstr "Een boekingsagenda in de chat, die je openingstijden kent, de capaciteit van elk tijdvak en de speling tussen twee afspraken. Bezoekers kunnen ook al pratend boeken: de assistent controleert de dag, de vrije uren en bestaande reserveringen voordat hij bevestigt, en meldt nooit een boeking die hij niet heeft afgerond. Verzetten en annuleren loopt via een ondertekende link per e-mail, zodat niemand de afspraak van een ander kan wijzigen. Voor bedrijven die op afspraak werken: praktijken, klinieken, salons, adviseurs en werkplaatsen."
 
 #: includes/modules/class-module-prezzi.php:123 includes/modules/class-module-prezzi.php:179
 msgid "Lead scoring and analytics"
@@ -1569,7 +1569,7 @@ msgstr "Portfolio en producten in de chat"
 
 #: includes/modules/class-module-prezzi.php:136
 msgid "Describing a piece of work is one thing, showing it is another. When a visitor asks to see examples, the assistant presents your work inside the conversation, with image and price, sourced from wherever it already lives: WooCommerce, your theme's own content types, a page or the blog. Nothing is uploaded twice. For photographers, makers, retailers and anyone whose work is more persuasive than a description of it."
-msgstr "Werk beschrijven is één ding, het tonen is iets anders. Vraagt een bezoeker om voorbeelden, dan presenteert de assistent uw werk in het gesprek zelf, met afbeelding en prijs, opgehaald van waar het al staat: WooCommerce, de eigen inhoudstypen van uw thema, een pagina of de blog. U uploadt niets twee keer. Voor fotografen, makers, winkels en iedereen wiens werk overtuigender is dan de beschrijving ervan."
+msgstr "Werk beschrijven is één ding, het tonen is iets anders. Vraagt een bezoeker om voorbeelden, dan presenteert de assistent je werk in het gesprek zelf, met afbeelding en prijs, opgehaald van waar het al staat: WooCommerce, de eigen inhoudstypen van je thema, een pagina of de blog. Je uploadt niets twee keer. Voor fotografen, makers, winkels en iedereen wiens werk overtuigender is dan de beschrijving ervan."
 
 #: includes/modules/class-module-prezzi.php:139
 msgid "Mailchimp synchronisation"
@@ -1577,7 +1577,7 @@ msgstr "Mailchimp-synchronisatie"
 
 #: includes/modules/class-module-prezzi.php:140
 msgid "Nobody joins your mailing list by accident. The visitor ticks the box in the chat and then confirms from the email: genuine double opt-in, with one-click unsubscribe. It operates alongside lead scoring, so with that disabled nothing is recorded and the box is never displayed. For businesses running a newsletter that has to stand up to scrutiny on how the list was built."
-msgstr "Niemand belandt per ongeluk op uw lijst. De bezoeker vinkt het vakje aan in de chat en bevestigt daarna vanuit de e-mail: echte double opt-in, met afmelden in één klik. Het werkt samen met de contactscore, dus met die uitgeschakeld wordt er niets vastgelegd en verschijnt het vakje niet eens. Voor wie een nieuwsbrief verstuurt die controle moet kunnen doorstaan over hoe de lijst is opgebouwd."
+msgstr "Niemand belandt per ongeluk op je lijst. De bezoeker vinkt het vakje aan in de chat en bevestigt daarna vanuit de e-mail: echte double opt-in, met afmelden in één klik. Het werkt samen met de contactscore, dus met die uitgeschakeld wordt er niets vastgelegd en verschijnt het vakje niet eens. Voor wie een nieuwsbrief verstuurt die controle moet kunnen doorstaan over hoe de lijst is opgebouwd."
 
 #: includes/modules/class-module-prezzi.php:143 includes/modules/class-module-prezzi.php:185
 msgid "Security pack"
@@ -1585,7 +1585,7 @@ msgstr "Beveiligingspakket"
 
 #: includes/modules/class-module-prezzi.php:144
 msgid "The configuration a developer would apply on day one, from a single screen and without editing files: XML-RPC disabled, WordPress version hidden, user enumeration blocked including over the REST API, login attempts limited, security headers applied, the file editor disabled, readme hidden, login errors made generic, and the login page relocated to an address of your choosing. For sites operated without dedicated maintenance."
-msgstr "De configuratie die een ontwikkelaar op dag één zou toepassen, vanuit één scherm en zonder bestanden aan te raken: XML-RPC uitgeschakeld, WordPress-versie verborgen, gebruikersopsomming geblokkeerd ook via de REST-API, inlogpogingen beperkt, beveiligingsheaders toegepast, de bestandseditor uitgeschakeld, readme verborgen, inlogfouten algemeen gemaakt, en de inlogpagina verplaatst naar een adres van uw keuze. Voor sites die zonder eigen onderhoud draaien."
+msgstr "De configuratie die een ontwikkelaar op dag één zou toepassen, vanuit één scherm en zonder bestanden aan te raken: XML-RPC uitgeschakeld, WordPress-versie verborgen, gebruikersopsomming geblokkeerd ook via de REST-API, inlogpogingen beperkt, beveiligingsheaders toegepast, de bestandseditor uitgeschakeld, readme verborgen, inlogfouten algemeen gemaakt, en de inlogpagina verplaatst naar een adres van jouw keuze. Voor sites die zonder eigen onderhoud draaien."
 
 #: includes/modules/class-module-prezzi.php:147
 msgid "Site knowledge"
@@ -1593,7 +1593,7 @@ msgstr "Kennis van de site"
 
 #: includes/modules/class-module-prezzi.php:148
 msgid "By default the assistant knows your business details and your price list, not the content of your pages. Here you select the pages that matter and the model reads each one and writes a concise summary into its own instructions. It is bound to the save action, so an edited page is reflected within five minutes, automatically, with nothing to trigger by hand. No embeddings are involved, which means no second provider key and no second invoice: behaviour is identical on Gemini, OpenAI and Claude."
-msgstr "Standaard kent de assistent uw bedrijfsgegevens en uw prijslijst, niet de inhoud van uw pagina's. Hier selecteert u de pagina's die ertoe doen en het model leest elk daarvan en schrijft een beknopte samenvatting in zijn eigen instructies. Het hangt aan de opslagactie, dus een gewijzigde pagina is binnen vijf minuten verwerkt, vanzelf, zonder dat er iets handmatig gestart hoeft te worden. Er komen geen embeddings aan te pas, wat betekent: geen tweede sleutel bij een andere aanbieder en geen tweede factuur. Het gedrag is identiek op Gemini, OpenAI en Claude."
+msgstr "Standaard kent de assistent je bedrijfsgegevens en je prijslijst, niet de inhoud van je pagina's. Hier selecteer je de pagina's die ertoe doen en het model leest elk daarvan en schrijft een beknopte samenvatting in zijn eigen instructies. Het hangt aan de opslagactie, dus een gewijzigde pagina is binnen vijf minuten verwerkt, vanzelf, zonder dat er iets handmatig gestart hoeft te worden. Er komen geen embeddings aan te pas, wat betekent: geen tweede sleutel bij een andere aanbieder en geen tweede factuur. Het gedrag is identiek op Gemini, OpenAI en Claude."
 
 #: includes/modules/class-module-prezzi.php:151
 msgid "Full customization"
@@ -1605,11 +1605,11 @@ msgstr "De gratis editie dekt het wezenlijke: logo, naam en hoofdkleuren. De vol
 
 #: includes/modules/class-module-prezzi.php:164
 msgid "AI assistant available to your visitors around the clock"
-msgstr "AI-assistent 24 uur per dag beschikbaar voor uw bezoekers"
+msgstr "AI-assistent 24 uur per dag beschikbaar voor je bezoekers"
 
 #: includes/modules/class-module-prezzi.php:165
 msgid "Your own key: Gemini, OpenAI or Claude, interchangeable at any time"
-msgstr "Uw eigen sleutel: Gemini, OpenAI of Claude, op elk moment uitwisselbaar"
+msgstr "Je eigen sleutel: Gemini, OpenAI of Claude, op elk moment uitwisselbaar"
 
 #. translators: %d: how many AI models the plugin offers.
 #: includes/modules/class-module-prezzi.php:166
@@ -1630,7 +1630,7 @@ msgstr "Afbeeldingen, PDF-documenten en spraakberichten van bezoekers"
 
 #: includes/modules/class-module-prezzi.php:170
 msgid "Escalation to you on WhatsApp, by email or by phone"
-msgstr "Overdracht aan u via WhatsApp, e-mail of telefoon"
+msgstr "Overdracht aan jou via WhatsApp, e-mail of telefoon"
 
 #: includes/modules/class-module-prezzi.php:171
 msgid "Logo, assistant name and the widget's primary colours"
@@ -1638,7 +1638,7 @@ msgstr "Logo, naam van de assistent en de hoofdkleuren van de widget"
 
 #: includes/modules/class-module-prezzi.php:172
 msgid "Daily message cap set by you, abuse protection included"
-msgstr "Daglimiet aan berichten door u ingesteld, misbruikbescherming inbegrepen"
+msgstr "Daglimiet aan berichten door jou ingesteld, misbruikbescherming inbegrepen"
 
 #: includes/modules/class-module-prezzi.php:173
 msgid "Dashboard with the widget's traffic statistics"
@@ -1662,7 +1662,7 @@ msgstr "Genummerde PDF-offertes met ruimte voor een handtekening"
 
 #: includes/modules/class-module-prezzi.php:180
 msgid "Free website audit for your visitors"
-msgstr "Gratis website-analyse voor uw bezoekers"
+msgstr "Gratis website-analyse voor je bezoekers"
 
 #: includes/modules/class-module-prezzi.php:181
 msgid "Recoverable history and returning-customer memory"
@@ -1682,7 +1682,7 @@ msgstr "Mailchimp-synchronisatie met double opt-in"
 
 #: includes/modules/class-module-prezzi.php:214
 msgid "Your edition, and what the complete edition adds"
-msgstr "Uw editie, en wat de volledige editie toevoegt"
+msgstr "Jouw editie, en wat de volledige editie toevoegt"
 
 #: includes/modules/class-module-prezzi.php:218
 msgid "Included in this edition, at no cost"
@@ -1711,7 +1711,7 @@ msgstr "De volledige editie is een apart pakket, na aankoop gedownload, dat dit 
 #. translators: %s: link to the author's website
 #: includes/modules/class-module-prezzi.php:265
 msgid "In both editions the AI provider bills you directly, for the engine you chose: this plugin adds no margin on top. Questions: %s"
-msgstr "In beide edities factureert de AI-aanbieder u rechtstreeks, voor de engine die u hebt gekozen: deze plugin telt er geen marge bij op. Vragen: %s"
+msgstr "In beide edities factureert de AI-aanbieder je rechtstreeks, voor de engine die je hebt gekozen: deze plugin telt er geen marge bij op. Vragen: %s"
 
 #. translators: %d: how many more features are left to show in the plan list
 #: includes/modules/class-module-prezzi.php:305
@@ -1794,7 +1794,7 @@ msgstr[1] "eenmalige betaling, voor altijd, voor %d sites"
 #. translators: %d: how much less a year costs than twelve months
 #: includes/modules/class-module-prezzi.php:393
 msgid "You save %d%% compared with monthly"
-msgstr "U bespaart %d%% ten opzichte van maandelijks"
+msgstr "Je bespaart %d%% ten opzichte van maandelijks"
 
 #. translators: %d: how many months before a one-off payment costs less than
 #. renewing every year
@@ -1826,7 +1826,7 @@ msgstr "voor altijd, onbeperkt aantal sites"
 
 #: includes/modules/class-module-prezzi.php:424
 msgid "Your current edition"
-msgstr "Uw huidige editie"
+msgstr "Jouw huidige editie"
 
 #: includes/modules/class-module-prezzi.php:433
 msgid "MOST POPULAR"
@@ -1834,7 +1834,7 @@ msgstr "MEEST GEKOZEN"
 
 #: includes/modules/class-module-prezzi.php:454
 msgid "Payments processed securely by Freemius. Cancel at any time."
-msgstr "Betalingen veilig verwerkt door Freemius. U kunt op elk moment opzeggen."
+msgstr "Betalingen veilig verwerkt door Freemius. Je kunt op elk moment opzeggen."
 
 #: includes/modules/class-module-settings.php:74
 msgid "The bot speaks every language"
@@ -1842,27 +1842,27 @@ msgstr "De bot spreekt alle talen"
 
 #: includes/modules/class-module-documentazione.php:619
 msgid "Tuesday"
-msgstr "Dinsdag"
+msgstr "dinsdag"
 
 #: includes/modules/class-module-settings.php:155
 msgid "Wednesday"
-msgstr "Woensdag"
+msgstr "woensdag"
 
 #: includes/modules/class-module-settings.php:156
 msgid "Thursday"
-msgstr "Donderdag"
+msgstr "donderdag"
 
 #: includes/modules/class-module-documentazione.php:632
 msgid "Friday"
-msgstr "Vrijdag"
+msgstr "vrijdag"
 
 #: includes/modules/class-module-documentazione.php:632
 msgid "Saturday"
-msgstr "Zaterdag"
+msgstr "zaterdag"
 
 #: includes/modules/class-module-settings.php:159
 msgid "Sunday"
-msgstr "Zondag"
+msgstr "zondag"
 
 #: includes/modules/class-module-documentazione.php:685
 msgid "Euro"
@@ -2034,7 +2034,7 @@ msgstr "Adres (van WooCommerce)"
 
 #: includes/modules/class-module-settings.php:425
 msgid "I couldn't reach your site right now."
-msgstr "Ik kon uw site op dit moment niet bereiken."
+msgstr "Ik kon je site op dit moment niet bereiken."
 
 #: includes/modules/class-module-settings.php:430
 msgid "The homepage looks empty, I couldn't find any text to read."
@@ -2042,7 +2042,7 @@ msgstr "De homepage lijkt leeg, ik heb geen tekst gevonden om te lezen."
 
 #: includes/modules/class-module-settings.php:448
 msgid "I couldn't read the site with AI right now: check that you've set up a key in AI Engine."
-msgstr "Ik kon de site op dit moment niet met AI lezen: controleer of u een sleutel heeft ingesteld bij AI-engine."
+msgstr "Ik kon de site op dit moment niet met AI lezen: controleer of je een sleutel hebt ingesteld bij AI-engine."
 
 #: includes/modules/class-module-settings.php:464
 msgid "Invalid response from the AI, please try again."
@@ -2062,7 +2062,7 @@ msgstr "Welkom bij Sabriel AI"
 
 #: includes/modules/class-module-settings.php:669
 msgid "A few minutes and your virtual assistant is ready to talk to customers on behalf of your business. You can change everything at any time, even after finishing here."
-msgstr "Over een paar minuten is uw virtuele assistent klaar om namens uw bedrijf met klanten te praten. U kunt op elk moment alles wijzigen, ook nadat u hier klaar bent."
+msgstr "Over een paar minuten is je virtuele assistent klaar om namens je bedrijf met klanten te praten. Je kunt op elk moment alles wijzigen, ook nadat je hier klaar bent."
 
 #: includes/modules/class-module-settings.php:671
 msgid "Replies to customers 24/7"
@@ -2091,7 +2091,7 @@ msgstr "Let op: deze keuze geldt ALLEEN voor de bot, dus wat hij tegen je klante
 #. translators: %s: language detected from the site
 #: includes/modules/class-module-settings.php:682
 msgid "Your WordPress site is set to %s, we've already selected it below: feel free to change it if it isn't the right one for your customers."
-msgstr "Uw WordPress-site is ingesteld op %s, we hebben deze hieronder al geselecteerd: wijzig dit als het niet de juiste taal voor uw klanten is."
+msgstr "Je WordPress-site is ingesteld op %s, we hebben deze hieronder al geselecteerd: wijzig dit als het niet de juiste taal voor je klanten is."
 
 #: includes/modules/class-module-settings.php:684
 msgid "These 9 are not a technical limit: the AI engine behind the bot can write many more. They are simply the languages for which the label, the flag and the widget texts are already ready here."
@@ -2099,7 +2099,7 @@ msgstr "Deze 9 zijn geen technische grens: de AI-engine achter de bot beheerst e
 
 #: includes/modules/class-module-documentazione.php:537
 msgid "Your business"
-msgstr "Uw bedrijf"
+msgstr "Jouw bedrijf"
 
 #: includes/modules/class-module-settings.php:700
 msgid "The basic details the bot will use to introduce itself and get contacted back."
@@ -2127,7 +2127,7 @@ msgstr "Wat voor soort bedrijf is het?"
 
 #: includes/modules/class-module-settings.php:735
 msgid "Choose the closest match: it fills the bot's tone with a starting point you can edit however you like."
-msgstr "Kies de dichtstbijzijnde: dit vult de toon van de bot met een startpunt dat u naar wens kunt wijzigen."
+msgstr "Kies de dichtstbijzijnde: dit vult de toon van de bot met een startpunt dat je naar wens kunt wijzigen."
 
 #: includes/modules/class-module-settings.php:746
 msgid "The bot's brain"
@@ -2135,7 +2135,7 @@ msgstr "Het brein van de bot"
 
 #: includes/modules/class-module-settings.php:747
 msgid "Without this the bot can't reply to customers yet: choose which AI to use and paste its key. You can also skip and do it later from AI Engine, but without a key the bot stays off."
-msgstr "Zonder dit kan de bot nog niet op klanten reageren: kies welke AI te gebruiken en plak de bijbehorende sleutel. U kunt dit ook overslaan en later via AI-engine doen, maar zonder sleutel blijft de bot uitgeschakeld."
+msgstr "Zonder dit kan de bot nog niet op klanten reageren: kies welke AI te gebruiken en plak de bijbehorende sleutel. Je kunt dit ook overslaan en later via AI-engine doen, maar zonder sleutel blijft de bot uitgeschakeld."
 
 #: includes/modules/class-module-settings.php:764
 msgid "✓ Key already saved"
@@ -2143,7 +2143,7 @@ msgstr "✓ Sleutel al opgeslagen"
 
 #: includes/modules/class-module-settings.php:789
 msgid "Saved encrypted, never in plain text. You can test it and change it at any time from AI Engine."
-msgstr "Versleuteld opgeslagen, nooit in platte tekst. U kunt deze op elk moment testen en wijzigen via AI-engine."
+msgstr "Versleuteld opgeslagen, nooit in platte tekst. Je kunt deze op elk moment testen en wijzigen via AI-engine."
 
 #: includes/modules/class-module-settings.php:793
 msgid "An extra hand from AI (optional)"
@@ -2151,7 +2151,7 @@ msgstr "Een extra hulpje van de AI (optioneel)"
 
 #: includes/modules/class-module-settings.php:794
 msgid "If you saved a key in the previous step, I can read your site's homepage and suggest a more tailored motto and starting tone. Just a suggestion: you decide whether to use it."
-msgstr "Als u in de vorige stap een sleutel heeft opgeslagen, kan ik de homepage van uw site lezen en u een meer op maat gemaakt motto en starttoon voorstellen. Slechts een suggestie: u beslist of u deze gebruikt."
+msgstr "Als je in de vorige stap een sleutel hebt opgeslagen, kan ik de homepage van je site lezen en je een meer op maat gemaakt motto en starttoon voorstellen. Slechts een suggestie: jij beslist of je deze gebruikt."
 
 #: includes/modules/class-module-settings.php:795
 msgid "Read my site with AI"
@@ -2167,7 +2167,7 @@ msgstr "Druk op Voltooien om op te slaan. Je kunt kleuren, logo, prijslijst en a
 
 #: includes/modules/class-module-settings.php:804
 msgid "One last thing not covered here: the logo. You'll find a dedicated button in Customization, with automatic syncing there too if your site already has one."
-msgstr "Nog één ding dat hier niet aan bod komt: het logo. U vindt een speciale knop bij Personalisatie, ook daar met automatische synchronisatie als uw site er al een heeft."
+msgstr "Nog één ding dat hier niet aan bod komt: het logo. Je vindt een speciale knop bij Personalisatie, ook daar met automatische synchronisatie als je site er al een heeft."
 
 #: includes/modules/class-module-settings.php:816 public/partials/widget-markup.php:26
 msgid "Back"
@@ -2207,7 +2207,7 @@ msgstr "Dat is niet gelukt."
 
 #: includes/modules/class-module-settings.php:958
 msgid "The site didn't tell me enough for a useful suggestion: no problem, what you've written so far is just fine."
-msgstr "De site heeft me niet genoeg verteld voor een nuttige suggestie: geen probleem, wat u tot nu toe heeft geschreven is prima."
+msgstr "De site heeft me niet genoeg verteld voor een nuttige suggestie: geen probleem, wat je tot nu toe hebt geschreven is prima."
 
 #: includes/modules/class-module-settings.php:962
 msgid "Suggested motto:"
@@ -2275,7 +2275,7 @@ msgstr "Professionele praktijk"
 
 #: includes/modules/class-module-settings.php:1113
 msgid "Keep a professional, discreet tone. Never give legal, tax or specialist advice in chat: your job is to gather the essential details of the request and offer a real consultation. Reassure about the confidentiality of what's written in chat."
-msgstr "Houd een professionele en discrete toon aan. Geef nooit juridisch, fiscaal of gespecialiseerd advies in de chat: uw taak is de essentiële informatie van de aanvraag te verzamelen en een echt consult voor te stellen. Stel gerust over de vertrouwelijkheid van wat in de chat wordt geschreven."
+msgstr "Houd een professionele en discrete toon aan. Geef nooit juridisch, fiscaal of gespecialiseerd advies in de chat: je taak is de essentiële informatie van de aanvraag te verzamelen en een echt consult voor te stellen. Stel de klant gerust over de vertrouwelijkheid van wat in de chat wordt geschreven."
 
 #: includes/modules/class-module-settings.php:1173
 msgid "Beauty / wellness center"
@@ -2307,7 +2307,7 @@ msgstr "Ambachtsman / lokale winkel"
 
 #: includes/modules/class-module-settings.php:1186
 msgid "Personal, direct tone, like someone who really knows the craft. Highlight the handmade quality and the option to customize the work. If the customer describes what they need, ask a few more questions to fully understand before suggesting a solution."
-msgstr "Persoonlijke en directe toon, zoals iemand die het vak echt kent. Benadruk de ambachtelijke kwaliteit en de mogelijkheid om werk op maat te maken. Als de klant beschrijft wat hij nodig heeft, stel dan nog een paar vragen om het goed te begrijpen voordat u een oplossing voorstelt."
+msgstr "Persoonlijke en directe toon, zoals iemand die het vak echt kent. Benadruk de ambachtelijke kwaliteit en de mogelijkheid om werk op maat te maken. Als de klant beschrijft wat hij nodig heeft, stel dan nog een paar vragen om het goed te begrijpen voordat je een oplossing voorstelt."
 
 #: includes/modules/class-module-settings.php:1189
 msgid "Real estate"
@@ -2320,12 +2320,12 @@ msgstr "Professionele maar hartelijke toon. Help woningzoekenden de kenmerken va
 #. translators: %s: name of the weekday
 #: includes/modules/class-module-settings.php:1328
 msgid "%s: no valid time range, the day has been left closed."
-msgstr "%s: geen geldig tijdvak, de dag is gesloten gelaten."
+msgstr "Geen geldig tijdvak voor %s: de dag is gesloten gelaten."
 
 #. translators: 1: starting day; 2: start time; 3: end time; 4: next day
 #: includes/modules/class-module-settings.php:1355
 msgid "%1$s %2$s → %3$s crosses midnight: we split it into %1$s %2$s → 00:00 and %4$s 00:00 → %3$s, so the assistant knows you are open on the right day."
-msgstr "%1$s %2$s → %3$s loopt over middernacht: we hebben het gesplitst in %1$s %2$s → 00:00 en %4$s 00:00 → %3$s, zodat de assistent weet dat je op de juiste dag open bent."
+msgstr "Het tijdvak %1$s %2$s → %3$s loopt over middernacht: we hebben het gesplitst in %1$s %2$s → 00:00 en %4$s 00:00 → %3$s, zodat de assistent weet dat je op de juiste dag open bent."
 
 #: includes/modules/class-module-settings.php:1517
 msgid "Settings saved."
@@ -2377,7 +2377,7 @@ msgstr "Synchroniseren vanaf de site"
 
 #: includes/modules/class-module-settings.php:1608
 msgid "Reads real data already present on your WordPress site (name, website, email, published pages) and suggests it to you: you choose what to accept, nothing is saved without your confirmation."
-msgstr "Leest echte gegevens die al aanwezig zijn op uw WordPress-site (naam, site, e-mail, gepubliceerde pagina's) en stelt ze u voor: u kiest wat u accepteert, niets wordt opgeslagen zonder uw bevestiging."
+msgstr "Leest echte gegevens die al aanwezig zijn op je WordPress-site (naam, site, e-mail, gepubliceerde pagina's) en stelt ze je voor: jij kiest wat je accepteert, niets wordt opgeslagen zonder jouw bevestiging."
 
 #: includes/modules/class-module-settings.php:1610
 msgid "🔄 Sync from the site"
@@ -2449,11 +2449,11 @@ msgstr "Bijv. Tandartspraktijk in Milaan, implantologie en orthodontie"
 
 #: includes/modules/class-module-settings.php:1708
 msgid "Name, price list and links (on the other tabs) tell the bot WHAT to sell. Here you write HOW it should talk and behave: how formal or informal, what to emphasize, phrases to avoid or use, how to handle requests specific to your field. Write it as you'd explain it to a new hire on their first day: plain sentences, no need for technical language."
-msgstr "Naam, prijslijst en links (op de andere tabbladen) vertellen de bot WAT hij moet verkopen. Hier schrijft u juist HOE hij moet praten en zich gedragen: hoe formeel of informeel, wat te benadrukken, uitdrukkingen om te vermijden of te gebruiken, hoe om te gaan met verzoeken die specifiek zijn voor uw sector. Schrijf het zoals u het aan een nieuwe collega op de eerste dag zou uitleggen: eenvoudige zinnen, geen technische taal nodig."
+msgstr "Naam, prijslijst en links (op de andere tabbladen) vertellen de bot WAT hij moet verkopen. Hier schrijf je juist HOE hij moet praten en zich gedragen: hoe formeel of informeel, wat te benadrukken, uitdrukkingen om te vermijden of te gebruiken, hoe om te gaan met verzoeken die specifiek zijn voor je sector. Schrijf het zoals je het aan een nieuwe collega op de eerste dag zou uitleggen: eenvoudige zinnen, geen technische taal nodig."
 
 #: includes/modules/class-module-settings.php:1709
 msgid "Not sure where to start? Choose the business type closest to yours: it fills the field with a starting point you can edit however you like."
-msgstr "Weet u niet waar te beginnen? Kies het bedrijfstype dat het dichtst bij het uwe ligt: dit vult het veld met een startpunt dat u naar wens kunt wijzigen."
+msgstr "Weet je niet waar te beginnen? Kies het bedrijfstype dat het dichtst bij het jouwe ligt: dit vult het veld met een startpunt dat je naar wens kunt wijzigen."
 
 #: includes/modules/class-module-settings.php:1635
 msgid "E.g. Reply warmly and reassuringly, many customers write worried. Never use the word \"problem\", always say \"situation\". If they ask for an urgent appointment, invite them to call directly..."
@@ -2558,11 +2558,11 @@ msgstr "Toegestane onderwerpen"
 
 #: includes/modules/class-module-settings.php:1922
 msgid "By default the bot always stays focused on your services: it politely refuses questions unrelated to the work (general knowledge, homework, off-topic requests) and never reveals what technology it's built on, only its name. This is the right choice for nearly all businesses. Turn this option on only if you really want a more permissive bot, capable of chatting about topics unrelated to work too."
-msgstr "Standaard blijft de bot altijd gefocust op je diensten: hij weigert vriendelijk vragen die niets met het werk te maken hebben (algemene kennis, huiswerk, onderwerp-vreemde verzoeken) en onthult nooit op welke technologie hij is gebouwd, alleen zijn naam. Dit is de juiste keuze voor bijna alle bedrijven. Zet deze optie alleen aan als je echt een toegeeflijkere bot wilt, die ook kan kletsen over onderwerpen die niets met werk te maken hebben."
+msgstr "Standaard blijft de bot altijd gefocust op je diensten: hij weigert vriendelijk vragen die niets met het werk te maken hebben (algemene kennis, huiswerk, verzoeken buiten het onderwerp) en onthult nooit op welke technologie hij is gebouwd, alleen zijn naam. Dit is de juiste keuze voor bijna alle bedrijven. Zet deze optie alleen aan als je echt een toegeeflijkere bot wilt, die ook kan kletsen over onderwerpen die niets met werk te maken hebben."
 
 #: includes/modules/class-module-settings.php:1924
 msgid "Allow off-topic conversations"
-msgstr "Onderwerp-vreemde gesprekken toestaan"
+msgstr "Gesprekken buiten het onderwerp toestaan"
 
 #: includes/modules/class-module-settings.php:1924
 msgid "Off (recommended): the bot always stays focused on work. On: the bot can also answer generic questions or chat unrelated to the services."
@@ -2578,7 +2578,7 @@ msgstr "Hoe de btw wordt behandeld in de prijzen die de assistent in de chat noe
 
 #: includes/modules/class-module-settings.php:1936
 msgid "The prices you entered in the price list are…"
-msgstr "De prijzen in uw prijslijst zijn…"
+msgstr "De prijzen in je prijslijst zijn…"
 
 #: includes/modules/class-module-settings.php:1938
 msgid "VAT excluded: they're net amounts"
@@ -2661,7 +2661,7 @@ msgstr "Berichten in de chat, elke 24 uur"
 
 #: includes/modules/class-module-settings.php:2066
 msgid "To count returning visitors without cookies, the widget builds a short code from the browser (screen size, language, time zone and similar) and sends it with the page address. Nothing leaves your site and no cookie is written, but in the EU this counts as accessing the device: turn it off if you do not ask for consent. The chat keeps working either way."
-msgstr "Om terugkerende bezoekers te tellen zonder cookies haalt de widget uit de browser een korte code (schermgrootte, taal, tijdzone en dergelijke) en stuurt die mee met het adres van de pagina. Er verlaat niets uw site en er wordt geen cookie geschreven, maar in de EU telt dit als toegang tot het apparaat: zet het uit als u geen toestemming vraagt. De chat werkt hoe dan ook."
+msgstr "Om terugkerende bezoekers te tellen zonder cookies haalt de widget uit de browser een korte code (schermgrootte, taal, tijdzone en dergelijke) en stuurt die mee met het adres van de pagina. Er verlaat niets je site en er wordt geen cookie geschreven, maar in de EU telt dit als toegang tot het apparaat: zet het uit als je geen toestemming vraagt. De chat werkt hoe dan ook."
 
 #: includes/modules/class-module-settings.php:2077
 msgid "Uninstall"
@@ -2673,7 +2673,7 @@ msgstr "Verwijder ook klantgegevens die van een vorige versie zijn overgebleven"
 
 #: includes/modules/class-module-settings.php:2079
 msgid "The configuration (colors, text, price list, everything else) is always removed completely when you uninstall the plugin from WordPress, with no leftovers. This extra switch only decides what happens to REAL customer DATA: off by default so you don't lose it by accident if you're just uninstalling to update or try something again."
-msgstr "De configuratie (kleuren, teksten, prijslijst, al het overige) wordt altijd volledig verwijderd bij het deïnstalleren van de plugin uit WordPress, zonder resten achter te laten. Deze extra optie beslist alleen over de ECHTE klantgegevens: standaard uitgeschakeld om ze niet per ongeluk te verliezen als u alleen deïnstalleert om iets bij te werken of opnieuw te proberen."
+msgstr "De configuratie (kleuren, teksten, prijslijst, al het overige) wordt altijd volledig verwijderd bij het deïnstalleren van de plugin uit WordPress, zonder resten achter te laten. Deze extra optie beslist alleen over de ECHTE klantgegevens: standaard uitgeschakeld om ze niet per ongeluk te verliezen als je alleen deïnstalleert om iets bij te werken of opnieuw te proberen."
 
 #: includes/modules/class-module-settings.php:2089
 msgid "Save settings"
@@ -2705,7 +2705,7 @@ msgstr "Annuleren"
 
 #: includes/modules/class-module-settings.php:2185
 msgid "Applied: check the values in the fields above before saving."
-msgstr "Toegepast: controleer de waarden in de bovenstaande velden voordat u opslaat."
+msgstr "Toegepast: controleer de waarden in de bovenstaande velden voordat je opslaat."
 
 #: includes/modules/class-module-settings.php:2202
 msgid "It wasn't possible to read the site right now."
@@ -2747,7 +2747,7 @@ msgstr "Melding verzonden, bedankt. We antwoorden op het opgegeven adres."
 
 #: includes/modules/class-module-status.php:483
 msgid "You've already run several tests. Try again in an hour."
-msgstr "U hebt al meerdere tests gedaan. Probeer het over een uur opnieuw."
+msgstr "Je hebt al meerdere tests gedaan. Probeer het over een uur opnieuw."
 
 #: includes/modules/class-module-status.php:489
 msgid "This site doesn't have a valid administrator email address (Settings → General)."
@@ -2776,17 +2776,17 @@ msgstr ""
 #. mail server
 #: includes/modules/class-module-status.php:526
 msgid "This site CANNOT send email. Test failed to %1$s. The mail server replied: “%2$s”. This isn't a plugin problem: it's WordPress's email sending configuration. The most common fix is to install an SMTP plugin (e.g. WP Mail SMTP) and connect it to your domain's mailbox, or ask your host why sending is blocked."
-msgstr "Deze site KAN geen e-mail verzenden. Test naar %1$s mislukt. De mailserver antwoordde: “%2$s”. Dit is geen probleem van de plugin: het is de e-mailverzendconfiguratie van WordPress. De meest voorkomende oplossing is een SMTP-plugin (bijv. WP Mail SMTP) installeren en koppelen aan de mailbox van uw domein, of uw host vragen waarom verzenden geblokkeerd is."
+msgstr "Deze site KAN geen e-mail verzenden. Test naar %1$s mislukt. De mailserver antwoordde: “%2$s”. Dit is geen probleem van de plugin: het is de e-mailverzendconfiguratie van WordPress. De meest voorkomende oplossing is een SMTP-plugin (bijv. WP Mail SMTP) installeren en koppelen aan de mailbox van je domein, of je host vragen waarom verzenden geblokkeerd is."
 
 #. translators: %s: destination email address
 #: includes/modules/class-module-status.php:533
 msgid "This site CANNOT send email (test failed to %s), and it didn't even return a reason. That usually means sending is disabled by the host. The most common fix is to install an SMTP plugin (e.g. WP Mail SMTP) and connect it to your domain's mailbox."
-msgstr "Deze site KAN geen e-mail verzenden (test naar %s mislukt) en gaf niet eens een reden terug. Meestal betekent dit dat verzenden door de host is uitgeschakeld. De meest voorkomende oplossing is een SMTP-plugin (bijv. WP Mail SMTP) installeren en koppelen aan de mailbox van uw domein."
+msgstr "Deze site KAN geen e-mail verzenden (test naar %s mislukt) en gaf niet eens een reden terug. Meestal betekent dit dat verzenden door de host is uitgeschakeld. De meest voorkomende oplossing is een SMTP-plugin (bijv. WP Mail SMTP) installeren en koppelen aan de mailbox van je domein."
 
 #. translators: %s: destination email address
 #: includes/modules/class-module-status.php:544
 msgid "Test email sent to %s. Check that mailbox (spam too): if it doesn't arrive within a few minutes, your site hands off to the mail server but something discards it later. Usually SPF/DKIM are missing, and you need an SMTP plugin connected to your domain's mailbox."
-msgstr "Testmail verzonden naar %s. Controleer die mailbox (ook spam): komt hij niet binnen een paar minuten aan, dan levert uw site wel af bij de mailserver maar gooit iets hem daarna weg. Meestal ontbreken SPF/DKIM en hebt u een SMTP-plugin nodig die aan de mailbox van uw domein is gekoppeld."
+msgstr "Testmail verzonden naar %s. Controleer die mailbox (ook spam): komt hij niet binnen een paar minuten aan, dan levert je site wel af bij de mailserver maar gooit iets hem daarna weg. Meestal ontbreken SPF/DKIM en heb je een SMTP-plugin nodig die aan de mailbox van je domein is gekoppeld."
 
 #: includes/modules/class-module-status.php:691
 msgid "No valid file uploaded."
@@ -2930,7 +2930,7 @@ msgstr "Nee, nog leesbaar"
 
 #: includes/modules/class-module-status.php:812
 msgid "(this server cannot encrypt: the key stays in plain text in the database and will not encrypt itself. See the «Encryption available» row below.)"
-msgstr "(deze server kan niet versleutelen: de sleutel blijft leesbaar in de database en versleutelt zichzelf niet. Zie de regel «Versleuteling beschikbaar» hieronder.)"
+msgstr "(deze server kan niet versleutelen: de sleutel blijft leesbaar in de database en versleutelt zichzelf niet. Zie de regel «Versleuteling van sleutels beschikbaar» hieronder.)"
 
 #: includes/modules/class-module-status.php:816
 msgid "(it still works: it will encrypt itself on the next save from AI Engine)"
@@ -3076,7 +3076,7 @@ msgstr "Live test van de sleutel"
 
 #: includes/modules/class-module-status.php:977
 msgid "The live test of each key (a real, very short call, not just a check that the field isn't empty) is now done from the AI Engine page, where you can also switch engine and manage all 3 keys together."
-msgstr "De live test van elke sleutel (een echte, zeer korte oproep, niet alleen een controle dat het veld niet leeg is) gebeurt nu vanaf de pagina AI-engine, waar u ook van engine kunt wisselen en alle 3 sleutels samen kunt beheren."
+msgstr "De live test van elke sleutel (een echte, zeer korte oproep, niet alleen een controle dat het veld niet leeg is) gebeurt nu vanaf de pagina AI-engine, waar je ook van engine kunt wisselen en alle 3 sleutels samen kunt beheren."
 
 #: includes/modules/class-module-status.php:978
 msgid "Go to AI Engine"
@@ -3088,7 +3088,7 @@ msgstr "Ondersteuning"
 
 #: includes/modules/class-module-status.php:981
 msgid "If something isn't working and you need to contact support, this button copies a complete summary of the installation: the technical data plus the assistant's whole configuration. Paste it into your message, so whoever helps you already has all the information without having to ask for it one piece at a time."
-msgstr "Als iets niet werkt en u moet naar de ondersteuning schrijven, kopieert deze knop een volledige samenvatting van de installatie: de technische gegevens plus de hele configuratie van de assistent. Plak deze in het bericht, zodat wie u helpt al over alle informatie beschikt zonder deze één voor één te hoeven vragen."
+msgstr "Als iets niet werkt en je naar de ondersteuning moet schrijven, kopieert deze knop een volledige samenvatting van de installatie: de technische gegevens plus de hele configuratie van de assistent. Plak deze in het bericht, zodat wie je helpt al over alle informatie beschikt zonder deze één voor één te hoeven vragen."
 
 #: includes/modules/class-module-status.php:988
 msgid "📋 Copy technical info for support"
@@ -3165,7 +3165,7 @@ msgstr "Let op: vervangt de HELE huidige configuratie door die in het bestand. D
 
 #: includes/modules/class-module-status.php:1052
 msgid "Are you sure? This overwrites your entire current configuration."
-msgstr "Weet u het zeker? Dit overschrijft de hele huidige configuratie."
+msgstr "Weet je het zeker? Dit overschrijft de hele huidige configuratie."
 
 #: includes/modules/class-module-status.php:1052
 msgid "Import and replace"
@@ -3183,12 +3183,12 @@ msgstr "↩ Vorige configuratie herstellen"
 #. translators: %1$s: customer name; %2$s: business name
 #: includes/modules/class-module-widget.php:134
 msgid "Hi %1$s! I'm the assistant at %2$s. How can I help you today?"
-msgstr "Hallo %1$s! Ik ben de assistent van %2$s. Hoe kan ik u vandaag helpen?"
+msgstr "Hallo %1$s! Ik ben de assistent van %2$s. Hoe kan ik je vandaag helpen?"
 
 #. translators: %s: business contact email
 #: includes/modules/class-module-widget.php:137
 msgid "I didn't quite get that. Could you rephrase, or write to us at %s"
-msgstr "Dat heb ik niet goed begrepen. Kunt u het anders formuleren of ons mailen op %s"
+msgstr "Dat heb ik niet goed begrepen. Kun je het anders formuleren of ons mailen op %s?"
 
 #. translators: %s: support contact
 #: includes/modules/class-module-widget.php:140
@@ -3202,7 +3202,7 @@ msgstr "Verbindingsfout. Neem contact op via %s"
 
 #: includes/modules/class-module-widget.php:147
 msgid "Please write a message before sending."
-msgstr "Schrijf een bericht voordat u verzendt."
+msgstr "Schrijf een bericht voordat je verzendt."
 
 #: includes/modules/class-module-widget.php:149
 msgid "whatsapp|contact|operator|human|person|someone|call|speak.*you|talk.*you|support|email.*you|write.*you|show|let me see|see it|again|where\\s*(is|are|can i find)|(can't|cannot|don't) (see|find)"
@@ -3254,7 +3254,7 @@ msgstr "Ongeldig e-mailadres."
 
 #: includes/modules/class-module-widget.php:163
 msgid "We don't accept temporary or disposable email addresses. Please use an address you check regularly."
-msgstr "We accepteren geen tijdelijke of wegwerp-e-mailadressen. Gebruik een adres dat u regelmatig controleert."
+msgstr "We accepteren geen tijdelijke of wegwerp-e-mailadressen. Gebruik een adres dat je regelmatig controleert."
 
 #: includes/modules/class-module-widget.php:164
 msgid "The service is very busy right now. Please try again in a few seconds."
@@ -3310,7 +3310,7 @@ msgstr ""
 "WAT HIJ VROEG: [belangrijkste vragen]\n"
 "SITUATIE: [sector of type activiteit van de klant, budget, urgentie, andere relevante details]\n"
 "BELANGRIJKSTE TWIJFEL: [zijn onzekerheid of bezwaar]\n"
-"%3$s [tooadvies in 1 zin]\n"
+"%3$s [toonadvies in 1 zin]\n"
 "\n"
 "GESPREK:\n"
 "%4$s"
@@ -3335,11 +3335,11 @@ msgstr ""
 
 #: includes/modules/class-module-widget.php:178
 msgid "You've used all the messages available for today. For immediate assistance, contact us directly."
-msgstr "U hebt alle berichten voor vandaag gebruikt. Neem voor directe hulp rechtstreeks contact met ons op."
+msgstr "Je hebt alle berichten voor vandaag gebruikt. Neem voor directe hulp rechtstreeks contact met ons op."
 
 #: includes/modules/class-module-widget.php:180
 msgid "Microphone permission denied: check it in your browser settings."
-msgstr "Microfoontoegang geweigerd: controleer dit in uw browserinstellingen."
+msgstr "Microfoontoegang geweigerd: controleer dit in je browserinstellingen."
 
 #: includes/modules/class-module-widget.php:181
 msgid "I didn't catch that, please try again."
@@ -3347,12 +3347,12 @@ msgstr "Ik heb dat niet goed gehoord, probeer het opnieuw."
 
 #: includes/modules/class-module-widget.php:185
 msgid "You can attach 1 image or PDF, up to %s."
-msgstr "U kunt 1 afbeelding of PDF toevoegen, maximaal %s."
+msgstr "Je kunt 1 afbeelding of PDF toevoegen, maximaal %s."
 
 #. translators: %s: maximum attachment size, e.g. "5 MB"
 #: includes/modules/class-module-widget.php:187
 msgid "You can attach 1 image, up to %s."
-msgstr "U kunt 1 afbeelding toevoegen, maximaal %s."
+msgstr "Je kunt 1 afbeelding toevoegen, maximaal %s."
 
 #. translators: %s: maximum attachment size
 #: includes/modules/class-module-widget.php:189
@@ -3426,7 +3426,7 @@ msgstr "Neem rechtstreeks contact op:"
 
 #: includes/modules/class-module-widget.php:212
 msgid "Or write your message here..."
-msgstr "Of schrijf hier uw bericht..."
+msgstr "Of schrijf hier je bericht..."
 
 #: includes/modules/class-module-widget.php:213
 msgid ""
@@ -3488,7 +3488,7 @@ msgstr "Nee"
 
 #: public/partials/widget-markup.php:37
 msgid "Your details"
-msgstr "Uw gegevens"
+msgstr "Jouw gegevens"
 
 #: public/partials/widget-markup.php:38 public/partials/widget-markup.php:65
 msgid "First name *"
@@ -3549,7 +3549,7 @@ msgstr "Telefoon (optioneel)"
 
 #: public/partials/widget-markup.php:82
 msgid "Your phone number"
-msgstr "Uw telefoonnummer"
+msgstr "Je telefoonnummer"
 
 #: public/partials/widget-markup.php:84
 msgid "Start the conversation"
@@ -3692,15 +3692,15 @@ msgstr "Waarom er twee wegen zijn:"
 
 #: includes/modules/class-module-documentazione.php:580
 msgid "on a computer the page really does close and the browser gives warning in time. On a phone it does not: the system freezes the page instead of closing it, and that warning never comes. That is why the plugin also listens for the moment the page simply stops being visible, which on a phone always happens. There is nothing to set up: it works on its own."
-msgstr "op een computer sluit de pagina echt en waarschuwt de browser op tijd. Op de telefoon niet: het systeem bevriest de pagina in plaats van hem te sluiten, en die waarschuwing komt nooit. Daarom luistert de plugin ook naar het moment waarop de pagina eenvoudigweg niet meer zichtbaar is, wat op de telefoon altijd gebeurt. U hoeft niets in te stellen: het werkt vanzelf."
+msgstr "op een computer sluit de pagina echt en waarschuwt de browser op tijd. Op de telefoon niet: het systeem bevriest de pagina in plaats van hem te sluiten, en die waarschuwing komt nooit. Daarom luistert de plugin ook naar het moment waarop de pagina eenvoudigweg niet meer zichtbaar is, wat op de telefoon altijd gebeurt. Je hoeft niets in te stellen: het werkt vanzelf."
 
 #: includes/modules/class-module-documentazione.php:581
 msgid "What to expect while testing:"
-msgstr "Wat u kunt verwachten bij het testen:"
+msgstr "Wat je kunt verwachten bij het testen:"
 
 #: includes/modules/class-module-documentazione.php:581
 msgid "the copy sent to the CUSTOMER is capped at three emails per hour per address, and that cap is deliberate: the address is typed by the visitor and nobody verifies it, so without the cap someone could bombard a person with emails sent from your domain. If you are testing the bot with your own address and nothing arrives on the fourth try within the same hour, it is not a fault: it is that cap. The copy that reaches YOU as the owner has no cap, but it has to be switched on under Settings → Email notifications to you."
-msgstr "de kopie naar de KLANT is beperkt tot drie e-mails per uur per adres, en die grens is bewust gekozen: het adres wordt door de bezoeker getypt en niemand controleert het, dus zonder die grens zou iemand bestookt kunnen worden met e-mails vanaf uw domein. Test u de bot met uw eigen adres en komt er bij de vierde poging binnen hetzelfde uur niets aan, dan is dat geen storing maar precies die grens. De kopie die naar U als eigenaar gaat kent geen grens, maar moet worden aangezet bij Instellingen → E-mailmeldingen aan u."
+msgstr "de kopie naar de KLANT is beperkt tot drie e-mails per uur per adres, en die grens is bewust gekozen: het adres wordt door de bezoeker getypt en niemand controleert het, dus zonder die grens zou iemand bestookt kunnen worden met e-mails vanaf je domein. Test je de bot met je eigen adres en komt er bij de vierde poging binnen hetzelfde uur niets aan, dan is dat geen storing maar precies die grens. De kopie die naar JOU als eigenaar gaat kent geen grens, maar moet worden aangezet bij Instellingen → E-mailmeldingen aan jou."
 
 #: includes/modules/class-module-documentazione.php:586
 msgid "The text of a conversation is never shortened:"
@@ -3756,14 +3756,14 @@ msgstr "Kortom, wie welke taal volgt:"
 
 #: includes/modules/class-module-documentazione.php:725
 msgid "Removes for everyone the block on the daily message count, on chat summaries (three per hour per address) and on direct messages. Useful when you are the one who hit a limit while testing the bot: real customers, if they are not blocked, will not even notice."
-msgstr "Heft voor iedereen de blokkade op de dagelijkse berichtenteller op, op de gesprekssamenvattingen (drie per uur per adres) en op de directe berichten. Handig wanneer u zelf een limiet hebt bereikt tijdens het testen van de bot: echte klanten merken er niets van, tenzij ze geblokkeerd zijn."
+msgstr "Heft voor iedereen de blokkade op de dagelijkse berichtenteller op, op de gesprekssamenvattingen (drie per uur per adres) en op de directe berichten. Handig wanneer je zelf een limiet hebt bereikt tijdens het testen van de bot: echte klanten merken er niets van, tenzij ze geblokkeerd zijn."
 
 #. translators: %d: how many messages per day the current configuration allows
 #: includes/modules/class-module-dashboard.php:110
 msgid "Removes the block on the %d daily message, and the limits on chat summaries and direct messages, for anyone who hit them while you were testing."
 msgid_plural "Removes the block on the %d daily messages, and the limits on chat summaries and direct messages, for anyone who hit them while you were testing."
-msgstr[0] "Heft de blokkade op %d bericht per dag op, en de limieten op gesprekssamenvattingen en directe berichten, voor iedereen die ze tijdens uw tests bereikte."
-msgstr[1] "Heft de blokkade op %d berichten per dag op, en de limieten op gesprekssamenvattingen en directe berichten, voor iedereen die ze tijdens uw tests bereikte."
+msgstr[0] "Heft de blokkade op %d bericht per dag op, en de limieten op gesprekssamenvattingen en directe berichten, voor iedereen die ze tijdens je tests bereikte."
+msgstr[1] "Heft de blokkade op %d berichten per dag op, en de limieten op gesprekssamenvattingen en directe berichten, voor iedereen die ze tijdens je tests bereikte."
 
 #: includes/modules/class-module-dashboard.php:141
 msgid "Unlock every anti-abuse limit for everyone: chat messages, chat summaries and direct messages? Only useful for testing, real customers aren't affected unless they're blocked."
@@ -3775,7 +3775,7 @@ msgstr "Limieten opheffen"
 
 #: includes/modules/class-module-dashboard.php:155
 msgid "Unlocked %d limits on the server. I've also cleared the memory of the browser you're using now, so if you ran your tests from here the block disappears straight away. If you tested from another phone or browser, open the chat there and reload the page."
-msgstr "%d limieten op de server opgeheven. Ik heb ook het geheugen van de browser die u nu gebruikt geleegd: hebt u vanaf hier getest, dan verdwijnt de blokkade meteen. Testte u vanaf een andere telefoon of browser, open daar de chat en herlaad de pagina."
+msgstr "%d limieten op de server opgeheven. Ik heb ook het geheugen van de browser die je nu gebruikt geleegd: heb je vanaf hier getest, dan verdwijnt de blokkade meteen. Testte je vanaf een andere telefoon of browser, open daar de chat en herlaad de pagina."
 
 #: includes/modules/class-module-documentazione.php:726
 msgid "Why the summary limit exists:"
@@ -3787,7 +3787,7 @@ msgstr "een dienst als vrijdag 22:00 → 02:00 eindigt op zaterdag. Staat zaterd
 
 #: includes/modules/class-module-documentazione.php:726
 msgid "the address a visitor types in the chat is never verified. Without a cap, someone could have emails sent from your domain to a person over and over. Three per hour per address covers real use with room to spare, and takes the value out of the abuse. If you are testing with your own address and the fourth try in the same hour brings nothing, that is this cap and not a fault: this button clears it straight away."
-msgstr "het adres dat een bezoeker in de chat typt wordt nooit geverifieerd. Zonder grens zou iemand keer op keer e-mails vanaf uw domein toegestuurd kunnen krijgen. Drie per uur per adres dekt het echte gebruik ruim en haalt de waarde uit misbruik. Test u met uw eigen adres en komt er bij de vierde poging binnen hetzelfde uur niets aan, dan is dat deze grens en geen storing: deze knop heft hem meteen op."
+msgstr "het adres dat een bezoeker in de chat typt wordt nooit geverifieerd. Zonder grens zou iemand keer op keer e-mails vanaf je domein toegestuurd kunnen krijgen. Drie per uur per adres dekt het echte gebruik ruim en haalt de waarde uit misbruik. Test je met je eigen adres en komt er bij de vierde poging binnen hetzelfde uur niets aan, dan is dat deze grens en geen storing: deze knop heft hem meteen op."
 
 #: includes/modules/class-module-documentazione.php:808
 msgid "The daily message cap is counted three ways at once."
@@ -3795,7 +3795,7 @@ msgstr "De daglimiet voor berichten wordt op drie manieren tegelijk geteld."
 
 #: includes/modules/class-module-documentazione.php:583
 msgid "everything follows the language you picked for the bot: what the bot says in the chat, the WhatsApp briefing, the copy that reaches you and the summary that reaches the customer. Set the bot to English and every one of them arrives in English; set it to German and they all arrive in German. It is one single setting. ⚠ Two things are separate and do not change with it: the language of the panel you are looking at now, which you choose just below, and the conversation itself: with «the bot speaks every language» on, the bot answers each customer in the language they wrote in, so the messages inside the summary can be in a different language from the text around them."
-msgstr "alles volgt de taal die u voor de bot hebt gekozen: wat de bot in de chat zegt, de WhatsApp-samenvatting, de kopie die u ontvangt en de samenvatting die de klant ontvangt. Zet de bot op Engels en ze komen allemaal in het Engels binnen; zet hem op Duits en ze komen allemaal in het Duits. Het is één enkele instelling. ⚠ Twee dingen staan los en veranderen hier niet mee: de taal van het paneel dat u nu bekijkt, die u er net onder kiest, en het gesprek zelf: met «de bot spreekt elke taal» aan antwoordt de bot iedereen in diens eigen taal, dus de berichten in de samenvatting kunnen in een andere taal staan dan de tekst eromheen."
+msgstr "alles volgt de taal die je voor de bot hebt gekozen: wat de bot in de chat zegt, de WhatsApp-samenvatting, de kopie die jij ontvangt en de samenvatting die de klant ontvangt. Zet de bot op Engels en ze komen allemaal in het Engels binnen; zet hem op Duits en ze komen allemaal in het Duits. Het is één enkele instelling. ⚠ Twee dingen staan los en veranderen hier niet mee: de taal van het paneel dat je nu bekijkt, die je er net onder kiest, en het gesprek zelf: met «de bot spreekt alle talen» aan antwoordt de bot iedereen in diens eigen taal, dus de berichten in de samenvatting kunnen in een andere taal staan dan de tekst eromheen."
 
 #: includes/modules/class-module-documentazione.php:808
 msgid "A visitor is stopped when any one of three counts is full: their network address, their device, or the email address they gave. That is why on a shared connection (an office, a cafe, a hotel) one heavy user can stop the others for the rest of the day. A message that gets refused is not counted against anyone: only messages that actually reach the assistant do."
@@ -3871,7 +3871,7 @@ msgstr "Dit zijn de volledige lijstprijzen: tijdelijke kortingen van de aanbiede
 #. translators: 1: model removed from the list; 2: recommended replacement; 3: price of the replacement; 4: provider name
 #: includes/modules/class-module-ai.php:158
 msgid "The model «%1$s» your bot is using is no longer in the list of recommended models: we recommend «%2$s» instead (%3$s per 1M tokens, input / output). Your model keeps working as long as %4$s keeps it active."
-msgstr "Het model «%1$s» dat de bot gebruikt, staat niet meer in de lijst met aanbevolen modellen: in plaats daarvan raden we «%2$s» aan (%3$s per 1 miljoen tokens, invoer / uitvoer). Uw model blijft werken zolang %4$s het actief houdt."
+msgstr "Het model «%1$s» dat de bot gebruikt, staat niet meer in de lijst met aanbevolen modellen: in plaats daarvan raden we «%2$s» aan (%3$s per 1 miljoen tokens, invoer / uitvoer). Je model blijft werken zolang %4$s het actief houdt."
 
 #. translators: %s: name of the AI Engine page in the menu
 #: includes/modules/class-module-ai.php:169
@@ -3886,12 +3886,12 @@ msgstr "%s (staat niet meer in de lijst)"
 #. translators: %s: AI engine name
 #: includes/ai-providers/class-sabriel-ai-provider.php:203
 msgid "You have reached the request limit of your %s account (per minute or per day). Wait a few minutes and try again; if it happens often, raise the limit or turn on billing in your provider account."
-msgstr "U hebt de aanvraaglimiet van uw %s-account bereikt (per minuut of per dag). Wacht een paar minuten en probeer het opnieuw; als dit vaak gebeurt, verhoog dan de limiet of schakel facturering in bij uw account van de aanbieder."
+msgstr "Je hebt de aanvraaglimiet van je %s-account bereikt (per minuut of per dag). Wacht een paar minuten en probeer het opnieuw; als dit vaak gebeurt, verhoog dan de limiet of schakel facturering in bij je account van de aanbieder."
 
 #. translators: 1: model id; 2: AI engine name
 #: includes/ai-providers/class-sabriel-ai-provider.php:196
 msgid "The model «%1$s» is not included in the free plan of %2$s: choose another one from the list or turn on billing in your provider account."
-msgstr "Het model «%1$s» zit niet in het gratis abonnement van %2$s: kies een ander model uit de lijst of schakel facturering in bij uw account van de aanbieder."
+msgstr "Het model «%1$s» zit niet in het gratis abonnement van %2$s: kies een ander model uit de lijst of schakel facturering in bij je account van de aanbieder."
 
 #. translators: %s: AI engine name
 #: includes/ai-providers/class-sabriel-ai-provider.php:210
@@ -3904,7 +3904,7 @@ msgstr "Uit de lijst verwijderde modellen:"
 
 #: includes/modules/class-module-documentazione.php:446
 msgid "when a model leaves the list because a better one has arrived, whoever had chosen it is not left without one: the bot keeps using it as long as the provider keeps it active, the menu still shows it as selected with the words «no longer in the list», and a notice on the plugin pages suggests the recommended replacement and its price. The notice disappears by itself as soon as you choose another model. The prices in the list are full list prices: the providers' temporary promotions are not shown, because they can end from one day to the next."
-msgstr "wanneer een model uit de lijst verdwijnt omdat er een beter is gekomen, blijft wie het had gekozen niet zonder zitten: de bot blijft het gebruiken zolang de aanbieder het actief houdt, het menu toont het nog steeds als geselecteerd met de tekst «staat niet meer in de lijst» en op de pagina's van de plugin verschijnt een melding met het aanbevolen vervangende model en de prijs ervan. De melding verdwijnt vanzelf zodra u een ander model kiest. De prijzen in de lijst zijn de volledige lijstprijzen: tijdelijke acties van de aanbieders worden niet getoond, omdat ze van de ene op de andere dag kunnen stoppen."
+msgstr "wanneer een model uit de lijst verdwijnt omdat er een beter is gekomen, blijft wie het had gekozen niet zonder zitten: de bot blijft het gebruiken zolang de aanbieder het actief houdt, het menu toont het nog steeds als geselecteerd met de tekst «staat niet meer in de lijst» en op de pagina's van de plugin verschijnt een melding met het aanbevolen vervangende model en de prijs ervan. De melding verdwijnt vanzelf zodra je een ander model kiest. De prijzen in de lijst zijn de volledige lijstprijzen: tijdelijke acties van de aanbieders worden niet getoond, omdat ze van de ene op de andere dag kunnen stoppen."
 
 #: includes/modules/class-module-documentazione.php:447
 msgid "If the key test fails:"
@@ -3913,3 +3913,800 @@ msgstr "Als de sleuteltest mislukt:"
 #: includes/modules/class-module-documentazione.php:447
 msgid "the message gives the real reason, in the panel's language: key refused, credit used up, request limit reached, model not included in Google's free plan, or service overloaded. With all three engines the «Test this key» button uses the same request as the chat and waits as long as the chat does, so if the test passes, the chat works too."
 msgstr "het bericht geeft de echte reden, in de taal van het paneel: sleutel geweigerd, tegoed op, aanvraaglimiet bereikt, model niet inbegrepen in het gratis abonnement van Google of dienst overbelast. Bij alle drie de engines gebruikt de knop «Deze sleutel testen» hetzelfde verzoek als de chat en wacht hij net zo lang als de chat: slaagt de test, dan werkt de chat ook."
+
+#: includes/modules/class-module-documentazione.php
+msgid "The chat on phones"
+msgstr "De chat op de telefoon"
+
+#: includes/modules/class-module-documentazione.php
+msgid "on a phone the chat opens full screen and stays that way when the keyboard comes up: the window follows the keyboard as it opens and closes and always fills all the free space, so the page of the site cannot be seen or tapped by mistake."
+msgstr "op de telefoon opent de chat schermvullend en blijft dat ook als het toetsenbord verschijnt: het venster volgt het toetsenbord terwijl het opent en sluit en vult altijd alle vrije ruimte, zodat de pagina van de site niet te zien is en niet per ongeluk wordt aangeraakt."
+
+#: includes/modules/class-module-documentazione.php
+msgid "while the chat is open the page underneath stays still: it does not scroll and does not reload when dragged down. When the chat closes, with the X, with the «Minimize» button or by itself after a few minutes of silence, the page goes back exactly to where it was. On computers and large tablets the chat stays a window in the corner, as always."
+msgstr "zolang de chat open is, blijft de pagina eronder stilstaan: hij scrollt niet en herlaadt niet als je naar beneden trekt. Wanneer de chat sluit, met het kruisje, met de knop «Minimaliseren» of vanzelf na een paar minuten stilte, gaat de pagina precies terug naar waar hij was. Op de computer en op grote tablets blijft de chat zoals altijd een venster in de hoek."
+
+#. translators: %s: date the prices were checked
+#: includes/modules/class-module-ai.php
+msgid "Prices in USD per 1M tokens (input / output), billed to your API key. Verified on %s. Some models cost more once a request goes past a certain length, and the threshold differs from model to model (you will find it in the official price list): the figure here is the standard rate, and with a very long prompt the bill on those models can be higher."
+msgstr "Prijzen in USD per 1M tokens (invoer / uitvoer), ten laste van je API-sleutel. Gecontroleerd op %s. Sommige modellen kosten meer zodra het verzoek een bepaalde lengte overschrijdt, en die grens verschilt per model (je vindt hem in de officiële prijslijst): het bedrag hier is het normale tarief, en bij een heel lang verzoek kan de rekening bij die modellen hoger uitvallen."
+
+#: includes/modules/class-module-documentazione.php
+msgid "Starting with the newest models (Opus 5.5, Fable 5.1, Sonnet 5.5, Haiku 5.5 and later), Anthropic no longer accepts the temperature setting, and some models reason on their own before answering. The plugin takes care of this by itself: it does not send the temperature to these models, it turns reasoning off on Sonnet 5.5 and Haiku 5.5 and keeps it to a minimum on the others, leaving the room needed so that the reply is not cut short. Haiku 5.5 is the recommended model; if you still use Haiku 4.5, it receives the same request as always. The «Test this key» button checks the chosen model with the same request the chat uses, not a simplified one."
+msgstr "Vanaf de nieuwste modellen (Opus 5.5, Fable 5.1, Sonnet 5.5, Haiku 5.5 en later) accepteert Anthropic de temperatuur niet meer, en sommige modellen redeneren zelf voordat ze antwoorden. De plugin regelt dit zelf: aan deze modellen stuurt hij geen temperatuur, bij Sonnet 5.5 en Haiku 5.5 zet hij het redeneren uit en bij de andere houdt hij het minimaal, met de ruimte die nodig is zodat het antwoord niet wordt afgekapt. Haiku 5.5 is het aanbevolen model; gebruik je nog Haiku 4.5, dan krijgt dat hetzelfde verzoek als altijd. De knop «Deze sleutel testen» test het gekozen model met hetzelfde verzoek als de chat, niet met een vereenvoudigde versie."
+
+#: includes/modules/class-module-documentazione.php
+msgid "Gemini 3.1 Pro and 3.8 Flash:"
+msgstr "Gemini 3.1 Pro en 3.8 Flash:"
+
+#: includes/modules/class-module-documentazione.php
+msgid "by default these models reason at length before answering, and on Gemini that reasoning uses the same room as the answer. The plugin asks them for brief reasoning, which Google recommends for chats and which also makes them answer sooner, and leaves extra room: this way the answer never comes back cut short or empty. If it happened anyway, it retries once by itself with more room before replying to the visitor. With the Flash-Lite models, the recommended one included, nothing changes."
+msgstr "deze modellen denken standaard lang na voordat ze antwoorden, en bij Gemini gebruikt dat nadenken dezelfde ruimte als het antwoord. De plugin vraagt ze om kort na te denken, wat Google voor chats aanraadt en waardoor ze ook sneller antwoorden, en laat extra ruimte: zo komt het antwoord nooit afgekapt of leeg terug. Gebeurt het toch, dan probeert hij het uit zichzelf één keer opnieuw met meer ruimte voordat hij de bezoeker antwoordt. Bij de Flash-Lite-modellen, ook het aanbevolen model, verandert er niets."
+
+#: includes/modules/class-module-documentazione.php
+msgid "The plugin counts page visits and how many chats are opened. To avoid counting the same person twice, it builds a short code out of the browser, which changes every day, without saving anything on the visitor's device. There is no name, no email, no IP address: just that code and the paths visited, kept for 90 days and then deleted automatically."
+msgstr "De plugin telt de paginabezoeken en hoeveel chats er worden geopend. Om dezelfde persoon niet dubbel te tellen, maakt hij uit de browser een korte code die elke dag verandert, zonder iets op het apparaat van de bezoeker op te slaan. Geen naam, geen e-mailadres, geen IP-adres: alleen die code en de bezochte paden, 90 dagen bewaard en daarna vanzelf gewist."
+
+#: includes/modules/class-module-documentazione.php:448
+msgid "Photos the customer attaches in the chat:"
+msgstr "Foto's die de klant in de chat bijvoegt:"
+
+#: includes/modules/class-module-documentazione.php:448
+msgid "the three engines do not accept the same images: Gemini does not read GIFs, ChatGPT only still ones, and Claude refuses photos larger than 8000 pixels per side. So before sending it, the widget turns a GIF into a still image (its first frame) and shrinks photos larger than 2560 pixels on the long side, which is already more than the engines actually look at: this way the same photo works with any engine, and it is also sent faster. Smaller photos and PDFs are sent as they are."
+msgstr "de drie engines accepteren niet dezelfde afbeeldingen: Gemini leest geen GIF's, ChatGPT alleen stilstaande, en Claude weigert foto's die groter zijn dan 8000 pixels per zijde. Daarom maakt de widget van een GIF vóór het versturen een stilstaande afbeelding (het eerste beeld) en verkleint hij foto's van meer dan 2560 pixels aan de lange zijde, wat al meer is dan de engines echt bekijken: zo werkt dezelfde foto met elke engine en wordt hij ook sneller verstuurd. Kleinere foto's en pdf's gaan zoals ze zijn."
+
+#: includes/modules/class-module-documentazione.php:463
+msgid "Copy the generated key and paste it into the panel field. New keys begin with \"AQ.\"; older ones begin with \"AIza\" and Google is phasing them out, so if yours is an old one, create a new key now."
+msgstr "Kopieer de gegenereerde sleutel en plak hem in het veld in het paneel. Nieuwe sleutels beginnen met \"AQ.\"; oude beginnen met \"AIza\" en Google schaft ze geleidelijk af, dus maak in dat geval nu een nieuwe sleutel aan."
+
+#: includes/modules/class-module-documentazione.php:558
+msgid "If you leave the business name empty:"
+msgstr "Als je de bedrijfsnaam leeg laat:"
+
+#: includes/modules/class-module-documentazione.php:558
+msgid "in the chat and in the emails the site name appears in its place, and if that is missing too, the site address: no message goes out with an empty name or with «WordPress» as the sender."
+msgstr "in de chat en in de e-mails verschijnt in plaats daarvan de naam van de site, en als die ook ontbreekt het adres van de site: geen enkel bericht gaat de deur uit met een lege naam of met «WordPress» als afzender."
+
+#: includes/modules/class-module-documentazione.php:496
+msgid "The initial instead of the logo:"
+msgstr "De beginletter in plaats van het logo:"
+
+#: includes/modules/class-module-documentazione.php:496
+msgid "if you do not choose a logo, the initial of the bot name appears in its place, always in capitals: it is the same letter in the header, on the welcome screen, next to every message and in the preview on this page. If the name starts with an emoji, the whole emoji appears."
+msgstr "als je geen logo kiest, verschijnt op die plek de beginletter van de naam van de bot, altijd als hoofdletter: het is dezelfde letter in de header, op het welkomstscherm, naast elk bericht en in de preview op deze pagina. Begint de naam met een emoji, dan verschijnt de hele emoji."
+
+#: includes/modules/class-module-documentazione.php:604
+msgid "The chat does not close while the customer is using it:"
+msgstr "De chat sluit niet terwijl de klant hem gebruikt:"
+
+#: includes/modules/class-module-documentazione.php:604
+msgid "if nothing happens for five minutes the chat closes by itself, but typing, tapping or clicking inside the window counts as activity: someone writing a long message does not see it close in front of them."
+msgstr "als er vijf minuten lang niets gebeurt, sluit de chat vanzelf, maar typen, tikken of klikken in het venster telt als activiteit: wie een lang bericht aan het schrijven is, ziet hem niet voor zijn neus dichtgaan."
+
+#: includes/modules/class-module-documentazione.php:608
+msgid "Emoji and shortened texts:"
+msgstr "Emoji's en ingekorte teksten:"
+
+#: includes/modules/class-module-documentazione.php:608
+msgid "when the widget shortens a long text (the summary of previous conversations that helps the bot remember the customer, the message already prepared for WhatsApp and for email) it always cuts between one character and the next, never in the middle of an emoji. A broken emoji made the message unreadable for the site: the bot could no longer reply to that customer and the buttons to contact you did not appear."
+msgstr "als de widget een lange tekst inkort (de samenvatting van eerdere gesprekken waarmee de bot de klant onthoudt, het kant-en-klare bericht voor WhatsApp en voor de e-mail), knipt hij altijd tussen twee tekens, nooit midden in een emoji. Een gebroken emoji maakte het bericht onleesbaar voor de site: de bot kon die klant niet meer antwoorden en de knoppen om contact met je op te nemen verschenen niet."
+
+#: includes/modules/class-module-documentazione.php:543
+msgid "Email and phone buttons:"
+msgstr "Knoppen voor e-mail en telefoon:"
+
+#: includes/modules/class-module-documentazione.php:543
+msgid "the text of the email and phone buttons in the chat takes your primary colour, the same pair you already keep readable on the primary buttons, so they stay readable whatever contrast colour you pick."
+msgstr "de tekst van de knoppen voor e-mail en telefoon in de chat krijgt je hoofdkleur, hetzelfde kleurenpaar dat je op de primaire knoppen al leesbaar houdt, zodat ze leesbaar blijven welke contrastkleur je ook kiest."
+
+#: includes/modules/class-module-documentazione.php:615
+msgid "Larger text in the message box on phones:"
+msgstr "Grotere tekst in het berichtveld op de telefoon:"
+
+#: includes/modules/class-module-documentazione.php:615
+msgid "on a phone the box where the visitor writes you a message has slightly larger text, like the rest of the chat fields: this way Safari on iPhone does not zoom the page in when it is tapped, and the chat stays whole on the screen."
+msgstr "op de telefoon heeft het veld waarin de bezoeker je een bericht schrijft iets grotere tekst, net als de andere velden van de chat: zo zoomt Safari op de iPhone niet in op de pagina wanneer erop wordt getikt, en blijft de chat helemaal in beeld."
+
+#: includes/modules/class-module-documentazione.php:616
+msgid "Phone held sideways:"
+msgstr "Telefoon in liggende stand:"
+
+#: includes/modules/class-module-documentazione.php:616
+msgid "when the phone is turned, the chat tightens its margins to leave more room for the messages, and the field where you type stays above the system bar at the bottom of the screen."
+msgstr "als je de telefoon draait, maakt de chat zijn marges smaller om meer ruimte aan de berichten te geven, en blijft het invoerveld boven de systeembalk onder aan het scherm."
+
+#: includes/modules/class-module-documentazione.php:617
+msgid "Laptops with a short screen:"
+msgstr "Op laptops met een lage schermhoogte:"
+
+#: includes/modules/class-module-documentazione.php:617
+msgid "on a computer the chat window always fits inside the screen, bot name and buttons included: if there is not enough height it gets a little shorter instead of going past the top edge."
+msgstr "op de computer past het chatvenster altijd helemaal binnen het scherm, inclusief de naam van de bot en de knoppen: is er niet genoeg hoogte, dan wordt het iets korter in plaats van over de bovenrand uit te steken."
+
+#: includes/modules/class-module-documentazione.php:827
+msgid "The day of the statistics:"
+msgstr "De dag in de statistieken:"
+
+#: includes/modules/class-module-documentazione.php:827
+msgid "visits are counted in the days of your site's time zone (WordPress Settings, General), not in London days: the day starts at your site's midnight. On the day of the update a few hours of visits may land on the neighbouring day, once only."
+msgstr "bezoeken worden geteld per dag in de tijdzone van je site (Instellingen, Algemeen in WordPress), niet per Londense dag: de dag begint om middernacht volgens de tijd van je site. Op de dag van de update kunnen een paar uur aan bezoeken op de aangrenzende dag terechtkomen, maar dat gebeurt maar één keer."
+
+#: includes/modules/class-module-branding.php:263
+msgid "Primary color (header, links, chat buttons)"
+msgstr "Primaire kleur (header, links, chatknoppen)"
+
+#: includes/modules/class-module-branding.php:264
+msgid "Secondary color (links, bot bubble border)"
+msgstr "Secundaire kleur (links, rand van de botballonnen)"
+
+#: includes/modules/class-module-branding.php:265
+msgid "Bot name color in the header"
+msgstr "Kleur van de botnaam in de header"
+
+#: includes/modules/class-module-branding.php:267
+msgid "Header icons: profile, history, minimize, close"
+msgstr "Pictogrammen in de koptekst: profiel, geschiedenis, minimaliseren, sluiten"
+
+#: includes/modules/class-module-branding.php:269
+msgid "Light contrast color (text on primary buttons, neutral backgrounds and dividers)"
+msgstr "Lichte contrastkleur (tekst op primaire knoppen, neutrale achtergronden en scheidingslijnen)"
+
+#: includes/modules/class-module-branding.php:287
+msgid "resets the bot name, the logo and every color to their starting values. Your current customizations are lost and cannot be recovered. Conversations and the other settings are left untouched."
+msgstr "zet de naam van de bot, het logo en alle kleuren terug op hun beginwaarden. Je huidige aanpassingen gaan verloren en zijn niet terug te halen. Gesprekken en de overige instellingen blijven onaangeroerd."
+
+#: includes/modules/class-module-branding.php:335
+msgid "Color"
+msgstr "Kleur"
+
+#: includes/modules/class-module-branding.php:373 includes/modules/class-module-branding.php:374
+msgid "Hover here to see the hover color"
+msgstr "Ga hier met de muis overheen om de hoverkleur te zien"
+
+#: includes/modules/class-module-branding.php:505
+msgid "Your site doesn't have a logo set yet (Appearance → Customize → Site Identity in WordPress)."
+msgstr "Je website heeft nog geen logo ingesteld (Weergave → Aanpassen → Site-identiteit in WordPress)."
+
+#: includes/modules/class-module-branding.php:283
+msgid "Are you sure? Everything goes back to its starting values: bot name, logo and the colors. Conversations and the other settings are left alone."
+msgstr "Zeker weten? Alles gaat terug naar de beginwaarden: naam van de bot, logo en de kleuren. De gesprekken en de overige instellingen blijven ongemoeid."
+
+#: includes/modules/class-module-dashboard.php:103
+msgid "Anonymous counting, without cookies: each visitor is recognized only for that same day, never tracked over time. \"Security blocks\" are attempts stopped automatically because they came too often (see Settings → Limits): a few are normal, many at once can mean an abuse attempt. Data kept for 90 days."
+msgstr "Anonieme telling, zonder cookies: elke bezoeker wordt alleen voor die dag herkend, nooit in de tijd gevolgd. \"Beveiligingsblokkades\" zijn pogingen die automatisch zijn gestopt omdat ze te vaak kwamen (zie Instellingen → Limieten): een paar is normaal, veel tegelijk kan wijzen op misbruik. Gegevens worden 90 dagen bewaard."
+
+#. translators: %1$s: business name; %2$s: customer name; %3$s: label of the
+#. advice line; %4$s: conversation text
+#: includes/modules/class-module-widget.php:173
+msgid ""
+"Analyze this conversation and write a briefing in the THIRD PERSON for the team at %1$s who will reply on WhatsApp. Readable at a glance.\n"
+"\n"
+"Reply ONLY in this format:\n"
+"\n"
+"The customer %2$s got in touch via chat.\n"
+"\n"
+"WHAT THEY WANT: [what they are looking for]\n"
+"WHAT THEY ASKED: [main questions]\n"
+"SITUATION: [the customer's sector or type of business, budget, urgency, other relevant details]\n"
+"MAIN CONCERN: [their uncertainty or objection]\n"
+"%3$s [tone advice in 1 sentence]\n"
+"\n"
+"CONVERSATION:\n"
+"%4$s"
+msgstr ""
+"Analyseer dit gesprek en schrijf een briefing in de DERDE PERSOON voor het team van %1$s dat via WhatsApp moet antwoorden. In één oogopslag leesbaar.\n"
+"\n"
+"Antwoord ALLEEN in dit formaat:\n"
+"\n"
+"De klant %2$s heeft via de chat contact opgenomen.\n"
+"\n"
+"WAT HIJ WIL: [wat hij zoekt]\n"
+"WAT HIJ VROEG: [belangrijkste vragen]\n"
+"SITUATIE: [sector of type activiteit van de klant, budget, urgentie, andere relevante details]\n"
+"BELANGRIJKSTE TWIJFEL: [zijn onzekerheid of bezwaar]\n"
+"%3$s [toonadvies in 1 zin]\n"
+"\n"
+"GESPREK:\n"
+"%4$s"
+
+#: includes/modules/class-module-prezzi.php:140
+msgid "Nobody joins your mailing list by accident. The visitor checks the box in the chat and then confirms from the email: genuine double opt-in, with one-click unsubscribe. It operates alongside lead scoring, so with that disabled nothing is recorded and the box is never displayed. For businesses running a newsletter that has to stand up to scrutiny on how the list was built."
+msgstr "Niemand belandt per ongeluk op je lijst. De bezoeker vinkt het vakje aan in de chat en bevestigt daarna vanuit de e-mail: echte double opt-in, met afmelden in één klik. Het werkt samen met de contactscore, dus met die uitgeschakeld wordt er niets vastgelegd en verschijnt het vakje niet eens. Voor wie een nieuwsbrief verstuurt die controle moet kunnen doorstaan over hoe de lijst is opgebouwd."
+
+#. translators: 1: name of the AI engine; 2: model ID typed by the user
+#: includes/modules/class-module-ai.php:334
+#, php-format
+msgid "The custom model for %1$s was not saved: «%2$s» contains characters that model IDs never have (only letters, digits, dot, hyphen and underscore are allowed). The previous one is still in place."
+msgstr "Het aangepaste model voor %1$s is niet opgeslagen: «%2$s» bevat tekens die model-ID's nooit hebben (alleen letters, cijfers, punt, koppelteken en underscore zijn toegestaan). Het vorige blijft in gebruik."
+
+#: includes/modules/class-module-dashboard.php:76
+msgid "Visit statistics are turned off: you can turn them on in Settings → Limits. While they stay off, this section stays empty."
+msgstr "De bezoekstatistieken staan uit: je kunt ze aanzetten bij Instellingen → Limieten. Zolang ze uit blijven, blijft dit deel leeg."
+
+#: includes/modules/class-module-dashboard.php:86
+msgid "Visit statistics are turned off (Settings → Limits): visits, visitors and opened chats are no longer counted. Below you see the ones collected before, for the 30 days this Dashboard shows; they are deleted after 90 days. Security blocks are always counted."
+msgstr "De bezoekstatistieken staan uit (Instellingen → Limieten): bezoeken, bezoekers en geopende chats worden niet meer geteld. Hieronder zie je de gegevens die eerder zijn verzameld, voor de 30 dagen die dit Dashboard toont; na 90 dagen worden ze gewist. Beveiligingsblokkades worden altijd geteld."
+
+#. translators: %d: how many chat limits were unlocked; label form, the number goes after the colon
+#: includes/modules/class-module-dashboard.php:177
+#, php-format
+msgid "Limits unlocked on the server: %d. I've also cleared the memory of the browser you're using now, so if you ran your tests from here the block disappears straight away. If you tested from another phone or browser, open the chat there and reload the page."
+msgstr "Opgeheven limieten op de server: %d. Ik heb ook het geheugen van de browser die je nu gebruikt geleegd: heb je vanaf hier getest, dan verdwijnt de blokkade meteen. Testte je vanaf een andere telefoon of browser, open daar de chat en herlaad de pagina."
+
+#: includes/modules/class-module-documentazione.php:427
+msgid "Pressing Enter in a field no longer closes the wizard halfway: it ends only when you press «Finish: save everything» on the last step, or when you choose to skip it. In the text boxes Enter still starts a new line."
+msgstr "Op Enter drukken in een veld sluit de wizard niet meer halverwege af: hij eindigt pas als je bij de laatste stap op «Voltooien: alles opslaan» drukt, of als je ervoor kiest hem over te slaan. In de tekstvakken begint Enter nog steeds een nieuwe regel."
+
+#: includes/modules/class-module-documentazione.php:431
+msgid "If your WordPress profile has a language of its own (Users → Profile), that is the one that counts for you: «Same as the site» follows your profile language. The flag and the line under the menu tell you which language is in use."
+msgstr "Heeft je WordPress-profiel een eigen taal (Gebruikers → Profiel), dan is dat de taal die voor jou telt: «Zoals de site» volgt de taal van je profiel. De vlag en de regel onder het menu laten zien welke taal er wordt gebruikt."
+
+#: includes/modules/class-module-documentazione.php:434
+msgid "Dates and numbers:"
+msgstr "Datums en getallen:"
+
+#: includes/modules/class-module-documentazione.php:434
+msgid "month and weekday names follow the language of the text around them: the panel's language in the panel, the bot's language in the chat, and the chosen language in the exported documentation, even when WordPress itself is in another language. Sentences that count something agree with the number (1 day, 2 days), also in languages with more plural forms, such as Russian."
+msgstr "de namen van maanden en weekdagen volgen de taal van de tekst eromheen: in het paneel de taal van het paneel, in de chat de taal van de bot en in de geëxporteerde documentatie de gekozen taal, ook als WordPress zelf in een andere taal staat. Zinnen die iets tellen passen zich aan het getal aan (1 dag, 2 dagen), ook in talen met meer meervoudsvormen, zoals het Russisch."
+
+#: includes/modules/class-module-documentazione.php:456
+msgid "Your engine stays private:"
+msgstr "Je engine blijft vertrouwelijk:"
+
+#: includes/modules/class-module-documentazione.php:456
+msgid "the visitor's browser receives only the text of each reply. The name of the engine and of the model never reach it, not even in the technical data a curious visitor can read in the browser, so a site you deliver under your own brand does not reveal which engine it runs on."
+msgstr "de browser van de bezoeker ontvangt alleen de tekst van elk antwoord. De naam van de engine en van het model komen daar nooit aan, zelfs niet in de technische gegevens die een nieuwsgierige bezoeker in de browser kan bekijken, dus een site die je onder je eigen merk oplevert, verraadt niet op welke engine hij draait."
+
+#: includes/modules/class-module-documentazione.php:457
+msgid "The tooltip of the attachment button gives the largest file your server accepts, to one decimal place written the way the bot language writes it (for example 5.8 MB in English, 5,8 MB in Italian), and the notices about a file that is too big use the same number."
+msgstr "De tooltip van de bijlageknop noemt het grootste bestand dat je server accepteert, met één decimaal, geschreven zoals de taal van de bot dat doet (bijvoorbeeld 5.8 MB in het Engels, 5,8 MB in het Italiaans), en de meldingen over een te groot bestand gebruiken hetzelfde getal."
+
+#: includes/modules/class-module-documentazione.php:464
+msgid "If the name you type contains characters that model names never have (spaces, for example), it is not saved: a red notice tells you so and the previous model stays in use."
+msgstr "Bevat de naam die je typt tekens die modelnamen nooit hebben (bijvoorbeeld spaties), dan wordt hij niet opgeslagen: een rode melding zegt je dat en het vorige model blijft in gebruik."
+
+#: includes/modules/class-module-documentazione.php:500
+msgid "The look of the chat widget: everything the customer sees visually, unlike Behavior (a few sections further on), which is about what the bot SAYS, not how it looks."
+msgstr "Het uiterlijk van de chatwidget: alles wat de klant visueel ziet, in tegenstelling tot Gedrag (een paar secties verderop), dat gaat over wat de bot ZEGT, niet hoe hij eruitziet."
+
+#: includes/modules/class-module-documentazione.php:504
+msgid "The name the bot uses to introduce itself and the logo shown in the chat header, on the welcome screen and next to every message from the bot."
+msgstr "De naam die de bot gebruikt om zich voor te stellen en het logo dat wordt getoond in de chatheader, op het welkomstscherm en naast elk bericht van de bot."
+
+#: includes/modules/class-module-documentazione.php:526
+msgid "A short, easy-to-say name. A square, simple logo that stays readable even very small: in the chat it sits inside a small circle, in the header and next to every message, and a logo with too much detail or small text gets completely lost at that size."
+msgstr "Een korte, gemakkelijk uit te spreken naam. Een vierkant en eenvoudig logo, dat ook heel klein leesbaar blijft: in de chat staat het in een klein rondje, in de header en naast elk bericht, en een logo met te veel details of kleine tekst gaat op die grootte volledig verloren."
+
+#: includes/modules/class-module-documentazione.php:534
+msgid "Resetting the appearance does not touch this switch: it is a choice you made, not a color."
+msgstr "Het herstellen van het uiterlijk raakt deze schakelaar niet aan: het is een keuze die jij hebt gemaakt, geen kleur."
+
+#: includes/modules/class-module-documentazione.php:539
+msgid "The primary color tints the chat header, the links and the words in bold inside the messages, and the button that starts the conversation. The secondary colors the line beside the bot's messages and a few details. The bot's messages themselves are always dark text on a white background, and the round chat button in the corner keeps its own dark color."
+msgstr "De hoofdkleur kleurt de chatheader, de links en de vetgedrukte woorden in de berichten, en de knop die het gesprek start. De secundaire kleur kleurt de lijn naast de berichten van de bot en een paar details. De berichten van de bot zelf zijn altijd donkere tekst op een witte achtergrond, en de ronde chatknop in de hoek houdt zijn eigen donkere kleur."
+
+#: includes/modules/class-module-documentazione.php:551
+msgid "Use your brand colors: it's the first thing a visitor notices about the widget. The preview updates live as you change them, so try different combinations before saving. Avoid colors that are too light for the main one: the bot's name in the header and the label of the button on the welcome screen sit on top of it, and their default colors are light."
+msgstr "Gebruik de kleuren van je merk: het is het eerste wat een bezoeker aan de widget opmerkt. De preview wordt live bijgewerkt terwijl je ze wijzigt, probeer dus verschillende combinaties voordat je opslaat. Vermijd te lichte kleuren voor de hoofdkleur: de naam van de bot in de header en de tekst van de knop op het welkomstscherm staan erop, en hun standaardkleuren zijn licht."
+
+#: includes/modules/class-module-documentazione.php:552
+msgid "the text of the email and phone buttons in the chat takes your primary color, the same pair you already keep readable on the primary buttons, so they stay readable whatever contrast color you pick."
+msgstr "de tekst van de knoppen voor e-mail en telefoon in de chat krijgt je hoofdkleur, hetzelfde kleurenpaar dat je op de primaire knoppen al leesbaar houdt, zodat ze leesbaar blijven welke contrastkleur je ook kiest."
+
+#: includes/modules/class-module-documentazione.php:553
+msgid "The visitor's initial and the attachment's x:"
+msgstr "De beginletter van de bezoeker en het kruisje van de bijlage:"
+
+#: includes/modules/class-module-documentazione.php:553
+msgid "they sit on the primary color and use the light contrast color, the same pair as the main buttons, and in the preview on the Customization page the visitor's initial follows your colors live. If you choose a light primary color, set the light contrast color to a dark shade and they stay readable together with the buttons."
+msgstr "ze staan op de hoofdkleur en gebruiken de lichte contrastkleur, hetzelfde paar als de hoofdknoppen, en in de preview op de pagina Personalisatie volgt de beginletter van de bezoeker live je kleuren. Kies je een lichte hoofdkleur, zet de lichte contrastkleur dan op een donkere tint, en ze blijven samen met de knoppen leesbaar."
+
+#: includes/modules/class-module-documentazione.php:554
+msgid "Keyboard:"
+msgstr "Toetsenbord:"
+
+#: includes/modules/class-module-documentazione.php:554
+msgid "whoever moves through the chat with the Tab key sees a ring in your secondary color around the button they are on: the chat button, the header buttons, the attachment, the microphone and send."
+msgstr "wie met de Tab-toets door de chat gaat, ziet een ring in je secundaire kleur rond de knop waarop hij staat: de chatknop, de knoppen in de header, de bijlage, de microfoon en verzenden."
+
+#: includes/modules/class-module-documentazione.php:569
+msgid "The WhatsApp number must include the international prefix: that is the format WhatsApp expects, and without the prefix WhatsApp cannot tell which country the number belongs to. A plus sign or spaces do no harm, because the plugin keeps only the digits. The phone, instead, can be written out in full, as on a business card: it is shown as you wrote it, and to place a call the plugin uses only its digits and the plus sign."
+msgstr "Het WhatsApp-nummer moet de landcode bevatten: dat is het formaat dat WhatsApp wil, en zonder landcode weet WhatsApp niet uit welk land het nummer komt. Een plusteken of spaties kunnen geen kwaad, want de plugin houdt alleen de cijfers over. Het telefoonnummer mag je juist voluit schrijven, zoals op een visitekaartje: het wordt getoond zoals je het hebt geschreven, en om te bellen gebruikt de plugin alleen de cijfers en het plusteken."
+
+#: includes/modules/class-module-documentazione.php:570
+msgid "If you type a support email that WordPress does not recognize as valid (for example without the full domain after the @ sign), it is not saved: a notice tells you so and the field keeps its previous value."
+msgstr "Typ je een support-e-mailadres dat WordPress niet als geldig herkent (bijvoorbeeld zonder het volledige domein na het @-teken), dan wordt het niet opgeslagen: een melding zegt je dat en het veld houdt zijn vorige waarde."
+
+#: includes/modules/class-module-documentazione.php:572
+msgid "After saving:"
+msgstr "Na het opslaan:"
+
+#: includes/modules/class-module-documentazione.php:572
+msgid "the Settings page reopens on the tab you saved from, even if you had opened it from a link that pointed to another tab."
+msgstr "de pagina Instellingen opent opnieuw op het tabblad waarvandaan je hebt opgeslagen, ook als je hem had geopend via een link die naar een ander tabblad wees."
+
+#: includes/modules/class-module-documentazione.php:578
+msgid "If you only work remotely, write it in the service area instead of leaving it empty: the bot stops answering vaguely about the area and says it plainly. If you have no VAT number, just leave the field empty."
+msgstr "Werk je alleen op afstand, zet dat dan in het werkgebied in plaats van het leeg te laten: de bot antwoordt dan niet meer vaag over de regio maar zegt het gewoon. Heb je geen btw-nummer, laat het veld dan gewoon leeg."
+
+#: includes/modules/class-module-documentazione.php:595
+msgid "Very long price lists:"
+msgstr "Heel lange prijslijsten:"
+
+#: includes/modules/class-module-documentazione.php:595
+msgid "every hosting accepts only a limited number of fields per save (the PHP setting max_input_vars). If the Settings page sends more, for example because of a very long price list, nothing is saved and a notice tells you what to ask your hosting provider, instead of saving half the page and emptying the settings further down."
+msgstr "elke hosting accepteert bij elke keer opslaan maar een beperkt aantal velden (de PHP-instelling max_input_vars). Stuurt de pagina Instellingen er meer, bijvoorbeeld door een heel lange prijslijst, dan wordt er niets opgeslagen en vertelt een melding je wat je aan je hostingpartij moet vragen, in plaats van een halve pagina op te slaan en de instellingen verderop leeg te maken."
+
+#: includes/modules/class-module-documentazione.php:595
+msgid "The same notice also appears when the page was opened before an update of the plugin and saved after it, and the notice names that cause first: the page it shows is already the new one, so it is enough to make your changes again there and save."
+msgstr "Dezelfde melding verschijnt ook als de pagina vóór een update van de plugin is geopend en daarna is opgeslagen, en de melding noemt dan eerst deze oorzaak: de pagina die op dat moment wordt getoond, is al de nieuwe, dus het volstaat om je wijzigingen daar opnieuw aan te brengen en op te slaan."
+
+#: includes/modules/class-module-documentazione.php:606
+msgid "The average customer writes fast and imprecisely. The bot stays impeccable even with the fields below left at their default values: the most delicate behaviors (when to hand over to a human, how to handle awkward questions about prices) are already solidly written into the bot's basic operation, BEFORE you write anything here. These fields fine-tune the tone: you are not building safe behavior from scratch, that already exists; you are adjusting the personality on top of a base that holds anyway."
+msgstr "De gemiddelde klant schrijft snel en slordig. De bot blijft toch onberispelijk, zelfs met de velden hieronder op de basiswaarden: het meest gevoelige gedrag (wanneer overdragen aan een mens, hoe omgaan met lastige vragen over prijzen) zit al stevig in de basiswerking van de bot, VOORDAT je hier iets schrijft. Deze velden verfijnen de toon: je bouwt geen veilig gedrag vanaf nul, dat bestaat al; je stemt de persoonlijkheid af bovenop een basis die sowieso houdt."
+
+#: includes/modules/class-module-documentazione.php:611
+msgid "the copy sent to the CUSTOMER is capped at three emails per hour per address, and that cap is deliberate: the address is typed by the visitor and nobody verifies it, so without the cap someone could bombard a person with emails sent from your domain. If you are testing the bot with your own address and nothing arrives on the fourth try within the same hour, it is not a fault: it is that cap. The copy that reaches YOU as the owner needs no switching on: every time a summary is sent, a copy goes to your support email (or, if that is empty, to the WordPress administrator's address). It travels together with the customer's copy, though: when a cap stops the customer's copy, yours is not sent either."
+msgstr "de kopie naar de KLANT is beperkt tot drie e-mails per uur per adres, en die grens is bewust gekozen: het adres wordt door de bezoeker getypt en niemand controleert het, dus zonder die grens zou iemand bestookt kunnen worden met e-mails vanaf je domein. Test je de bot met je eigen adres en komt er bij de vierde poging binnen hetzelfde uur niets aan, dan is dat geen storing maar precies die grens. De kopie die naar JOU als eigenaar gaat, hoef je niet aan te zetten: elke keer dat er een samenvatting wordt verstuurd, gaat er een kopie naar je support-e-mailadres (of, als dat leeg is, naar het adres van de WordPress-beheerder). Hij reist wel samen met de kopie van de klant: als een grens de kopie van de klant tegenhoudt, wordt de jouwe ook niet verstuurd."
+
+#: includes/modules/class-module-documentazione.php:628
+msgid "Notices on phones:"
+msgstr "Meldingen op de telefoon:"
+
+#: includes/modules/class-module-documentazione.php:628
+msgid "the short notices of the chat (a file that is too big or in a format it does not take, the microphone being blocked) appear above the chat window, also when it fills the whole screen."
+msgstr "de korte meldingen van de chat (een bestand dat te groot is of een formaat heeft dat hij niet aanneemt, een geblokkeerde microfoon) verschijnen boven het chatvenster, ook als dat het hele scherm vult."
+
+#: includes/modules/class-module-documentazione.php:680
+msgid "How the payment for a project is split (deposit, halfway through the work, on final delivery) and whether to offer installments from a threshold amount of your choosing upwards. The bot uses this structure when a customer asks how payment works."
+msgstr "Hoe de betaling van een project is verdeeld (aanbetaling, halverwege het werk, bij de eindoplevering) en of je gespreide betaling aanbiedt vanaf een door jou gekozen bedrag. De bot gebruikt deze structuur wanneer een klant vraagt hoe er betaald wordt."
+
+#: includes/modules/class-module-documentazione.php:717
+msgid "No payment split: the bot never offers deposits and, if the customer asks how to pay, points them to the normal purchase process of your site."
+msgstr "Geen verdeling van de betaling: de bot biedt nooit aanbetalingen aan en verwijst de klant, als die vraagt hoe hij kan betalen, naar het normale aankoopproces van je site."
+
+#: includes/modules/class-module-documentazione.php:733
+msgid "What the bot actually says about installments:"
+msgstr "Wat de bot echt zegt over gespreide betaling:"
+
+#: includes/modules/class-module-documentazione.php:733
+msgid "The threshold is a minimum and it counts as included: a project priced at exactly that figure already qualifies. At or above it the bot puts the two routes on the table together, the standard split or the installment plan, as equal choices for the customer to pick from rather than one of them as a fallback. Below it the bot says plainly that the threshold is not reached and the standard split stands. It never invents how many installments there are, of what size, or over how long, because the plugin never asks you for those: if the customer asks, the bot says the plan is agreed with you directly and points them to contact."
+msgstr "De drempel is een minimum en telt als inbegrepen: een project dat precies dat bedrag kost, komt al in aanmerking. Vanaf daar legt de bot beide wegen samen op tafel, de standaardbetaling of het termijnplan, als gelijkwaardige keuzes waaruit de klant kiest, en niet één ervan als noodoplossing. Daaronder zegt de bot helder dat de drempel niet gehaald is en dat de standaardbetaling geldt. Hij verzint nooit hoeveel termijnen het zijn, hoe groot ze zijn of over hoeveel tijd ze lopen, want de plugin vraagt je daar nergens naar: vraagt de klant ernaar, dan zegt de bot dat het plan rechtstreeks met jou wordt afgesproken en verwijst hij naar het contact."
+
+#: includes/modules/class-module-documentazione.php:756
+msgid "Add the most important pages a customer might want to explore during a conversation: services, about us, contact, FAQ. If you add a row labeled exactly \"privacy\", the bot knows it is your privacy notice and offers it when someone asks how you handle data: check that it really points to the right page."
+msgstr "Voeg de belangrijkste pagina's toe die een klant tijdens een gesprek zou willen bekijken: diensten, over ons, contact, FAQ. Als je een regel toevoegt met precies het label \"privacy\", weet de bot dat het je privacyverklaring is en biedt hij die aan wanneer iemand vraagt hoe je met gegevens omgaat: controleer of hij echt naar de juiste pagina wijst."
+
+#: includes/modules/class-module-documentazione.php:772
+msgid "Total visits, distinct visitors, chats opened, daily average, attempts stopped by the anti-abuse limits and a ranking of the most visited pages over the last 30 days. Counting is anonymous and cookie-free: each visitor is recognized only for that same day, never tracked over time, and the data stays on your site."
+msgstr "Totaal aantal bezoeken, verschillende bezoekers, geopende chats, gemiddelde per dag, pogingen die door de anti-misbruikremmen zijn gestopt en een ranglijst van de meest bekeken pagina's van de afgelopen 30 dagen. De telling is anoniem en zonder cookies: elke bezoeker wordt alleen voor die dag herkend, nooit in de tijd gevolgd, en de gegevens blijven op je site."
+
+#: includes/modules/class-module-documentazione.php:773
+msgid "To see whether the bot is opened or ignored, and which pages get the most visits. If there are visits but few chats opened, look at the bottom right corner of your pages, where the chat button sits: another chat, a cookie banner or a «back to top» button in the same corner draws attention away from it."
+msgstr "Om te zien of de bot wordt geopend of genegeerd, en welke pagina's de meeste bezoeken krijgen. Zijn er wel bezoeken maar weinig geopende chats, kijk dan naar de rechterbenedenhoek van je pagina's, waar de chatknop staat: een andere chat, een cookiebanner of een knop «terug naar boven» in dezelfde hoek trekt de aandacht ervan weg."
+
+#: includes/modules/class-module-documentazione.php:774
+msgid "With the statistics off:"
+msgstr "Met de statistieken uit:"
+
+#: includes/modules/class-module-documentazione.php:774
+msgid "the Dashboard says so. With no data yet it tells you where to turn them back on; above older data a notice reminds you that new visits are not being counted, while those already collected stay visible for the 30 days the Dashboard shows and are deleted after 90 days. System status says so too, on the «Site traffic tracking» line, and security blocks are counted anyway."
+msgstr "het Dashboard laat dat zien. Zonder gegevens vertelt het je waar je ze weer aanzet; boven oudere gegevens herinnert een melding je eraan dat nieuwe bezoeken niet worden geteld, terwijl de al verzamelde zichtbaar blijven voor de 30 dagen die het Dashboard toont en na 90 dagen worden gewist. Ook Systeemstatus meldt het, op de regel «Sitetrafficmonitoring», en beveiligingsblokkades worden hoe dan ook geteld."
+
+#: includes/modules/class-module-documentazione.php:775
+msgid "How long visits are kept:"
+msgstr "Hoe lang bezoeken worden bewaard:"
+
+#: includes/modules/class-module-documentazione.php:775
+msgid "visit data is kept for 90 days and then deleted on its own: the cleanup runs every day, so no day stays longer."
+msgstr "bezoekgegevens worden 90 dagen bewaard en daarna vanzelf gewist: het opschonen gebeurt elke dag, dus geen enkele dag blijft langer bewaard."
+
+#: includes/modules/class-module-documentazione.php:776
+msgid "Pages with non-Latin addresses:"
+msgstr "Pagina's met niet-Latijnse adressen:"
+
+#: includes/modules/class-module-documentazione.php:776
+msgid "pages whose address is in Cyrillic, in Greek or with accented letters appear in «Most visited pages» with their real address, each on its own line."
+msgstr "pagina's met een adres in het Cyrillisch, in het Grieks of met letters met accenten verschijnen in «Meest bezochte pagina's» met hun echte adres, elk op een eigen regel."
+
+#: includes/modules/class-module-documentazione.php:777
+msgid "Shared connections:"
+msgstr "Gedeelde verbindingen:"
+
+#: includes/modules/class-module-documentazione.php:777
+msgid "visits coming from one single connection (an office, a school) are counted up to an hourly cap, so that a single source cannot inflate the numbers; when the hour is over, counting starts again on its own."
+msgstr "bezoeken die via één en dezelfde verbinding binnenkomen (een kantoor, een school) worden geteld tot een maximum per uur, zodat één bron de cijfers niet kan opblazen; als het uur voorbij is, begint de telling vanzelf opnieuw."
+
+#: includes/modules/class-module-documentazione.php:782
+msgid "Whoever had hit the limit can write again as soon as they reopen the chat, without reloading the page."
+msgstr "Wie de limiet had bereikt, kan weer schrijven zodra hij de chat opnieuw opent, zonder de pagina te herladen."
+
+#: includes/modules/class-module-documentazione.php:804
+msgid "Every value in the file is checked with the same rules as the panel: one that cannot be used (an invalid email, a language that does not exist, a badly written color) is not applied, its default value takes its place, and the message names it. A file made only of unusable values is not imported, and the message names the wrong values."
+msgstr "Elke waarde in het bestand wordt gecontroleerd met dezelfde regels als in het paneel: een waarde die niet bruikbaar is (een ongeldig e-mailadres, een taal die niet bestaat, een verkeerd geschreven kleur) wordt niet toegepast, de standaardwaarde komt ervoor in de plaats, en de melding noemt hem. Een bestand dat alleen uit onbruikbare waarden bestaat, wordt niet geïmporteerd, en de melding noemt de foute waarden."
+
+#: includes/modules/class-module-documentazione.php:808
+msgid "A color that is not written as a proper color is not applied either, whatever file it came from, and the default color takes its place: colors end up inside the stylesheet of the chat window, so only real color values are accepted there."
+msgstr "Ook een kleur die niet als een echte kleurwaarde is geschreven, wordt niet toegepast, uit welk bestand die ook komt, en de standaardkleur komt ervoor in de plaats: kleuren belanden in het stylesheet van het chatvenster, dus daar worden alleen echte kleurwaarden geaccepteerd."
+
+#: includes/modules/class-module-documentazione.php:809
+msgid "Copy technical info and report a problem:"
+msgstr "Technische informatie kopiëren en een probleem melden:"
+
+#: includes/modules/class-module-documentazione.php:809
+msgid "the «Copy technical info for support» button copies a complete summary of the installation to paste into a message, and the «Found a problem? Report it» form on the same page sends that same summary to the plugin author together with what you write. Email addresses that appear in the last sending error are masked, only the domain stays, so your customers' addresses do not end up in a report. If the screenshot you attach is larger than your server accepts, the report goes anyway and the page tells you the screenshot did not arrive; if the file is so large that the server throws away the whole request, a notice at the top of the page tells you and nothing is sent. The screenshot is kept only in the server's temporary folder, and deleted once the report has been sent."
+msgstr "de knop «Technische informatie voor ondersteuning kopiëren» kopieert een volledige samenvatting van de installatie om in een bericht te plakken, en het formulier «Een probleem gevonden? Meld het» op dezelfde pagina stuurt diezelfde samenvatting samen met wat je schrijft naar de maker van de plugin. E-mailadressen die in de laatste verzendfout staan, worden afgeschermd, alleen het domein blijft staan, zodat de adressen van je klanten niet in een melding terechtkomen. Is de schermafbeelding die je toevoegt groter dan je server accepteert, dan wordt de melding toch verstuurd en zegt de pagina je dat de schermafbeelding niet is aangekomen; is het bestand zo groot dat de server het hele verzoek weggooit, dan zegt een bericht bovenaan de pagina je dat en wordt er niets verstuurd. De schermafbeelding wordt alleen in de tijdelijke map van de server bewaard en gewist zodra de melding is verstuurd."
+
+#: includes/modules/class-module-documentazione.php:809
+msgid "The «Last recorded send failure» line also shows the subject of the email that did not go out, with the addresses masked the same way. For this plugin's emails that carry the visitor's details in the subject, such as your copy of a chat summary, it keeps a subject without the visitor's name and address, so not even a failed email leaves them in your database."
+msgstr "De regel «Laatst geregistreerde verzendfout» toont ook het onderwerp van de e-mail die niet is verstuurd, met de adressen op dezelfde manier afgeschermd. Voor de e-mails van deze plugin met gegevens van de bezoeker in het onderwerp, zoals jouw kopie van een chatsamenvatting, wordt een onderwerp zonder de naam en het adres van de bezoeker bewaard, zodat zelfs een mislukte e-mail ze niet in je database achterlaat."
+
+#: includes/modules/class-module-documentazione.php:843
+msgid "The visitor's name."
+msgstr "De naam van de bezoeker."
+
+#: includes/modules/class-module-documentazione.php:843
+msgid "The first name the visitor gives can reach the AI service too: it is in the greeting that opens the chat, which is part of the conversation, and the briefing prepared for WhatsApp is written by the AI service with their full name."
+msgstr "Ook de voornaam die de bezoeker opgeeft kan bij de AI-dienst terechtkomen: hij staat in de begroeting waarmee de chat opent, die deel uitmaakt van het gesprek, en de samenvatting die voor WhatsApp wordt klaargezet, schrijft de AI-dienst met de volledige naam."
+
+#: includes/modules/class-module-documentazione.php:844
+msgid "The line under the welcome form."
+msgstr "De regel onder het welkomstformulier."
+
+#: includes/modules/class-module-documentazione.php:844
+msgid "Before starting, the visitor reads what their details are used for and that the conversation is processed by an artificial intelligence service, followed by a link to your privacy policy when that page is set and published in WordPress (Settings, Privacy). The link takes the color of the line and is underlined, so it stays visible even with themes that color links white."
+msgstr "Voordat hij begint, leest de bezoeker waarvoor zijn gegevens worden gebruikt en dat het gesprek wordt verwerkt door een kunstmatige-intelligentiedienst, gevolgd door een link naar je privacyverklaring wanneer die pagina in WordPress is ingesteld en gepubliceerd (Instellingen, Privacy). De link krijgt de kleur van de regel en is onderstreept, zodat hij ook zichtbaar blijft bij thema's die links wit kleuren."
+
+#: includes/modules/class-module-documentazione.php:845
+msgid "Voice messages."
+msgstr "Spraakberichten."
+
+#: includes/modules/class-module-documentazione.php:845
+msgid "If a visitor uses the microphone button, the speech is turned into text by their own browser, which usually does it on its maker's servers: Chrome sends the audio to Google, Edge to Microsoft, and Safari may send it to Apple, under that company's own terms. Your site never receives the audio and the plugin stores none of it: only the resulting text arrives, like a typed message."
+msgstr "Gebruikt een bezoeker de microfoonknop, dan zet zijn eigen browser de spraak om in tekst, meestal op de servers van de maker: Chrome stuurt de audio naar Google, Edge naar Microsoft, en Safari kan hem naar Apple sturen, onder de eigen voorwaarden van dat bedrijf. Je site ontvangt de audio nooit en de plugin bewaart er niets van: er komt alleen de resulterende tekst binnen, zoals een getypt bericht."
+
+#: includes/modules/class-module-documentazione.php:846
+msgid "The emails."
+msgstr "De e-mails."
+
+#: includes/modules/class-module-documentazione.php:846
+msgid "When the visitor closes the chat or leaves the page, the summary of the conversation is emailed to you, at your support email, and to the address the visitor gave in the chat. The messages a visitor writes to you from the box inside the chat reach you by email too. They leave through your site's own mail system, so they also pass through whatever email service your site uses to send mail."
+msgstr "Als de bezoeker de chat sluit of de pagina verlaat, wordt de samenvatting van het gesprek per e-mail verstuurd naar jou, op je support-e-mailadres, en naar het adres dat de bezoeker in de chat heeft opgegeven. De berichten die een bezoeker je stuurt via het vak in de chat komen ook per e-mail bij je aan. Ze vertrekken via het eigen mailsysteem van je site, dus ze gaan ook langs de e-maildienst die je site gebruikt om mail te versturen."
+
+#: includes/modules/class-module-documentazione.php:847
+msgid "Outside these cases the plugin sends data to no one else: not to whoever created it (unless you yourself send a problem report from the System status page), not to analytics services, not to advertising networks."
+msgstr "Buiten deze gevallen stuurt de plugin geen gegevens naar wie dan ook: niet naar de maker (tenzij je zelf een probleemmelding verstuurt vanaf de pagina Systeemstatus), niet naar statistiekdiensten, niet naar advertentienetwerken."
+
+#: includes/modules/class-module-documentazione.php:853
+msgid "Worth knowing: this count does not ask the visitor for consent, so if your site uses a cookie banner remember to mention it in your privacy notice alongside your other analytics tools. It can be switched off: Settings, Limits tab. Turn it off and no visit is counted at all."
+msgstr "Goed om te weten: deze telling vraagt de bezoeker niet om toestemming, dus als je site een cookiemelding gebruikt, noem haar dan in je privacyverklaring naast je andere statistiekhulpmiddelen. Ze kan uit: Instellingen, tabblad Limieten. Uitgezet wordt er geen enkel bezoek meer geteld."
+
+#: includes/modules/class-module-documentazione.php:858
+msgid "to tell one visitor from another the widget builds a short code out of nine characteristics of the browser: the way the browser identifies itself, its language, the screen size and color depth, the time zone, the number of processor cores, the platform, whether cookies are enabled and how many plugins it reports. No cookie is written and the code never leaves your site, but under European rules reading those characteristics still counts as accessing the visitor's device, so it has to be declared, or consented to, like any other analytics. If you would rather not collect statistics, switch them off: the chat keeps working, only the counters go quiet."
+msgstr "om de ene bezoeker van de andere te onderscheiden bouwt de widget een korte code uit negen kenmerken van de browser: de manier waarop de browser zich identificeert, de taal, de schermgrootte en kleurdiepte, de tijdzone, het aantal processorkernen, het platform, of cookies aanstaan en hoeveel plug-ins hij meldt. Er wordt geen cookie geschreven en de code verlaat je site nooit, maar volgens Europese regels telt het uitlezen van die kenmerken toch als toegang tot het apparaat van de bezoeker: het moet dus worden vermeld, of er moet toestemming voor zijn, net als bij elke andere meting. Wil je liever geen statistieken verzamelen, zet ze dan uit: de chat blijft werken, alleen de tellers zwijgen."
+
+#: includes/modules/class-module-documentazione.php:859
+msgid "The same code also protects the chat:"
+msgstr "Dezelfde code beschermt ook de chat:"
+
+#: includes/modules/class-module-documentazione.php:859
+msgid "the widget sends it to your site with every chat message and with each check on the daily limit, because that limit is counted per device as well as per connection and per email address. This does not depend on the statistics switch: it happens even with the statistics off, so mention it in your privacy notice too. On your site the code is kept only in scrambled form, inside counters that disappear after 24 hours."
+msgstr "de widget stuurt hem naar je site met elk chatbericht en bij elke controle van de daglimiet, omdat die limiet niet alleen per verbinding en per e-mailadres wordt geteld, maar ook per apparaat. Dit hangt niet af van de schakelaar voor de statistieken: het gebeurt ook met de statistieken uit, dus vermeld het ook in je privacyverklaring. Op je site wordt de code alleen onherkenbaar gemaakt bewaard, in tellers die na 24 uur verdwijnen."
+
+#: includes/modules/class-module-documentazione.php:861
+msgid "The traffic counts and the whole configuration stay inside your WordPress, in your database: they are not copied anywhere. Conversations and the visitor's contact details are not saved in your database: the visitor's own browser keeps them for the chat history, the messages go to the AI engine to get the replies, and the summary reaches you and the visitor by email, as described in «What leaves your site»."
+msgstr "De verkeerstellingen en de hele configuratie blijven binnen je WordPress, in je database: ze worden nergens naartoe gekopieerd. Gesprekken en de contactgegevens van de bezoeker worden niet in je database opgeslagen: de browser van de bezoeker zelf bewaart ze voor de chatgeschiedenis, de berichten gaan naar de AI-engine om de antwoorden te krijgen, en de samenvatting komt per e-mail bij jou en de bezoeker aan, zoals beschreven in «Wat je site verlaat»."
+
+#: includes/modules/class-module-documentazione.php:863
+msgid "Deleting the plugin from the Plugins screen always removes its whole configuration, the AI keys, the visit counters and its scheduled tasks. The switch «Also delete customer data left over from a previous version» (Settings, Limits tab) is off by default and only concerns that: customer data left on the site by an earlier version, such as appointments, quotes and saved conversations of the complete edition. Switch it on before uninstalling if you want those deleted too."
+msgstr "Als je de plugin verwijdert via het scherm Plugins, worden altijd de hele configuratie, de AI-sleutels, de bezoektellers en de geplande taken gewist. De schakelaar «Verwijder ook klantgegevens die van een vorige versie zijn overgebleven» (Instellingen, tabblad Limieten) staat standaard uit en gaat alleen daarover: klantgegevens die een eerdere versie op de site heeft achtergelaten, zoals afspraken, offertes en opgeslagen gesprekken van de volledige editie. Zet hem aan voordat je de plugin verwijdert als je ook die wilt laten wissen."
+
+#: includes/modules/class-module-documentazione.php:864
+msgid "visits are counted in the days of your site's time zone (WordPress Settings, General), not in London days: the day starts at your site's midnight. On the day of the update a few hours of visits may land on the neighboring day, once only."
+msgstr "bezoeken worden geteld per dag in de tijdzone van je site (Instellingen, Algemeen in WordPress), niet per Londense dag: de dag begint om middernacht volgens de tijd van je site. Op de dag van de update kunnen een paar uur aan bezoeken op de aangrenzende dag terechtkomen, maar dat gebeurt maar één keer."
+
+#: includes/modules/class-module-documentazione.php:869
+msgid "These are three deliberate behaviors, not defects. We write them here because in some businesses they matter."
+msgstr "Dit zijn drie bewuste keuzes, geen fouten. We vermelden ze hier omdat ze bij sommige bedrijven van belang zijn."
+
+#: includes/modules/class-module-documentazione.php:871
+msgid "The anti-abuse brakes count requests per connection. The plugin already recognizes Cloudflare and works out who the real visitor is. If your site sits behind a different system instead (nginx, Varnish, AWS or Sucuri, for example), every visitor may look like the same connection: in that case the limits run out far sooner than expected. It is fixed by telling the plugin which system to trust."
+msgstr "De remmen tegen misbruik tellen de verzoeken per verbinding. Cloudflare herkent de plugin al en hij achterhaalt de echte bezoeker. Zit je site daarentegen achter een ander systeem (bijvoorbeeld nginx, Varnish, AWS of Sucuri), dan kunnen alle bezoekers als dezelfde verbinding overkomen: in dat geval zijn de limieten veel eerder op dan verwacht. Je lost het op door de plugin te vertellen welk systeem hij mag vertrouwen."
+
+#: includes/modules/class-module-documentazione.php:883
+msgid "This edition is free and complete in itself: chat with three AI engines to choose from, a customizable widget, nine languages, anti-abuse limits, traffic analysis and direct contact by email. There are no locked features to unlock and no licenses to activate: what you see in the panel is all there is."
+msgstr "Deze editie is gratis en op zichzelf compleet: chat met drie AI-engines naar keuze, aanpasbare widget, negen talen, anti-misbruikremmen, verkeersanalyse en direct contact via e-mail. Er zijn geen vergrendelde functies om te ontgrendelen en geen licenties om te activeren: wat je in het paneel ziet, is alles wat er is."
+
+#: includes/modules/class-module-documentazione.php:887
+msgid "An agency managing 10 sites for different clients does not need different features from someone with a single site: it needs to install the same plugin several times. That is why the three paid plans contain the same things and differ only in the number of sites."
+msgstr "Een bureau dat 10 sites van verschillende klanten beheert, heeft geen andere functies nodig dan iemand met één site: het moet dezelfde plugin meerdere keren installeren. Daarom bevatten de drie betaalde pakketten hetzelfde en verschillen ze alleen in het aantal sites."
+
+#: includes/modules/class-module-prezzi.php:61
+msgid "No additional account, license or third-party service required"
+msgstr "Geen extra account, licentie of dienst van derden vereist"
+
+#. translators: %d: how many AI models the plugin offers.
+#: includes/modules/class-module-prezzi.php:65
+#, php-format
+msgid "%d model with its cost per million tokens shown upfront; the recommended model is the least expensive, because we earn nothing on your usage"
+msgid_plural "%d models with their cost per million tokens shown upfront; the recommended model is the least expensive, because we earn nothing on your usage"
+msgstr[0] "%d model met zijn kosten per miljoen tokens meteen zichtbaar; het aanbevolen model is het goedkoopste, want wij verdienen niets aan je verbruik"
+msgstr[1] "%d modellen met hun kosten per miljoen tokens meteen zichtbaar; het aanbevolen model is het goedkoopste, want wij verdienen niets aan je verbruik"
+
+#: includes/modules/class-module-prezzi.php:74
+msgid "An assistant that improvises a price or a page you do not offer costs you the inquiry. This one answers only from the material you supply: your price list, your pages, your tone of voice."
+msgstr "Een assistent die een prijs of een pagina verzint die je niet aanbiedt, kost je de aanvraag. Deze antwoordt uitsluitend op basis van het materiaal dat je aanlevert: je prijslijst, je pagina's, je toon."
+
+#: includes/modules/class-module-prezzi.php:78
+msgid "Behavior and tone of voice defined by you, in your own wording"
+msgstr "Gedrag en toon door jou bepaald, in je eigen bewoordingen"
+
+#: includes/modules/class-module-prezzi.php:83
+msgid "Conversations are not limited to typed text. A customer can photograph a component, attach a document or dictate a message: their browser turns the speech into text, most browsers on their maker's own servers, and only that text reaches your site and the AI provider."
+msgstr "Gesprekken blijven niet beperkt tot getypte tekst. Een klant kan een onderdeel fotograferen, een document bijvoegen of een bericht inspreken: zijn browser zet de spraak om in tekst, de meeste browsers op de eigen servers van hun maker, en alleen die tekst komt bij je site en bij de AI-aanbieder aan."
+
+#: includes/modules/class-module-prezzi.php:86
+msgid "Voice messages turned into text by the visitor's browser: your site and the AI provider receive the text only, never the audio"
+msgstr "Spraakberichten omgezet in tekst door de browser van de bezoeker: je site en de AI-aanbieder ontvangen alleen de tekst, nooit de audio"
+
+#: includes/modules/class-module-prezzi.php:91
+msgid "The assistant recognizes the limits of what it can resolve. At that point it hands the conversation to you on WhatsApp, by email or by phone, with a summary already prepared."
+msgstr "De assistent herkent de grens van wat hij kan oplossen. Op dat punt draagt hij het gesprek aan jou over via WhatsApp, e-mail of telefoon, met een samenvatting die al klaarligt."
+
+#: includes/modules/class-module-prezzi.php:94
+msgid "A contact form that delivers the inquiry straight to your inbox"
+msgstr "Een contactformulier dat de aanvraag rechtstreeks in je inbox aflevert"
+
+#: includes/modules/class-module-prezzi.php:100
+msgid "The widget carries your logo, your name and your colors. A visitor returning from the same device resumes the conversation where it ended."
+msgstr "De widget draagt je logo, je naam en je kleuren. Een bezoeker die terugkeert vanaf hetzelfde apparaat hervat het gesprek waar het eindigde."
+
+#: includes/modules/class-module-prezzi.php:102
+msgid "Logo, assistant name and the widget's primary colors, with a live preview"
+msgstr "Logo, naam van de assistent en de hoofdkleuren van de widget, met live voorbeeld"
+
+#: includes/modules/class-module-prezzi.php:103
+msgid "Returning visitors are recognized on the same device and continue from where they left off"
+msgstr "Terugkerende bezoekers worden op hetzelfde apparaat herkend en gaan verder waar ze gebleven waren"
+
+#: includes/modules/class-module-prezzi.php:108
+msgid "AI usage is billed to you, so the plugin limits what a single visitor can consume. Until a key is saved for the engine you chose, or if the saved one can no longer be read, the widget stays hidden from visitors, rather than failing in front of your customers."
+msgstr "Het AI-verbruik wordt aan jou gefactureerd, dus beperkt de plugin wat één bezoeker kan verbruiken. Zolang er voor de gekozen engine geen sleutel is opgeslagen, of als de opgeslagen sleutel niet meer leesbaar is, blijft de widget verborgen voor bezoekers, in plaats van dat hij hapert waar je klanten bij zijn."
+
+#: includes/modules/class-module-prezzi.php:111
+msgid "With no key saved, or one that can no longer be read, visitors do not see the widget at all"
+msgstr "Zonder opgeslagen sleutel, of met een sleutel die niet meer leesbaar is, zien bezoekers de widget helemaal niet"
+
+#: includes/modules/class-module-prezzi.php:130
+msgid "The free edition includes a dashboard with the widget's traffic figures. The complete edition turns it into the operational center of the plugin: appointments to confirm, reschedule or cancel; every quote issued, with amount and current status; the results of each site audit; full analytics on conversations, qualified leads, quotes and bookings; and the consent register, retained with dates as evidence. Your data stays exportable at any time in a file that opens in Excel."
+msgstr "De gratis editie bevat een dashboard met de verkeerscijfers van de widget. De volledige editie maakt er het operationele centrum van de plugin van: afspraken om te bevestigen, te verzetten of te annuleren; elke uitgebrachte offerte, met bedrag en actuele status; de resultaten van elke site-analyse; volledige analyse van gesprekken, gekwalificeerde contacten, offertes en boekingen; en het toestemmingsregister, met datums bewaard als bewijs. Je gegevens blijven op elk moment te exporteren, in een bestand dat opent in Excel."
+
+#: includes/modules/class-module-prezzi.php:142
+msgid "Every conversation is reviewed by the model and classified as hot, warm or cold, with a one-line rationale. The classification is recalculated whenever the contact writes again, so an accidentally closed chat does not leave a lead marked cold. Follow-ups then go out on their own: day three and seven for hot leads, day six and fourteen for warm ones, stopping automatically if a booking or a quote occurs in the meantime. Six per contact over their entire lifetime, never more, with one-click unsubscribe. For businesses receiving more inquiries than they can follow up by hand."
+msgstr "Elk gesprek wordt door het model teruggelezen en ingedeeld als warm, lauw of koud, met één regel toelichting. De indeling wordt opnieuw berekend zodra het contact weer schrijft, zodat een per ongeluk gesloten chat geen contact als koud achterlaat. De herinneringen gaan daarna vanzelf uit: dag drie en zeven bij warme contacten, dag zes en veertien bij lauwe, en ze stoppen automatisch als er intussen een boeking of offerte komt. Zes per contact gedurende zijn hele levensduur, nooit meer, met afmelden in één klik. Voor wie meer aanvragen krijgt dan hij handmatig kan opvolgen."
+
+#: includes/modules/class-module-prezzi.php:157
+msgid "Mailchimp synchronization"
+msgstr "Mailchimp-synchronisatie"
+
+#: includes/modules/class-module-prezzi.php:166
+msgid "By default the assistant knows your business details and your price list, not the content of your pages. Here you select the pages that matter and the model reads each one and writes a concise summary into its own instructions. It is bound to the save action, so an edited page is reflected within five minutes, automatically, with nothing to trigger by hand. No embeddings are involved, which means no second provider key and no second invoice: behavior is identical on Gemini, OpenAI and Claude."
+msgstr "Standaard kent de assistent je bedrijfsgegevens en je prijslijst, niet de inhoud van je pagina's. Hier selecteer je de pagina's die ertoe doen en het model leest elk daarvan en schrijft een beknopte samenvatting in zijn eigen instructies. Het hangt aan de opslagactie, dus een gewijzigde pagina is binnen vijf minuten verwerkt, vanzelf, zonder dat er iets handmatig gestart hoeft te worden. Er komen geen embeddings aan te pas, wat betekent: geen tweede sleutel bij een andere aanbieder en geen tweede factuur. Het gedrag is identiek op Gemini, OpenAI en Claude."
+
+#: includes/modules/class-module-prezzi.php:170
+msgid "The free edition covers the essentials: logo, name and primary colors. The complete edition exposes every value, more than thirty of them, from the window background to the message bubbles, the panels, the input bar and the header icons with their opacity. It adds nine embedded font families, the shape and icon of the launcher, a greeting bubble that opens on its own, and a field for custom CSS where an option does not reach. For agencies delivering a finished site to a client."
+msgstr "De gratis editie dekt het wezenlijke: logo, naam en hoofdkleuren. De volledige editie legt elke waarde bloot, meer dan dertig, van de vensterachtergrond tot de berichtballonnen, de panelen, de invoerbalk en de koppictogrammen met hun dekking. Daar komen negen ingebouwde lettertypefamilies bij, de vorm en het pictogram van de knop, een begroetingsballon die vanzelf opengaat, en een veld voor eigen CSS waar een optie tekortschiet. Voor bureaus die een afgeronde site aan een klant opleveren."
+
+#. translators: %d: how many AI models the plugin offers.
+#: includes/modules/class-module-prezzi.php:187
+#, php-format
+msgid "%d model, with its cost shown upfront"
+msgid_plural "%d models, with their cost shown upfront"
+msgstr[0] "%d model, met zijn kosten meteen zichtbaar"
+msgstr[1] "%d modellen, met hun kosten meteen zichtbaar"
+
+#: includes/modules/class-module-prezzi.php:196
+msgid "Logo, assistant name and the widget's primary colors"
+msgstr "Logo, naam van de assistent en de hoofdkleuren van de widget"
+
+#: includes/modules/class-module-prezzi.php:203
+msgid "Full customization: over thirty colors and nine font families"
+msgstr "Volledige aanpassing: meer dan dertig kleuren en negen lettertypefamilies"
+
+#: includes/modules/class-module-prezzi.php:211
+msgid "Mailchimp synchronization with double opt-in"
+msgstr "Mailchimp-synchronisatie met double opt-in"
+
+#. translators: label proposed in Page links for the terms and conditions page; short and lowercase, like "faq" or "privacy"
+#: includes/modules/class-module-settings.php:372
+msgid "terms"
+msgstr "voorwaarden"
+
+#. translators: label proposed in Page links for the "about us" page; short and lowercase, like "faq" or "privacy"
+#: includes/modules/class-module-settings.php:374
+msgid "about us"
+msgstr "over ons"
+
+#. translators: %s: the email address typed by the user and refused
+#: includes/modules/class-module-settings.php:566
+#, php-format
+msgid "The support email «%s» was not saved because WordPress does not recognize it as a valid address: check that a full domain follows the @ sign, as in name@yourdomain.com. The field has been left as it was."
+msgstr "Het support-e-mailadres «%s» is niet opgeslagen omdat WordPress het niet als een geldig adres herkent: controleer of er na het @-teken een volledig domein staat, zoals in naam@jouwdomein.nl. Het veld is gebleven zoals het was."
+
+#: includes/modules/class-module-settings.php:869
+msgid "Press Finish to save. You can always refine colors, logo, price list and everything else afterwards: this configuration is only the starting point."
+msgstr "Druk op Voltooien om op te slaan. Je kunt kleuren, logo, prijslijst en al het andere altijd later verfijnen: deze configuratie is alleen het startpunt."
+
+#: includes/modules/class-module-settings.php:873
+msgid "One small favor, if you feel like it"
+msgstr "Een klein gunstje, als je wilt"
+
+#: includes/modules/class-module-settings.php:1215
+msgid "It currently follows the language chosen in your WordPress profile (Users → Profile), which for you comes before the one in Settings → General."
+msgstr "Volgt nu de taal die je in je WordPress-profiel hebt gekozen (Gebruikers → Profiel), die voor jou voorgaat op die van Instellingen → Algemeen."
+
+#: includes/modules/class-module-settings.php:1219
+msgid "You see this plugin's pages in this language. The rest of WordPress keeps following the language of your profile (Users → Profile). Set it back to «Same as the site» to align these pages too."
+msgstr "Je ziet de pagina's van deze plugin in deze taal. De rest van WordPress volgt nog steeds de taal van je profiel (Gebruikers → Profiel). Zet het terug op «Zoals de site» om ook deze pagina's gelijk te trekken."
+
+#: includes/modules/class-module-settings.php:1570
+msgid "Settings not saved: the form did not arrive whole, and saving it like that would have emptied the settings further down, so everything has been left as it was. If you have just updated the plugin, the page you saved from was still the one of the previous version: this page is already the new one, so make your changes again here and save. If it happens again, your hosting accepts only a limited number of fields at a time (the PHP setting max_input_vars) and this page, for example with a very long price list, sends more: ask your hosting provider to raise max_input_vars (for example to 5000), then save again."
+msgstr "Instellingen niet opgeslagen: het formulier is niet volledig aangekomen, en het zo opslaan zou de instellingen verderop hebben leeggemaakt, dus is alles gebleven zoals het was. Als je de plugin net hebt bijgewerkt, was de pagina waarop je hebt opgeslagen nog die van de vorige versie: deze pagina is al de nieuwe, dus breng je wijzigingen hier opnieuw aan en sla op. Gebeurt het weer, dan accepteert je hosting maar een beperkt aantal velden per keer (de PHP-instelling max_input_vars) en stuurt deze pagina er meer, bijvoorbeeld met een heel lange prijslijst: vraag je hostingpartij om max_input_vars te verhogen (bijvoorbeeld naar 5000) en sla daarna opnieuw op."
+
+#. translators: example label of a row in Page links, for the products page; short and lowercase, like "portfolio"
+#: includes/modules/class-module-settings.php:1760
+msgid "products"
+msgstr "producten"
+
+#. translators: example label of a row in Page links, for the blog articles page; short and lowercase, like "portfolio"
+#: includes/modules/class-module-settings.php:1762
+msgid "articles"
+msgstr "artikelen"
+
+#: includes/modules/class-module-settings.php:2112
+msgid "If enabled, the bot offers installment payment to customers whose project reaches or exceeds the threshold you set below: it puts the standard split and the installment plan side by side and lets the customer choose. Below the threshold it says so honestly. If disabled, the bot clearly says installments aren't available if someone asks: never a made-up threshold."
+msgstr "Indien actief, stelt de bot gespreide betaling voor aan klanten wier project de hieronder gekozen drempel haalt of overschrijdt: hij zet de standaardbetaling en het termijnplan naast elkaar en laat de klant kiezen. Onder de drempel zegt hij dat eerlijk. Indien uitgeschakeld, zegt de bot duidelijk dat gespreide betaling niet beschikbaar is als iemand ernaar vraagt: nooit een verzonnen drempel."
+
+#. translators: %s: the currency symbol configured by the site owner
+#: includes/modules/class-module-settings.php:2123
+#, php-format
+msgid "Minimum threshold to access installments (%s)"
+msgstr "Minimumdrempel voor betaling in termijnen (%s)"
+
+#. translators: %s: date the tax rates were checked
+#: includes/modules/class-module-settings.php:2177
+#, php-format
+msgid "STANDARD rates, checked on %s, but they change over time, and this list doesn't update by itself. If you're under a special or flat-rate scheme, apply a reduced rate, or a lot of time has passed since that date, choose \"Other\" and enter yours. When in doubt, ask your accountant: the assistant quotes this rate to your customers in the chat."
+msgstr "STANDAARDtarieven, gecontroleerd op %s, maar ze veranderen in de loop van de tijd, en deze lijst werkt zichzelf niet bij. Als je onder een bijzondere of forfaitaire regeling valt, een verlaagd tarief toepast, of er veel tijd verstreken is sinds die datum, kies dan \"Anders\" en voer je eigen tarief in. Bij twijfel, vraag je boekhouder: de assistent noemt dit tarief in de chat aan je klanten."
+
+#: includes/modules/class-module-settings.php:2274
+msgid "To count returning visitors without cookies, the widget builds a short code from the browser (screen size, language, time zone and similar) and sends it with the page address. Nothing leaves your site and no cookie is written, but in the EU this counts as accessing the device: turn it off if you do not ask for consent. When it is off, visits are no longer counted. When a visitor uses the chat, though, the same code is still built and sent to your site with their messages, because the chat's protections against abuse need it: mention it in your privacy notice. The chat keeps working either way."
+msgstr "Om terugkerende bezoekers te tellen zonder cookies haalt de widget uit de browser een korte code (schermgrootte, taal, tijdzone en dergelijke) en stuurt die mee met het adres van de pagina. Er verlaat niets je site en er wordt geen cookie geschreven, maar in de EU telt dit als toegang tot het apparaat: zet het uit als je geen toestemming vraagt. Staat het uit, dan worden bezoeken niet meer geteld. Gebruikt een bezoeker de chat, dan wordt dezelfde code echter nog steeds gemaakt en met zijn berichten naar je site gestuurd, omdat de beveiliging van de chat tegen misbruik hem nodig heeft: vermeld hem in je privacyverklaring. De chat werkt hoe dan ook."
+
+#. translators: %s: largest file size this server accepts, for example «2 MB»
+#: includes/modules/class-module-status.php:687
+#, php-format
+msgid "The screenshot did not go, though: this server only accepts files up to %s. If we need it, we will ask for it in our reply."
+msgstr "De schermafbeelding is echter niet meegestuurd: deze server accepteert alleen bestanden tot %s. Als we hem nodig hebben, vragen we er in ons antwoord om."
+
+#: includes/modules/class-module-status.php:691
+msgid "The screenshot did not go, though: the server could not receive it. If we need it, we will ask for it in our reply."
+msgstr "De schermafbeelding is echter niet meegestuurd: de server kon hem niet ontvangen. Als we hem nodig hebben, vragen we er in ons antwoord om."
+
+#. translators: %s: largest request size this server accepts, for example «8 MB»
+#: includes/modules/class-module-status.php:1194
+#, php-format
+msgid "The file you chose is over this server's limit (%s): the server threw away the whole request, so nothing was sent or imported. Try again with a smaller file."
+msgstr "Het bestand dat je hebt gekozen is groter dan de limiet van deze server (%s): de server heeft het hele verzoek weggegooid, dus er is niets verzonden of geïmporteerd. Probeer het opnieuw met een kleiner bestand."
+
+#. translators: 1: how many settings in the file had a value that cannot be used, 2: their names, separated by commas
+#: includes/modules/class-module-status.php:1247
+#, php-format
+msgid "None of the settings in this file can be applied: %1$d had a value that cannot be used (%2$s). The file was not imported and your configuration has stayed as it was."
+msgid_plural "None of the settings in this file can be applied: %1$d had values that cannot be used (%2$s). The file was not imported and your configuration has stayed as it was."
+msgstr[0] "Geen van de instellingen in dit bestand kan worden toegepast: %1$d had een onbruikbare waarde (%2$s). Het bestand is niet geïmporteerd en je configuratie is gebleven zoals hij was."
+msgstr[1] "Geen van de instellingen in dit bestand kan worden toegepast: %1$d hadden onbruikbare waarden (%2$s). Het bestand is niet geïmporteerd en je configuratie is gebleven zoals hij was."
+
+#. translators: %d: number of settings imported from the file
+#: includes/modules/class-module-status.php:1263
+#, php-format
+msgid "Configuration imported: %d setting applied. The previous configuration has been set aside, you can restore it with the button below. Check the main pages again to make sure everything is as expected."
+msgid_plural "Configuration imported: %d settings applied. The previous configuration has been set aside, you can restore it with the button below. Check the main pages again to make sure everything is as expected."
+msgstr[0] "Configuratie geïmporteerd: %d instelling toegepast. De vorige configuratie is apart gezet, je kunt hem terugzetten met de knop hieronder. Controleer de belangrijkste pagina's om te zien of alles is zoals verwacht."
+msgstr[1] "Configuratie geïmporteerd: %d instellingen toegepast. De vorige configuratie is apart gezet, je kunt hem terugzetten met de knop hieronder. Controleer de belangrijkste pagina's om te zien of alles is zoals verwacht."
+
+#. translators: %1$d: how many settings in the file had a value that cannot be used; %2$s: their technical names, separated by commas
+#: includes/modules/class-module-status.php:1271
+#, php-format
+msgid "%1$d setting in the file had a value that cannot be used (%2$s): it was not applied, and its default value applies."
+msgid_plural "%1$d settings in the file had values that cannot be used (%2$s): they were not applied, and their default values apply."
+msgstr[0] "%1$d instelling in het bestand had een onbruikbare waarde (%2$s): die is niet toegepast en de standaardwaarde geldt."
+msgstr[1] "%1$d instellingen in het bestand hadden onbruikbare waarden (%2$s): die zijn niet toegepast en de standaardwaarden gelden."
+
+#: includes/modules/class-module-status.php:1342
+msgid "off: visit statistics are turned off in the Settings"
+msgstr "uit: de bezoekstatistieken zijn uitgeschakeld in de Instellingen"
+
+#. translators: %d: number of visits
+#: includes/modules/class-module-status.php:1346
+#, php-format
+msgid "active, %d visit in the last 7 days"
+msgid_plural "active, %d visits in the last 7 days"
+msgstr[0] "actief, %d bezoek in de afgelopen 7 dagen"
+msgstr[1] "actief, %d bezoeken in de afgelopen 7 dagen"
+
+#: includes/modules/class-module-status.php:1371
+msgid "AI engine selected"
+msgstr "Gekozen AI-engine"
+
+#: includes/modules/class-module-status.php:1375
+msgid "(no key: the bot cannot answer yet)"
+msgstr "(geen sleutel: de bot kan nog niet antwoorden)"
+
+#: includes/modules/class-module-status.php:1399
+msgid "(this server cannot encrypt: the key stays in plain text in the database and will not encrypt itself. See the «Key encryption available» row below.)"
+msgstr "(deze server kan niet versleutelen: de sleutel blijft leesbaar in de database en versleutelt zichzelf niet. Zie de regel «Versleuteling van sleutels beschikbaar» hieronder.)"
+
+#: includes/modules/class-module-status.php:1455
+msgid "Still to be completed (identity, price list, behavior)"
+msgstr "Nog aan te vullen (identiteit, prijslijst, gedrag)"
+
+#: includes/modules/class-module-status.php:1469
+msgid "Customized"
+msgstr "Aangepast"
+
+#: includes/modules/class-module-status.php:1610
+msgid "Names, emails, phone numbers, the content of conversations: these are personal data of people who have not authorized anyone to share them. We do not need them to understand a bug: the description is usually enough. If a screenshot contains them, black them out first, or do not attach it at all."
+msgstr "Namen, e-mailadressen, telefoonnummers, de inhoud van gesprekken: dat zijn persoonsgegevens van mensen die niemand toestemming hebben gegeven ze te delen. We hebben ze niet nodig om een bug te begrijpen: meestal volstaat de beschrijving. Bevat een schermafbeelding ze, maak ze dan eerst onleesbaar, of stuur hem helemaal niet mee."
+
+#: includes/modules/class-module-status.php:1621
+msgid "Download a file with the whole configuration (identity, price list, colors, opening hours, everything except the AI keys: those stay on this site only) to keep it safe or to copy it to another installation."
+msgstr "Download een bestand met de volledige configuratie (identiteit, prijslijst, kleuren, openingstijden, alles behalve de AI-sleutels: die blijven alleen op deze site) om die veilig te bewaren of naar een andere installatie te kopiëren."
+
+#. translators: %s: number of megabytes, already written with the decimal separator of the language (e.g. 5, 5.8 or 0.6). Only the unit needs translating, e.g. "Mo" in French, "МБ" in Russian.
+#: includes/modules/class-module-widget.php:218
+#, php-format
+msgid "%s MB"
+msgstr "%s MB"
+
+#. translators: %d: number of messages in the saved conversation. The number comes after the label and the colon, so the label does not change with the number (this form is right for 1 too).
+#: includes/modules/class-module-widget.php:234
+#, php-format
+msgid "Messages: %d"
+msgstr "Berichten: %d"
+
+#: public/partials/widget-markup.php:94
+msgid "Your details are used to reply to you and follow up on your request. The conversation is processed by an artificial intelligence service to generate the answers."
+msgstr "Je gegevens worden gebruikt om je te antwoorden en je verzoek op te volgen. Het gesprek wordt verwerkt door een kunstmatige-intelligentiedienst om de antwoorden te maken."
+
+#. translators: %s: business name. Label of a chat summary line that the site cannot recognize as written by the bot.
+#: includes/modules/class-module-contatto.php:120
+#, php-format
+msgid "%s (unverified line)"
+msgstr "%s (niet-geverifieerde regel)"
+
+#: includes/modules/class-module-documentazione.php:870
+msgid "In that copy, the bot's replies are only the ones the bot really wrote in that chat. In the summary that reaches you, a line the site cannot recognize as written by the bot (for example in a conversation started before a plugin update) is marked «unverified line», and it is left out of the visitor's copy."
+msgstr "In die kopie staan alleen de antwoorden die de bot echt in die chat heeft geschreven. In de samenvatting die jij krijgt, is een regel die de site niet als door de bot geschreven kan herkennen (bijvoorbeeld in een gesprek dat vóór een update van de plug-in begon) gemarkeerd als «niet-geverifieerde regel», en in de kopie voor de bezoeker staat hij niet."
+
+#: includes/modules/class-module-documentazione.php:428
+msgid "A field written wrong:"
+msgstr "Een verkeerd ingevuld veld:"
+
+#: includes/modules/class-module-documentazione.php:428
+msgid "when a value is not valid, the setup wizard and the Settings open the step or tab of that field and point to it. For the website, if https:// is missing at the start, the message says how to write it."
+msgstr "als een waarde niet geldig is, openen de installatie-assistent en de Instellingen de stap of het tabblad van dat veld en wijzen het aan. Ontbreekt bij de website https:// aan het begin, dan zegt het bericht hoe je het schrijft."
+
+#: includes/modules/class-module-documentazione.php:871
+msgid "Links to the pages of your own site and to your support email stay clickable; links to other sites are shown with their full address, so the reader always sees where they lead."
+msgstr "Links naar de pagina's van je eigen site en naar je supportadres blijven klikbaar; links naar andere sites worden met het volledige adres getoond, zodat de lezer altijd ziet waar ze naartoe leiden."
+
+#. translators: %s: the address the person typed, with https:// added in front
+#: includes/modules/class-module-settings.php:950 includes/modules/class-module-settings.php:2345
+#, php-format
+msgid "The address is missing https:// at the start. Write it like this: %s"
+msgstr "Aan het begin van het adres ontbreekt https://. Schrijf het zo: %s"
+
+#: includes/modules/class-module-documentazione.php:845
+msgid "Before starting, the visitor reads what their details are used for and that the conversation is processed by an artificial intelligence service, followed by a link to your privacy policy: the page of the «privacy» row in Settings, Page links or, if there is none, the page set and published in WordPress (Settings, Privacy). The link takes the color of the line and is underlined, so it stays visible even with themes that color links white."
+msgstr "Voordat hij begint, leest de bezoeker waarvoor zijn gegevens worden gebruikt en dat het gesprek wordt verwerkt door een kunstmatige-intelligentiedienst, gevolgd door een link naar je privacyverklaring: de pagina van de regel ‘privacy’ in Instellingen, Paginalinks of, als die er niet is, de pagina die in WordPress is ingesteld en gepubliceerd (Instellingen, Privacy). De link krijgt de kleur van de regel en is onderstreept, zodat hij ook zichtbaar blijft bij thema's die links wit kleuren."

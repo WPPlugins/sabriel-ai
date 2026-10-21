@@ -52,6 +52,11 @@ function sabriel_ai_disinstalla_sito() {
 	wp_clear_scheduled_hook( 'sabriel_ai_pulizia_transient' );
 	wp_clear_scheduled_hook( 'sab_pulizia_transient_scaduti' );
 	wp_clear_scheduled_hook( 'sab_controllo_followup_lead' );
+	/* The panel language each administrator picked in Settings is stored on the
+	   WordPress user: it must go too. The key is written out in full because the
+	   plugin classes are not loaded during uninstall; it must match
+	   Sabriel_Module_Settings::META_LINGUA_PANNELLO. */
+	delete_metadata( 'user', 0, 'sabriel_ai_locale_pannello', '', true );
 
 	if ( ! $elimina_anche_dati_clienti ) {
 		return;
@@ -85,13 +90,23 @@ function sabriel_ai_disinstalla_sito() {
 	if ( empty( $sab_upload['error'] ) ) {
 		$sab_cartella = trailingslashit( $sab_upload['basedir'] ) . 'sabriel-ai-privati';
 		if ( is_dir( $sab_cartella ) ) {
-			foreach ( [ 'index.php', '.htaccess' ] as $sab_guardia ) {
-				if ( file_exists( $sab_cartella . '/' . $sab_guardia ) ) {
-					wp_delete_file( $sab_cartella . '/' . $sab_guardia );
+			/*
+			 * Look inside FIRST, remove the guard files AFTER.
+			 * index.php and .htaccess are what keeps the PDFs out of reach from the
+			 * internet. If even one file that is not a guard is still in the folder
+			 * (for example a PDF left behind by a deleted quote), both guards and the
+			 * folder stay where they are: an extra folder is better than a customer
+			 * document anyone could download.
+			 */
+			$sab_rimasti      = @scandir( $sab_cartella ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- during uninstall an unreadable directory must not stop the cleanup; there is no user to warn at that point.
+			$sab_solo_guardie = is_array( $sab_rimasti )
+				&& [] === array_diff( $sab_rimasti, [ '.', '..', 'index.php', '.htaccess' ] );
+			if ( $sab_solo_guardie ) {
+				foreach ( [ 'index.php', '.htaccess' ] as $sab_guardia ) {
+					if ( file_exists( $sab_cartella . '/' . $sab_guardia ) ) {
+						wp_delete_file( $sab_cartella . '/' . $sab_guardia );
+					}
 				}
-			}
-			$sab_rimasti = @scandir( $sab_cartella ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- during uninstall an unreadable directory must not stop the cleanup; there is no user to warn at that point.
-			if ( is_array( $sab_rimasti ) && 2 === count( $sab_rimasti ) ) {
 				global $wp_filesystem;
 				if ( ! $wp_filesystem ) {
 					require_once ABSPATH . 'wp-admin/includes/file.php';

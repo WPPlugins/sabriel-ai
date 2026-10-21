@@ -28,8 +28,18 @@ class Sabriel_Module_Core extends Sabriel_Module {
 		if ( wp_next_scheduled( self::CLEANUP_HOOK_LEGACY ) ) {
 			wp_clear_scheduled_hook( self::CLEANUP_HOOK_LEGACY );
 		}
-		if ( ! wp_next_scheduled( self::CLEANUP_HOOK ) ) {
-			wp_schedule_event( time(), 'weekly', self::CLEANUP_HOOK );
+		/*
+		 * EVERY DAY, NOT EVERY WEEK. This run also deletes the expired days of the visit
+		 * statistics (Sabriel_Module_Traffico::pulisci_vecchi): once a week a day stayed in
+		 * the database for up to about 97 days, against the 90 promised on the Dashboard and
+		 * in the Documentation. The expired transients cleanup is one indexed query, so
+		 * running it daily costs nothing and does not touch visits.
+		 * The RECURRENCE is checked, not just whether the event exists, so a site that
+		 * already had the weekly event gets the daily one on the first admin page load.
+		 */
+		if ( 'daily' !== wp_get_schedule( self::CLEANUP_HOOK ) ) {
+			wp_clear_scheduled_hook( self::CLEANUP_HOOK );
+			wp_schedule_event( time(), 'daily', self::CLEANUP_HOOK );
 		}
 	}
 

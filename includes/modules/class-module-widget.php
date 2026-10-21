@@ -39,6 +39,26 @@ class Sabriel_Module_Widget extends Sabriel_Module {
 		return self::motore_configurato() || current_user_can( 'manage_options' );
 	}
 
+	/**
+	 * The version appended to the URL of the widget CSS and JS.
+	 *
+	 * The plugin version alone is not enough: when the files change under the same number (an
+	 * updated package installed over the same version, or a release where only the plugin
+	 * header was bumped) the URL stays identical, and browsers, caching plugins and CDNs keep
+	 * serving the old copy. What comes out does not look like a cache problem: the new markup
+	 * arrives with the old CSS and JS, so part of the widget looks right and part does not.
+	 * With the time the file was last changed in the URL, every real change of the file loads
+	 * it again. Same approach as the complete edition.
+	 *
+	 * @param string $relativo Path inside the plugin folder.
+	 * @return string
+	 */
+	private function versione_asset( $relativo ) {
+		$percorso = SABRIEL_AI_DIR . $relativo;
+		$quando   = is_readable( $percorso ) ? filemtime( $percorso ) : false;
+		return $quando ? SABRIEL_AI_VERSION . '.' . $quando : SABRIEL_AI_VERSION;
+	}
+
 	public function enqueue_assets() {
 
 		if ( ! self::widget_da_mostrare() ) {
@@ -49,7 +69,7 @@ class Sabriel_Module_Widget extends Sabriel_Module {
 			'sabriel-ai-widget',
 			SABRIEL_AI_URL . 'public/css/widget.css',
 			[],
-			SABRIEL_AI_VERSION
+			$this->versione_asset( 'public/css/widget.css' )
 		);
 
 		wp_add_inline_style( 'sabriel-ai-widget', '#sar{' . Sabriel_Module_Branding::css_variables() . '}' );
@@ -59,7 +79,7 @@ class Sabriel_Module_Widget extends Sabriel_Module {
 			'sabriel-ai-widget',
 			SABRIEL_AI_URL . 'public/js/widget-body.js',
 			[],
-			SABRIEL_AI_VERSION,
+			$this->versione_asset( 'public/js/widget-body.js' ),
 			true
 		);
 
@@ -81,6 +101,9 @@ class Sabriel_Module_Widget extends Sabriel_Module {
 			'businessName'    => self::nome_attivita_visibile(),
 
 			'localeJs'           => self::locale_js(),
+			/* Site time zone for the widget (visits; calendar where present): see sabOggiSito() in widget-body.js. */
+			'fusoSito'           => wp_timezone_string(),
+			'offsetSito'         => (int) wp_timezone()->getOffset( new DateTimeImmutable( 'now', new DateTimeZone( 'UTC' ) ) ),
 
 			'phoneDisplay'    => Sabriel_Module_Settings::get( 'phone_display' ),
 
@@ -114,9 +137,10 @@ class Sabriel_Module_Widget extends Sabriel_Module {
 		$bot_name      = Sabriel_Module_Branding::get( 'bot_name' );
 		$business_name = self::nome_attivita_visibile();
 		$logo_url      = Sabriel_Module_Branding::get( 'logo_url' );
-		$iniziale      = function_exists( 'mb_substr' ) ? mb_substr( $bot_name, 0, 1 ) : substr( $bot_name, 0, 1 );
+		$iniziale      = Sabriel_Module_Branding::iniziale( $bot_name );
 
-		$sab_max_allegato_mb = max( 1, (int) floor( self::max_allegato_byte() / 1048576 ) );
+		/* The number in the bot language (comma or point), see max_allegato_mb_testo(). */
+		$sab_max_allegato_mb = self::max_allegato_mb_testo( null, self::locale_widget() );
 
 		$sab_legge_pdf = class_exists( 'Sabriel_Module_AI' ) ? Sabriel_Module_AI::motore_legge_pdf() : true;
 
@@ -170,7 +194,7 @@ class Sabriel_Module_Widget extends Sabriel_Module {
 
 			'waBriefingEtichettaRisposta' => __( 'HOW TO REPLY:', 'sabriel-ai' ),
 			/* translators: %1$s: business name; %2$s: customer name; %3$s: label of the advice line; %4$s: conversation text */
-			'waBriefingPrompt'   => __( "Analyse this conversation and write a briefing in the THIRD PERSON for the team at %1\$s who will reply on WhatsApp. Readable at a glance.\n\nReply ONLY in this format:\n\nThe customer %2\$s got in touch via chat.\n\nWHAT THEY WANT: [what they are looking for]\nWHAT THEY ASKED: [main questions]\nSITUATION: [the customer's sector or type of business, budget, urgency, other relevant details]\nMAIN CONCERN: [their uncertainty or objection]\n%3\$s [tone advice in 1 sentence]\n\nCONVERSATION:\n%4\$s", 'sabriel-ai' ),
+			'waBriefingPrompt'   => __( "Analyze this conversation and write a briefing in the THIRD PERSON for the team at %1\$s who will reply on WhatsApp. Readable at a glance.\n\nReply ONLY in this format:\n\nThe customer %2\$s got in touch via chat.\n\nWHAT THEY WANT: [what they are looking for]\nWHAT THEY ASKED: [main questions]\nSITUATION: [the customer's sector or type of business, budget, urgency, other relevant details]\nMAIN CONCERN: [their uncertainty or objection]\n%3\$s [tone advice in 1 sentence]\n\nCONVERSATION:\n%4\$s", 'sabriel-ai' ),
 			'liveWhatsapp'       => __( 'WhatsApp - quick reply', 'sabriel-ai' ),
 			'limiteContattaci'   => __( 'Contact us now', 'sabriel-ai' ),
 			'statoOnline'        => __( 'Online', 'sabriel-ai' ),
@@ -187,6 +211,11 @@ class Sabriel_Module_Widget extends Sabriel_Module {
 				: __( 'You can attach 1 image, up to %s.', 'sabriel-ai' ),
 			/* translators: %s: maximum attachment size */
 			'allegatoTroppoGr'   => __( 'File too large. Maximum %s.', 'sabriel-ai' ),
+			/* The size that goes into the two notices above, already written: the same number as
+			   the tooltip of the paperclip (max_allegato_mb_testo()), worked out here in the bot
+			   language, and the unit in that language too, as in the tooltip ("Mo" in French). */
+			/* translators: %s: number of megabytes, already written with the decimal separator of the language (e.g. 5, 5.8 or 0.6). Only the unit needs translating, e.g. "Mo" in French, "МБ" in Russian. */
+			'allegatoMax'        => sprintf( __( '%s MB', 'sabriel-ai' ), self::max_allegato_mb_testo( null, self::locale_widget() ) ),
 			'allegatoFormato'    => $sab_i18n_legge_pdf
 				? __( 'Unsupported format. Please use JPG, PNG, WebP or PDF.', 'sabriel-ai' )
 				: __( 'Unsupported format. Please use JPG, PNG or WebP.', 'sabriel-ai' ),
@@ -198,6 +227,11 @@ class Sabriel_Module_Widget extends Sabriel_Module {
 			'cronNonSalvata'     => __( 'Your browser storage is full: this conversation may not be saved.', 'sabriel-ai' ),
 			/* translators: %s: date of the conversation */
 			'cronSessioneDel'    => __( 'Session from %s - read only', 'sabriel-ai' ),
+			/* The number of messages of a saved conversation, in the history list. Before it was
+			   "5 msg" written in the JavaScript, the same in every language. The label form is right
+			   with any number in every language (JavaScript has no _n()). */
+			/* translators: %d: number of messages in the saved conversation. The number comes after the label and the colon, so the label does not change with the number (this form is right for 1 too). */
+			'cronNumMsg'         => __( 'Messages: %d', 'sabriel-ai' ),
 			'cronEliminaTutto'   => __( 'Delete the entire history?', 'sabriel-ai' ),
 			'cronElimina'        => __( 'Delete', 'sabriel-ai' ),
 			'cronNuovaConv'      => __( 'Start a new conversation', 'sabriel-ai' ),
@@ -241,6 +275,71 @@ class Sabriel_Module_Widget extends Sabriel_Module {
 		}
 		$max = (int) floor( $utile * 3 / 4 );
 		return min( $max, $tetto );
+	}
+
+	/**
+	 * The attachment limit as the visitor reads it, in MB: the real limit rounded DOWN to one
+	 * decimal (0.5, 1, 1.5, 5.8...), never 0, with the decimal separator of the language in use.
+	 *
+	 * The tooltip of the paperclip and the notices of the widget (allegatoMax in stringhe_js())
+	 * use this same text, so they always agree. Before, the tooltip said "1 MB" when the limit
+	 * was below 1 MB while the notices said "0MB", and both dropped the decimals (5.8 MB, the
+	 * limit with PHP's default post_max_size of 8M, read "5"). Rounding down never promises more
+	 * than the widget accepts. The only exception is a limit below 0.1 MB, possible only with a
+	 * post_max_size under about 340 KB: it reads 0.1 rather than 0.
+	 *
+	 * The decimal separator. In the widget the number is written in the BOT language, which
+	 * the caller passes as $locale (locale_widget()). number_format_i18n() alone was not
+	 * enough: it follows the WordPress language, and apri_lingua_bot() switches that only
+	 * when the WordPress language pack for the bot language is installed. Otherwise the site
+	 * language stayed: an English site with a German bot read "Maximal 5.8 MB" instead of
+	 * "5,8 MB". With $locale the number is written by PHP's intl extension, which knows the
+	 * languages by itself, like toLocaleString() in the browser. Without intl it falls back
+	 * to number_format_i18n(), which is right whenever WordPress has the bot language.
+	 * Without $locale it is number_format_i18n(), as before.
+	 *
+	 * @param int|null $byte   Limit in bytes; null for the limit of this server.
+	 * @param string   $locale Language to write the number in (e.g. 'de_DE'); empty for the
+	 *                         language WordPress is using.
+	 * @return string The number only, without the unit.
+	 */
+	public static function max_allegato_mb_testo( $byte = null, $locale = '' ) {
+		$byte   = ( null === $byte ) ? self::max_allegato_byte() : (int) $byte;
+		$decimi = max( 1, (int) floor( $byte * 10 / 1048576 ) );
+		$cifre  = ( 0 === $decimi % 10 ) ? 0 : 1;
+		$testo  = ( '' !== (string) $locale ) ? self::numero_nella_lingua( $decimi / 10, $cifre, (string) $locale ) : null;
+		return ( null !== $testo ) ? $testo : number_format_i18n( $decimi / 10, $cifre );
+	}
+
+	/**
+	 * A number written the way $locale writes it, with $cifre decimals, even when WordPress
+	 * does not have that language installed. Null when PHP's intl extension is missing or
+	 * cannot write it: the caller then uses number_format_i18n(). Same approach as
+	 * Sabriel_Helpers::data_nella_lingua_in_uso() for dates.
+	 *
+	 * @param float  $numero The number.
+	 * @param int    $cifre  How many decimals.
+	 * @param string $locale Language (e.g. 'de_DE').
+	 * @return string|null
+	 */
+	private static function numero_nella_lingua( $numero, $cifre, $locale ) {
+		if ( ! class_exists( 'NumberFormatter' ) ) {
+			return null;
+		}
+		try {
+			$formato = NumberFormatter::create( $locale, NumberFormatter::DECIMAL );
+			if ( ! $formato ) {
+				return null;
+			}
+			$formato->setAttribute( NumberFormatter::MIN_FRACTION_DIGITS, $cifre );
+			$formato->setAttribute( NumberFormatter::MAX_FRACTION_DIGITS, $cifre );
+			$testo = $formato->format( $numero );
+		} catch ( Exception $e ) {
+			return null;
+		} catch ( Error $e ) {
+			return null;
+		}
+		return ( is_string( $testo ) && '' !== $testo ) ? $testo : null;
 	}
 
 	private static function carica_traduzioni( $locale ) {
@@ -291,5 +390,22 @@ class Sabriel_Module_Widget extends Sabriel_Module {
 
 	public static function locale_js() {
 		return str_replace( '_', '-', self::locale_widget() );
+	}
+
+	/* The widget sentences in the bot language, the same ones the page hands to the widget:
+	   the chat summary uses them to recognize the widget's own lines
+	   (Sabriel_Module_Contatto::frase_del_widget()). */
+	public static function stringhe_js_lingua_bot() {
+		/* The visitor routes already run in the bot language (Sabriel_Module_Core::
+		   forza_lingua_bot_rest()). Switching here and back would reload the SITE language
+		   for the rest of that request: the summary email would come out in the site
+		   language instead of the bot language. */
+		if ( self::locale_widget() === determine_locale() ) {
+			return self::stringhe_js();
+		}
+		$sab_lingua_cambiata = self::apri_lingua_bot();
+		$sab_frasi           = self::stringhe_js();
+		self::chiudi_lingua_bot( $sab_lingua_cambiata );
+		return $sab_frasi;
 	}
 }

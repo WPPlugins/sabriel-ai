@@ -159,11 +159,22 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 			7 => __( 'Sunday', 'sabriel-ai' ),
 		];
 
-		$locale_in_uso = function_exists( 'determine_locale' ) ? determine_locale() : get_locale();
-
-		$sab_lingua_del_plugin = $locale_in_uso
-			&& ( 'en_US' === $locale_in_uso
-				|| file_exists( SABRIEL_AI_DIR . 'languages/sabriel-ai-' . $locale_in_uso . '.mo' ) );
+		/*
+		 * ⚠ THE DAY NAMES MUST BE IN THE LANGUAGE OF THE PANEL TEXTS.
+		 * $wp_locale is built at start-up with the WordPress language, before the
+		 * plugin applies the language picked for its own panel. For a language this
+		 * plugin has no translation for (pl_PL, ja, es_MX...) the panel reads in
+		 * English, but the days came from $wp_locale: «poniedziałek» in an English
+		 * panel. lingua_dei_testi() tells the language the texts are really shown
+		 * in: when it is English, or a language this plugin ships a translation for,
+		 * the strings above are in that very language. $wp_locale is left only for a
+		 * translation coming from translate.wordpress.org, which is in the WordPress
+		 * language anyway: there WordPress names the days even where that
+		 * translation is not complete.
+		 */
+		$sab_lingua_testi      = Sabriel_Helpers::lingua_dei_testi();
+		$sab_lingua_del_plugin = 'en' === strtolower( substr( $sab_lingua_testi, 0, 2 ) )
+			|| file_exists( SABRIEL_AI_DIR . 'languages/sabriel-ai-' . $sab_lingua_testi . '.mo' );
 		if ( $sab_lingua_del_plugin ) {
 			return $riserva;
 		}
@@ -310,9 +321,10 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 		}
 		check_ajax_referer( 'sab_sync_sito', 'nonce' );
 
+		/* Site name and tagline decoded: WordPress stores them already encoded for HTML. */
 		$identita = [
-			'business_name' => [ 'trovato' => get_bloginfo( 'name' ), 'attuale' => self::get( 'business_name' ), 'etichetta' => __( 'Business name', 'sabriel-ai' ) ],
-			'tagline'       => [ 'trovato' => get_bloginfo( 'description' ), 'attuale' => self::get( 'tagline' ), 'etichetta' => __( 'Motto / tagline', 'sabriel-ai' ) ],
+			'business_name' => [ 'trovato' => Sabriel_Helpers::nome_del_sito(), 'attuale' => self::get( 'business_name' ), 'etichetta' => __( 'Business name', 'sabriel-ai' ) ],
+			'tagline'       => [ 'trovato' => trim( wp_strip_all_tags( wp_specialchars_decode( (string) get_bloginfo( 'description' ), ENT_QUOTES ), true ) ), 'attuale' => self::get( 'tagline' ), 'etichetta' => __( 'Motto / tagline', 'sabriel-ai' ) ],
 			'website_url'   => [ 'trovato' => home_url( '/' ), 'attuale' => self::get( 'website_url' ), 'etichetta' => __( 'Website', 'sabriel-ai' ) ],
 			'support_email' => [ 'trovato' => get_option( 'admin_email' ), 'attuale' => self::get( 'support_email' ), 'etichetta' => __( 'Support email', 'sabriel-ai' ) ],
 		];
@@ -345,6 +357,21 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 			'portfolio'   => [ 'portfolio', 'progetti', 'lavori', 'projects', 'case-studies', 'proyectos', 'trabajos', 'projets', 'réalisations', 'realisations', 'projekte', 'referenzen', 'projetos', 'trabalhos', 'projecten', 'портфолио', 'проекты', 'portofolio', 'proyek' ],
 			'woocommerce' => [ 'negozio', 'shop', 'store', 'woocommerce', 'tienda', 'boutique', 'laden', 'loja', 'winkel', 'магазин', 'toko' ],
 			'blog'        => [ 'blog', 'notizie', 'articoli', 'news', 'noticias', 'actualites', 'actualités', 'neuigkeiten', 'nachrichten', 'notícias', 'nieuws', 'новости', 'berita' ],
+		];
+
+		/*
+		 * The label given to a page found here, which the owner sees in Page links
+		 * and the bot reads in its prompt. The keys of $pattern_etichette stay
+		 * internal identifiers; two of them were Italian words, and an English
+		 * panel proposed «chi siamo: About us». These two now get a translatable
+		 * label. Rows saved earlier with the Italian label still count as already
+		 * configured (see the check in the loop below).
+		 */
+		$sab_etichette_proposte = [
+			/* translators: label proposed in Page links for the terms and conditions page; short and lowercase, like "faq" or "privacy" */
+			'termini'   => __( 'terms', 'sabriel-ai' ),
+			/* translators: label proposed in Page links for the "about us" page; short and lowercase, like "faq" or "privacy" */
+			'chi siamo' => __( 'about us', 'sabriel-ai' ),
 		];
 
 		$pagine_gia_configurate = array_column(
@@ -383,7 +410,8 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 		}
 		$pagine_wp = get_pages( [ 'post_status' => 'publish', 'number' => 1000 ] );
 		foreach ( $pattern_etichette as $etichetta => $parole_chiave ) {
-			if ( in_array( $etichetta, $pagine_gia_configurate, true ) || isset( $pagine_note[ $etichetta ] ) ) {
+			$sab_etichetta_proposta = $sab_etichette_proposte[ $etichetta ] ?? $etichetta;
+			if ( in_array( $etichetta, $pagine_gia_configurate, true ) || in_array( $sab_etichetta_proposta, $pagine_gia_configurate, true ) || isset( $pagine_note[ $etichetta ] ) ) {
 				continue;
 			}
 			$trovata = null;
@@ -400,7 +428,7 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 			}
 			if ( $trovata ) {
 				$pagine_trovate[] = [
-					'etichetta'     => $etichetta,
+					'etichetta'     => $sab_etichetta_proposta,
 					'url'           => get_permalink( $trovata ),
 					'titolo_pagina' => $trovata->post_title,
 				];
@@ -519,6 +547,27 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 		}
 	}
 
+	/**
+	 * The warning for a support email that WordPress refuses, the same for the
+	 * setup wizard and for Settings.
+	 *
+	 * ⚠ WHY IT EXISTS. The field is type=email, but browsers accept addresses that
+	 * is_email() refuses, for example «info@studio» with no dot in the domain. The
+	 * value was dropped silently: the page said «saved» and the field went back to
+	 * the previous value with no explanation. The previous value is still kept (an
+	 * address WordPress refuses cannot receive anything), but now it is said.
+	 *
+	 * @param string $email The refused address, already sanitized.
+	 * @return string
+	 */
+	private static function avviso_email_scartata( $email ) {
+		return sprintf(
+			/* translators: %s: the email address typed by the user and refused */
+			__( 'The support email «%s» was not saved because WordPress does not recognize it as a valid address: check that a full domain follows the @ sign, as in name@yourdomain.com. The field has been left as it was.', 'sabriel-ai' ),
+			$email
+		);
+	}
+
 	public function maybe_process_wizard() {
 		if ( ! is_admin() || 'sabriel-ai-wizard' !== sanitize_key( wp_unslash( $_GET['page'] ?? '' ) ) || ! Sabriel_Helpers::e_una_post() ) {
 			return;
@@ -528,6 +577,10 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 		}
 
 		$campi_wizard = [ 'business_name', 'bot_name', 'tagline', 'website_url', 'support_email', 'phone_display' ];
+		/* Warnings about what was NOT saved (email, keys, models): the landing page
+		   prints them, see the comment near the end of this method. They start HERE,
+		   before the fields, because the email can end up among them too. */
+		$sab_scartate_wz = [];
 		foreach ( $campi_wizard as $key ) {
 
 			$valore = ( isset( $_POST[ $key ] ) && is_scalar( $_POST[ $key ] ) ) ? sanitize_text_field( wp_unslash( $_POST[ $key ] ) ) : '';
@@ -536,6 +589,8 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 				? mb_substr( $valore, 0, self::MAX_LUNGHEZZA_CAMPO )
 				: substr( $valore, 0, self::MAX_LUNGHEZZA_CAMPO );
 			if ( 'support_email' === $key && $valore && ! is_email( $valore ) ) {
+				// The previous one is kept, but now it is SAID: see avviso_email_scartata().
+				$sab_scartate_wz[] = self::avviso_email_scartata( $valore );
 				continue;
 			}
 			if ( 'website_url' === $key && '' !== $valore ) {
@@ -568,7 +623,6 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 			$sab_inviate_wz[ $sab_pk_wz ] = is_scalar( $sab_grezza_wz ) ? trim( sanitize_text_field( (string) $sab_grezza_wz ) ) : '';
 		}
 
-		$sab_scartate_wz = [];
 		foreach ( Sabriel_Module_AI::PROVIDERS as $sab_codice_wz => $info_provider ) {
 			$chiave_nuova = $sab_inviate_wz[ $sab_codice_wz ];
 			if ( '' === $chiave_nuova ) {
@@ -592,25 +646,37 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 			}
 		}
 
-		/*
-		 * Il wizard finisce con un redirect e non ha una pagina su cui scrivere
-		 * l'avviso: lo si parcheggia per il tempo di un caricamento e lo stampa
-		 * avviso_chiavi_scartate() sulla pagina di arrivo. E' per utente, cosi'
-		 * due amministratori che salvano insieme non si rubano il messaggio.
-		 */
-		if ( ! empty( $sab_scartate_wz ) ) {
-			set_transient( 'sabriel_ai_chiavi_scartate_' . get_current_user_id(), $sab_scartate_wz, MINUTE_IN_SECONDS );
-		}
-
 		foreach ( Sabriel_Module_AI::PROVIDERS as $codice_prov_wz => $info_prov_wz ) {
 			$scelta_wz = sanitize_text_field( wp_unslash( $_POST[ 'ai_model_' . $codice_prov_wz ] ?? '' ) );
 			if ( '__custom__' === $scelta_wz ) {
 				$scelta_wz = sanitize_text_field( wp_unslash( $_POST[ 'ai_model_' . $codice_prov_wz . '_custom' ] ?? '' ) );
 			}
 			$scelta_wz = trim( $scelta_wz );
-			if ( '' !== $scelta_wz && preg_match( '/^[A-Za-z0-9._-]+$/', $scelta_wz ) ) {
-				Sabriel_Base::update( 'ai_model_' . $codice_prov_wz, $scelta_wz );
+			if ( '' === $scelta_wz ) {
+				continue;
 			}
+
+			/* Same filter as the AI Engine page, and for the same reason: a model ID
+			   with characters that IDs never have is refused, and now the owner is
+			   TOLD, instead of finding the previous model still there without a word. */
+			if ( ! preg_match( '/^[A-Za-z0-9._-]+$/', $scelta_wz ) ) {
+				$sab_scartate_wz[] = Sabriel_Module_AI::avviso_modello_scartato( $codice_prov_wz, $scelta_wz );
+				continue;
+			}
+
+			Sabriel_Base::update( 'ai_model_' . $codice_prov_wz, $scelta_wz );
+		}
+
+		/*
+		 * Il wizard finisce con un redirect e non ha una pagina su cui scrivere
+		 * l'avviso: lo si parcheggia per il tempo di un caricamento e lo stampa
+		 * avviso_chiavi_scartate() sulla pagina di arrivo. E' per utente, cosi'
+		 * due amministratori che salvano insieme non si rubano il messaggio.
+		 * ⚠ HERE, AFTER THE MODELS, not before: the email, the keys and the models
+		 * can all be refused, and a warning added after this point would vanish.
+		 */
+		if ( ! empty( $sab_scartate_wz ) ) {
+			set_transient( 'sabriel_ai_chiavi_scartate_' . get_current_user_id(), $sab_scartate_wz, MINUTE_IN_SECONDS );
 		}
 
 		/* ⚠ Il credito si salva SOLO da questo modulo, che e' l'unico posto in cui la
@@ -800,11 +866,11 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 						<div data-wiz-step="6" style="display:none;text-align:center">
 							<div style="font-size:40px;margin-bottom:8px">🎉</div>
 							<h1 style="font-size:21px;margin:0 0 8px"><?php esc_html_e( 'Ready to go', 'sabriel-ai' ); ?></h1>
-							<p style="color:#666;font-size:14px;line-height:1.6;margin:0 0 8px"><?php esc_html_e( 'Press Finish to save. You can always refine colours, logo, price list and everything else afterwards: this configuration is only the starting point.', 'sabriel-ai' ); ?></p>
+							<p style="color:#666;font-size:14px;line-height:1.6;margin:0 0 8px"><?php esc_html_e( 'Press Finish to save. You can always refine colors, logo, price list and everything else afterwards: this configuration is only the starting point.', 'sabriel-ai' ); ?></p>
 							<p style="color:#999;font-size:12.5px;margin:0 0 22px"><?php esc_html_e( 'One last thing not covered here: the logo. You\'ll find a dedicated button in Customization, with automatic syncing there too if your site already has one.', 'sabriel-ai' ); ?></p>
 							<?php self::stile_interruttori(); ?>
 							<label class="sab-toggle-row" style="text-align:left;max-width:520px;margin:0 auto">
-								<span class="sab-toggle-text"><?php esc_html_e( 'One small favour, if you feel like it', 'sabriel-ai' ); ?><span class="sab-toggle-desc"><?php esc_html_e( 'This plugin is given away and there is no account, no trial and no limit behind it. If you want to help, switch this on: a small "Powered by Sabriel AI" line appears under the chat, linking back to the author. It changes nothing else, and Customization lets you switch it off again whenever you like.', 'sabriel-ai' ); ?></span></span>
+								<span class="sab-toggle-text"><?php esc_html_e( 'One small favor, if you feel like it', 'sabriel-ai' ); ?><span class="sab-toggle-desc"><?php esc_html_e( 'This plugin is given away and there is no account, no trial and no limit behind it. If you want to help, switch this on: a small "Powered by Sabriel AI" line appears under the chat, linking back to the author. It changes nothing else, and Customization lets you switch it off again whenever you like.', 'sabriel-ai' ); ?></span></span>
 								<span class="sab-toggle">
 									<input type="checkbox" name="mostra_credito" value="1" <?php checked( (bool) Sabriel_Base::get( 'mostra_credito' ) ); ?>>
 									<span class="sab-toggle-slider"></span>
@@ -865,6 +931,51 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 			}
 			document.getElementById('sab-wiz-avanti').addEventListener('click', function(){ if(step<TOTALE) mostraStep(step+1); });
 			document.getElementById('sab-wiz-indietro').addEventListener('click', function(){ if(step>1) mostraStep(step-1); });
+
+			/*
+			 * ⚠ A WRONG VALUE IN A HIDDEN STEP USED TO BLOCK «FINISH» SILENTLY.
+			 * Email and website are type=email and type=url fields: when the value is
+			 * not valid (e.g. «www.mysite.com» without https://) the browser stops the
+			 * submit, but the field sits in a hidden step and its message never shows.
+			 * On the first invalid field its step is opened, so the browser can point
+			 * at it with its own message. Only the FIRST one: that is the one it shows.
+			 */
+			var sabInvalidoVisto = false;
+			document.getElementById('sab-wizard-form').addEventListener('invalid', function(e){
+				/* A site typed without https:// ("www.mysite.com") makes the browser say only
+				   "Please enter a URL": here the message says what is missing and how to write it. It is
+				   cleared as soon as the field is edited (the 'input' listener below). */
+				var sabCampoUrl = e.target;
+				if (sabCampoUrl && sabCampoUrl.type === 'url' && sabCampoUrl.validity && sabCampoUrl.validity.typeMismatch && sabCampoUrl.setCustomValidity && !/:\/\/|\s/.test(sabCampoUrl.value)) {
+					sabCampoUrl.setCustomValidity(<?php echo wp_json_encode( /* translators: %s: the address the person typed, with https:// added in front */ __( 'The address is missing https:// at the start. Write it like this: %s', 'sabriel-ai' ) ); ?>.replace('%s', 'https://' + sabCampoUrl.value.trim()));
+				}
+				if (sabInvalidoVisto) { return; }
+				sabInvalidoVisto = true;
+				setTimeout(function(){ sabInvalidoVisto = false; }, 0);
+				var passo = e.target.closest ? e.target.closest('[data-wiz-step]') : null;
+				if (passo && passo.style.display === 'none') { mostraStep(parseInt(passo.dataset.wizStep, 10)); }
+			}, true);
+			document.getElementById('sab-wizard-form').addEventListener('input', function(e){
+				if (e.target && e.target.type === 'url' && e.target.setCustomValidity) { e.target.setCustomValidity(''); }
+			}, true);
+
+			/*
+			 * ⚠ PRESSING ENTER IN A FIELD USED TO END THE WIZARD HALFWAY.
+			 * The only submit button of the form is «Finish», hidden until the last
+			 * step, but the browser still uses it when Enter is pressed in a field,
+			 * even on a choice (language, engine) or a switch: the wizard was saved at
+			 * step 2 and marked as completed, with no engine and no key. TESTED in
+			 * Chromium.
+			 * Here Enter in the fields does not send the form. In text areas it is
+			 * still a new line (they are not INPUT elements), on buttons and links it
+			 * clicks as usual: «Next» moves on and only «Finish» ends the wizard.
+			 */
+			document.getElementById('sab-wizard-form').addEventListener('keydown', function(e){
+				if (e.key !== 'Enter' || e.isComposing || !e.target || e.target.tagName !== 'INPUT') { return; }
+				var sabTipo = String(e.target.type || '').toLowerCase();
+				if (sabTipo === 'submit' || sabTipo === 'button' || sabTipo === 'reset' || sabTipo === 'image') { return; }
+				e.preventDefault();
+			});
 
 			document.querySelectorAll('input[name="bot_lingua"]').forEach(function(radio){
 				radio.addEventListener('change', function(){
@@ -1081,7 +1192,18 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 		$locale_personale = (string) get_user_meta( get_current_user_id(), self::META_LINGUA_PANNELLO, true );
 		$segue_il_sito    = ( '' === $locale_personale || ! isset( $lingue_pannello[ $locale_personale ] ) );
 		$valore_attuale   = $segue_il_sito ? self::LOCALE_COME_IL_SITO : $locale_personale;
-		$bandiera_attuale = $segue_il_sito ? get_locale() : $locale_personale;
+		/*
+		 * ⚠ «Same as the site» means: like the rest of WordPress FOR THIS USER.
+		 * When the user picked a language in their profile (Users → Profile),
+		 * WordPress uses that one instead of Settings → General, and so does this
+		 * panel. The flag and the sentence used to show the site language
+		 * (get_locale()) even while the panel followed the profile. get_user_locale()
+		 * is exactly the language WordPress uses for this user; the 'locale' user
+		 * meta tells whether it comes from the profile.
+		 */
+		$sab_lingua_wp_utente = get_user_locale();
+		$sab_dal_profilo      = '' !== (string) get_user_meta( get_current_user_id(), 'locale', true );
+		$bandiera_attuale     = $segue_il_sito ? $sab_lingua_wp_utente : $locale_personale;
 		$id_select   = $prefisso_id . 'sab-lingua-pannello';
 		$id_stato    = $prefisso_id . 'sab-lingua-pannello-stato';
 		$id_bandiera = $prefisso_id . 'sab-lingua-pannello-bandiera';
@@ -1099,18 +1221,22 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 				</select>
 			</div>
 			<p style="color:#888;font-size:11.5px;margin:8px 0 0;max-width:480px;line-height:1.5">
-				<?php if ( $segue_il_sito ) : ?>
+				<?php if ( $segue_il_sito && $sab_dal_profilo ) : ?>
+					<?php esc_html_e( 'It currently follows the language chosen in your WordPress profile (Users → Profile), which for you comes before the one in Settings → General.', 'sabriel-ai' ); ?>
+				<?php elseif ( $segue_il_sito ) : ?>
 					<?php esc_html_e( 'It currently follows the language set in WordPress Settings → General.', 'sabriel-ai' ); ?>
+				<?php elseif ( $sab_dal_profilo ) : ?>
+					<?php esc_html_e( 'You see this plugin\'s pages in this language. The rest of WordPress keeps following the language of your profile (Users → Profile). Set it back to «Same as the site» to align these pages too.', 'sabriel-ai' ); ?>
 				<?php else : ?>
 					<?php esc_html_e( 'You see this plugin\'s pages in this language. The rest of WordPress keeps following Settings → General. Set it back to «Same as the site» to align these pages too.', 'sabriel-ai' ); ?>
 				<?php endif; ?>
 			</p>
 			<span id="<?php echo esc_attr( $id_stato ); ?>" style="font-size:11.5px;color:#888;margin-left:8px"></span>
 		</div>
-		<?php Sabriel_Base::script_inline_da( function () use ( $id_bandiera, $id_select, $lingue_pannello ) { ?>
+		<?php Sabriel_Base::script_inline_da( function () use ( $id_bandiera, $id_select, $lingue_pannello, $sab_lingua_wp_utente ) { ?>
 		(function(){
 			var mappaBandiere = {
-				'<?php echo esc_js( self::LOCALE_COME_IL_SITO ); ?>': <?php echo wp_json_encode( Sabriel_Base::bandiera_svg( get_locale() ) ); ?>,
+				'<?php echo esc_js( self::LOCALE_COME_IL_SITO ); ?>': <?php echo wp_json_encode( Sabriel_Base::bandiera_svg( $sab_lingua_wp_utente ) ); ?>,
 				<?php foreach ( array_keys( $lingue_pannello ) as $cod ) : ?>
 				'<?php echo esc_js( $cod ); ?>': <?php echo wp_json_encode( Sabriel_Base::bandiera_svg( $cod ) ); ?>,
 				<?php endforeach; ?>
@@ -1258,16 +1384,203 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 		return implode( '|', $pezzi );
 	}
 
+	/**
+	 * Opening hours as the Settings save keeps them: only the days 1 to 7, only
+	 * time ranges written as HH:MM with two different times, a day marked open
+	 * without any valid range stays closed (with a warning), and a range that
+	 * crosses midnight is split onto the next day (with a note).
+	 * ⚠ The Settings save and the configuration import (System status) use this
+	 * SAME function, so the two cannot drift apart. The code is the one that was
+	 * written inside render_page(), moved here as it was; the only addition is
+	 * the count of the parts thrown away, which the import uses to name the
+	 * setting and the save does not look at.
+	 *
+	 * @param mixed $sab_orari_inviati The hours as the form sent them or the file holds them.
+	 * @return array [ cleaned hours, warnings, notes, how many parts were thrown away ]
+	 */
+	public static function orari_come_al_salvataggio( $sab_orari_inviati ) {
+		$sab_scarti        = 0;
+		$sab_orari_puliti  = [];
+		$sab_orari_errori  = [];
+		$sab_orari_note    = [];
+		$sab_giorni_label  = self::giorni_settimana();
+		if ( is_array( $sab_orari_inviati ) ) {
+			/* For the import: keys other than the days 1 to 7, and a day or a list of
+			   time ranges that is not a list, are thrown away: they are counted. */
+			foreach ( $sab_orari_inviati as $sab_k => $sab_v ) {
+				if ( ! in_array( $sab_k, range( 1, 7 ), true ) || ( null !== $sab_v && ! is_array( $sab_v ) )
+					|| ( is_array( $sab_v ) && isset( $sab_v['fasce'] ) && ! is_array( $sab_v['fasce'] ) ) ) {
+					++$sab_scarti;
+				}
+			}
+			foreach ( range( 1, 7 ) as $sab_dow ) {
+				$sab_riga     = $sab_orari_inviati[ $sab_dow ] ?? [];
+				$sab_aperto   = ! empty( $sab_riga['aperto'] );
+				$sab_fasce_in = ( isset( $sab_riga['fasce'] ) && is_array( $sab_riga['fasce'] ) ) ? $sab_riga['fasce'] : [];
+				$sab_fasce_ok = [];
+				foreach ( $sab_fasce_in as $sab_f ) {
+					if ( ! is_array( $sab_f ) ) {
+						++$sab_scarti;
+						continue;
+					}
+					$sab_dalle = sanitize_text_field( $sab_f['dalle'] ?? '' );
+					$sab_alle  = sanitize_text_field( $sab_f['alle'] ?? '' );
+					$sab_ok    = preg_match( '/^([01]\d|2[0-3]):([0-5]\d)$/', $sab_dalle ) && preg_match( '/^([01]\d|2[0-3]):([0-5]\d)$/', $sab_alle );
+					if ( ! $sab_ok || $sab_dalle === $sab_alle ) {
+						if ( '' !== $sab_dalle || '' !== $sab_alle ) {
+							++$sab_scarti;
+						}
+						continue;
+					}
+					$sab_fasce_ok[] = [ 'dalle' => $sab_dalle, 'alle' => $sab_alle ];
+				}
+				if ( $sab_aperto && ! empty( $sab_fasce_ok ) ) {
+					$sab_orari_puliti[ $sab_dow ] = [ 'aperto' => true, 'fasce' => $sab_fasce_ok ];
+				} else {
+					if ( $sab_aperto && empty( $sab_fasce_ok ) ) {
+						++$sab_scarti;
+						$sab_orari_errori[] = sprintf(
+							/* translators: %s: name of the weekday */
+							__( '%s: no valid time range, the day has been left closed.', 'sabriel-ai' ),
+							$sab_giorni_label[ $sab_dow ]
+						);
+					}
+
+					$sab_orari_puliti[ $sab_dow ] = [ 'aperto' => false, 'fasce' => $sab_fasce_ok ];
+				}
+			}
+
+			$sab_sconfini = [];
+			$sab_note_sconfino = [];
+			foreach ( $sab_orari_puliti as $sab_dow => $sab_giorno_dati ) {
+
+				if ( empty( $sab_giorno_dati['aperto'] ) || empty( $sab_giorno_dati['fasce'] ) ) {
+					continue;
+				}
+				$sab_restano = [];
+				foreach ( $sab_giorno_dati['fasce'] as $sab_f ) {
+					if ( $sab_f['alle'] >= $sab_f['dalle'] || '00:00' === $sab_f['alle'] ) {
+						$sab_restano[] = $sab_f;
+						continue;
+					}
+					$sab_dow_dopo = ( 7 === $sab_dow ) ? 1 : $sab_dow + 1;
+					$sab_restano[]  = [ 'dalle' => $sab_f['dalle'], 'alle' => '00:00' ];
+					$sab_sconfini[ $sab_dow_dopo ][] = [ 'dalle' => '00:00', 'alle' => $sab_f['alle'] ];
+					$sab_note_sconfino[ $sab_dow_dopo ][] = sprintf(
+						/* translators: 1: starting day; 2: start time; 3: end time; 4: next day */
+						__( '%1$s %2$s → %3$s crosses midnight: we split it into %1$s %2$s → 00:00 and %4$s 00:00 → %3$s, so the assistant knows you are open on the right day.', 'sabriel-ai' ),
+						$sab_giorni_label[ $sab_dow ],
+						$sab_f['dalle'],
+						$sab_f['alle'],
+						$sab_giorni_label[ $sab_dow_dopo ]
+					);
+				}
+				$sab_orari_puliti[ $sab_dow ]['fasce'] = $sab_restano;
+			}
+			foreach ( $sab_sconfini as $sab_dow_dopo => $sab_fasce_extra ) {
+
+				/*
+				 * ⚠ IL GIORNO DOPO SI APRE DA SOLO CON LA SOLA CODA.
+				 * Prima, se il giorno dopo era segnato chiuso, la coda dopo mezzanotte
+				 * veniva BUTTATA e si mostrava un errore che chiedeva di aprire quel
+				 * giorno a mano. Ma quasi nessuno lo faceva, e il risultato era che dalla
+				 * mezzanotte alle due il bot rispondeva «siamo chiusi» mentre il locale
+				 * era pieno: proprio l'ora in cui i clienti chiedono se si fa in tempo.
+				 * MISURATO: con venerdi 22:00→02:00 e sabato chiuso, alle 00:30, all'01:00
+				 * e all'01:30 aperto_adesso() rispondeva CHIUSO.
+				 * ⚠ NON vuol dire che il sabato diventa un giorno di apertura: la coda e'
+				 * l'unica fascia, e descrizione_orari_per_prompt() la ricuce al venerdi e
+				 * la toglie dall'elenco del sabato. Il bot continua a dire «Sab chiuso,
+				 * Ven 22:00-02:00»; VERIFICATO. Cambia solo la risposta a «siete aperti
+				 * adesso?» e, nell'edizione completa, quali ore sono prenotabili.
+				 * Non e' piu' un errore: e' una nota, perche' non c'e' niente da riparare.
+				 */
+				if ( empty( $sab_orari_puliti[ $sab_dow_dopo ]['aperto'] ) ) {
+					$sab_orari_puliti[ $sab_dow_dopo ]['aperto'] = true;
+					$sab_orari_puliti[ $sab_dow_dopo ]['fasce']  = [];
+					/* ⚠ Il giorno di partenza si ricava DA QUI, non da `$sab_dow`: quella
+					   e' la variabile del ciclo di sopra, che a questo punto vale sempre
+					   l'ultimo giorno (domenica) e nel messaggio avrebbe scritto il giorno
+					   sbagliato. */
+					$sab_dow_prima = ( 1 === $sab_dow_dopo ) ? 7 : $sab_dow_dopo - 1;
+					foreach ( $sab_fasce_extra as $sab_f_coda ) {
+						$sab_orari_note[] = sprintf(
+							/* translators: 1: name of the next day; 2: end time of the overnight shift; 3: name of the starting day */
+							__( '%1$s was closed, so we opened it just for the after-midnight tail of the %3$s night shift (00:00 → %2$s). In the chat the assistant still says %1$s is closed and shows the shift on %3$s: this only makes it answer correctly to "are you open right now?" between midnight and %2$s.', 'sabriel-ai' ),
+							$sab_giorni_label[ $sab_dow_dopo ],
+							$sab_f_coda['alle'],
+							$sab_giorni_label[ $sab_dow_prima ]
+						);
+					}
+				}
+				if ( ! empty( $sab_note_sconfino[ $sab_dow_dopo ] ) ) {
+					$sab_orari_note = array_merge( $sab_orari_note, $sab_note_sconfino[ $sab_dow_dopo ] );
+				}
+				$sab_unite = array_merge( $sab_orari_puliti[ $sab_dow_dopo ]['fasce'], $sab_fasce_extra );
+
+				$sab_viste = [];
+				$sab_finali = [];
+				foreach ( $sab_unite as $sab_f ) {
+					$sab_chiave = $sab_f['dalle'] . '|' . $sab_f['alle'];
+					if ( isset( $sab_viste[ $sab_chiave ] ) ) {
+						continue;
+					}
+					$sab_viste[ $sab_chiave ] = true;
+					$sab_finali[]             = $sab_f;
+				}
+				$sab_orari_puliti[ $sab_dow_dopo ] = [ 'aperto' => true, 'fasce' => $sab_finali ];
+			}
+		}
+		return [ $sab_orari_puliti, $sab_orari_errori, $sab_orari_note, $sab_scarti ];
+	}
+
+	/**
+	 * A limit of the Limits tab as the Settings save keeps it: digits only; zero
+	 * and an empty field both mean «use the default» and are saved empty.
+	 * The Settings save and the configuration import use this same function.
+	 *
+	 * @param mixed $grezzo The value as the form sent it or the file holds it.
+	 * @return int|string The limit, or '' for the default.
+	 */
+	public static function limite_come_al_salvataggio( $grezzo ) {
+		$valore_limite = is_scalar( $grezzo ) ? (int) preg_replace( '/[^0-9]/', '', (string) $grezzo ) : 0;
+		return $valore_limite > 0 ? $valore_limite : '';
+	}
+
 	public function render_page() {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'Access denied', 'sabriel-ai' ) );
 		}
 		Sabriel_Base::toast_toggle_script();
-		$msg = '';
+		$msg              = '';
+		$avviso           = '';
+		$sab_avviso_email = '';
 
 		$campi_semplici = [ 'business_name', 'founder_name', 'tagline', 'support_email', 'phone_display', 'whatsapp_number', 'website_url', 'address', 'piva', 'since_year', 'service_area' ];
 
-		if ( Sabriel_Helpers::e_una_post() && isset( $_POST['sab_settings_nonce'] ) && check_admin_referer( 'sab_settings_action', 'sab_settings_nonce' ) ) {
+		$sab_salva_impostazioni = Sabriel_Helpers::e_una_post() && isset( $_POST['sab_settings_nonce'] ) && check_admin_referer( 'sab_settings_action', 'sab_settings_nonce' );
+		/*
+		 * ⚠ FORM THAT ARRIVED CUT SHORT: NOTHING IS SAVED.
+		 * PHP accepts a limited number of fields per request (max_input_vars, usually
+		 * 1000) and silently drops every field after that. With a long price list the
+		 * tabs at the bottom of the page were left out: opening hours, behavior and
+		 * limits were saved EMPTY and the page said «Settings saved.». TESTED.
+		 * The sab_modulo_completo field is the LAST one in the form: when it is
+		 * missing the form arrived halfway, and any write would wipe real data.
+		 * Everything is left as it was and the owner is told why. The nonce and the
+		 * active tab sit at the top of the form, so they always arrive.
+		 * ⚠ The field is also missing when the page was opened BEFORE an update of
+		 * the plugin and saved after it: the old page does not have it. Nothing is
+		 * guessed here: the notice gives both causes, the one with the simplest
+		 * remedy first. It does not say «reload»: reloading this page would send
+		 * the old form again and bring back the same notice.
+		 */
+		if ( $sab_salva_impostazioni && ! isset( $_POST['sab_modulo_completo'] ) ) {
+			$sab_salva_impostazioni = false;
+			$avviso                 = __( 'Settings not saved: the form did not arrive whole, and saving it like that would have emptied the settings further down, so everything has been left as it was. If you have just updated the plugin, the page you saved from was still the one of the previous version: this page is already the new one, so make your changes again here and save. If it happens again, your hosting accepts only a limited number of fields at a time (the PHP setting max_input_vars) and this page, for example with a very long price list, sends more: ask your hosting provider to raise max_input_vars (for example to 5000), then save again.', 'sabriel-ai' );
+		}
+
+		if ( $sab_salva_impostazioni ) {
 			foreach ( $campi_semplici as $key ) {
 
 				$valore = ( isset( $_POST[ $key ] ) && is_scalar( $_POST[ $key ] ) ) ? sanitize_text_field( wp_unslash( $_POST[ $key ] ) ) : '';
@@ -1278,6 +1591,8 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 					$valore = substr( $valore, 0, self::MAX_LUNGHEZZA_CAMPO );
 				}
 				if ( 'support_email' === $key && $valore && ! is_email( $valore ) ) {
+					// The previous one is kept, but now it is SAID: see avviso_email_scartata().
+					$sab_avviso_email = self::avviso_email_scartata( $valore );
 					continue;
 				}
 
@@ -1296,125 +1611,10 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 			}
 
 			Sabriel_Base::update( 'bot_lingua_fissa', ! isset( $_POST['bot_parla_tutte_le_lingue'] ) );
-			$sab_orari_inviati = wp_unslash( $_POST['orari_apertura'] ?? [] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- the raw array is never used as is: every cell is sanitized one by one in the loop below.
-			$sab_orari_puliti  = [];
-			$sab_orari_errori  = [];
-			$sab_orari_note    = [];
-			$sab_giorni_label  = self::giorni_settimana();
-			if ( is_array( $sab_orari_inviati ) ) {
-				foreach ( range( 1, 7 ) as $sab_dow ) {
-					$sab_riga     = $sab_orari_inviati[ $sab_dow ] ?? [];
-					$sab_aperto   = ! empty( $sab_riga['aperto'] );
-					$sab_fasce_in = ( isset( $sab_riga['fasce'] ) && is_array( $sab_riga['fasce'] ) ) ? $sab_riga['fasce'] : [];
-					$sab_fasce_ok = [];
-					foreach ( $sab_fasce_in as $sab_f ) {
-						if ( ! is_array( $sab_f ) ) {
-							continue;
-						}
-						$sab_dalle = sanitize_text_field( $sab_f['dalle'] ?? '' );
-						$sab_alle  = sanitize_text_field( $sab_f['alle'] ?? '' );
-						$sab_ok    = preg_match( '/^([01]\d|2[0-3]):([0-5]\d)$/', $sab_dalle ) && preg_match( '/^([01]\d|2[0-3]):([0-5]\d)$/', $sab_alle );
-						if ( ! $sab_ok || $sab_dalle === $sab_alle ) {
-							continue;
-						}
-						$sab_fasce_ok[] = [ 'dalle' => $sab_dalle, 'alle' => $sab_alle ];
-					}
-					if ( $sab_aperto && ! empty( $sab_fasce_ok ) ) {
-						$sab_orari_puliti[ $sab_dow ] = [ 'aperto' => true, 'fasce' => $sab_fasce_ok ];
-					} else {
-						if ( $sab_aperto && empty( $sab_fasce_ok ) ) {
-							$sab_orari_errori[] = sprintf(
-								/* translators: %s: name of the weekday */
-								__( '%s: no valid time range, the day has been left closed.', 'sabriel-ai' ),
-								$sab_giorni_label[ $sab_dow ]
-							);
-						}
-
-						$sab_orari_puliti[ $sab_dow ] = [ 'aperto' => false, 'fasce' => $sab_fasce_ok ];
-					}
-				}
-
-				$sab_sconfini = [];
-				$sab_note_sconfino = [];
-				foreach ( $sab_orari_puliti as $sab_dow => $sab_giorno_dati ) {
-
-					if ( empty( $sab_giorno_dati['aperto'] ) || empty( $sab_giorno_dati['fasce'] ) ) {
-						continue;
-					}
-					$sab_restano = [];
-					foreach ( $sab_giorno_dati['fasce'] as $sab_f ) {
-						if ( $sab_f['alle'] >= $sab_f['dalle'] || '00:00' === $sab_f['alle'] ) {
-							$sab_restano[] = $sab_f;
-							continue;
-						}
-						$sab_dow_dopo = ( 7 === $sab_dow ) ? 1 : $sab_dow + 1;
-						$sab_restano[]  = [ 'dalle' => $sab_f['dalle'], 'alle' => '00:00' ];
-						$sab_sconfini[ $sab_dow_dopo ][] = [ 'dalle' => '00:00', 'alle' => $sab_f['alle'] ];
-						$sab_note_sconfino[ $sab_dow_dopo ][] = sprintf(
-							/* translators: 1: starting day; 2: start time; 3: end time; 4: next day */
-							__( '%1$s %2$s → %3$s crosses midnight: we split it into %1$s %2$s → 00:00 and %4$s 00:00 → %3$s, so the assistant knows you are open on the right day.', 'sabriel-ai' ),
-							$sab_giorni_label[ $sab_dow ],
-							$sab_f['dalle'],
-							$sab_f['alle'],
-							$sab_giorni_label[ $sab_dow_dopo ]
-						);
-					}
-					$sab_orari_puliti[ $sab_dow ]['fasce'] = $sab_restano;
-				}
-				foreach ( $sab_sconfini as $sab_dow_dopo => $sab_fasce_extra ) {
-
-					/*
-					 * ⚠ IL GIORNO DOPO SI APRE DA SOLO CON LA SOLA CODA.
-					 * Prima, se il giorno dopo era segnato chiuso, la coda dopo mezzanotte
-					 * veniva BUTTATA e si mostrava un errore che chiedeva di aprire quel
-					 * giorno a mano. Ma quasi nessuno lo faceva, e il risultato era che dalla
-					 * mezzanotte alle due il bot rispondeva «siamo chiusi» mentre il locale
-					 * era pieno: proprio l'ora in cui i clienti chiedono se si fa in tempo.
-					 * MISURATO: con venerdi 22:00→02:00 e sabato chiuso, alle 00:30, all'01:00
-					 * e all'01:30 aperto_adesso() rispondeva CHIUSO.
-					 * ⚠ NON vuol dire che il sabato diventa un giorno di apertura: la coda e'
-					 * l'unica fascia, e descrizione_orari_per_prompt() la ricuce al venerdi e
-					 * la toglie dall'elenco del sabato. Il bot continua a dire «Sab chiuso,
-					 * Ven 22:00-02:00»; VERIFICATO. Cambia solo la risposta a «siete aperti
-					 * adesso?» e, nell'edizione completa, quali ore sono prenotabili.
-					 * Non e' piu' un errore: e' una nota, perche' non c'e' niente da riparare.
-					 */
-					if ( empty( $sab_orari_puliti[ $sab_dow_dopo ]['aperto'] ) ) {
-						$sab_orari_puliti[ $sab_dow_dopo ]['aperto'] = true;
-						$sab_orari_puliti[ $sab_dow_dopo ]['fasce']  = [];
-						/* ⚠ Il giorno di partenza si ricava DA QUI, non da `$sab_dow`: quella
-						   e' la variabile del ciclo di sopra, che a questo punto vale sempre
-						   l'ultimo giorno (domenica) e nel messaggio avrebbe scritto il giorno
-						   sbagliato. */
-						$sab_dow_prima = ( 1 === $sab_dow_dopo ) ? 7 : $sab_dow_dopo - 1;
-						foreach ( $sab_fasce_extra as $sab_f_coda ) {
-							$sab_orari_note[] = sprintf(
-								/* translators: 1: name of the next day; 2: end time of the overnight shift; 3: name of the starting day */
-								__( '%1$s was closed, so we opened it just for the after-midnight tail of the %3$s night shift (00:00 → %2$s). In the chat the assistant still says %1$s is closed and shows the shift on %3$s: this only makes it answer correctly to "are you open right now?" between midnight and %2$s.', 'sabriel-ai' ),
-								$sab_giorni_label[ $sab_dow_dopo ],
-								$sab_f_coda['alle'],
-								$sab_giorni_label[ $sab_dow_prima ]
-							);
-						}
-					}
-					if ( ! empty( $sab_note_sconfino[ $sab_dow_dopo ] ) ) {
-						$sab_orari_note = array_merge( $sab_orari_note, $sab_note_sconfino[ $sab_dow_dopo ] );
-					}
-					$sab_unite = array_merge( $sab_orari_puliti[ $sab_dow_dopo ]['fasce'], $sab_fasce_extra );
-
-					$sab_viste = [];
-					$sab_finali = [];
-					foreach ( $sab_unite as $sab_f ) {
-						$sab_chiave = $sab_f['dalle'] . '|' . $sab_f['alle'];
-						if ( isset( $sab_viste[ $sab_chiave ] ) ) {
-							continue;
-						}
-						$sab_viste[ $sab_chiave ] = true;
-						$sab_finali[]             = $sab_f;
-					}
-					$sab_orari_puliti[ $sab_dow_dopo ] = [ 'aperto' => true, 'fasce' => $sab_finali ];
-				}
-			}
+			$sab_orari_inviati = wp_unslash( $_POST['orari_apertura'] ?? [] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- the raw array is never used as is: orari_come_al_salvataggio() sanitizes every cell one by one.
+			/* The cleaning moved into orari_come_al_salvataggio(), unchanged, so that
+			   the configuration import applies the very same rule. */
+			list( $sab_orari_puliti, $sab_orari_errori, $sab_orari_note ) = self::orari_come_al_salvataggio( $sab_orari_inviati );
 			Sabriel_Base::update( 'orari_apertura', $sab_orari_puliti );
 			Sabriel_Base::update( 'rate_abilitate', isset( $_POST['rate_abilitate'] ) );
 			Sabriel_Base::update( 'permetti_fuori_tema', isset( $_POST['permetti_fuori_tema'] ) );
@@ -1509,9 +1709,8 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 			Sabriel_Base::update( 'statistiche_attive', isset( $_POST['statistiche_attive'] ) );
 
 			foreach ( [ 'limite_msg_giornalieri' ] as $chiave_limite ) {
-				$sab_limite_grezzo = wp_unslash( $_POST[ $chiave_limite ] ?? '' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- reduced to digits only on the very next line.
-				$valore_limite     = is_scalar( $sab_limite_grezzo ) ? (int) preg_replace( '/[^0-9]/', '', (string) $sab_limite_grezzo ) : 0;
-				Sabriel_Base::update( $chiave_limite, $valore_limite > 0 ? $valore_limite : '' );
+				$sab_limite_grezzo = wp_unslash( $_POST[ $chiave_limite ] ?? '' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- reduced to digits only by limite_come_al_salvataggio() on the very next line.
+				Sabriel_Base::update( $chiave_limite, self::limite_come_al_salvataggio( $sab_limite_grezzo ) );
 			}
 
 			$msg = __( 'Settings saved.', 'sabriel-ai' );
@@ -1519,15 +1718,22 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 
 		$sab_schede_valide = [ 'generali', 'listino', 'pagine', 'comportamento', 'moduli' ];
 		$tab_attivo         = 'generali';
+		$tab_da_url = sanitize_text_field( wp_unslash( $_GET['tab'] ?? '' ) );
+		if ( in_array( $tab_da_url, $sab_schede_valide, true ) ) {
+			$tab_attivo = $tab_da_url;
+		}
+		/*
+		 * ⚠ After saving, the tab the form was saved from wins over ?tab=.
+		 * The form is sent to the page address as it is: coming from a link with
+		 * &tab= (for example the one in System status) one saved from the Price
+		 * list and landed on another tab, as if saving had moved them elsewhere.
+		 * That is why the form is checked AFTER the address.
+		 */
 		if ( Sabriel_Helpers::e_una_post() && isset( $_POST['sab_settings_nonce'] ) ) {
 			$tab_da_post = sanitize_text_field( wp_unslash( $_POST['sab_tab_attivo'] ?? '' ) );
 			if ( in_array( $tab_da_post, $sab_schede_valide, true ) ) {
 				$tab_attivo = $tab_da_post;
 			}
-		}
-		$tab_da_url = sanitize_text_field( wp_unslash( $_GET['tab'] ?? '' ) );
-		if ( in_array( $tab_da_url, $sab_schede_valide, true ) ) {
-			$tab_attivo = $tab_da_url;
 		}
 
 		$campi = [
@@ -1555,11 +1761,15 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 		}
 
 		if ( empty( $pagine_righe ) ) {
+			/* Example rows, shown only while the table is empty and never saved
+			   without an address: their labels used to be Italian in every panel. */
 			$pagine_righe = [
 
 				[ 'etichetta' => 'portfolio', 'url' => '' ],
-				[ 'etichetta' => 'prodotti', 'url' => '' ],
-				[ 'etichetta' => 'articoli', 'url' => '' ],
+				/* translators: example label of a row in Page links, for the products page; short and lowercase, like "portfolio" */
+				[ 'etichetta' => __( 'products', 'sabriel-ai' ), 'url' => '' ],
+				/* translators: example label of a row in Page links, for the blog articles page; short and lowercase, like "portfolio" */
+				[ 'etichetta' => __( 'articles', 'sabriel-ai' ), 'url' => '' ],
 			];
 		}
 		?>
@@ -1567,6 +1777,12 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 			<h1><?php esc_html_e( 'Settings', 'sabriel-ai' ); ?></h1>
 			<p style="color:#666;max-width:680px"><?php esc_html_e( 'This data replaces what used to be hardcoded: the email/phone in notifications, the WhatsApp links in the widget, and the identity and price list the bot uses in chat. Fill it in with YOUR business\'s details: as soon as it\'s installed the plugin knows nothing about any specific company, you\'re the one who teaches it from here.', 'sabriel-ai' ); ?></p>
 
+			<?php if ( $avviso ) : ?>
+				<div style="background:#fffbeb;border:1.5px solid #f59e0b;color:#92400e;padding:12px 18px;border-radius:8px;margin:16px 0;max-width:680px;line-height:1.55"><?php echo esc_html( $avviso ); ?></div>
+			<?php endif; ?>
+			<?php if ( $sab_avviso_email ) : ?>
+				<div style="background:#fffbeb;border:1.5px solid #f59e0b;color:#92400e;padding:12px 18px;border-radius:8px;margin:16px 0;max-width:680px;line-height:1.55"><?php echo esc_html( $sab_avviso_email ); ?></div>
+			<?php endif; ?>
 			<?php if ( $msg ) : ?>
 				<div style="background:#eff9f0;border:1.5px solid #86d29a;color:#1a7d3a;padding:12px 18px;border-radius:8px;margin:16px 0;max-width:680px"><?php echo esc_html( $msg ); ?></div>
 			<?php endif; ?>
@@ -1651,11 +1867,11 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 				<div id="sab-listino-righe">
 					<?php foreach ( $listino_righe as $i => $r ) : ?>
 					<div class="sab-listino-riga" style="display:grid;grid-template-columns:1fr 1fr 1.4fr auto;gap:8px;margin-bottom:8px;align-items:start">
-						<input type="text" name="listino[<?php echo (int) $i; ?>][nome]" value="<?php echo esc_attr( $r['nome'] ?? '' ); ?>" placeholder="<?php esc_attr_e( 'Service name', 'sabriel-ai' ); ?>" style="padding:8px 9px;border:1px solid #ccc;border-radius:6px;font-size:12.5px">
-						<input type="text" name="listino[<?php echo (int) $i; ?>][prezzo]" value="<?php echo esc_attr( $r['prezzo'] ?? '' ); ?>" placeholder="<?php echo esc_attr( sprintf(
+						<input type="text" name="listino[<?php echo (int) $i; ?>][nome]" value="<?php echo esc_attr( self::campo_riga( $r, 'nome' ) ); ?>" placeholder="<?php esc_attr_e( 'Service name', 'sabriel-ai' ); ?>" style="padding:8px 9px;border:1px solid #ccc;border-radius:6px;font-size:12.5px">
+						<input type="text" name="listino[<?php echo (int) $i; ?>][prezzo]" value="<?php echo esc_attr( self::campo_riga( $r, 'prezzo' ) ); ?>" placeholder="<?php echo esc_attr( sprintf(
 						/* translators: %1$s: an example amount in the currency configured by the site owner */
 						__( 'E.g. %1$s or from %1$s', 'sabriel-ai' ), self::con_valuta( '200' ) ) ); ?>" style="padding:8px 9px;border:1px solid #ccc;border-radius:6px;font-size:12.5px">
-						<input type="text" name="listino[<?php echo (int) $i; ?>][descrizione]" value="<?php echo esc_attr( $r['descrizione'] ?? '' ); ?>" placeholder="<?php esc_attr_e( 'E.g. what\'s included, duration, quantity', 'sabriel-ai' ); ?>" style="padding:8px 9px;border:1px solid #ccc;border-radius:6px;font-size:12.5px">
+						<input type="text" name="listino[<?php echo (int) $i; ?>][descrizione]" value="<?php echo esc_attr( self::campo_riga( $r, 'descrizione' ) ); ?>" placeholder="<?php esc_attr_e( 'E.g. what\'s included, duration, quantity', 'sabriel-ai' ); ?>" style="padding:8px 9px;border:1px solid #ccc;border-radius:6px;font-size:12.5px">
 						<button type="button" class="sab-riga-rimuovi" title="<?php esc_attr_e( 'Remove this row', 'sabriel-ai' ); ?>" style="width:34px;height:34px;border:none;border-radius:50%;background:#f2f2f2;color:#999;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;transition:background .15s,color .15s;flex-shrink:0">✕</button>
 					</div>
 					<?php endforeach; ?>
@@ -1679,8 +1895,8 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 				<div id="sab-pagine-righe">
 					<?php foreach ( $pagine_righe as $i => $r ) : ?>
 					<div class="sab-pagine-riga" style="display:grid;grid-template-columns:0.7fr 2fr auto;gap:8px;margin-bottom:8px;align-items:start">
-						<input type="text" name="pagine[<?php echo (int) $i; ?>][etichetta]" value="<?php echo esc_attr( $r['etichetta'] ?? '' ); ?>" placeholder="<?php esc_attr_e( 'Label', 'sabriel-ai' ); ?>" style="padding:8px 9px;border:1px solid #ccc;border-radius:6px;font-size:12.5px">
-						<input type="url" name="pagine[<?php echo (int) $i; ?>][url]" value="<?php echo esc_attr( $r['url'] ?? '' ); ?>" placeholder="https://" style="padding:8px 9px;border:1px solid #ccc;border-radius:6px;font-size:12.5px">
+						<input type="text" name="pagine[<?php echo (int) $i; ?>][etichetta]" value="<?php echo esc_attr( self::campo_riga( $r, 'etichetta' ) ); ?>" placeholder="<?php esc_attr_e( 'Label', 'sabriel-ai' ); ?>" style="padding:8px 9px;border:1px solid #ccc;border-radius:6px;font-size:12.5px">
+						<input type="url" name="pagine[<?php echo (int) $i; ?>][url]" value="<?php echo esc_attr( self::campo_riga( $r, 'url' ) ); ?>" placeholder="https://" style="padding:8px 9px;border:1px solid #ccc;border-radius:6px;font-size:12.5px">
 						<button type="button" class="sab-riga-rimuovi" title="<?php esc_attr_e( 'Remove this row', 'sabriel-ai' ); ?>" style="width:34px;height:34px;border:none;border-radius:50%;background:#f2f2f2;color:#999;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;transition:background .15s,color .15s;flex-shrink:0">✕</button>
 					</div>
 					<?php endforeach; ?>
@@ -1903,7 +2119,7 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 				<?php } ); ?>
 
 				<h2 style="font-size:14px;margin:22px 0 6px;border-top:1px solid #eee;padding-top:18px"><?php esc_html_e( 'Installment payment', 'sabriel-ai' ); ?></h2>
-				<p style="color:#888;font-size:12px;margin:0 0 12px"><?php esc_html_e( 'If enabled, the bot offers installment payment to customers whose project reaches or exceeds the threshold you set below: it puts the standard split and the instalment plan side by side and lets the customer choose. Below the threshold it says so honestly. If disabled, the bot clearly says installments aren\'t available if someone asks: never a made-up threshold.', 'sabriel-ai' ); ?></p>
+				<p style="color:#888;font-size:12px;margin:0 0 12px"><?php esc_html_e( 'If enabled, the bot offers installment payment to customers whose project reaches or exceeds the threshold you set below: it puts the standard split and the installment plan side by side and lets the customer choose. Below the threshold it says so honestly. If disabled, the bot clearly says installments aren\'t available if someone asks: never a made-up threshold.', 'sabriel-ai' ); ?></p>
 				<label class="sab-toggle-row" style="max-width:400px">
 					<span class="sab-toggle-text"><?php esc_html_e( 'Offer installment payment', 'sabriel-ai' ); ?></span>
 					<span class="sab-toggle">
@@ -1914,7 +2130,7 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 				<div id="sab-rate-soglia-wrap" style="max-width:280px;<?php echo esc_attr( self::get( 'rate_abilitate' ) ? '' : 'opacity:.45' ); ?>">
 					<label style="font-weight:600;font-size:13px;display:block;margin-bottom:5px"><?php echo esc_html( sprintf(
 						/* translators: %s: the currency symbol configured by the site owner */
-						__( 'Minimum threshold to access instalments (%s)', 'sabriel-ai' ), $sab_simbolo_pannello ) ); ?></label>
+						__( 'Minimum threshold to access installments (%s)', 'sabriel-ai' ), $sab_simbolo_pannello ) ); ?></label>
 					<input type="text" inputmode="numeric" name="rate_soglia" id="sab-rate-soglia" value="<?php echo esc_attr( self::get( 'rate_soglia' ) ); ?>" placeholder="<?php esc_attr_e( 'E.g. 850', 'sabriel-ai' ); ?>" style="width:100%;padding:8px 10px;border:1px solid #ccc;border-radius:6px;box-sizing:border-box"<?php echo esc_attr( self::get( 'rate_abilitate' ) ? '' : ' readonly' ); ?>>
 				</div>
 
@@ -1968,8 +2184,10 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 						<?php
 						printf(
 
-							/* translators: %s: date the tax rates were checked */ esc_html__( 'STANDARD rates, checked on %s, but they change over time, and this list doesn\'t update by itself. If you\'re under a special or flat-rate scheme, apply a reduced rate, or a lot of time has passed since that date, choose "Other" and enter yours. When in doubt, ask your accountant: this line ends up on a document you send to clients.', 'sabriel-ai' ),
-							esc_html( date_i18n( get_option( 'date_format' ), strtotime( self::IVA_VERIFICATE_IL ) ) )
+							/* translators: %s: date the tax rates were checked */ esc_html__( 'STANDARD rates, checked on %s, but they change over time, and this list doesn\'t update by itself. If you\'re under a special or flat-rate scheme, apply a reduced rate, or a lot of time has passed since that date, choose "Other" and enter yours. When in doubt, ask your accountant: the assistant quotes this rate to your customers in the chat.', 'sabriel-ai' ),
+							/* data_locale(): the month in the language of this panel, not in the
+							   WordPress one (date_i18n() wrote «lipca» in an English panel). */
+							esc_html( Sabriel_Helpers::data_locale( self::IVA_VERIFICATE_IL ) )
 						);
 						?>
 					</p>
@@ -2063,7 +2281,7 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 							<input type="checkbox" name="statistiche_attive" value="1" <?php checked( (bool) self::get( 'statistiche_attive' ) ); ?> style="margin-top:2px">
 							<span><?php esc_html_e( 'Collect visit statistics', 'sabriel-ai' ); ?></span>
 						</label>
-						<p style="color:#888;font-size:12px;margin:6px 0 0;line-height:1.5"><?php esc_html_e( 'To count returning visitors without cookies, the widget builds a short code from the browser (screen size, language, time zone and similar) and sends it with the page address. Nothing leaves your site and no cookie is written, but in the EU this counts as accessing the device: turn it off if you do not ask for consent. The chat keeps working either way.', 'sabriel-ai' ); ?></p>
+						<p style="color:#888;font-size:12px;margin:6px 0 0;line-height:1.5"><?php esc_html_e( 'To count returning visitors without cookies, the widget builds a short code from the browser (screen size, language, time zone and similar) and sends it with the page address. Nothing leaves your site and no cookie is written, but in the EU this counts as accessing the device: turn it off if you do not ask for consent. When it is off, visits are no longer counted. When a visitor uses the chat, though, the same code is still built and sent to your site with their messages, because the chat\'s protections against abuse need it: mention it in your privacy notice. The chat keeps working either way.', 'sabriel-ai' ); ?></p>
 					</div>
 					<?php
 
@@ -2088,6 +2306,8 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 				<div style="margin-top:28px;padding-top:22px;border-top:1px solid #eee">
 					<button type="submit" style="background:#1461CC;color:#fff;border:none;padding:11px 26px;border-radius:8px;font-weight:700;cursor:pointer"><?php esc_html_e( 'Save settings', 'sabriel-ai' ); ?></button>
 				</div>
+				<?php /* ⚠ IT MUST STAY THE LAST FIELD OF THE FORM: see «FORM THAT ARRIVED CUT SHORT» at the top of render_page(). */ ?>
+				<input type="hidden" name="sab_modulo_completo" value="1">
 			</form>
 			<?php Sabriel_Base::script_inline_da( function () { ?>
 			(function(){
@@ -2105,6 +2325,35 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 				document.querySelectorAll('.sab-stab-btn').forEach(function(b){
 					b.addEventListener('click', function(){ attiva(b.dataset.stab); });
 				});
+				/*
+				 * ⚠ A WRONG VALUE IN A HIDDEN TAB USED TO BLOCK «SAVE» SILENTLY.
+				 * Page links and website are type=url fields: with a value that is not
+				 * valid (e.g. «www.mysite.com» without https://) the browser stops the
+				 * save, but when the field sits in another tab its message never shows
+				 * and the button looks broken. On the first invalid field its tab is
+				 * opened, so the browser can point at it with its own message.
+				 */
+				var sabInvalidoVisto = false;
+				var sabFormImpostazioni = document.getElementById('sab-settings-form');
+				if (sabFormImpostazioni) {
+					sabFormImpostazioni.addEventListener('invalid', function(e){
+						/* A site typed without https:// ("www.mysite.com") makes the browser say only
+				   "Please enter a URL": here the message says what is missing and how to write it. It is
+				   cleared as soon as the field is edited (the 'input' listener below). */
+						var sabCampoUrl = e.target;
+						if (sabCampoUrl && sabCampoUrl.type === 'url' && sabCampoUrl.validity && sabCampoUrl.validity.typeMismatch && sabCampoUrl.setCustomValidity && !/:\/\/|\s/.test(sabCampoUrl.value)) {
+							sabCampoUrl.setCustomValidity(<?php echo wp_json_encode( /* translators: %s: the address the person typed, with https:// added in front */ __( 'The address is missing https:// at the start. Write it like this: %s', 'sabriel-ai' ) ); ?>.replace('%s', 'https://' + sabCampoUrl.value.trim()));
+						}
+						if (sabInvalidoVisto) { return; }
+						sabInvalidoVisto = true;
+						setTimeout(function(){ sabInvalidoVisto = false; }, 0);
+						var pannello = e.target.closest ? e.target.closest('[data-stab-panel]') : null;
+						if (pannello && pannello.style.display === 'none') { attiva(pannello.dataset.stabPanel); }
+					}, true);
+					sabFormImpostazioni.addEventListener('input', function(e){
+						if (e.target && e.target.type === 'url' && e.target.setCustomValidity) { e.target.setCustomValidity(''); }
+					}, true);
+				}
 			})();
 			<?php } ); ?>
 		</div>
@@ -2172,7 +2421,10 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 				document.getElementById('sab-sync-applica').addEventListener('click', function(){
 					document.querySelectorAll('.sab-sync-id-check:checked').forEach(function(cb){
 						var input = document.querySelector('#sab-settings-form [name="'+cb.dataset.campo+'"]');
-						if(input) input.value = cb.dataset.valore;
+						/* A value set from here sends no 'input' event: without the second statement the
+						   «https:// is missing» message of an earlier save attempt stayed on the field and
+						   blocked Save even with the right address. */
+						if(input){ input.value = cb.dataset.valore; if(input.setCustomValidity){ input.setCustomValidity(''); } }
 					});
 					document.querySelectorAll('.sab-sync-pagina-check:checked').forEach(function(cb){
 						aggiungiRiga('sab-pagine-righe','sab-pagine-template', contP);

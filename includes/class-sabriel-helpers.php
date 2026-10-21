@@ -42,6 +42,18 @@ class Sabriel_Helpers {
 		return is_scalar( $valore ) ? sanitize_email( (string) $valore ) : '';
 	}
 
+	/*
+	 * The site name ready for plain text. WordPress stores it already encoded for HTML
+	 * ("L&#039;Officina &amp; Co"), so it is decoded the way WordPress does for its own
+	 * emails and any tag is removed; whoever prints it in a page still passes it through
+	 * esc_html or esc_attr. A lone < is removed too: the name also goes into the email
+	 * sender ("Name <address>") and wp_mail takes the FIRST < as the start of the address.
+	 */
+	public static function nome_del_sito() {
+		$nome = wp_strip_all_tags( wp_specialchars_decode( (string) get_bloginfo( 'name' ), ENT_QUOTES ), true );
+		return trim( (string) preg_replace( '/\s+/', ' ', str_replace( '<', ' ', $nome ) ) );
+	}
+
 	public static function e_una_post() {
 		if ( ! isset( $_SERVER['REQUEST_METHOD'] ) ) {
 			return false;
@@ -125,6 +137,305 @@ class Sabriel_Helpers {
 		return new DateTime( 'now', wp_timezone() );
 	}
 
+	/**
+	 * A calendar day (Y-m-d) written with the site's date format, with the words of the
+	 * date in the language of the texts around it (see lingua_dei_testi()).
+	 *
+	 * The date is written by wp_date() exactly as before, except when the format has
+	 * words AND WordPress would write the month in a different language from the
+	 * plugin's texts. Only in that mixed case the date is written by IntlDateFormatter
+	 * in the texts' language (LONG style).
+	 *
+	 * $prima_di_un_punto: pass true only where the sentence puts a full stop right
+	 * after the date («Verified on %s.»). In Russian the long date already ends with
+	 * the full stop of the year abbreviation («14 октября 2026 г.») and the sentence
+	 * came out with two, «г..». With true that final full stop of the date is removed,
+	 * so only the sentence's own remains. In the other languages the date does not end
+	 * with a full stop and nothing changes; with false (the default) nothing changes.
+	 *
+	 * @param string      $ymd               The day, Y-m-d.
+	 * @param string|null $formato           WordPress date format; null = the site's date format.
+	 * @param bool        $prima_di_un_punto True when the sentence puts a full stop right after the date.
+	 * @return string The date, or an empty string for an empty or unreadable day.
+	 */
+	public static function data_locale( $ymd, $formato = null, $prima_di_un_punto = false ) {
+		$ymd = trim( (string) $ymd, " \t\n\r\0\x0B" );
+		if ( '' === $ymd ) {
+			return '';
+		}
+		$dt = date_create_immutable( $ymd, wp_timezone() );
+		if ( ! $dt ) {
+			return '';
+		}
+		if ( null === $formato ) {
+			$formato = get_option( 'date_format' );
+		}
+		$sab_nella_lingua = self::data_nella_lingua_in_uso( $dt, (string) $formato );
+		$sab_data         = ( null !== $sab_nella_lingua ) ? $sab_nella_lingua : (string) wp_date( (string) $formato, $dt->getTimestamp() );
+		if ( $prima_di_un_punto && '.' === substr( $sab_data, -1 ) ) {
+			$sab_data = substr( $sab_data, 0, -1 );
+		}
+		return $sab_data;
+	}
+
+	/**
+	 * The date in the texts' language, but ONLY when WordPress would write it in another
+	 * language; null means "leave it to wp_date()".
+	 *
+	 * WHY: wp_date() takes the month names from $wp_locale, which WordPress builds at
+	 * start-up with the language of the site. The plugin's panel can be in another
+	 * language (its own language selector, or English for the languages this plugin has
+	 * no translation for), so a Polish site showed «26 lipca 2026» inside English text.
+	 *
+	 * THE REMEDY IS NARROW ON PURPOSE. It returns null, so nothing changes, when:
+	 *  - the date format has no words (d/m/Y): nothing to translate;
+	 *  - $wp_locale already writes the month in the texts' language (the common case);
+	 *  - the intl extension is missing or the language is not recognised.
+	 * The day is formatted at noon UTC: it is a date without a time, so no time zone can
+	 * move it to the day before or after.
+	 *
+	 * @param DateTimeInterface $dt      The day.
+	 * @param string            $formato WordPress date format.
+	 * @return string|null
+	 */
+	private static function data_nella_lingua_in_uso( $dt, $formato ) {
+		if ( ! class_exists( 'IntlDateFormatter' ) || ! preg_match( '/(?<!\\\\)[FMlD]/', $formato ) ) {
+			return null;
+		}
+		global $wp_locale;
+		$locale = self::lingua_dei_testi();
+		try {
+			$giorno = new DateTimeImmutable( $dt->format( 'Y-m-d' ) . ' 12:00:00', new DateTimeZone( 'UTC' ) );
+			$mese   = IntlDateFormatter::formatObject( $giorno, 'LLLL', $locale );
+			if ( ! is_string( $mese ) || '' === $mese ) {
+				return null;
+			}
+			if ( $wp_locale instanceof WP_Locale && self::minuscolo( $wp_locale->get_month( $giorno->format( 'm' ) ) ) === self::minuscolo( $mese ) ) {
+				return null;
+			}
+			$testo = IntlDateFormatter::formatObject( $giorno, [ IntlDateFormatter::LONG, IntlDateFormatter::NONE ], $locale );
+		} catch ( Exception $e ) {
+			return null;
+		} catch ( Error $e ) {
+			return null;
+		}
+		return ( is_string( $testo ) && '' !== $testo ) ? $testo : null;
+	}
+
+	/**
+	 * The language the plugin's texts are really shown in right now.
+	 *
+	 * WHY NOT JUST determine_locale(): this build ships its sentences in English plus a
+	 * translation file per language. WordPress uses a translation only when a file for
+	 * that EXACT locale exists (in wp-content/languages/plugins, from translate.wordpress.org,
+	 * or in the plugin's own languages folder) or another plugin loads one (Loco Translate);
+	 * otherwise the texts stay in English. With
+	 * WordPress in Polish and no Polish file, determine_locale() says pl_PL while the panel
+	 * reads in English: dates built with pl_PL showed a Polish month inside English text.
+	 *
+	 * @return string A WordPress locale (en_US, de_DE, it_IT...).
+	 */
+	public static function lingua_dei_testi() {
+		$locale = function_exists( 'determine_locale' ) ? (string) determine_locale() : (string) get_locale();
+		/* Only a well-formed locale is used in a file name below. */
+		if ( ! preg_match( '/^[A-Za-z]{2,3}(?:_[A-Za-z0-9]+)*$/', $locale ) ) {
+			return 'en_US';
+		}
+		if ( 'en' === strtolower( (string) strstr( $locale . '_', '_', true ) ) ) {
+			return $locale;
+		}
+		$nome     = 'sabriel-ai-' . $locale;
+		$cartelle = [ trailingslashit( WP_LANG_DIR ) . 'plugins/', trailingslashit( SABRIEL_AI_DIR ) . 'languages/' ];
+		foreach ( $cartelle as $cartella ) {
+			if ( file_exists( $cartella . $nome . '.mo' ) || file_exists( $cartella . $nome . '.l10n.php' ) ) {
+				return $locale;
+			}
+		}
+		/* A translation loaded from another place (Loco Translate's own folder, a
+		   load_textdomain_mofile filter...) means the texts are in this language too.
+		   Asked only after «init»: earlier it would load the translations too soon. */
+		if ( did_action( 'init' ) && ! ( get_translations_for_domain( 'sabriel-ai' ) instanceof NOOP_Translations ) ) {
+			return $locale;
+		}
+		return 'en_US';
+	}
+
+	/**
+	 * Same as wp_date( $formato, $timestamp ), but with the WORDS of the date (month,
+	 * weekday, am/pm) in the language of the texts around it.
+	 *
+	 * WHY: wp_date() takes those words from $wp_locale, built by WordPress with the site's
+	 * (or the user's) language, while the plugin's pages can be in another language: the
+	 * one picked in the panel's language selector, or English when this plugin has no
+	 * translation for the site's language. A date came out as «26 lipca 2026» inside an
+	 * English sentence.
+	 *
+	 * THE REMEDY IS NARROW ON PURPOSE. The result is IDENTICAL to wp_date() when:
+	 *  - the format has no words (d/m/Y H:i): nothing to translate;
+	 *  - $wp_locale already writes in the texts' language, the normal case with site and
+	 *    panel in the same language. This is told by comparing the FULL month and weekday
+	 *    names of that date (not the abbreviations: WordPress French writes «Oct», ICU
+	 *    «oct.», same language);
+	 *  - the intl extension is missing, or WordPress has no $wp_locale yet.
+	 * Only in the mixed case the WORDS come from IntlDateFormatter in the texts' language;
+	 * order, numbers, separators and time format stay the ones the owner picked in
+	 * Settings > General. The format is read character by character as wp_date() does
+	 * («r» expanded, characters after a backslash left alone, words protected with
+	 * addcslashes()), the date is in the site's time zone and the same 'wp_date' filter
+	 * runs at the end. The month takes its declined form («17 октября») when the day
+	 * comes before it in the format, with the same rule as wp_maybe_decline_date().
+	 * The words are asked to ICU for the site's wall-clock time written as UTC, so the
+	 * day and month are always those of the date shown, whatever the time zone.
+	 *
+	 * @param int|string|null $timestamp Unix timestamp, as in wp_date().
+	 * @param string          $formato   PHP/WordPress date format.
+	 * @param string          $lingua    Optional: the language of the texts around the date, when
+	 *                                   the caller knows it (the exported documentation is written
+	 *                                   in the language chosen for the file, even when WordPress
+	 *                                   could not switch to it). Empty: lingua_dei_testi().
+	 * @return string|false As wp_date(): false when the timestamp is not a number.
+	 */
+	public static function data_ora_locale( $timestamp, $formato, $lingua = '' ) {
+		global $wp_locale;
+		$formato = (string) $formato;
+		if ( null === $timestamp ) {
+			$timestamp = time();
+		}
+		if ( ! is_numeric( $timestamp )
+			|| ! class_exists( 'IntlDateFormatter' )
+			|| ! ( $wp_locale instanceof WP_Locale )
+			|| empty( $wp_locale->month )
+			|| empty( $wp_locale->weekday ) ) {
+			return wp_date( $formato, $timestamp );
+		}
+		/* Same expansion as wp_date(): «r» contains the weekday and the month. */
+		$sciolto = (string) preg_replace( '/(?<!\\\\)r/', DATE_RFC2822, $formato );
+		$lungo   = strlen( $sciolto );
+		$parole  = false;
+		for ( $i = 0; $i < $lungo; $i++ ) {
+			if ( '\\' === $sciolto[ $i ] ) {
+				$i++;
+				continue;
+			}
+			if ( false !== strpos( 'DFlMaA', $sciolto[ $i ] ) ) {
+				$parole = true;
+				break;
+			}
+		}
+		if ( ! $parole ) {
+			return wp_date( $formato, $timestamp );
+		}
+
+		$fuso   = wp_timezone();
+		$quando = date_create( '@' . $timestamp );
+		if ( false === $quando ) {
+			return wp_date( $formato, $timestamp );
+		}
+		$quando->setTimezone( $fuso );
+		$lingua = ( is_string( $lingua ) && preg_match( '/^[A-Za-z]{2,3}(?:_[A-Za-z0-9]+)*$/', $lingua ) ) ? $lingua : self::lingua_dei_testi();
+		/* The site's wall-clock time written as UTC: ICU works in UTC and cannot move the day. */
+		$orologio = $quando->getTimestamp() + $quando->getOffset();
+
+		$mese_icu   = self::parola_icu( $lingua, 'LLLL', $orologio );
+		$giorno_icu = self::parola_icu( $lingua, 'cccc', $orologio );
+		if ( null === $mese_icu || null === $giorno_icu ) {
+			return wp_date( $formato, $timestamp );
+		}
+		$mese_wp   = (string) $wp_locale->get_month( $quando->format( 'm' ) );
+		$giorno_wp = (string) $wp_locale->get_weekday( (int) $quando->format( 'w' ) );
+		if ( self::stessa_parola( $mese_wp, $mese_icu ) && self::stessa_parola( $giorno_wp, $giorno_icu ) ) {
+			/* WordPress already writes in the texts' language: nothing to change. */
+			return wp_date( $formato, $timestamp );
+		}
+
+		$declina_mese  = (bool) preg_match( '#[dj]\.? F#', $sciolto );
+		$declina_breve = (bool) preg_match( '#[dj]\.? M#', $sciolto );
+		$nuovo         = '';
+		for ( $i = 0; $i < $lungo; $i++ ) {
+			$c      = $sciolto[ $i ];
+			$parola = null;
+			switch ( $c ) {
+				case 'D':
+					$parola = self::parola_icu( $lingua, 'ccc', $orologio );
+					break;
+				case 'l':
+					$parola = $giorno_icu;
+					break;
+				case 'F':
+					$parola = $declina_mese ? self::parola_icu( $lingua, 'MMMM', $orologio ) : $mese_icu;
+					break;
+				case 'M':
+					$parola = self::parola_icu( $lingua, $declina_breve ? 'MMM' : 'LLL', $orologio );
+					break;
+				case 'a':
+				case 'A':
+					$parola = self::parola_icu( $lingua, 'a', $orologio );
+					if ( null !== $parola ) {
+						$parola = ( 'a' === $c ) ? self::minuscolo( $parola ) : self::maiuscolo( $parola );
+					}
+					break;
+				case '\\':
+					$nuovo .= $c;
+					/* The character after a backslash goes through unchanged, as in wp_date(). */
+					if ( $i < $lungo ) {
+						$nuovo .= $sciolto[ ++$i ] ?? '';
+					}
+					continue 2;
+			}
+			if ( null === $parola && false !== strpos( 'DFlMaA', $c ) ) {
+				/* ICU gave no answer for this word: the whole date goes back to WordPress. */
+				return wp_date( $formato, $timestamp );
+			}
+			$nuovo .= ( null === $parola ) ? $c : addcslashes( $parola, '\\A..Za..z' );
+		}
+		$data = $quando->format( $nuovo );
+		// The WordPress filter that wp_date() applies, with the same arguments.
+		return apply_filters( 'wp_date', $data, $sciolto, $timestamp, $fuso ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core WordPress filter, applied exactly as wp_date() applies it.
+	}
+
+	/**
+	 * One word of a date (month, weekday, am/pm) written by ICU in a language.
+	 * Gregorian calendar and UTC time zone are fixed: see data_ora_locale().
+	 *
+	 * @param string $lingua   Locale (de_DE, ru_RU...).
+	 * @param string $schema   ICU pattern of the word (LLLL, MMMM, cccc, a...).
+	 * @param int    $orologio The site's wall-clock time as a UTC timestamp.
+	 * @return string|null The word, or null when ICU gives no answer.
+	 */
+	private static function parola_icu( $lingua, $schema, $orologio ) {
+		static $formatori = [];
+		$chiave = $lingua . '|' . $schema;
+		try {
+			if ( ! isset( $formatori[ $chiave ] ) ) {
+				$formatori[ $chiave ] = new IntlDateFormatter( $lingua, IntlDateFormatter::NONE, IntlDateFormatter::NONE, 'UTC', IntlDateFormatter::GREGORIAN, $schema );
+			}
+			$testo = $formatori[ $chiave ]->format( $orologio );
+		} catch ( Exception $e ) {
+			return null;
+		} catch ( Error $e ) {
+			return null;
+		}
+		return ( is_string( $testo ) && '' !== trim( $testo, " \t\n\r\0\x0B" ) ) ? $testo : null;
+	}
+
+	/**
+	 * True when two names (from WordPress and from ICU) are the same word, ignoring case,
+	 * surrounding spaces and Unicode form (WordPress Russian writes «Октябрь», ICU «октябрь»).
+	 *
+	 * @param string $a First name.
+	 * @param string $b Second name.
+	 * @return bool
+	 */
+	private static function stessa_parola( $a, $b ) {
+		$a = trim( (string) $a, " \t\n\r\0\x0B" );
+		$b = trim( (string) $b, " \t\n\r\0\x0B" );
+		if ( class_exists( 'Normalizer' ) ) {
+			$a = (string) Normalizer::normalize( $a, Normalizer::FORM_C );
+			$b = (string) Normalizer::normalize( $b, Normalizer::FORM_C );
+		}
+		return '' !== $a && self::minuscolo( $a ) === self::minuscolo( $b );
+	}
+
 	public static function nome_lingua_bot() {
 		$nomi = [
 			'it' => 'Italian', 'en' => 'English', 'es' => 'Spanish', 'fr' => 'French',
@@ -154,6 +465,125 @@ class Sabriel_Helpers {
 			return true;
 		}
 		return false;
+	}
+
+	/*
+	 * The signature of a bot text, tied to that text and to that address.
+	 * The chat summary (/transcript) comes from the browser: the bot lines it carries only
+	 * count if the server really sent them to that address. The signature is made when the
+	 * reply leaves (class-module-chat.php) and checked in
+	 * Sabriel_Module_Contatto::voci_del_riepilogo(). Same key as firma_token(), no expiry: a
+	 * summary can be sent days later, from a saved conversation.
+	 */
+	public static function firma_testo_bot( $email, $testo ) {
+		return self::firma_token( 'risposta|' . strtolower( trim( (string) $email ) ) . '|' . (string) $testo );
+	}
+
+	public static function testo_bot_firmato( $email, $testo, $firma ) {
+		return self::firma_token_valida( 'risposta|' . strtolower( trim( (string) $email ) ) . '|' . (string) $testo, $firma );
+	}
+
+	/*
+	 * A bot reply as the visitor sees it in the chat, rebuilt here for the summary.
+	 * Twin copy of the cleaning in public/js/widget-body.js: the start of the reply in send()
+	 * (long dashes, a first line of punctuation only) and sabPulisciMarcatoriSpenti() with
+	 * every marker off, since nothing runs inside an email. If the widget cleaning changes,
+	 * change this too.
+	 */
+	public static function pulisci_testo_bot( $testo ) {
+		$t = trim( (string) $testo );
+		$t = str_replace( [ "\u{2014}", "\u{2013}" ], [ ',', '-' ], $t );
+		$t = trim( (string) preg_replace( '/^\s*[.\-\x{2013}\x{2014}]{1,3}\s*\n+/u', '', $t ) );
+		return self::togli_marcatori_bot( $t );
+	}
+
+	/* Only the real markers, with the punctuation mark that follows them (as in the widget). */
+	public static function togli_marcatori_bot( $testo ) {
+		return trim( (string) preg_replace(
+			[
+				'/\[(?:LIVE|BOOKING)\]\s*[.,;:!?]?/iu',
+				'/\[(?:AUTOBOOK|PREVENTIVO|SITEAUDIT)(?::[^\]]*)?\]\s*[.,;:!?]?/iu',
+				'/\[PORTFOLIO[^\]]*\]\s*[.,;:!?]?/iu',
+			],
+			'',
+			(string) $testo
+		) );
+	}
+
+	/*
+	 * The VERIFIED text of a bot line, ready for an email: bold and links as in the chat
+	 * (parseMsg() in the widget). Before, the summary showed the hand-written asterisks and
+	 * links, «**price**» and «[see here](https://...)», and also «[LIVE]».
+	 * Only for verified lines (signature or widget sentence): the visitor's words stay plain
+	 * text, never clickable links.
+	 */
+	public static function testo_bot_html( $testo, $colore_link ) {
+		$parti = preg_split( '/(\[[^\]\n]*\]\((?:https?:\/\/|mailto:)[^\s)"\']+\))/u', (string) $testo, -1, PREG_SPLIT_DELIM_CAPTURE );
+		if ( ! is_array( $parti ) ) {
+			return nl2br( esc_html( (string) $testo ) );
+		}
+		$html = '';
+		foreach ( $parti as $i => $parte ) {
+			if ( 1 === $i % 2 && preg_match( '/^\[([^\]\n]*)\]\(([^\s)"\']+)\)$/u', $parte, $link ) ) {
+				$url = esc_url( $link[2], [ 'http', 'https', 'mailto' ] );
+				if ( '' !== $url ) {
+					$etichetta = '' !== trim( $link[1] ) ? $link[1] : (string) preg_replace( '/^mailto:/i', '', $link[2] );
+					if ( self::link_del_sito( $link[2] ) ) {
+						$html .= '<a href="' . $url . '" style="color:' . esc_attr( $colore_link ) . '">' . self::grassetto_html( esc_html( $etichetta ) ) . '</a>';
+					} else {
+						/* A link to another site is never hidden behind a label. The summary
+						   leaves this site for the address typed in the widget: a clickable link to
+						   another domain, with the real address hidden behind its label, would be
+						   a perfect lure if someone talked the AI into repeating it. It comes out
+						   as text with the full address, like testo_bot_semplice(). */
+						$sab_indirizzo = (string) preg_replace( '/^mailto:/i', '', $link[2] );
+						$html         .= self::grassetto_html( esc_html( trim( $etichetta ) === $sab_indirizzo ? $sab_indirizzo : $etichetta . ' (' . $sab_indirizzo . ')' ) );
+					}
+					continue;
+				}
+			}
+			$html .= self::grassetto_html( esc_html( $parte ) );
+		}
+		return nl2br( (string) preg_replace( '/^[-\x{2022}]\s/mu', "\u{2022} ", $html ) );
+	}
+
+	/*
+	 * True for a link that may stay clickable in the summary: a page of THIS site (same
+	 * domain, with or without «www.») or the business support email. Everything else comes
+	 * out as text, with the full address.
+	 */
+	private static function link_del_sito( $url ) {
+		$url = (string) $url;
+		if ( 0 === stripos( $url, 'mailto:' ) ) {
+			$sab_a        = strtolower( trim( rawurldecode( (string) preg_replace( '/\?.*$/s', '', substr( $url, 7 ) ) ) ) );
+			$sab_supporto = class_exists( 'Sabriel_Module_Settings' ) ? (string) Sabriel_Module_Settings::get( 'support_email' ) : '';
+			if ( '' === $sab_supporto ) {
+				$sab_supporto = (string) get_option( 'admin_email' );
+			}
+			return '' !== $sab_a && strtolower( trim( $sab_supporto ) ) === $sab_a;
+		}
+		$sab_host = strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) );
+		$sab_sito = strtolower( (string) wp_parse_url( home_url(), PHP_URL_HOST ) );
+		$sab_host = (string) preg_replace( '/^www\./', '', $sab_host );
+		$sab_sito = (string) preg_replace( '/^www\./', '', $sab_sito );
+		return '' !== $sab_host && $sab_host === $sab_sito;
+	}
+
+	/* The same verified line as plain text, for the team summary (no HTML there). */
+	public static function testo_bot_semplice( $testo ) {
+		$t = (string) preg_replace_callback(
+			'/\[([^\]\n]*)\]\(((?:https?:\/\/|mailto:)[^\s)"\']+)\)/u',
+			function ( $m ) {
+				$url = (string) preg_replace( '/^mailto:/i', '', $m[2] );
+				return ( '' === trim( $m[1] ) || trim( $m[1] ) === $url ) ? $url : $m[1] . ' (' . $url . ')';
+			},
+			(string) $testo
+		);
+		return (string) preg_replace( '/\*\*([^*\n]+)\*\*/u', '$1', $t );
+	}
+
+	private static function grassetto_html( $html ) {
+		return (string) preg_replace( '/\*\*([^*\n]+)\*\*/u', '<strong>$1</strong>', (string) $html );
 	}
 
 	const FRENO_INDICE      = 'sabriel_ai_freni_attivi';

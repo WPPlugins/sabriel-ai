@@ -6,15 +6,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class Sabriel_AI_Provider_Claude extends Sabriel_AI_Provider {
 
-	const DEFAULT_MODEL = 'claude-haiku-4-5-20251001';
+	const DEFAULT_MODEL = 'claude-haiku-5-5';
 
 	/**
-	 * Spazio in piu' per il ragionamento interno dei modelli che ragionano sempre
-	 * (Opus 5, Opus 5.5, Fable, Mythos). Quel ragionamento consuma lo STESSO tetto
-	 * della risposta: senza questo spazio, su un tetto stretto (riassunti da 200
-	 * token, avvio guidato da 300, chat della gratuita da 550) il testo usciva
-	 * tagliato o vuoto. Il tetto NON e' una spesa: si paga solo quello che il
-	 * modello usa davvero.
+	 * Extra room for the internal reasoning of the models that always reason
+	 * (Opus 5, Opus 5.5, Fable, Mythos). That reasoning uses the SAME cap as the
+	 * answer: without this room, on a tight cap (the 300 tokens of the setup
+	 * wizard, for example) the text came back cut short or empty. The cap is NOT
+	 * a cost: only what the model actually uses is billed.
 	 */
 	const RISERVA_RAGIONAMENTO = 4000;
 
@@ -78,7 +77,7 @@ class Sabriel_AI_Provider_Claude extends Sabriel_AI_Provider {
 		/*
 		 * La richiesta di base e' quella di sempre. adatta_al_modello() la cambia SOLO
 		 * per i modelli che non la accettano piu' (vedi regole_modello()): per Haiku 4.5,
-		 * il modello predefinito, parte identica a prima, byte per byte.
+		 * il modello predefinito fino a ottobre 2026, parte identica a prima, byte per byte.
 		 */
 		$sab_regole = self::regole_modello( self::modello() );
 		$sab_base   = [
@@ -180,15 +179,21 @@ class Sabriel_AI_Provider_Claude extends Sabriel_AI_Provider {
 	 * Da Claude 4.7 in poi Anthropic ha cambiato le regole, e il plugin non se ne
 	 * era accorto (verificato sulla documentazione ufficiale, settembre 2026):
 	 *  - la temperatura con un valore diverso dal predefinito da' errore 400 a OGNI
-	 *    messaggio: Opus 4.7, Opus 4.8, Opus 5, Opus 5.5, Sonnet 5, Sonnet 5.5, Fable, Mythos.
+	 *    messaggio: Opus 4.7, Opus 4.8, Opus 5, Opus 5.5, Sonnet 5, Sonnet 5.5, Haiku 5.5,
+	 *    Fable, Mythos.
 	 *    Toglierla invece non da' mai errore, su nessun modello;
 	 *  - Opus 5, Opus 5.5, Sonnet 5, Sonnet 5.5, Fable e Mythos ragionano da soli prima di
 	 *    rispondere, e il ragionamento consuma lo stesso tetto della risposta. Su
 	 *    Sonnet 5 si spegne con «disabled»; su Sonnet 5.5 «disabled» da' errore 400
 	 *    e il ragionamento iniziale si spegne con «between_tools» (documentazione
 	 *    ufficiale, verificata il 29/09/2026); su Opus 5.5, Fable e Mythos no.
-	 * Haiku 4.5 (il predefinito) e i modelli fino alla 4.6 seguono le regole vecchie:
-	 * per loro la richiesta resta quella di sempre.
+	 *  - Haiku 5.5 (il predefinito da ottobre 2026) ragiona da solo come Sonnet 5.5, ma
+	 *    accetta «disabled» fino all'effort high: il plugin non manda l'effort, quindi
+	 *    vale il predefinito medium, e il ragionamento si spegne con «disabled» come su
+	 *    Sonnet 5. «between_tools» invece lo accetta solo Sonnet 5.5 (documentazione
+	 *    ufficiale, verificata il 14/10/2026).
+	 * Haiku 4.5 e i modelli fino alla 4.6 seguono le regole vecchie: per loro la
+	 * richiesta resta quella di sempre.
 	 *
 	 * Tutto quello che non e' riconosciuto qui (un modello nuovo, o uno scritto a
 	 * mano in «Modello personalizzato») va nella strada piu' prudente: niente
@@ -202,6 +207,9 @@ class Sabriel_AI_Provider_Claude extends Sabriel_AI_Provider {
 		$sab_m = strtolower( (string) $modello );
 		if ( preg_match( '/^claude-(?:haiku-4-5|sonnet-4-5|sonnet-4-6|opus-4-5|opus-4-6)(?:-|$)/', $sab_m ) ) {
 			return [ 'temperatura' => true, 'pensiero' => '', 'margine' => false ];
+		}
+		if ( preg_match( '/^claude-haiku-5-5(?:-\d{8})?$/', $sab_m ) ) {
+			return [ 'temperatura' => false, 'pensiero' => 'spento', 'margine' => true ];
 		}
 		if ( preg_match( '/^claude-sonnet-5-5(?:-\d{8})?$/', $sab_m ) ) {
 			return [ 'temperatura' => false, 'pensiero' => 'tra_strumenti', 'margine' => true ];
@@ -220,15 +228,15 @@ class Sabriel_AI_Provider_Claude extends Sabriel_AI_Provider {
 	/**
 	 * Applica a una richiesta le regole del suo modello.
 	 *
-	 * Con le regole vecchie (Haiku 4.5) la richiesta esce INTATTA e non si legge
-	 * niente dal database: nessun costo in piu' sul modello che usano quasi tutti.
+	 * Con le regole vecchie (Haiku 4.5 e i modelli fino alla 4.6) la richiesta esce
+	 * INTATTA e non si legge niente dal database.
 	 * Con le regole nuove:
 	 *  - la temperatura si toglie;
 	 *  - il tetto si allarga di meta': il tokenizer nuovo conta circa il 30% di token
 	 *    in piu' per lo stesso testo, e un tetto tarato sui modelli vecchi taglierebbe
 	 *    una risposta che prima ci stava;
-	 *  - su Sonnet 5 il ragionamento si spegne, cosi' risponde come prima: subito e
-	 *    con tutto il tetto per il testo;
+	 *  - su Sonnet 5 e Haiku 5.5 il ragionamento si spegne con «disabled», cosi'
+	 *    rispondono subito e con tutto il tetto per il testo;
 	 *  - su Sonnet 5.5 si spegne il ragionamento iniziale con «between_tools»: senza
 	 *    strumenti la risposta e' solo testo, come Sonnet 5 con «disabled»;
 	 *  - sui modelli che ragionano sempre si chiede il ragionamento minimo e si
@@ -272,7 +280,10 @@ class Sabriel_AI_Provider_Claude extends Sabriel_AI_Provider {
 	 * @return string
 	 */
 	private static function chiave_profilo( $modello ) {
-		return 'sab_cla_par_' . md5( (string) $modello );
+		/* Same sabriel_ai_ prefix as every other option and transient of the plugin (it was
+		   sab_cla_par_). Uninstall removes it with the _transient_sabriel_ prefixes and the
+		   periodic cleanup finds it with _transient_timeout_sab. */
+		return 'sabriel_ai_cla_par_' . md5( (string) $modello );
 	}
 
 	/**

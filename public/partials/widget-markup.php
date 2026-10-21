@@ -83,8 +83,34 @@ $sabriel_ai_nome_chat = '' !== trim( (string) $business_name ) ? $business_name 
         </div>
         <button id="sar-sbtn"><?php esc_html_e( 'Start the conversation', 'sabriel-ai' ); ?></button>
         <p class="sar-priv"><?php
-        esc_html_e( 'Your details are used only to reply to you and stay on this site. The conversation is processed by an artificial intelligence service to generate the answers.', 'sabriel-ai' );
-        $sabriel_ai_url_privacy = function_exists( 'get_privacy_policy_url' ) ? get_privacy_policy_url() : '';
+        /*
+         * This line must tell the truth. It used to say the details "stay on this site", but the
+         * first name can travel with the conversation to the AI engine (it is in the greeting
+         * that opens the chat), and when the WhatsApp contact comes up the summary for the staff
+         * is written by the engine with the customer's full name. The line now says what the
+         * details are for, without promising where they stay, as in the complete edition; the
+         * rest is in the site's privacy policy, linked right after it.
+         */
+        esc_html_e( 'Your details are used to reply to you and follow up on your request. The conversation is processed by an artificial intelligence service to generate the answers.', 'sabriel-ai' );
+        /*
+         * Which privacy page: first the «privacy» row of Settings, Page links (as in the
+         * complete edition: many sites keep their policy on a page that is not set in
+         * Settings, Privacy, and «Sync from site» already writes that row), then the page
+         * set and published in WordPress (Settings, Privacy). Read-only, escaped on output.
+         */
+        $sabriel_ai_url_privacy = '';
+        if ( class_exists( 'Sabriel_Module_Settings' ) && class_exists( 'Sabriel_Helpers' ) ) {
+            foreach ( (array) Sabriel_Module_Settings::get( 'pagine_link' ) as $sabriel_ai_riga ) {
+                if ( is_array( $sabriel_ai_riga ) && ! empty( $sabriel_ai_riga['url'] ) && isset( $sabriel_ai_riga['etichetta'] ) && is_scalar( $sabriel_ai_riga['etichetta'] )
+                    && 'privacy' === Sabriel_Helpers::minuscolo( trim( (string) $sabriel_ai_riga['etichetta'] ) ) ) {
+                    $sabriel_ai_url_privacy = (string) $sabriel_ai_riga['url'];
+                    break;
+                }
+            }
+        }
+        if ( '' === $sabriel_ai_url_privacy && function_exists( 'get_privacy_policy_url' ) ) {
+            $sabriel_ai_url_privacy = get_privacy_policy_url();
+        }
         if ( $sabriel_ai_url_privacy ) {
             echo ' <a href="' . esc_url( $sabriel_ai_url_privacy ) . '" target="_blank" rel="noopener nofollow">' . esc_html__( 'Privacy policy', 'sabriel-ai' ) . '</a>';
         }

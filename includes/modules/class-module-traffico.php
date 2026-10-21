@@ -51,6 +51,23 @@ class Sabriel_Module_Traffico extends Sabriel_Module {
 	 * NON rimuoverla senza controllare, potrebbe servire a un aggiornamento che
 	 * arriva da una versione vecchia.
 	 */
+	/**
+	 * The day (Y-m-d) in the SITE's time zone, $giorni_fa days ago.
+	 * Traffic used to be counted in UTC days (gmdate): for a site far from London the
+	 * day of the statistics started at the wrong hour. The widget mixes the day into the
+	 * visitor code and must use the SAME day (see sabOggiSito() in widget-body.js), or
+	 * the same person would count twice.
+	 * CALENDAR arithmetic, not wp_date( strtotime( '-N days' ) ): subtracting 24 hours
+	 * across a daylight saving change skips or repeats a day.
+	 *
+	 * @param int $giorni_fa How many days back (0 = today).
+	 * @return string
+	 */
+	private static function giorno_del_sito( $giorni_fa = 0 ) {
+		$oggi = new DateTimeImmutable( 'today', wp_timezone() );
+		return $giorni_fa ? $oggi->modify( '-' . (int) $giorni_fa . ' days' )->format( 'Y-m-d' ) : $oggi->format( 'Y-m-d' );
+	}
+
 	public static function registra_blocco_sicurezza( $motivo = '' ) {
 		/*
 		 * ⚠ IL CONTEGGIO STA IN UNA RIGA A PARTE, ED E' IL PUNTO DI TUTTO.
@@ -61,7 +78,7 @@ class Sabriel_Module_Traffico extends Sabriel_Module {
 		 * a raffica: rifiutare costava al sito piu' che accettare.
 		 * Qui si scrive un numero solo: ~50 byte invece di decine di KB.
 		 */
-		$chiave = self::chiave_blocchi( gmdate( 'Y-m-d' ) );
+		$chiave = self::chiave_blocchi( self::giorno_del_sito() );
 		update_option( $chiave, (int) get_option( $chiave, 0 ) + 1, false );
 	}
 
@@ -91,16 +108,50 @@ class Sabriel_Module_Traffico extends Sabriel_Module {
 		}
 
 		$sab_chiave_freno = self::PREFISSO_FRENO . md5( Sabriel_Helpers::get_client_ip() );
-		$sab_eventi       = (int) get_transient( $sab_chiave_freno );
+		/*
+		 * A FIXED ONE-HOUR WINDOW, starting at the first event and never stretched.
+		 * Every visit used to rewrite the counter with a full hour of expiry, so the hour
+		 * started again at every page: the cap was not "1000 per hour" but "1000 without
+		 * ever an hour's pause". An office or a school behind one address, 100 pages an
+		 * hour for 10 hours, stopped being counted for a whole hour from page 1000 on.
+		 * The brake now holds the count and the start of the window, and every write
+		 * expires at the END of that window. set_transient() without an expiry is not
+		 * used to keep the old one: with an external object cache "no expiry" means forever.
+		 * An old value (just the number, from earlier versions) is kept as the count and
+		 * its window starts now.
+		 */
+		$sab_adesso = time();
+		$sab_freno  = get_transient( $sab_chiave_freno );
+		$sab_eventi = 0;
+		$sab_inizio = $sab_adesso;
+		if ( is_array( $sab_freno ) && isset( $sab_freno[0], $sab_freno[1] )
+			&& (int) $sab_freno[1] > $sab_adesso - HOUR_IN_SECONDS
+			&& (int) $sab_freno[1] <= $sab_adesso + MINUTE_IN_SECONDS ) {
+			$sab_eventi = (int) $sab_freno[0];
+			$sab_inizio = (int) $sab_freno[1];
+		} elseif ( is_numeric( $sab_freno ) ) {
+			$sab_eventi = (int) $sab_freno;
+		}
 		if ( $sab_eventi >= self::MAX_EVENTI_ORA_IP ) {
 			return new WP_REST_Response( [ 'ok' => false ], 200 );
 		}
-		set_transient( $sab_chiave_freno, $sab_eventi + 1, HOUR_IN_SECONDS );
+		$sab_resta = max( 1, $sab_inizio + HOUR_IN_SECONDS - $sab_adesso );
+		set_transient( $sab_chiave_freno, [ $sab_eventi + 1, $sab_inizio ], $sab_resta );
 		/* ⚠ Annotato come tutti gli altri freni, se no il pulsante «Sblocca i limiti»
-		   non lo trova e su una cache esterna resta impossibile da togliere. */
-		Sabriel_Helpers::freno_ricorda_chiave( $sab_chiave_freno, HOUR_IN_SECONDS );
+		   non lo trova e su una cache esterna resta impossibile da togliere.
+		   ⚠ MA SOLO QUANDO IL FRENO SCATTA, non a ogni visitatore. Questa rotta la
+		   chiama OGNI pagina vista da OGNI visitatore, e ogni chiave nuova riscrive
+		   per intero l'indice dei freni (fino a 5000 voci): MISURATO, con 3000
+		   visitatori nell'ora l'indice pesa 190 KB e ogni visitatore nuovo costava una
+		   scrittura da 190 KB nel database. Sotto il tetto questa chiave non blocca
+		   nessuno, quindi non c'e' niente da sbloccare: basta annotarla quando
+		   arriva al tetto, e «Sblocca i limiti» la trova lo stesso. */
+		/* It stays in the index until the end of the window, i.e. while the brake really blocks. */
+		if ( $sab_eventi + 1 >= self::MAX_EVENTI_ORA_IP ) {
+			Sabriel_Helpers::freno_ricorda_chiave( $sab_chiave_freno, $sab_resta );
+		}
 
-		$chiave_oggi = self::PREFISSO_OPZIONE . gmdate( 'Y-m-d' );
+		$chiave_oggi = self::PREFISSO_OPZIONE . self::giorno_del_sito();
 		$dati        = get_option( $chiave_oggi, [ 'visite' => 0, 'pagine' => [], 'visitatori' => [], 'chat_aperte' => 0 ] );
 		if ( ! is_array( $dati ) ) {
 			$dati = [ 'visite' => 0, 'pagine' => [], 'visitatori' => [], 'chat_aperte' => 0 ];
@@ -109,11 +160,10 @@ class Sabriel_Module_Traffico extends Sabriel_Module {
 		if ( 'chat' === $tipo ) {
 			$dati['chat_aperte'] = (int) ( $dati['chat_aperte'] ?? 0 ) + 1;
 		} else {
-			$percorso = sanitize_text_field( $body['percorso'] ?? '' );
+			$percorso = self::percorso_leggibile( $body['percorso'] ?? '' );
 			if ( '' === $percorso ) {
 				return new WP_REST_Response( [ 'ok' => false ], 200 );
 			}
-			$percorso       = (string) strtok( $percorso, '?' );
 			$percorso       = mb_substr( $percorso, 0, 200 );
 			if ( '' === $percorso ) {
 
@@ -146,6 +196,39 @@ class Sabriel_Module_Traffico extends Sabriel_Module {
 		return new WP_REST_Response( [ 'ok' => true ], 200 );
 	}
 
+	/**
+	 * The page path as it really is, ready to be counted and shown.
+	 *
+	 * DECODE FIRST, THEN SANITIZE. The widget sends location.pathname, where every letter
+	 * outside basic Latin arrives as %XX codes: «/контакты/» arrives as «/%D0%BA%D0%BE...».
+	 * sanitize_text_field() removes exactly those %XX sequences, so on a Russian or Greek
+	 * site «/контакты/» and «/επικοινωνία/» both became «//», «/blog/статья-1/» became
+	 * «/blog/-1/», and "Most visited pages" merged different pages into meaningless rows.
+	 * Decoded, the path stays the real one and sanitize_text_field() works on plain text:
+	 * it strips tags, line breaks and double spaces as always. The length cap is still the
+	 * one from before (200 characters, in rest_log()).
+	 * The part after «?» is cut BEFORE decoding, so a «?» written as %3F inside the path
+	 * does not cut it. If the decoded text is not valid UTF-8 (addresses in another
+	 * encoding) the previous behaviour is kept, and control characters that decoding can
+	 * bring in (%00 and the like) are removed. Whoever prints it still passes it through
+	 * esc_html() or esc_attr() (Dashboard).
+	 *
+	 * @param mixed $grezzo The path sent by the widget.
+	 * @return string
+	 */
+	private static function percorso_leggibile( $grezzo ) {
+		if ( ! is_scalar( $grezzo ) ) {
+			return '';
+		}
+		$grezzo    = (string) strtok( (string) $grezzo, '?' );
+		$leggibile = rawurldecode( $grezzo );
+		if ( '' !== $leggibile && '' === wp_check_invalid_utf8( $leggibile ) ) {
+			$leggibile = $grezzo;
+		}
+		$leggibile = (string) preg_replace( '/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', '', $leggibile );
+		return sanitize_text_field( $leggibile );
+	}
+
 	public static function statistiche( $giorni = 30 ) {
 		static $gia_calcolate = [];
 		$giorni = (int) $giorni;
@@ -160,7 +243,7 @@ class Sabriel_Module_Traffico extends Sabriel_Module {
 		$per_giorno       = [];
 		$unici_parziale   = false;
 		for ( $i = $giorni - 1; $i >= 0; $i-- ) {
-			$data_chiave = gmdate( 'Y-m-d', strtotime( "-{$i} days" ) );
+			$data_chiave = self::giorno_del_sito( $i );
 			$dati        = get_option( self::PREFISSO_OPZIONE . $data_chiave, null );
 			/* La riga a parte dei blocchi si somma SEMPRE, anche per i giorni in cui
 			   non c'e' stata nessuna visita: un attacco puo' benissimo essere l'unica
@@ -204,7 +287,13 @@ class Sabriel_Module_Traffico extends Sabriel_Module {
 
 	public function pulisci_vecchi() {
 		global $wpdb;
-		$soglia = self::PREFISSO_OPZIONE . gmdate( 'Y-m-d', strtotime( '-' . self::GIORNI_CONSERVAZIONE . ' days' ) );
+		$soglia = self::PREFISSO_OPZIONE . self::giorno_del_sito( self::GIORNI_CONSERVAZIONE );
+		/*
+		 * This runs EVERY DAY (Sabriel_Module_Core schedules it "daily"), not every week:
+		 * with the weekly run a day stayed in the database for up to about 97 days, against
+		 * the 90 promised on the Dashboard and in the Documentation. It does not run on
+		 * every visit: the visits route is called by every page view.
+		 */
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- options are selected by name prefix, which no WordPress function can do; the query is prepared and the values are then removed with delete_option(). No caching: this is a periodic cleanup pass, not a read path.
 		$nomi = $wpdb->get_col( $wpdb->prepare(

@@ -152,6 +152,16 @@ class Sabriel_Orari {
 			if ( null === $i_coda ) {
 				continue;
 			}
+			/* ⚠ SI RICUCE SOLO IL VERO TURNO DI NOTTE: quello in cui il pezzo dopo
+			   mezzanotte finisce PRIMA dell'ora in cui il turno era cominciato
+			   (22:00-02:00). Solo cosi' l'orario unito si legge come «fino alla notte
+			   dopo». Se invece finisce dopo, scritto unito sembra un orario dello
+			   stesso giorno e il giorno dopo sparisce: «24 ore lun-ven + sabato
+			   00:00-14:00» diventava «venerdi 00:00-14:00, sabato chiuso». In quel
+			   caso i due giorni si raccontano come sono salvati. */
+			if ( self::minuti_orario( $fasce_giorno[ $domani ][ $i_coda ]['alle'] ) >= self::minuti_orario( $fasce_giorno[ $dow ][ $i_notte ]['dalle'] ) ) {
+				continue;
+			}
 			$coda[ $dow ]     = [ 'i' => $i_notte, 'alle' => $fasce_giorno[ $domani ][ $i_coda ]['alle'] ];
 			$togli[ $domani ] = $i_coda;
 		}
@@ -180,7 +190,10 @@ class Sabriel_Orari {
 		foreach ( $gruppi as $chiave => $giorni ) {
 			sort( $giorni );
 			$sab_chiuso = $per_modello ? 'closed' : __( 'closed', 'sabriel-ai' );
-			$pezzi[] = self::etichetta_giorni( $giorni, $per_modello ) . ' ' . ( 'closed' === $chiave ? $sab_chiuso : $chiave );
+			/* 'chiuso' is the internal key given above to a day with no time ranges: comparing
+			   it with 'closed' never matched, so the translated word never came out and the
+			   panel showed the Italian key («Sat, Sun chiuso») in every language. */
+			$pezzi[] = self::etichetta_giorni( $giorni, $per_modello ) . ' ' . ( 'chiuso' === $chiave ? $sab_chiuso : $chiave );
 		}
 		return implode( ', ', $pezzi );
 	}

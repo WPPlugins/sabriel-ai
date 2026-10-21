@@ -4,43 +4,43 @@ Tags: chatbot, ai assistant, live chat, customer support, virtual assistant
 Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.6
+Stable tag: 1.0.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-A white-label AI chat assistant. Bring your own key for Gemini, OpenAI or Claude. Your name, logo and colours, 9 languages, no account.
+A white-label AI chat assistant. Bring your own key for Gemini, OpenAI or Claude. Your name, logo and colors, 9 languages, no account.
 
 == Description ==
 
 Sabriel AI puts a real AI assistant on your site, styled to look like it was built for your brand, not like a widget you bolted on.
 
-You connect **your own API key** for Google Gemini, OpenAI or Anthropic Claude. The key is stored encrypted on your site and is only ever sent to the provider you chose. There is no account to create, no service in the middle, and no data of yours passes through us.
+You connect **your own API key** for Google Gemini, OpenAI or Anthropic Claude. The key is stored encrypted on your site (the System status page confirms that your server supports it) and is only ever sent to the provider you chose. There is no account to create, no service in the middle, and no data of yours passes through us.
 
 = What the assistant can do =
 
 * Answer questions about your business, using the details and the price list you enter in the settings
 * Speak the language your visitor writes in, and switch mid-conversation if they do
 * Read images your visitor attaches, and PDFs too when the engine you picked supports them
-* Take voice messages: speech becomes text inside the visitor's own browser, so no audio ever leaves their device
+* Take voice messages: the visitor speaks instead of typing, and only the text reaches your site and the assistant. The speech is turned into text by the visitor's own browser, which usually does it on its maker's servers (Google for Chrome, Microsoft for Edge, Apple for Safari)
 * Know your opening hours, and tell a visitor writing at 11pm that you are closed instead of letting them wait
-* Give prices in your currency, with your VAT rate, your deposit and your instalment terms, exactly as you set them
+* Give prices in your currency, with your VAT rate, your deposit and your installment terms, exactly as you set them
 * Hand the conversation over to a person, with the message already written. The WhatsApp button carries a short briefing the assistant writes on the spot (who is writing, what they were asking, where the conversation had got to) falling back to their last three messages if the engine is slow. The email button opens a message with the conversation already transcribed inside it, trimmed if the chat was very long, because mail links have a length limit that is not ours. The phone button dials the number you set, if you set one
 * Take a written message when nobody is available, from a box inside the chat itself: it reaches your inbox through your own site, without the visitor having to open their mail program
 * Email the visitor a tidy summary of the conversation when they leave, and notify you at the same time
-* Recognise a visitor who comes back from the same device, and pick up from what you already talked about
+* Recognize a visitor who comes back from the same device, and pick up from what you already talked about
 
 = What you get in the admin panel =
 
 * **A setup wizard that does the boring part.** It reads your homepage with the AI you just connected and suggests a tagline and a tone of voice for your assistant. It also pulls your business name, website and email straight from WordPress, and your address from WooCommerce if you have it. You approve what you want and skip the rest.
 * **Seven ready-made tones** (e-commerce, professional practice, salon, restaurant, medical practice, craftsperson, estate agency) as a starting point you then edit in your own words.
-* **A dashboard** with visits, unique visitors, chats opened, daily average, blocked abuse attempts and your most visited pages, over the last 90 days. Counted on your own site, without cookies.
+* **A dashboard** with visits, unique visitors, chats opened, daily average, blocked abuse attempts and your most visited pages, over the last 30 days. Counted on your own site, without cookies.
 * **A system status page** that checks the things that actually break: whether your key is readable, whether the server can encrypt it, whether your site can send email at all. With a real test button for each.
 * **Export and import** of the whole configuration, to move a finished setup onto the next site.
 
 = What you control =
 
-* **Your brand.** Logo, bot name and the widget's main colours, with a live preview while you pick them. No credit of ours appears unless you choose to switch it on.
-* **Behaviour and tone.** A plain-text field where you tell the assistant how to talk and what your rules are: including the things that change from one day to the next: closed this evening for a private party, ten per cent off this week, a dish that has run out. Whatever you write there, the assistant knows and says.
+* **Your brand.** Logo, bot name and the widget's main colors, with a live preview while you pick them. No credit of ours appears unless you choose to switch it on.
+* **Behavior and tone.** A plain-text field where you tell the assistant how to talk and what your rules are: including the things that change from one day to the next: closed this evening for a private party, ten percent off this week, a dish that has run out. Whatever you write there, the assistant knows and says.
 * **Your price list.** One row per service, with price and short description. The assistant quotes from it instead of inventing numbers.
 * **Opening hours**, including shifts that cross midnight: the plugin splits them across the two days by itself.
 * **Currency and VAT**, by country, with the rate filled in for you, and your deposit/balance structure.
@@ -63,13 +63,13 @@ A paid edition adds, on top of everything above:
 * Numbered PDF quotes with space for a signature, issued during the conversation, carrying your logo and your own terms and conditions.
 * Lead scoring: every conversation is classified hot, warm or cold with a one-line reason, recalculated whenever the person writes again. Follow-up emails then go out on their own schedule, sent from your own site, each carrying an unsubscribe link, and they stop by themselves as soon as the person has an appointment booked.
 * A free website check the assistant can run for a visitor and hand back as a report: built for web agencies, it looks at what is publicly visible (speed, mobile rendering, headings and metadata, images, security headers, broken links and more) and turns it into a conversation starter instead of a cold quote.
-* Portfolio and products inside the chat, from wherever you already keep them: WooCommerce, a page of your own, a list you write by hand, your blog, or the portfolio your theme already provides. No rebuilding of a catalogue you have built once already.
-* Knowledge of your site's pages, so the assistant answers from what is actually written on them: nothing to embed, no external index, no snippet to paste anywhere. It reads the pages you tick, writes its own summary of each, and that summary is yours to correct.
+* Portfolio and products inside the chat, from wherever you already keep them: WooCommerce, a page of your own, a list you write by hand, your blog, or the portfolio your theme already provides. No rebuilding of a catalog you have built once already.
+* Knowledge of your site's pages, so the assistant answers from what is actually written on them: nothing to embed, no external index, no snippet to paste anywhere. It reads the pages you select, writes its own summary of each, and that summary is yours to correct.
 * Client management dashboard: appointments, quotes, checks, analytics and consents in one place.
 * Recoverable history: a visitor keeps the conversation moving from phone to laptop.
-* Mailchimp synchronisation with double opt-in.
-* Wider anti-abuse limits, and far more room for customization: over thirty colours and nine font families.
-* Native GDPR tools. Appointments and quotes plug straight into WordPress's own Export Personal Data and Erase Personal Data tools, so a visitor's "send me my data" or "delete me" request is one click, not a manual database search. Appointments and quotes are anonymised rather than deleted outright, since many countries require you to keep financial records; conversations are deleted in full.
+* Mailchimp synchronization with double opt-in.
+* Wider anti-abuse limits, and far more room for customization: over thirty colors and nine font families.
+* Native GDPR tools. Appointments and quotes plug straight into WordPress's own Export Personal Data and Erase Personal Data tools, so a visitor's "send me my data" or "delete me" request is one click, not a manual database search. Appointments and quotes are anonymized rather than deleted outright, since many countries require you to keep financial records; conversations are deleted in full.
 * Site hardening, in one panel. Nine switches (disable XML-RPC, hide the WordPress version, block user enumeration, limit login attempts, security headers, disable the file editor, hide your readme.txt, hide or move your login page) so you are not installing a second plugin just to close the basics.
 
 Nothing here is locked. The paid edition is a separate plugin, not a key that unlocks code you already downloaded: none of the features listed above ship inside this one.
@@ -100,7 +100,7 @@ You pay your AI provider for what the assistant actually uses, at their publishe
 
 = Is my API key safe? =
 
-It is encrypted before being written to your database, and it is never shown again in the admin panel once saved. It is only sent to the provider you selected, over HTTPS.
+It is encrypted before being written to your database, using PHP's OpenSSL extension, which almost every server has: if yours does not, the key is stored as typed and the System status page tells you so plainly. It is never shown again in the admin panel once saved, and it is only sent to the provider you selected, over HTTPS.
 
 = Can I change AI provider later? =
 
@@ -115,37 +115,42 @@ in that case it says so plainly when a visitor asks.
 
 = Does it slow down my site? =
 
-The widget loads its own small stylesheet and script and nothing else. There are no external fonts and no third-party trackers. The only server the site ever contacts is the AI provider you configured, and only when a visitor writes in the chat. See "External services" below.
+The widget loads its own small stylesheet and script and nothing else. There are no external fonts and no third-party trackers. Apart from sending email through your site's own mail system, the only outside server the site contacts is the AI provider you configured: when a visitor writes in the chat, and when you yourself use the setup wizard's "Read my site with AI" button or the "Test this key" button. See "External services" below.
 
 == External services ==
 
-This plugin relies on one external service, and only on one: the AI provider you choose. Nothing is sent anywhere until you configure it.
+This plugin connects to one external service, the AI provider you choose and configure. Nothing is sent to an AI provider until you save an API key for it, and only the provider selected as active is used ("Test this key" contacts the provider whose key you are testing).
 
-**The AI provider you choose.** To answer a visitor, the plugin sends the conversation (the visitor's messages, any attachment, and the business information you entered (price list, opening hours, contacts) to the provider you selected, using your own API key. It is sent only when a visitor writes in the chat, and only to the one provider that is active. No copy is sent anywhere else.
+**The AI provider you choose.** The plugin calls the provider's API over HTTPS with your own API key:
 
-* Google Gemini: terms https://ai.google.dev/gemini-api/terms | privacy https://policies.google.com/privacy
-* OpenAI: terms https://openai.com/policies/ | privacy https://openai.com/policies/privacy-policy
-* Anthropic Claude: terms https://www.anthropic.com/legal/commercial-terms | privacy https://www.anthropic.com/legal/privacy
+* Google Gemini (generativelanguage.googleapis.com): terms https://ai.google.dev/gemini-api/terms | privacy https://policies.google.com/privacy
+* OpenAI (api.openai.com): terms https://openai.com/policies/ | privacy https://openai.com/policies/privacy-policy
+* Anthropic Claude (api.anthropic.com): terms https://www.anthropic.com/legal/commercial-terms | privacy https://www.anthropic.com/legal/privacy
 
-The plugin never contacts any server belonging to Sabriel Agency, and collects no usage statistics.
+What is sent, and when:
 
-**Reporting a problem (optional, and only if you ask for it).** The System status page has a form that emails a bug report to the plugin author, through your own site's mail system. It carries what you write, the address you give for a reply, your site address and the technical summary shown on that same page. Nothing is sent unless you fill that form in and submit it.
+* With each chat message: the conversation so far (the visitor's messages, the first name used in the greeting, the assistant's replies, any attached image or PDF), the business information you entered (business details, price list, opening hours, page links, tone instructions), the current date and time and, for a visitor returning on the same device, a short excerpt of their earlier messages kept in their own browser (about 1,200 characters at most).
+* When the chat shows the card to contact a person: the conversation and the visitor's full name, to write the short summary that goes into the WhatsApp message.
+* When you press "Read my site with AI" in the setup wizard: the visible text of your homepage (the first 3,000 characters).
+* When you press "Test this key": a fixed one-word test message, with no visitor or business data.
+
+How the provider uses and keeps this data is decided by its own terms, linked above.
+
+**Voice input (only if a visitor uses the microphone).** Speech is turned into text by the visitor's own browser through the standard Web Speech API, not by this plugin. Most browsers send the audio to their maker's speech service (Google for Chrome, Microsoft for Edge, Apple for Safari). Only the resulting text reaches your site and the AI provider.
+
+**WhatsApp (only if you set a number and the visitor taps the button).** The button opens wa.me with a message already written: the visitor's name, email and phone if given, and a short summary of the chat. Nothing reaches WhatsApp unless the visitor sends it. Terms https://www.whatsapp.com/legal/terms-of-service | privacy https://www.whatsapp.com/legal/privacy-policy
+
+The plugin never contacts any server belonging to Sabriel Agency on its own, and collects no usage statistics.
+
+**Reporting a problem (optional).** The System status page has a form that emails a bug report to the plugin author (supporto@sabrielagency.com) through your site's own mail system: what you write, your reply address, an optional screenshot, your site address and the technical summary of the installation (versions, a few environment checks, the administrator email, the plugin configuration, the visit counters of the last 7 days and the last email error, with addresses masked). API keys are never included. Nothing is sent unless you fill in the form, tick the confirmation box and submit it.
 
 == Privacy ==
 
-**What leaves your site, and where it goes.**
+**What leaves your site, and where it goes.** Only what is listed under External services above: the requests to the AI provider you selected, made with **your** API key and handled under that provider's own terms and, only if a visitor uses them, the browser's own voice recognition and the WhatsApp button. Your site never receives a visitor's audio and the plugin stores none of it.
 
-When a visitor writes in the chat, their message, together with any attachment and the business information you entered (price list, opening details, contacts), is sent to the AI provider **you** selected, using **your** API key. That is how the assistant answers: without that request there would be no reply.
+**Visit statistics and abuse protection.** The widget builds a short code from nine characteristics of the visitor's browser: the way the browser identifies itself, its language, the screen size and color depth, the time zone, the number of processor cores, the platform, whether cookies are enabled and how many plugins it reports. No cookie is written, the code never leaves your site and it cannot be turned back into those characteristics. It is used in two ways. For the visit statistics, a version of it that changes every day is sent to your site with the page address and kept for 90 days with the visit counts: you can switch this off in Settings → Limits, and the chat works exactly the same either way. For the anti-abuse limits, the code is sent to your site with every chat message and with each check on the daily limit, so that the daily message cap can also be counted per device: this happens whether the statistics are on or off, and the site keeps the code only in scrambled form, inside counters that expire after 24 hours. In the EU, reading those characteristics counts as accessing the visitor's device: mention both uses in your privacy notice, and ask for consent where the law requires it.
 
-How that data is handled, and for how long it is kept, is decided by that provider, not by this plugin. Their terms apply:
-
-* Google Gemini: https://ai.google.dev/gemini-api/terms
-* OpenAI: https://openai.com/policies/
-* Anthropic Claude: https://www.anthropic.com/legal/commercial-terms
-
-**Visit statistics (you can switch them off).** To count returning visitors without writing a cookie, the widget builds a short code from a few browser characteristics (screen size, language, time zone, platform) and sends it to your own site together with the page address. It never leaves your site and it is not readable back into those characteristics, but in the EU this still counts as accessing the visitor's device: if you do not ask for consent, turn the option off in Settings → Limits. The chat works exactly the same either way.
-
-**What stays on your site.** The visit counters are stored in your own WordPress database. The name, email and past conversations a visitor types into the chat stay in that visitor's own browser and are never written to your database: the assistant recognises someone returning on the same device because the browser tells it, not because the site kept a record. Nothing is sent to Sabriel Agency.
+**What stays on your site.** The visit counters are stored in your own WordPress database. The name, email and past conversations a visitor types into the chat stay in that visitor's own browser and are not saved in your database: the only trace is a scrambled (hashed) form of the email address, the network address and the device code, inside the anti-abuse counters (they expire after one hour or 24 hours) and inside the permission to email the chat summary (it expires after 30 days). The assistant recognizes someone returning on the same device because the browser tells it, not because the site kept a record. Nothing is sent to Sabriel Agency.
 
 **Emails.** The conversation summary is sent to the visitor's own address and to the address you configured, through your site's normal mail system.
 
@@ -153,8 +158,8 @@ How that data is handled, and for how long it is kept, is decided by that provid
 
 == Screenshots ==
 
-1. The chat widget on a live site, in the colours of the business.
-2. The customization page: logo, bot name and colours, with the live preview.
+1. The chat widget on a live site, in the colors of the business.
+2. The customization page: logo, bot name and colors, with the live preview.
 3. The AI engine page: three providers, your own key, and the price of every model.
 4. Settings: business details, price list and page links.
 5. The setup wizard, which reads your homepage and suggests a tone of voice.
@@ -162,6 +167,26 @@ How that data is handled, and for how long it is kept, is decided by that provid
 7. The documentation, built into the plugin and exportable as a single HTML file.
 
 == Changelog ==
+
+= 1.0.7 =
+* New: Claude Haiku 5.5 is the recommended Claude model and GPT-6.1 Sol replaces GPT-6 Sol. A model that leaves the list keeps working, and the panel suggests its replacement.
+* Improved: on phones, the full-screen chat stays in place while the keyboard is open, and the page behind it no longer scrolls or reloads. Better layout in landscape and on small laptop screens.
+* Improved: faster and complete replies with Gemini 3.1 Pro and 3.8 Flash, and longer answers when a model needs them.
+* Improved: GIFs and very large photos are prepared automatically, so they work with all three AI engines. Attachments are also checked by the server.
+* Improved: a visitor who reached the message limit can write again as soon as the limit is lifted, without reloading the page, and the chat shows clearer messages when a limit is reached.
+* Improved: the chat summary email shows bold text and links as they appear in the chat, shows the full address of links to other sites, and is more reliable.
+* Improved: the privacy line under the chat's welcome form links your privacy policy also when it is listed as the «privacy» row in Page links.
+* Improved: the chat stays open while the visitor is typing, keeps the contact buttons in long conversations full of emoji, and always shows the bot's initial in uppercase when no logo is set.
+* Improved: accessibility: visible keyboard focus on the chat controls, notices that stay visible above the full-screen chat on phones, no automatic zoom on iPhone in the message box, and buttons that stay readable with any main color.
+* Improved: opening hours that run past midnight are described to the assistant as one shift.
+* Improved: when the business name is empty, emails and the assistant use the site name, written correctly even with apostrophes and ampersands.
+* Improved: settings and setup wizard. Enter no longer closes the wizard halfway, a field with an error opens its step or tab, a website address without https:// is explained, very long price lists are handled safely, and the configuration import checks every value, names what it skipped and can be undone.
+* Improved: System status shows clearer engine and key information, and masks email addresses in error reports and in the support summary.
+* Improved: dates follow the panel language, visit statistics follow the site's time zone, old visit data is cleaned up every day, and the plugin writes far less to the database on busy sites.
+* Improved: the documentation opens in the language chosen for the panel, and translations were reviewed in all nine languages, with American English throughout.
+* Improved: the uninstall cleanup is more thorough.
+* Updated: AI models and prices checked on the providers' official pages.
+* Updated: documentation for every change, in all nine languages.
 
 = 1.0.6 =
 * AI engine: the model list and prices are up to date (Claude Opus 5.5, Sonnet 5.5 and Fable 5.1, Gemini 3.8 Flash, GPT-6, with GPT-6 Luna now the recommended OpenAI model), always shown at the full list price, with the date they were checked.
@@ -201,18 +226,21 @@ How that data is handled, and for how long it is kept, is decided by that provid
 * Chat assistant powered by the engine you choose (Google Gemini, OpenAI or Anthropic Claude) with your own API key, stored encrypted on your own site and sent to nobody else. Every model is listed with what it costs, and you can switch engine at any time.
 * Answers built from your own price list, business details, opening hours, currency, tax rate and payment terms. When the assistant does not know something it says so, and it never invents a price or a web address: it points visitors to the pages you listed, and to nothing else.
 * Reads images and PDF documents your visitor attaches, when the engine you picked supports them.
-* Takes voice messages: speech becomes text inside the visitor's own browser, so no audio ever leaves their device.
+* Takes voice messages: the visitor's browser turns speech into text, and only the text reaches your site and the AI provider.
 * Knows your opening hours, shifts that run past midnight included, and tells someone writing at 11pm that you are closed instead of leaving them waiting.
 * Hands the conversation over to a person when it should: WhatsApp, email and phone buttons with the message already written, or a written message that reaches you by email when nobody is available.
 * Emails the visitor a tidy summary when they leave and notifies you at the same time, and recognises a returning visitor on the same device to pick up where you left off.
 * Setup wizard that reads your homepage with the engine you just connected and suggests a tagline and a tone of voice, with seven ready-made tones to start from, and a free-text field where you tell the assistant how to talk.
-* Your brand: bot name, logo and the widget's main colours with a live preview. Any credit under the chat is optional and off by default.
+* Your brand: bot name, logo and the widget's main colors with a live preview. Any credit under the chat is optional and off by default.
 * Nine languages, in the panel and in the chat. The assistant replies in the language your customer writes in, from their very first message, and follows them if they switch mid-conversation.
-* A daily message cap you decide, with abuse protection, and a ninety-day dashboard (visits, unique visitors, chats opened, blocked attempts and your most visited pages) which you can switch off entirely if you would rather collect nothing.
+* A daily message cap you decide, with abuse protection, and a dashboard of the last 30 days (visits, unique visitors, chats opened, blocked attempts and your most visited pages), with the data kept for 90 days, which you can switch off.
 * System status page that checks what actually breaks (whether your key is readable, whether the server can encrypt it, whether each engine really answers) plus export and import of the whole configuration to move a finished setup onto the next site.
 * Documentation built into the plugin, in all nine languages, exportable as a single HTML file.
 
 == Upgrade Notice ==
+
+= 1.0.7 =
+Updated AI models, a steadier chat on phones, clearer chat summaries and many refinements to the settings and translations.
 
 = 1.0.6 =
 Up-to-date AI models and prices, support for the newest Claude models, and clearer messages when you test your API key.

@@ -9,6 +9,10 @@ class Sabriel_Module_Status extends Sabriel_Module {
 	const OPT_ERRORE_EMAIL = 'sabriel_ai_ultimo_errore_email';
 	const OPT_PROVA_EMAIL  = 'sabriel_ai_ultima_prova_email';
 
+	/* Mark saved with every send failure ('v'): a record without it was saved by an
+	   earlier version, and ultimo_errore_email() cleans it once. */
+	const VERSIONE_ERRORE_EMAIL = 2;
+
 	public function get_id() {
 		return 'status';
 	}
@@ -21,6 +25,44 @@ class Sabriel_Module_Status extends Sabriel_Module {
 		add_action( 'wp_mail_failed', [ $this, 'registra_errore_email' ] );
 	}
 
+	/**
+	 * The subject to record, instead of the real one, if the email being sent
+	 * right now through invia_email_riservata() does not go out. Null when no
+	 * such email is on its way.
+	 *
+	 * @var string|null
+	 */
+	private static $oggetto_per_il_registro = null;
+
+	/**
+	 * wp_mail() for this plugin's emails whose subject carries the visitor's data
+	 * (name, email address), such as the owner's copy of a chat summary.
+	 * ⚠ The email that goes out is EXACTLY the same: same arguments to wp_mail(),
+	 * same result. Only what is written down if it fails changes: while this call
+	 * lasts, registra_errore_email() records $oggetto_registro, a subject without
+	 * the visitor's data, in place of the real one. Without it the last failure
+	 * saved «Chat <business> - <name> <<address>>» in the database, against what
+	 * the readme and the Documentation promise. Emails of other plugins keep
+	 * their own subject, with the addresses covered.
+	 *
+	 * @param string       $oggetto_registro Subject to record if sending fails.
+	 * @param string|array $a                Recipients, as for wp_mail().
+	 * @param string       $oggetto          Real subject of the email.
+	 * @param string       $corpo            Body of the email.
+	 * @param string|array $intestazioni     Headers, as for wp_mail().
+	 * @param string|array $allegati         Attachments, as for wp_mail().
+	 * @return bool What wp_mail() returned.
+	 */
+	public static function invia_email_riservata( $oggetto_registro, $a, $oggetto, $corpo, $intestazioni = '', $allegati = [] ) {
+		$sab_prima                     = self::$oggetto_per_il_registro;
+		self::$oggetto_per_il_registro = (string) $oggetto_registro;
+		try {
+			return wp_mail( $a, $oggetto, $corpo, $intestazioni, $allegati );
+		} finally {
+			self::$oggetto_per_il_registro = $sab_prima;
+		}
+	}
+
 	public function registra_errore_email( $errore ) {
 		if ( ! is_wp_error( $errore ) ) {
 			return;
@@ -30,13 +72,70 @@ class Sabriel_Module_Status extends Sabriel_Module {
 		if ( is_array( $dati ) && ! empty( $dati['to'] ) ) {
 			$a = is_array( $dati['to'] ) ? implode( ', ', $dati['to'] ) : (string) $dati['to'];
 		}
+		/* ⚠ The subject is covered too, BEFORE cutting, like the error text: an email
+		   of another plugin can carry an address in its subject. For this plugin's
+		   emails with the visitor's data in the subject the subject without those
+		   data is recorded instead (see invia_email_riservata()). */
+		$sab_oggetto = ( null !== self::$oggetto_per_il_registro )
+			? self::$oggetto_per_il_registro
+			: ( ( is_array( $dati ) && ! empty( $dati['subject'] ) ) ? (string) $dati['subject'] : '' );
 		update_option( self::OPT_ERRORE_EMAIL, [
 			'quando'  => Sabriel_Helpers::now()->format( 'Y-m-d H:i:s' ),
-			'errore'  => mb_substr( (string) $errore->get_error_message(), 0, 500 ),
+			/* ⚠ The error text is saved with the addresses covered, like «a» below.
+			   PHPMailer and mail servers almost always write the recipient into the
+			   error («The following recipients failed: mario.rossi@...»), that is a
+			   customer's email, and this text ends up in the technical summary that is
+			   sent to support. It is covered BEFORE cutting: cutting first could leave
+			   an address split in half, and uncovered. */
+			'errore'  => mb_substr( self::maschera_indirizzi( (string) $errore->get_error_message() ), 0, 500 ),
 
 			'a'       => $a ? preg_replace( '/^.*@/', '…@', $a ) : '',
-			'oggetto' => ( is_array( $dati ) && ! empty( $dati['subject'] ) ) ? mb_substr( (string) $dati['subject'], 0, 120 ) : '',
+			'oggetto' => '' !== $sab_oggetto ? mb_substr( self::maschera_indirizzi( $sab_oggetto ), 0, 120 ) : '',
+			'v'       => self::VERSIONE_ERRORE_EMAIL,
 		], false );
+	}
+
+	/**
+	 * The last recorded send failure, read in ONE place: the System status page and
+	 * the technical summary for support both read it through here.
+	 * ⚠ A record saved by an earlier version (without the 'v' mark) may hold a
+	 * customer's whole address in the error text, and the visitor's name and
+	 * address in the subject («Chat <business> - <name> <<address>>»). It is
+	 * cleaned ONCE, the first time it is read, and saved again with the mark: the
+	 * error text and «a» are covered the way registra_errore_email() covers them
+	 * now, and the subject is removed, because a name in it cannot be recognized.
+	 * Everything else in the record stays as it was. Without a subject the
+	 * «Message not sent» line simply does not appear, as when it is empty.
+	 *
+	 * @return mixed The record (an array), or what the option holds when there is none.
+	 */
+	private static function ultimo_errore_email() {
+		$e = get_option( self::OPT_ERRORE_EMAIL );
+		if ( ! is_array( $e ) || ! $e || (int) ( $e['v'] ?? 0 ) >= self::VERSIONE_ERRORE_EMAIL ) {
+			return $e;
+		}
+		if ( array_key_exists( 'errore', $e ) ) {
+			$e['errore'] = is_scalar( $e['errore'] ) ? mb_substr( self::maschera_indirizzi( (string) $e['errore'] ), 0, 500 ) : '';
+		}
+		if ( array_key_exists( 'a', $e ) ) {
+			$e['a'] = ( is_scalar( $e['a'] ) && $e['a'] ) ? preg_replace( '/^.*@/', '…@', (string) $e['a'] ) : '';
+		}
+		unset( $e['oggetto'] );
+		$e['v'] = self::VERSIONE_ERRORE_EMAIL;
+		update_option( self::OPT_ERRORE_EMAIL, $e, false );
+		return $e;
+	}
+
+	/**
+	 * Covers the part before the @ of every email address inside a text, the same
+	 * way the recipient is saved («…@domain»): the domain stays, and the domain is
+	 * what helps to understand a mail failure.
+	 * If the regular expression ever failed, an empty text is returned, not the
+	 * original one: better to lose the error message than to hand over the address.
+	 */
+	private static function maschera_indirizzi( $testo ) {
+		$coperto = preg_replace( '/[^\s<>()\[\]",;:@]+@/', '…@', (string) $testo );
+		return is_string( $coperto ) ? $coperto : '';
 	}
 
 	public function add_submenu() {
@@ -61,7 +160,7 @@ class Sabriel_Module_Status extends Sabriel_Module {
 		$out .= $this->sezione_diagnostica( '1. AMBIENTE TECNICO', $this->diagnostica_ambiente() );
 		$out .= $this->sezione_diagnostica( '2. MOTORE AI', $this->diagnostica_motore() );
 		$out .= $this->sezione_diagnostica( '3. LINGUE', $this->diagnostica_lingue() );
-		$out .= $this->sezione_diagnostica( "4. IDENTITA' E CONTATTI", $this->diagnostica_identita() );
+		$out .= $this->sezione_diagnostica( '4. IDENTITÀ E CONTATTI', $this->diagnostica_identita() );
 		$out .= $this->sezione_diagnostica( '5. COMPORTAMENTO DEL BOT', $this->diagnostica_comportamento() );
 		$out .= $this->sezione_diagnostica( '6. LISTINO SERVIZI', $this->diagnostica_listino() );
 		$out .= $this->sezione_diagnostica( '7. PREZZI, IVA E PAGAMENTI', $this->diagnostica_prezzi() );
@@ -74,6 +173,13 @@ class Sabriel_Module_Status extends Sabriel_Module {
 		return $out;
 	}
 
+	/**
+	 * Lines up the rows of a section.
+	 * ⚠ Widths are counted in LETTERS, not bytes. strlen() and str_pad() count
+	 * bytes, and an accented letter takes two: with «Modalità lingua bot», «Nome
+	 * attività» or «Lunedì» that row came out one column off from the others. For
+	 * labels without accents the result is the same as before, space for space.
+	 */
 	private function sezione_diagnostica( $titolo, $righe ) {
 		$out = "\n" . $titolo . "\n" . str_repeat( '-', 62 ) . "\n";
 		if ( empty( $righe ) ) {
@@ -82,7 +188,7 @@ class Sabriel_Module_Status extends Sabriel_Module {
 		$largh = 0;
 		foreach ( $righe as $etichetta => $valore ) {
 			if ( ! is_int( $etichetta ) ) {
-				$largh = max( $largh, strlen( $etichetta ) );
+				$largh = max( $largh, self::lettere_diagnostica( $etichetta ) );
 			}
 		}
 		foreach ( $righe as $etichetta => $valore ) {
@@ -91,16 +197,23 @@ class Sabriel_Module_Status extends Sabriel_Module {
 				$out .= $valore . "\n";
 				continue;
 			}
-			if ( false !== strpos( $valore, "\n" ) || strlen( $valore ) > 60 ) {
+			if ( false !== strpos( $valore, "\n" ) || self::lettere_diagnostica( $valore ) > 60 ) {
 				$out .= $etichetta . ":\n";
 				foreach ( explode( "\n", $valore ) as $riga ) {
 					$out .= '    ' . $riga . "\n";
 				}
 				continue;
 			}
-			$out .= str_pad( $etichetta . ':', $largh + 2 ) . $valore . "\n";
+			$out .= $etichetta . ':' . str_repeat( ' ', $largh + 1 - self::lettere_diagnostica( $etichetta ) ) . $valore . "\n";
 		}
 		return $out;
+	}
+
+	/* How many letters a text has, not how many bytes. WordPress provides
+	   mb_strlen() even when the mbstring extension is missing; the strlen()
+	   fallback stays as a precaution, like the other places that cut texts. */
+	private static function lettere_diagnostica( $testo ) {
+		return function_exists( 'mb_strlen' ) ? mb_strlen( (string) $testo, 'UTF-8' ) : strlen( (string) $testo );
 	}
 
 	private function valore_diagnostica( $valore, $vuoto = '(non impostato)' ) {
@@ -109,7 +222,7 @@ class Sabriel_Module_Status extends Sabriel_Module {
 	}
 
 	private function sino_diagnostica( $valore ) {
-		return $valore ? 'si' : 'no';
+		return $valore ? 'sì' : 'no';
 	}
 
 	private function stato_chiave_diagnostica( $opzione ) {
@@ -136,16 +249,20 @@ class Sabriel_Module_Status extends Sabriel_Module {
 			'Multisite'               => $this->sino_diagnostica( is_multisite() ),
 			'WooCommerce'             => $this->sino_diagnostica( class_exists( 'WooCommerce' ) ),
 			'WP_DEBUG'                => ( defined( 'WP_DEBUG' ) && WP_DEBUG ) ? 'acceso' : 'spento',
-			'Cifratura disponibile'   => ( class_exists( 'Sabriel_Crypto' ) && Sabriel_Crypto::cifratura_disponibile() ) ? 'si' : 'NO (OpenSSL mancante)',
+			'Cifratura disponibile'   => ( class_exists( 'Sabriel_Crypto' ) && Sabriel_Crypto::cifratura_disponibile() ) ? 'sì' : 'NO (OpenSSL mancante)',
 			'Cron pulizia'            => $this->is_cron_scheduled( Sabriel_Module_Core::CLEANUP_HOOK ) ? 'programmato' : 'NON programmato',
-			'Codice fuori dal plugin' => $fuori ? 'SI: ' . implode( ', ', $fuori ) : 'no',
+			'Codice fuori dal plugin' => $fuori ? 'SÌ: ' . implode( ', ', $fuori ) : 'no',
 		];
 	}
 
 	private function diagnostica_motore() {
 		$provider = Sabriel_Module_AI::provider_attivo();
 		$righe    = [
-			'Motore attivo'  => ( Sabriel_Module_AI::PROVIDERS[ $provider ][0] ?? $provider ) . ' (' . $provider . ')',
+			/* «Selected», not «active», and a missing key is said right here, same
+			   reason as on the page: otherwise whoever reads the summary at support
+			   thinks the engine works. */
+			'Motore scelto'  => ( Sabriel_Module_AI::PROVIDERS[ $provider ][0] ?? $provider ) . ' (' . $provider . ')'
+				. ( '' === (string) get_option( Sabriel_Module_AI::PROVIDERS[ $provider ][1], '' ) ? ' (NESSUNA CHIAVE SALVATA)' : '' ),
 			'Modello in uso' => $this->valore_diagnostica( Sabriel_Module_AI::modello_provider( $provider ), '(non determinato)' ),
 		];
 		foreach ( Sabriel_Module_AI::PROVIDERS as $sab_slug => $sab_info ) {
@@ -156,21 +273,58 @@ class Sabriel_Module_Status extends Sabriel_Module {
 	}
 
 	private function diagnostica_lingue() {
-		$locale_utente = get_user_locale();
+		/*
+		 * ⚠ determine_locale(), not get_user_locale(): the panel also follows the
+		 * language picked in its own selector (pre_determine_locale filter), and this
+		 * summary exists so support can see what the customer REALLY sees.
+		 */
+		$locale_utente = determine_locale();
 		return [
 			'Locale del sito'     => get_locale(),
 			'Locale del pannello' => $locale_utente,
-			'Pannello tradotto'   => file_exists( SABRIEL_AI_DIR . 'languages/sabriel-ai-' . $locale_utente . '.mo' ) ? 'si' : 'no (il pannello resta in inglese)',
+			'Pannello tradotto'   => $this->pannello_tradotto_diagnostica( $locale_utente ),
 			'Lingua del bot'      => Sabriel_Module_Settings::bot_lingua_con_rilevamento(),
-			'Modalita lingua bot' => Sabriel_Module_Settings::get( 'bot_lingua_fissa' )
+			'Modalità lingua bot' => Sabriel_Module_Settings::get( 'bot_lingua_fissa' )
 				? 'fissa (risponde sempre in quella lingua)'
 				: 'adattiva (segue la lingua del cliente)',
 		];
 	}
 
+	/**
+	 * Whether the panel is translated, and with which file, the way WordPress
+	 * really decides it.
+	 * ⚠ It asks the text domain registry, the same one WordPress uses to load the
+	 * translation just in time: wp-content/languages/plugins comes FIRST (that is
+	 * where the community translations from translate.wordpress.org are
+	 * installed), then this plugin's own /languages folder. Before, only the
+	 * plugin's folder was checked, so a panel translated by a community pack was
+	 * reported as «stays in English». In each folder WordPress prefers the
+	 * .l10n.php file to the .mo one, and so does this check.
+	 */
+	private function pannello_tradotto_diagnostica( $locale ) {
+		global $wp_textdomain_registry;
+		$cartella = ( $wp_textdomain_registry instanceof WP_Textdomain_Registry )
+			? $wp_textdomain_registry->get( 'sabriel-ai', $locale )
+			: SABRIEL_AI_DIR . 'languages';
+		if ( ! $cartella ) {
+			return 'no (il pannello resta in inglese)';
+		}
+		foreach ( [ '.l10n.php', '.mo' ] as $estensione ) {
+			$file = trailingslashit( $cartella ) . 'sabriel-ai-' . $locale . $estensione;
+			if ( ! file_exists( $file ) ) {
+				continue;
+			}
+			if ( 0 === strpos( wp_normalize_path( $file ), trailingslashit( wp_normalize_path( WP_LANG_DIR ) ) ) ) {
+				return 'sì (con ' . basename( $file ) . ' della cartella lingue di WordPress, non del plugin)';
+			}
+			return 'sì';
+		}
+		return 'no (il pannello resta in inglese)';
+	}
+
 	private function diagnostica_identita() {
 		return [
-			'Nome attivita'     => $this->valore_diagnostica( Sabriel_Module_Settings::get( 'business_name' ) ),
+			'Nome attività'     => $this->valore_diagnostica( Sabriel_Module_Settings::get( 'business_name' ) ),
 			'Motto'             => $this->valore_diagnostica( Sabriel_Module_Settings::get( 'tagline' ) ),
 			'Descrizione'       => $this->valore_diagnostica( Sabriel_Module_Settings::get( 'descrizione_attivita' ) ),
 			'Titolare'          => $this->valore_diagnostica( Sabriel_Module_Settings::get( 'founder_name' ) ),
@@ -193,7 +347,7 @@ class Sabriel_Module_Status extends Sabriel_Module {
 		return [
 			'Wizard iniziale'      => Sabriel_Module_Settings::get( 'wizard_completato' ) ? 'completato' : 'NON completato',
 			'Argomenti fuori tema' => Sabriel_Module_Settings::get( 'permetti_fuori_tema' )
-				? 'PERMESSI (il bot puo parlare anche di altro)'
+				? 'PERMESSI (il bot può parlare anche di altro)'
 				: 'bloccati (impostazione predefinita)',
 			'Tono e comportamento scritti dal cliente' => '' === $tono
 				? '(campo vuoto: vale solo il comportamento di base del plugin)'
@@ -208,9 +362,12 @@ class Sabriel_Module_Status extends Sabriel_Module {
 		}
 		$voci = [];
 		foreach ( (array) $righe as $sab_r ) {
-			$nome   = trim( (string) ( $sab_r['nome'] ?? '' ) );
-			$prezzo = trim( (string) ( $sab_r['prezzo'] ?? '' ) );
-			$desc   = trim( (string) ( $sab_r['descrizione'] ?? '' ) );
+			/* Same guard as the page links below: a field that became a LIST
+			   (a restored configuration lets nested lists through) printed «Array»
+			   and a PHP warning into this summary. */
+			$nome   = self::campo_riga_diag( $sab_r, 'nome' );
+			$prezzo = self::campo_riga_diag( $sab_r, 'prezzo' );
+			$desc   = self::campo_riga_diag( $sab_r, 'descrizione' );
 			if ( '' === $nome && '' === $prezzo && '' === $desc ) {
 				continue;
 			}
@@ -219,7 +376,7 @@ class Sabriel_Module_Status extends Sabriel_Module {
 				. ( '' !== $desc ? "\n    " . $desc : '' );
 		}
 		if ( ! $voci ) {
-			return [ 'Voci nel listino' => '0 (il bot dice che il listino non e disponibile)' ];
+			return [ 'Voci nel listino' => '0 (il bot dice che il listino non è disponibile)' ];
 		}
 		array_unshift( $voci, 'Voci nel listino: ' . count( $voci ) );
 		return $voci;
@@ -254,11 +411,11 @@ class Sabriel_Module_Status extends Sabriel_Module {
 			return [ 'Orari' => 'non configurati (il bot non sa dire se siete aperti)' ];
 		}
 		$nomi  = [
-			1 => 'Lunedi',
-			2 => 'Martedi',
-			3 => 'Mercoledi',
-			4 => 'Giovedi',
-			5 => 'Venerdi',
+			1 => 'Lunedì',
+			2 => 'Martedì',
+			3 => 'Mercoledì',
+			4 => 'Giovedì',
+			5 => 'Venerdì',
 			6 => 'Sabato',
 			7 => 'Domenica',
 		];
@@ -328,9 +485,11 @@ class Sabriel_Module_Status extends Sabriel_Module {
 				$cambiati[] = $sab_campo . ' = ' . $valore . ' (predefinito ' . $sab_predefinito . ')';
 			}
 		}
-		$righe['Colori cambiati'] = $cambiati
+		/* «Impostazioni», not «Colori»: the list also holds mostra_credito, which is
+		   not a color (same label as the complete edition). */
+		$righe['Impostazioni cambiate'] = $cambiati
 			? implode( "\n", $cambiati )
-			: 'nessuno, tutti ai valori predefiniti';
+			: 'nessuna, tutto ai valori predefiniti';
 		return $righe;
 	}
 
@@ -357,13 +516,15 @@ class Sabriel_Module_Status extends Sabriel_Module {
 	}
 
 	private function riga_diagnostica_email() {
-		$e = get_option( self::OPT_ERRORE_EMAIL );
+		$e = self::ultimo_errore_email();
 		if ( empty( $e ) ) {
 			return 'nessuno registrato';
 		}
 		$out = ( $e['quando'] ?? '?' );
 		if ( ! empty( $e['errore'] ) ) {
-			$out .= ': ' . $e['errore'];
+			/* Covered here too: an error saved by an earlier version may hold the
+			   customer's whole address, and this line goes to support. */
+			$out .= ': ' . self::maschera_indirizzi( $e['errore'] );
 		}
 		return $out;
 	}
@@ -415,8 +576,28 @@ class Sabriel_Module_Status extends Sabriel_Module {
 		$allegati = [];
 		$tmp_da_pulire = '';
 		$errore_file = isset( $_FILES['sab_fb_img']['error'] ) ? (int) $_FILES['sab_fb_img']['error'] : UPLOAD_ERR_NO_FILE;
+		/*
+		 * ⚠ A SCREENSHOT THAT WAS PICKED BUT DID NOT GO MUST BE SAID.
+		 * When the file is larger than upload_max_filesize (2 MB by default, below the
+		 * 5 MB this form accepts), PHP does not hand it over: only an error code
+		 * arrives. Only the good case used to be checked here, so the report went
+		 * without the attachment and the page said «Report sent»: the owner believed
+		 * it was attached. Same when the file could not be stored. The text is still
+		 * sent (typing it again would be worse), and the final message says the
+		 * screenshot is missing, and why.
+		 */
+		$sab_schermata_persa = '';
+		if ( UPLOAD_ERR_INI_SIZE === $errore_file || UPLOAD_ERR_FORM_SIZE === $errore_file ) {
+			$sab_schermata_persa = 'troppo_grande';
+		} elseif ( UPLOAD_ERR_OK !== $errore_file && UPLOAD_ERR_NO_FILE !== $errore_file ) {
+			$sab_schermata_persa = 'non_ricevuta';
+		}
 		if ( UPLOAD_ERR_OK === $errore_file && ! empty( $_FILES['sab_fb_img']['tmp_name'] ) ) {
-			$tmp  = sanitize_text_field( wp_unslash( $_FILES['sab_fb_img']['tmp_name'] ) );
+			/* No wp_unslash() here: WordPress does not add slashes to $_FILES, and
+			   taking them away removed the backslashes of Windows paths
+			   (C:\Windows\Temp\php1A2B.tmp became C:WindowsTempphp1A2B.tmp), so on
+			   XAMPP, IIS or Local every screenshot was «not a valid image». */
+			$tmp  = sanitize_text_field( $_FILES['sab_fb_img']['tmp_name'] );
 			$size = isset( $_FILES['sab_fb_img']['size'] ) ? (int) $_FILES['sab_fb_img']['size'] : 0;
 			if ( $size > 5 * 1024 * 1024 ) {
 				return [ 'ok' => false, 'messaggio' => __( 'The screenshot exceeds 5 MB. Crop or shrink it and try again.', 'sabriel-ai' ) ];
@@ -432,16 +613,44 @@ class Sabriel_Module_Status extends Sabriel_Module {
 			if ( ! function_exists( 'wp_handle_upload' ) ) {
 				require_once ABSPATH . 'wp-admin/includes/file.php';
 			}
+			/*
+			 * ⚠ THE SCREENSHOT GOES TO THE TEMPORARY FOLDER, NOT TO uploads/.
+			 * By default wp_handle_upload() stores the file in the public uploads
+			 * folder: if the request died while the email was being sent (a stuck SMTP
+			 * plugin, a PHP time limit), the screenshot, which may show customers'
+			 * data, stayed reachable at a public address. This upload_dir filter, on
+			 * only for this one call, points the upload to the server's temporary
+			 * folder, like the complete edition does. The file also gets a neutral
+			 * random name (the original one may contain a person's name) and is still
+			 * deleted right after sending.
+			 */
+			$sab_cartella_tmp = static function ( $cartelle ) {
+				$tmp                 = untrailingslashit( get_temp_dir() );
+				$cartelle['path']    = $tmp;
+				$cartelle['basedir'] = $tmp;
+				$cartelle['subdir']  = '';
+				$cartelle['url']     = '';
+				$cartelle['baseurl'] = '';
+				$cartelle['error']   = false;
+				return $cartelle;
+			};
+			add_filter( 'upload_dir', $sab_cartella_tmp );
 			$caricato = wp_handle_upload(
 				$_FILES['sab_fb_img'], // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- wp_handle_upload() validates and sanitizes the uploaded file itself.
 				[
-					'test_form' => false,
-					'mimes'     => [ 'png' => 'image/png', 'jpg|jpeg' => 'image/jpeg', 'webp' => 'image/webp' ],
+					'test_form'                => false,
+					'mimes'                    => [ 'png' => 'image/png', 'jpg|jpeg' => 'image/jpeg', 'webp' => 'image/webp' ],
+					'unique_filename_callback' => static function ( $cartella, $nome, $estensione ) {
+						return 'sabriel-ai-report-' . wp_generate_password( 8, false ) . $estensione;
+					},
 				]
 			);
+			remove_filter( 'upload_dir', $sab_cartella_tmp );
 			if ( is_array( $caricato ) && empty( $caricato['error'] ) && ! empty( $caricato['file'] ) ) {
 				$allegati[]    = $caricato['file'];
 				$tmp_da_pulire = $caricato['file'];
+			} else {
+				$sab_schermata_persa = 'non_ricevuta';
 			}
 		}
 
@@ -471,7 +680,17 @@ class Sabriel_Module_Status extends Sabriel_Module {
 			];
 		}
 		set_transient( $rl_key, (int) get_transient( $rl_key ) + 1, HOUR_IN_SECONDS );
-		return [ 'ok' => true, 'messaggio' => __( 'Report sent, thank you. We\'ll reply to the address you provided.', 'sabriel-ai' ) ];
+		$sab_messaggio = __( 'Report sent, thank you. We\'ll reply to the address you provided.', 'sabriel-ai' );
+		if ( 'troppo_grande' === $sab_schermata_persa ) {
+			$sab_messaggio .= ' ' . sprintf(
+				/* translators: %s: largest file size this server accepts, for example «2 MB» */
+				__( 'The screenshot did not go, though: this server only accepts files up to %s. If we need it, we will ask for it in our reply.', 'sabriel-ai' ),
+				size_format( wp_convert_hr_to_bytes( (string) ini_get( 'upload_max_filesize' ) ) )
+			);
+		} elseif ( 'non_ricevuta' === $sab_schermata_persa ) {
+			$sab_messaggio .= ' ' . __( 'The screenshot did not go, though: the server could not receive it. If we need it, we will ask for it in our reply.', 'sabriel-ai' );
+		}
+		return [ 'ok' => true, 'messaggio' => $sab_messaggio ];
 	}
 
 	private function gestisci_prova_email() {
@@ -609,7 +828,16 @@ class Sabriel_Module_Status extends Sabriel_Module {
 		return is_email( $email ) ? $email : self::EMAIL_SEGNALAZIONI;
 	}
 
-	private static function sanitizza_import( $in ) {
+	/**
+	 * The file's settings, each checked the way this plugin checks it when it is
+	 * saved from the panel.
+	 *
+	 * $scartate receives the keys of this plugin found in the file with a value
+	 * that cannot be used: they stay out of the new configuration, where their
+	 * default value therefore applies, and the page says so.
+	 */
+	private static function sanitizza_import( $in, &$scartate = [] ) {
+		$scartate = [];
 		if ( ! is_array( $in ) ) {
 			return [];
 		}
@@ -627,11 +855,12 @@ class Sabriel_Module_Status extends Sabriel_Module {
 			$val = $in[ $chiave ];
 
 			/*
-			 * ⚠ COLOURS ARE CHECKED AS COLOURS, NOT JUST AS TEXT. They are written straight
+			 * ⚠ COLORS ARE CHECKED AS COLORS, NOT JUST AS TEXT. They are written straight
 			 * into a CSS rule, so a value like `red}body{display:none` would close the rule
 			 * and apply to the entire site. sanitize_text_field() lets that through
-			 * untouched: it only strips tags. A value that is not a colour is dropped and
-			 * whatever the site already had stays.
+			 * untouched: it only strips tags. A value that is not a color is dropped: the
+			 * import replaces the whole configuration, so that color takes its default
+			 * value (not the one the site had before), and the page says so.
 			 */
 			if ( class_exists( 'Sabriel_Module_Branding' )
 				&& array_key_exists( $chiave, Sabriel_Module_Branding::FIELDS )
@@ -639,6 +868,29 @@ class Sabriel_Module_Status extends Sabriel_Module {
 				&& Sabriel_Module_Branding::colore_valido( $def ) ) {
 				if ( Sabriel_Module_Branding::colore_valido( $val ) ) {
 					$out[ $chiave ] = trim( (string) $val );
+				} else {
+					$scartate[] = $chiave;
+				}
+				continue;
+			}
+
+			/*
+			 * ⚠ THE OTHER CHECKED FIELDS ARE CHECKED WITH THE RULE OF THEIR OWN SAVE.
+			 * They used to come in as any text: a hand-written file, or one from another
+			 * site, set «info@studio» as support email (the contact form email then
+			 * failed), «english» as bot language (which became Italian, the first item
+			 * of the list, at the next Save), a currency, a VAT or a payment structure
+			 * the panel does not know, texts far longer than the panel allows, and web
+			 * addresses lost their %XX sequences (pages with Cyrillic or Greek names).
+			 * See valore_come_al_salvataggio().
+			 */
+			$sab_regola = self::valore_come_al_salvataggio( $chiave, $val, $in );
+			if ( null !== $sab_regola ) {
+				if ( array_key_exists( 'valore', $sab_regola ) ) {
+					$out[ $chiave ] = $sab_regola['valore'];
+				}
+				if ( ! empty( $sab_regola['scartata'] ) ) {
+					$scartate[] = $chiave;
 				}
 				continue;
 			}
@@ -652,20 +904,256 @@ class Sabriel_Module_Status extends Sabriel_Module {
 			} elseif ( is_array( $def ) ) {
 				$out[ $chiave ] = is_array( $val ) ? self::sanitizza_ricorsivo( $val ) : $def;
 			} else {
-
-				$sab_multiriga = [ 'comportamento_tono', 'descrizione_attivita' ];
-				$sab_testo = is_scalar( $val )
-					? ( in_array( $chiave, $sab_multiriga, true )
-						? sanitize_textarea_field( (string) $val )
-						: sanitize_text_field( (string) $val ) )
-					: $def;
+				/* Behavior and description have their own rule above (behavior is the
+				   only text on several lines): everything that gets here is one line. */
+				$sab_testo = is_scalar( $val ) ? sanitize_text_field( (string) $val ) : $def;
 				if ( is_string( $sab_testo ) && class_exists( 'Sabriel_Module_Settings' ) && strlen( $sab_testo ) > 5000 ) {
 					$sab_testo = function_exists( 'mb_substr' ) ? mb_substr( $sab_testo, 0, 5000 ) : substr( $sab_testo, 0, 5000 );
 				}
 				$out[ $chiave ] = $sab_testo;
 			}
+			/* A value of the wrong type does not get in: the default applies, and it is said. */
+			if ( ( is_array( $def ) && ! is_array( $val ) ) || ( is_string( $def ) && ! is_scalar( $val ) ) ) {
+				$scartate[] = $chiave;
+			}
 		}
 		return $out;
+	}
+
+	/**
+	 * The rule with which the panel SAVES a field, applied to the value coming from
+	 * an imported file.
+	 * Returns null when the field has no rule of its own (the check by type in
+	 * sanitizza_import() applies), otherwise an array with:
+	 * - 'valore': the value to put in the configuration;
+	 * - 'scartata' => true: the file's value cannot be used, the field stays out
+	 *   and its default applies.
+	 * ⚠ These are the SAME rules, with the same functions, lengths and lists, as
+	 * the Settings, Customization, AI Engine and Setup wizard saves: if one of those
+	 * changes, change it here too (hours and limits call the very functions of the
+	 * Settings save). For values those saves wrote the result is identical to the
+	 * file: only what the panel would never have accepted changes. Where the save
+	 * would silently put a value of its own in place of one it does not know, here
+	 * the file's value is named as unusable, and the default applies.
+	 */
+	private static function valore_come_al_salvataggio( $chiave, $val, $in ) {
+		switch ( $chiave ) {
+			case 'listino_servizi':
+			case 'pagine_link':
+				/* Lists of rows: if something else stands in place of the list, the
+				   check by type decides (the default, empty list, applies). */
+				return is_array( $val ) ? [ 'valore' => self::righe_come_al_salvataggio( $chiave, $val ) ] : null;
+			case 'orari_apertura':
+				/*
+				 * The hours as the Settings save keeps them, with the SAME function
+				 * (Sabriel_Module_Settings::orari_come_al_salvataggio()). If that rule has
+				 * to throw away any part of the file's hours (a time not written as HH:MM,
+				 * an open day without a valid range, something that is not a day), the
+				 * whole value is not applied and the message names it: half a timetable
+				 * applied in silence would be worse than none. Empty stays empty (hours
+				 * not set), and an old file with the range written on the day itself is
+				 * read the way the panel reads it.
+				 */
+				if ( ! is_array( $val ) ) {
+					return null;
+				}
+				if ( [] === $val ) {
+					return [ 'valore' => [] ];
+				}
+				$sab_orari = Sabriel_Module_Settings::orari_come_al_salvataggio( self::orari_vecchio_formato( $val ) );
+				return $sab_orari[3] > 0 ? [ 'scartata' => true ] : [ 'valore' => $sab_orari[0] ];
+			case 'aliquota_iva':
+				/* Follows the country, as in the save. A rate written in the file that
+				   the save would not keep (a rate typed by hand that is not between 0
+				   and 100, or a rate without a country) is named; a listed country takes
+				   its rate from the list, as in the save, without a word. */
+				$sab_iva = self::iva_come_al_salvataggio( $in );
+				if ( '' === $sab_iva[1] && ( ! is_scalar( $val ) || '' !== trim( (string) $val, " \t\n\r\0\x0B" ) ) ) {
+					return [ 'scartata' => true ];
+				}
+				return [ 'valore' => $sab_iva[1] ];
+			case 'valuta_simbolo':
+				/* Follows the currency code, as in the save. */
+				return [ 'valore' => self::valuta_come_al_salvataggio( $in )[1] ];
+		}
+
+		/* From here on the value is a text, a number or a yes/no: a list in its
+		   place cannot be used. */
+		$scalare = is_scalar( $val );
+		$testo   = $scalare ? sanitize_text_field( (string) $val ) : '';
+		$scarta  = [ 'scartata' => true ];
+		switch ( $chiave ) {
+			case 'business_name':
+			case 'founder_name':
+			case 'tagline':
+			case 'phone_display':
+			case 'whatsapp_number':
+			case 'address':
+			case 'piva':
+			case 'since_year':
+			case 'service_area':
+				return $scalare ? [ 'valore' => Sabriel_Module_Settings::taglia( $testo, Sabriel_Module_Settings::MAX_LUNGHEZZA_CAMPO ) ] : $scarta;
+			case 'website_url':
+				$testo = Sabriel_Module_Settings::taglia( $testo, Sabriel_Module_Settings::MAX_LUNGHEZZA_CAMPO );
+				return $scalare ? [ 'valore' => '' !== $testo ? esc_url_raw( $testo ) : '' ] : $scarta;
+			case 'support_email':
+				$testo = Sabriel_Module_Settings::taglia( $testo, Sabriel_Module_Settings::MAX_LUNGHEZZA_CAMPO );
+				return ( $scalare && ( '' === $testo || is_email( $testo ) ) ) ? [ 'valore' => $testo ] : $scarta;
+			case 'comportamento_tono':
+				return $scalare ? [ 'valore' => Sabriel_Module_Settings::taglia( sanitize_textarea_field( (string) $val ), Sabriel_Module_Settings::MAX_LUNGHEZZA_TONO ) ] : $scarta;
+			case 'descrizione_attivita':
+				return $scalare ? [ 'valore' => Sabriel_Module_Settings::taglia( $testo, Sabriel_Module_Settings::MAX_LUNGHEZZA_DESCRIZIONE ) ] : $scarta;
+			case 'bot_lingua':
+				return ( $scalare && in_array( $testo, Sabriel_Module_Settings::lingue_codici(), true ) ) ? [ 'valore' => $testo ] : $scarta;
+			case 'rate_soglia':
+				$numero = (int) preg_replace( '/[^0-9]/', '', $testo );
+				return ( $scalare && ! self::senza_cifre( $testo ) ) ? [ 'valore' => $numero > 0 ? (string) $numero : '' ] : $scarta;
+			/*
+			 * ⚠ HERE THE SAVE REPLACES A VALUE IT DOES NOT KNOW WITH ITS OWN. For the
+			 * import that is a value that cannot be used: it is not applied, its default
+			 * (the same value the save would put) takes its place, and the message
+			 * NAMES it. Before, «included» became «esclusa» in silence, that is prices
+			 * read as without VAT instead of with VAT, and was counted as applied.
+			 */
+			case 'aliquota_iva_paese':
+				$sab_iva = self::iva_come_al_salvataggio( $in );
+				return ( $scalare && $sab_iva[0] === $testo ) ? [ 'valore' => $sab_iva[0] ] : $scarta;
+			case 'prezzi_regime_iva':
+				return ( $scalare && in_array( $testo, [ 'esclusa', 'inclusa' ], true ) ) ? [ 'valore' => $testo ] : $scarta;
+			case 'valuta_codice':
+				return ( $scalare && '' !== $testo ) ? [ 'valore' => self::valuta_come_al_salvataggio( $in )[0] ] : $scarta;
+			case 'valuta_posizione':
+				return ( $scalare && in_array( $testo, [ 'prima', 'dopo' ], true ) ) ? [ 'valore' => $testo ] : $scarta;
+			case 'pagamento_struttura':
+				return ( $scalare && in_array( $testo, [ 'non_applicabile', 'consegna', '50_50', '25_25_50', 'personalizzato' ], true ) ) ? [ 'valore' => $testo ] : $scarta;
+			case 'pagamento_acconto_pct':
+				return ( $scalare && ! self::senza_cifre( $testo ) ) ? [ 'valore' => self::pagamento_come_al_salvataggio( $in )[0] ] : $scarta;
+			case 'pagamento_meta_pct':
+				return ( $scalare && ! self::senza_cifre( $testo ) ) ? [ 'valore' => self::pagamento_come_al_salvataggio( $in )[1] ] : $scarta;
+			case 'logo_url':
+				return $scalare ? [ 'valore' => esc_url_raw( (string) $val ) ] : $scarta;
+			case 'ai_provider':
+				/* Same check as the AI Engine save and the Setup wizard: one of the
+				   engines of the list. */
+				return ( $scalare && array_key_exists( $testo, Sabriel_Module_AI::PROVIDERS ) ) ? [ 'valore' => $testo ] : $scarta;
+			case 'ai_model_gemini':
+			case 'ai_model_openai':
+			case 'ai_model_claude':
+				/* Same check as the AI Engine save and the Setup wizard, the same one the
+				   bot applies before calling the engine (modello_sicuro() of
+				   Sabriel_AI_Provider, not reachable from here): a model ID is made only
+				   of letters, digits, dot, hyphen and underscore. Before, «gpt 4 turbo»
+				   came in and the engine answered with an error. */
+				return ( $scalare && preg_match( '/^[A-Za-z0-9._-]+$/', $testo ) ) ? [ 'valore' => $testo ] : $scarta;
+			case 'limite_msg_giornalieri':
+				/* Same function as the Settings save. Text without a single digit
+				   («thirty») would become «no limit set» in silence: it is named. */
+				return ( $scalare && ! self::senza_cifre( $testo ) ) ? [ 'valore' => Sabriel_Module_Settings::limite_come_al_salvataggio( $val ) ] : $scarta;
+		}
+		return null;
+	}
+
+	/* True when a value meant to be a number has something written in it but not a
+	   single digit («thirty», «none»): the save would turn it into an empty field,
+	   so for the import it is a value that cannot be used. An empty value, or zero,
+	   stays what it is for the panel: «use the default». */
+	private static function senza_cifre( $testo ) {
+		return '' !== trim( (string) $testo, " \t\n\r\0\x0B" ) && ! preg_match( '/[0-9]/', (string) $testo );
+	}
+
+	/* An old configuration with the time range written on the day itself
+	   («dalle» and «alle», from before a day could have several ranges) is read the
+	   way the panel reads it (Sabriel_Orari::normalizza_giorno()): that range becomes
+	   the day's list of ranges, then the save rule checks it like any other. */
+	private static function orari_vecchio_formato( $orari ) {
+		foreach ( $orari as $sab_dow => $sab_giorno ) {
+			if ( is_array( $sab_giorno ) && ! isset( $sab_giorno['fasce'] ) && ( isset( $sab_giorno['dalle'] ) || isset( $sab_giorno['alle'] ) ) ) {
+				$orari[ $sab_dow ]['fasce'] = [ [ 'dalle' => $sab_giorno['dalle'] ?? '', 'alle' => $sab_giorno['alle'] ?? '' ] ];
+			}
+		}
+		return $orari;
+	}
+
+	/* Price list and page link rows as the Settings save keeps them: only that
+	   table's fields, one line of text, addresses checked as addresses, and out go
+	   the rows the save would not keep. A field written as a list becomes empty,
+	   instead of reaching the panel, the summary and the bot's answers as «Array». */
+	private static function righe_come_al_salvataggio( $chiave, $righe ) {
+		$fuori = [];
+		foreach ( $righe as $riga ) {
+			if ( ! is_array( $riga ) ) {
+				continue;
+			}
+			if ( 'listino_servizi' === $chiave ) {
+				$nome   = sanitize_text_field( $riga['nome'] ?? '' );
+				$prezzo = sanitize_text_field( $riga['prezzo'] ?? '' );
+				if ( '' === $nome && '' === $prezzo ) {
+					continue;
+				}
+				$fuori[] = [ 'nome' => $nome, 'prezzo' => $prezzo, 'descrizione' => sanitize_text_field( $riga['descrizione'] ?? '' ) ];
+			} else {
+				$indirizzo = isset( $riga['url'] ) && is_scalar( $riga['url'] ) ? esc_url_raw( (string) $riga['url'] ) : '';
+				if ( '' === $indirizzo ) {
+					continue;
+				}
+				$fuori[] = [ 'etichetta' => sanitize_text_field( $riga['etichetta'] ?? '' ), 'url' => $indirizzo ];
+			}
+		}
+		return $fuori;
+	}
+
+	/* VAT as the Settings save keeps it: a country the panel does not know becomes
+	   empty (no VAT line), the rate of a listed country comes from the list, a rate
+	   typed by hand («altro», other) is valid only between 0 and 100. */
+	private static function iva_come_al_salvataggio( $in ) {
+		$paese = isset( $in['aliquota_iva_paese'] ) && is_scalar( $in['aliquota_iva_paese'] ) ? sanitize_text_field( (string) $in['aliquota_iva_paese'] ) : '';
+		if ( ! array_key_exists( $paese, Sabriel_Module_Settings::IVA_PAESI ) && ! in_array( $paese, [ '', 'nessuna', 'altro' ], true ) ) {
+			$paese = '';
+		}
+		$aliquota = '';
+		if ( 'altro' === $paese ) {
+			$grezza   = isset( $in['aliquota_iva'] ) && is_scalar( $in['aliquota_iva'] ) ? sanitize_text_field( (string) $in['aliquota_iva'] ) : '';
+			$numero   = (float) str_replace( ',', '.', preg_replace( '/[^0-9.,]/', '', $grezza ) );
+			$aliquota = ( $numero > 0 && $numero <= 100 ) ? (string) $numero : '';
+			if ( '' === $aliquota ) {
+				$paese = '';
+			}
+		} elseif ( array_key_exists( $paese, Sabriel_Module_Settings::IVA_PAESI ) ) {
+			$aliquota = (string) Sabriel_Module_Settings::IVA_PAESI[ $paese ][1];
+		}
+		return [ $paese, $aliquota ];
+	}
+
+	/* Currency as the Settings save keeps it: a listed currency takes the symbol
+	   from the list, a currency typed by hand keeps its own symbol (or, without
+	   one, its code). Without a code the euro applies, as when the field is missing. */
+	private static function valuta_come_al_salvataggio( $in ) {
+		$codice  = isset( $in['valuta_codice'] ) && is_scalar( $in['valuta_codice'] ) ? strtoupper( sanitize_text_field( (string) $in['valuta_codice'] ) ) : '';
+		$simbolo = isset( $in['valuta_simbolo'] ) && is_scalar( $in['valuta_simbolo'] ) ? sanitize_text_field( (string) $in['valuta_simbolo'] ) : '';
+		if ( '' === $codice ) {
+			$codice = 'EUR';
+		}
+		if ( array_key_exists( $codice, Sabriel_Module_Settings::VALUTE ) ) {
+			$simbolo = Sabriel_Module_Settings::VALUTE[ $codice ][0];
+		} elseif ( '' === $simbolo ) {
+			$simbolo = $codice;
+		}
+		return [ $codice, $simbolo ];
+	}
+
+	/* Deposit and midpoint payment as the Settings save keeps them: digits only,
+	   between 0 and 100, together no more than 100 (the second one is shortened).
+	   Zero means empty. */
+	private static function pagamento_come_al_salvataggio( $in ) {
+		$cifre   = static function ( $v ) {
+			return is_scalar( $v ) ? max( 0, min( 100, (int) preg_replace( '/[^0-9]/', '', (string) $v ) ) ) : 0;
+		};
+		$acconto = $cifre( $in['pagamento_acconto_pct'] ?? '' );
+		$meta    = $cifre( $in['pagamento_meta_pct'] ?? '' );
+		if ( $acconto + $meta > 100 ) {
+			$meta = 100 - $acconto;
+		}
+		return [ $acconto > 0 ? (string) $acconto : '', $meta > 0 ? (string) $meta : '' ];
 	}
 
 	private static function sanitizza_ricorsivo( $arr ) {
@@ -686,6 +1174,27 @@ class Sabriel_Module_Status extends Sabriel_Module {
 	public function render_page() {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'Access denied', 'sabriel-ai' ) );
+		}
+
+		/*
+		 * ⚠ THE CASE IN WHICH NOTHING REACHES THE SERVER.
+		 * When the chosen file (the screenshot or the configuration) is larger than
+		 * post_max_size, 8 MB by default, PHP throws away the WHOLE request: no text,
+		 * no nonce, no file. None of the forms below recognizes it, and the page used
+		 * to reload silently, with the text just typed gone and not a word about it.
+		 * Without a nonce nothing is done on the owner's behalf: they are only told.
+		 */
+		$sab_post_perso = '';
+		if ( Sabriel_Helpers::e_una_post() && empty( $_POST ) && empty( $_FILES ) ) {
+			$sab_limite_post = wp_convert_hr_to_bytes( (string) ini_get( 'post_max_size' ) );
+			$sab_arrivati    = isset( $_SERVER['CONTENT_LENGTH'] ) ? absint( wp_unslash( $_SERVER['CONTENT_LENGTH'] ) ) : 0;
+			if ( $sab_limite_post > 0 && $sab_arrivati > $sab_limite_post ) {
+				$sab_post_perso = sprintf(
+					/* translators: %s: largest request size this server accepts, for example «8 MB» */
+					__( 'The file you chose is over this server\'s limit (%s): the server threw away the whole request, so nothing was sent or imported. Try again with a smaller file.', 'sabriel-ai' ),
+					size_format( $sab_limite_post )
+				);
+			}
 		}
 
 		$sab_fb_msg = '';
@@ -723,8 +1232,23 @@ class Sabriel_Module_Status extends Sabriel_Module {
 					$import_err = __( 'The file isn\'t a valid configuration (unrecognized JSON).', 'sabriel-ai' );
 				} else {
 
-					$pulito = self::sanitizza_import( $decodificato );
-					if ( empty( $pulito ) ) {
+					$sab_scartate  = [];
+					$pulito        = self::sanitizza_import( $decodificato, $sab_scartate );
+					$sab_applicate = count( array_diff( array_keys( $pulito ), $sab_scartate ) );
+					/* Imported only when at least one good setting comes from the file: a
+					   file with nothing but unusable values would replace the whole
+					   configuration with the default values. */
+					if ( 0 === $sab_applicate && $sab_scartate ) {
+						/* Every setting in the file had a value that cannot be used: the file does belong
+						   to Sabriel AI, so the message names the wrong values instead of saying it has
+						   no settings. */
+						$import_err = sprintf(
+							/* translators: 1: how many settings in the file had a value that cannot be used, 2: their names, separated by commas */
+							_n( 'None of the settings in this file can be applied: %1$d had a value that cannot be used (%2$s). The file was not imported and your configuration has stayed as it was.', 'None of the settings in this file can be applied: %1$d had values that cannot be used (%2$s). The file was not imported and your configuration has stayed as it was.', count( $sab_scartate ), 'sabriel-ai' ),
+							count( $sab_scartate ),
+							implode( ', ', $sab_scartate )
+						);
+					} elseif ( 0 === $sab_applicate ) {
 						$import_err = __( 'This file contains no Sabriel AI settings, so it was not imported: your configuration has stayed as it was. Check that you picked the right file (it must be the one created by the «Export configuration» button).', 'sabriel-ai' );
 					} else {
 						$precedente = get_option( Sabriel_Base::OPTION_KEY, [] );
@@ -736,9 +1260,19 @@ class Sabriel_Module_Status extends Sabriel_Module {
 						Sabriel_Base::svuota_cache();
 						$import_msg = sprintf(
 							/* translators: %d: number of settings imported from the file */
-							__( 'Configuration imported: %d settings applied. The previous configuration has been set aside, you can restore it with the button below. Check the main pages again to make sure everything is as expected.', 'sabriel-ai' ),
-							count( $pulito )
+							_n( 'Configuration imported: %d setting applied. The previous configuration has been set aside, you can restore it with the button below. Check the main pages again to make sure everything is as expected.', 'Configuration imported: %d settings applied. The previous configuration has been set aside, you can restore it with the button below. Check the main pages again to make sure everything is as expected.', $sab_applicate, 'sabriel-ai' ),
+							$sab_applicate
 						);
+						/* What did NOT get in is said too: a value thrown away in silence
+						   leaves the owner believing it was imported. */
+						if ( $sab_scartate ) {
+							$import_msg .= ' ' . sprintf(
+								/* translators: %1$d: how many settings in the file had a value that cannot be used; %2$s: their technical names, separated by commas */
+								_n( '%1$d setting in the file had a value that cannot be used (%2$s): it was not applied, and its default value applies.', '%1$d settings in the file had values that cannot be used (%2$s): they were not applied, and their default values apply.', count( $sab_scartate ), 'sabriel-ai' ),
+								count( $sab_scartate ),
+								implode( ', ', $sab_scartate )
+							);
+						}
 					}
 				}
 			}
@@ -771,11 +1305,11 @@ class Sabriel_Module_Status extends Sabriel_Module {
 		$cifratura_disponibile = class_exists( 'Sabriel_Crypto' ) ? Sabriel_Crypto::cifratura_disponibile() : false;
 		$business_name  = Sabriel_Module_Settings::get( 'business_name' );
 		$bot_name       = Sabriel_Module_Branding::get( 'bot_name' );
-		$aspetto_personalizzato = ( Sabriel_Module_Branding::get( 'primary_color' ) !== Sabriel_Module_Branding::FIELDS['primary_color'] )
-			|| ( Sabriel_Module_Branding::get( 'secondary_color' ) !== Sabriel_Module_Branding::FIELDS['secondary_color'] )
-			|| ( Sabriel_Module_Branding::get( 'bg_color' ) !== Sabriel_Module_Branding::FIELDS['bg_color'] )
-			|| ( Sabriel_Module_Branding::get( 'logo_url' ) !== '' )
-			|| ( Sabriel_Module_Branding::get( 'bot_name' ) !== Sabriel_Module_Branding::FIELDS['bot_name'] );
+		/* The answer comes from Sabriel_Module_Branding::aspetto_personalizzato(). It was
+		   written out here by hand and compared get( 'bot_name' ), which with an empty
+		   field returns a name worked out from the business or the site, with the empty
+		   factory value: «Custom» in green on every installation, even one never touched. */
+		$aspetto_personalizzato = Sabriel_Module_Branding::aspetto_personalizzato();
 
 		$sab_listino_utile = ( '' !== trim( (string) Sabriel_Module_Settings::listino_come_testo() ) );
 		$identita_bot_personalizzata = ( '' !== trim( (string) Sabriel_Module_Settings::get( 'business_name' ) ) )
@@ -786,6 +1320,9 @@ class Sabriel_Module_Status extends Sabriel_Module {
 		<div class="wrap">
 			<h1 style="display:flex;align-items:center;gap:8px"><?php esc_html_e( 'System status', 'sabriel-ai' ); ?></h1>
 			<p style="color:#666;max-width:640px"><?php esc_html_e( 'A quick look at how the plugin is doing: version, environment, and automatic checks on what needs to work for everything else to work.', 'sabriel-ai' ); ?></p>
+			<?php if ( $sab_post_perso ) : ?>
+				<div class="notice notice-error sab-avviso" style="max-width:760px;margin:12px 0"><p><?php echo esc_html( $sab_post_perso ); ?></p></div>
+			<?php endif; ?>
 
 			<h2 style="margin-top:28px;font-size:16px"><?php esc_html_e( 'Information', 'sabriel-ai' ); ?></h2>
 			<table class="widefat striped" style="max-width:560px">
@@ -797,8 +1334,23 @@ class Sabriel_Module_Status extends Sabriel_Module {
 					<tr><td><?php esc_html_e( 'WooCommerce detected', 'sabriel-ai' ); ?></td><td><?php echo class_exists( 'WooCommerce' ) ? esc_html__( 'yes', 'sabriel-ai' ) : esc_html__( 'no', 'sabriel-ai' ); ?></td></tr>
 					<tr><td><?php esc_html_e( 'Business name set', 'sabriel-ai' ); ?></td><td><?php echo esc_html( $business_name ); ?></td></tr>
 					<tr><td><?php esc_html_e( 'Bot name', 'sabriel-ai' ); ?></td><td><?php echo esc_html( $bot_name ); ?></td></tr>
-				<?php $sab_traffico_stato = Sabriel_Module_Traffico::statistiche( 7 ); ?>
-				<tr><td><?php esc_html_e( 'Site traffic tracking', 'sabriel-ai' ); ?></td><td><?php echo $sab_traffico_stato['ha_dati'] ? esc_html( sprintf( /* translators: %d: number of visits */ __( 'active, %d visits in the last 7 days', 'sabriel-ai' ), $sab_traffico_stato['visite_totali'] ) ) : esc_html__( 'active, no data recorded yet', 'sabriel-ai' ); ?></td></tr>
+				<?php
+				$sab_traffico_stato = Sabriel_Module_Traffico::statistiche( 7 );
+				/* With «Collect visit statistics» off the visit log records nothing (same
+				   reading it does): this row used to say «active» anyway. */
+				if ( ! Sabriel_Module_Settings::get( 'statistiche_attive' ) ) {
+					$sab_traffico_testo = __( 'off: visit statistics are turned off in the Settings', 'sabriel-ai' );
+				} elseif ( $sab_traffico_stato['ha_dati'] ) {
+					$sab_traffico_testo = sprintf(
+						/* translators: %d: number of visits */
+						_n( 'active, %d visit in the last 7 days', 'active, %d visits in the last 7 days', (int) $sab_traffico_stato['visite_totali'], 'sabriel-ai' ),
+						(int) $sab_traffico_stato['visite_totali']
+					);
+				} else {
+					$sab_traffico_testo = __( 'active, no data recorded yet', 'sabriel-ai' );
+				}
+				?>
+				<tr><td><?php esc_html_e( 'Site traffic tracking', 'sabriel-ai' ); ?></td><td><?php echo esc_html( $sab_traffico_testo ); ?></td></tr>
 				</tbody>
 			</table>
 
@@ -810,8 +1362,19 @@ class Sabriel_Module_Status extends Sabriel_Module {
 						<td><?php Sabriel_Base::stampa( $this->badge( $cron_pulizia, $cron_pulizia ? __( 'Scheduled (default)', 'sabriel-ai' ) : __( 'Not scheduled', 'sabriel-ai' ) )); ?></td>
 					</tr>
 					<tr>
-						<td><?php esc_html_e( 'Active AI engine', 'sabriel-ai' ); ?></td>
-						<td><?php echo esc_html( $provider_nome ); ?></td>
+						<?php
+						/* ⚠ «selected», not «active». Out of the box an engine is already
+						   selected (Gemini) so that the list is not empty, but without a key
+						   that engine answers nobody: written «active», whoever opened this
+						   page on a fresh installation believed the bot worked. */
+						?>
+						<td><?php esc_html_e( 'AI engine selected', 'sabriel-ai' ); ?></td>
+						<td>
+							<?php echo esc_html( $provider_nome ); ?>
+							<?php if ( ! $apikey_salvata && ! $apikey_illeggibile ) : ?>
+								<span style="color:#b45309;font-size:12px;margin-left:6px"><?php esc_html_e( '(no key: the bot cannot answer yet)', 'sabriel-ai' ); ?></span>
+							<?php endif; ?>
+						</td>
 					</tr>
 					<tr>
 						<td><?php echo esc_html( sprintf( /* translators: %s: status of the API key */ __( '%s API key', 'sabriel-ai' ), $provider_nome ) ); ?></td>
@@ -833,7 +1396,7 @@ class Sabriel_Module_Status extends Sabriel_Module {
 							if ( ! $apikey_cifrata ) :
 								if ( ! $cifratura_disponibile ) :
 									?>
-									<span style="color:#b91c1c;font-size:12px;margin-left:6px;font-weight:600"><?php esc_html_e( '(this server cannot encrypt: the key stays in plain text in the database and will not encrypt itself. See the «Encryption available» row below.)', 'sabriel-ai' ); ?></span>
+									<span style="color:#b91c1c;font-size:12px;margin-left:6px;font-weight:600"><?php esc_html_e( '(this server cannot encrypt: the key stays in plain text in the database and will not encrypt itself. See the «Key encryption available» row below.)', 'sabriel-ai' ); ?></span>
 									<?php
 								else :
 									?>
@@ -889,7 +1452,7 @@ class Sabriel_Module_Status extends Sabriel_Module {
 					<tr>
 						<td><?php esc_html_e( 'Customized settings', 'sabriel-ai' ); ?></td>
 						<td>
-							<?php Sabriel_Base::stampa( $this->badge( $config_essenziale_ok, $config_essenziale_ok ? _x( 'Configured', 'essential business information', 'sabriel-ai' ) : __( 'Still to be completed (identity, price list, behaviour)', 'sabriel-ai' ) )); ?>
+							<?php Sabriel_Base::stampa( $this->badge( $config_essenziale_ok, $config_essenziale_ok ? _x( 'Configured', 'essential business information', 'sabriel-ai' ) : __( 'Still to be completed (identity, price list, behavior)', 'sabriel-ai' ) )); ?>
 							<a href="<?php echo esc_url( admin_url( 'admin.php?page=sabriel-ai-settings' ) ); ?>" style="margin-left:8px;font-size:12.5px"><?php esc_html_e( 'Go to settings →', 'sabriel-ai' ); ?></a>
 						</td>
 					</tr>
@@ -903,7 +1466,7 @@ class Sabriel_Module_Status extends Sabriel_Module {
 					<tr>
 						<td><?php esc_html_e( 'Identity and price list in the bot\'s prompt', 'sabriel-ai' ); ?></td>
 						<td>
-							<?php Sabriel_Base::stampa( $this->badge( $identita_bot_personalizzata, $identita_bot_personalizzata ? __( 'Customised', 'sabriel-ai' ) : __( 'Still empty/sample values', 'sabriel-ai' ) )); ?>
+							<?php Sabriel_Base::stampa( $this->badge( $identita_bot_personalizzata, $identita_bot_personalizzata ? __( 'Customized', 'sabriel-ai' ) : __( 'Still empty/sample values', 'sabriel-ai' ) )); ?>
 							<a href="<?php echo esc_url( admin_url( 'admin.php?page=sabriel-ai-settings' ) ); ?>" style="margin-left:8px;font-size:12.5px"><?php esc_html_e( 'Go to settings →', 'sabriel-ai' ); ?></a>
 						</td>
 					</tr>
@@ -927,7 +1490,7 @@ class Sabriel_Module_Status extends Sabriel_Module {
 			<h2 style="margin-top:28px;font-size:16px"><?php esc_html_e( 'Email sending', 'sabriel-ai' ); ?></h2>
 			<p style="max-width:640px;color:#666;font-size:13px"><?php esc_html_e( 'Sabriel AI sends email at two points: the conversation summary, which goes to the visitor and in copy to you, and the messages from the "leave a message" form. If this site cannot send, both fail without warning anyone: the panel keeps working and your customers simply receive nothing. This check exists to find out before that happens.', 'sabriel-ai' ); ?></p>
 			<?php
-			$sab_ultimo_errore = get_option( self::OPT_ERRORE_EMAIL );
+			$sab_ultimo_errore = self::ultimo_errore_email();
 			$sab_ultima_prova  = get_option( self::OPT_PROVA_EMAIL );
 			?>
 			<table class="widefat striped" style="max-width:760px;margin-top:10px">
@@ -1044,7 +1607,7 @@ class Sabriel_Module_Status extends Sabriel_Module {
 				<input type="file" name="sab_fb_img" accept="image/png,image/jpeg,image/webp" style="font-size:13px">
 				<p style="color:#92400e;background:#fffbeb;border:1px solid #f59e0b;border-radius:6px;padding:10px 12px;font-size:11.5px;margin:10px 0 0;line-height:1.6">
 					<strong><?php esc_html_e( 'Before attaching: cover your clients\' data.', 'sabriel-ai' ); ?></strong><br>
-					<?php esc_html_e( 'Names, emails, phone numbers, the content of conversations: these are personal data of people who have not authorised anyone to share them. We do not need them to understand a bug: the description is usually enough. If a screenshot contains them, black them out first, or do not attach it at all.', 'sabriel-ai' ); ?>
+					<?php esc_html_e( 'Names, emails, phone numbers, the content of conversations: these are personal data of people who have not authorized anyone to share them. We do not need them to understand a bug: the description is usually enough. If a screenshot contains them, black them out first, or do not attach it at all.', 'sabriel-ai' ); ?>
 				</p>
 				<label style="display:flex;align-items:flex-start;gap:8px;margin:12px 0 0;font-size:11.5px;color:#555;line-height:1.6;cursor:pointer">
 					<input type="checkbox" name="sab_fb_conferma" value="1" required style="margin-top:2px;flex-shrink:0">
@@ -1055,7 +1618,7 @@ class Sabriel_Module_Status extends Sabriel_Module {
 			</form>
 
 			<h2 style="font-size:16px;margin:30px 0 6px;border-top:1px solid #e5e5e5;padding-top:22px"><?php esc_html_e( 'Configuration backup', 'sabriel-ai' ); ?></h2>
-			<p style="color:#666;max-width:560px;font-size:13px"><?php esc_html_e( 'Download a file with the whole configuration (identity, price list, colours, opening hours, everything except the AI keys: those stay on this site only) to keep it safe or to copy it to another installation.', 'sabriel-ai' ); ?></p>
+			<p style="color:#666;max-width:560px;font-size:13px"><?php esc_html_e( 'Download a file with the whole configuration (identity, price list, colors, opening hours, everything except the AI keys: those stay on this site only) to keep it safe or to copy it to another installation.', 'sabriel-ai' ); ?></p>
 
 			<?php if ( $import_msg ) : ?>
 				<div style="background:#eff9f0;border:1.5px solid #86d29a;color:#1a7d3a;padding:12px 18px;border-radius:8px;margin:12px 0;max-width:560px"><?php echo esc_html( $import_msg ); ?></div>

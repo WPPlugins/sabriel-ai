@@ -58,12 +58,34 @@ class Sabriel_Module_Dashboard extends Sabriel_Module {
 .sab-fadeup{opacity:0;animation:sabFadeUp .55s cubic-bezier(.16,1,.3,1) forwards}
 <?php } ); ?>
 
-<h1 style="display:flex;align-items:center;gap:8px">&#128197; Dashboard <?php echo esc_html( $business_name ); ?></h1>
+<?php /* The title uses the same translated string as the menu item (add_submenu_page above): it used to be hard-coded and stayed «Dashboard» in a French or Russian panel. */ ?>
+<h1 style="display:flex;align-items:center;gap:8px">&#128197; <?php esc_html_e( 'Dashboard', 'sabriel-ai' ); ?> <?php echo esc_html( $business_name ); ?></h1>
 
 <div class="sab-fadeup" style="font-weight:700;font-size:16px;margin:26px 0 12px;animation-delay:60ms">&#127760; <?php esc_html_e( 'General site analytics', 'sabriel-ai' ); ?></div>
+<?php
+/*
+ * With visit statistics turned off the usual sentences became false: «fills in on its own»
+ * never happens (the visits route counts nothing), and data collected earlier was shown as
+ * if collection were still running. Security blocks are counted even with statistics off
+ * (registra_blocco_sicurezza), so the sentence says that too.
+ */
+$sab_statistiche_spente = ! Sabriel_Module_Settings::get( 'statistiche_attive' );
+?>
 <?php if ( ! $sab_traffico['ha_dati'] ) : ?>
+  <?php if ( $sab_statistiche_spente ) : ?>
+  <div class="sab-empty"><?php esc_html_e( 'Visit statistics are turned off: you can turn them on in Settings → Limits. While they stay off, this section stays empty.', 'sabriel-ai' ); ?></div>
+  <?php else : ?>
   <div class="sab-empty"><?php esc_html_e( 'No data yet: as soon as the site gets its first visits (even just your own, by opening any page to try it), this section fills in on its own.', 'sabriel-ai' ); ?></div>
+  <?php endif; ?>
 <?php else : ?>
+<?php if ( $sab_statistiche_spente ) : ?>
+<div style="background:#fffbeb;border:1px solid #fcd34d;color:#92400e;font-size:12px;line-height:1.5;padding:9px 12px;border-radius:8px;margin:0 0 14px;max-width:1150px"><?php
+/* The Dashboard shows the last GIORNI_TRAFFICO days (30), the data are deleted after
+   90: with the statistics off, older visits leave this page after 30 days, not when
+   they expire. */
+esc_html_e( 'Visit statistics are turned off (Settings → Limits): visits, visitors and opened chats are no longer counted. Below you see the ones collected before, for the 30 days this Dashboard shows; they are deleted after 90 days. Security blocks are always counted.', 'sabriel-ai' );
+?></div>
+<?php endif; ?>
 <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:18px">
   <div class="sab-card sab-fadeup" style="flex-direction:column;align-items:flex-start;gap:4px;flex:1;min-width:150px;animation-delay:90ms">
     <div style="font-size:11.5px;color:#888;font-weight:700;text-transform:uppercase;letter-spacing:.04em"><?php esc_html_e( 'Total visits', 'sabriel-ai' ); ?></div>
@@ -100,7 +122,7 @@ class Sabriel_Module_Dashboard extends Sabriel_Module {
   <?php endforeach; ?>
 </div>
 <?php endif; ?>
-<p style="background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a5f;font-size:11.5px;padding:9px 12px;border-radius:8px;margin:-4px 0 22px;max-width:1150px"><?php esc_html_e( 'Anonymous counting, without cookies: each visitor is recognised only for that same day, never tracked over time. "Security blocks" are attempts stopped automatically because they came too often (see Settings → Limits): a few are normal, many at once can mean an abuse attempt. Data kept for 90 days.', 'sabriel-ai' ); ?></p>
+<p style="background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a5f;font-size:11.5px;padding:9px 12px;border-radius:8px;margin:-4px 0 22px;max-width:1150px"><?php esc_html_e( 'Anonymous counting, without cookies: each visitor is recognized only for that same day, never tracked over time. "Security blocks" are attempts stopped automatically because they came too often (see Settings → Limits): a few are normal, many at once can mean an abuse attempt. Data kept for 90 days.', 'sabriel-ai' ); ?></p>
 <?php endif; ?>
 
 <div class="sab-fadeup" style="font-weight:700;font-size:16px;margin:30px 0 12px;animation-delay:270ms">&#128295; <?php esc_html_e( 'Tools', 'sabriel-ai' ); ?></div>
@@ -152,7 +174,7 @@ function sabUnlockLimits(){
         return;
       }
       try{localStorage.removeItem('sab_blk_v1');}catch(e){}
-      alert(<?php echo wp_json_encode( /* translators: %d: how many chat limits were unlocked */ __( 'Unlocked %d limits on the server. I\'ve also cleared the memory of the browser you\'re using now, so if you ran your tests from here the block disappears straight away. If you tested from another phone or browser, open the chat there and reload the page.', 'sabriel-ai' ) ); ?>.replace('%d',(d.deleted||0)));
+      alert(<?php echo wp_json_encode( /* translators: %d: how many chat limits were unlocked; label form, the number goes after the colon */ __( 'Limits unlocked on the server: %d. I\'ve also cleared the memory of the browser you\'re using now, so if you ran your tests from here the block disappears straight away. If you tested from another phone or browser, open the chat there and reload the page.', 'sabriel-ai' ) ); ?>.replace('%d',(d.deleted||0)));
     }).catch(function(e){alert(SAB_ERRORE+e.message);});
 }
 (function(){

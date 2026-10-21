@@ -11,6 +11,9 @@ class Sabriel_Module_Contatto extends Sabriel_Module {
 
 	const TR_MAX_PER_DESTINATARIO = 3;
 
+	/* The longest signed reply that gets checked, in bytes. A real reply is far below it. */
+	const TR_MAX_GREZZO = 20000;
+
 	/* Tetto per rete: era un 30 scritto a mano, mentre gli altri due tetti avevano
 	   gia' un nome. Quello senza nome e' quello che una modifica futura si dimentica. */
 	const TR_MAX_PER_RETE = 30;
@@ -90,35 +93,48 @@ class Sabriel_Module_Contatto extends Sabriel_Module {
 		}
 
 		$support_email = ( Sabriel_Module_Settings::get( 'support_email' ) ?: get_option( 'admin_email' ) );
-		$business_name = Sabriel_Module_Settings::get( 'business_name' );
+		/* With an empty business name the subject read «The summary of your chat with » and the
+		   sender was «WordPress»: same fallback as the widget (business name, site name, domain). */
+		$business_name = class_exists( 'Sabriel_Module_Widget' ) ? Sabriel_Module_Widget::nome_attivita_visibile() : Sabriel_Module_Settings::get( 'business_name' );
 		$tagline       = Sabriel_Module_Settings::get( 'tagline' );
 		$phone_display = Sabriel_Module_Settings::get( 'phone_display' );
 		$whatsapp      = Sabriel_Module_Settings::get( 'whatsapp_number' );
 
+		/* From here on only the checked lines are used (voci_del_riepilogo()): the visitor's
+		   copy gets the verified ones, the team summary also the unverified ones, marked, so
+		   nothing is lost. The label under the visitor's words is the name sent with the
+		   summary, the same one as in the subject, not the one written in each message. */
 		$righe_trascrizione = [];
 
 		$bubbles = '';
-		foreach ( $messages as $msg ) {
-			$from    = mb_substr( sanitize_text_field( $msg['from'] ?? '' ), 0, 100 );
-			$text    = mb_substr( sanitize_textarea_field( $msg['text'] ?? '' ), 0, self::TR_MAX_CARATTERI );
-			$is_user = ! empty( $msg['isUser'] );
-			$righe_trascrizione[] = $from . ': ' . $text;
-			if ( $is_user ) {
-				$bubbles .= '<div style="text-align:right;margin:8px 0"><span style="display:inline-block;background:' . esc_attr( Sabriel_Module_Branding::colore_email_sfondo() ) . ';color:' . esc_attr( Sabriel_Module_Branding::colore_email_testo_intestazione() ) . ';padding:10px 15px;border-radius:14px 14px 4px 14px;font-size:14px;max-width:75%;text-align:left;line-height:1.5">' . nl2br( esc_html( $text ) ) . '</span><div style="font-size:11px;color:#999;margin-top:3px">' . esc_html( $from ) . '</div></div>';
+		foreach ( self::voci_del_riepilogo( $messages, $email, $name ) as $voce ) {
+			if ( 'utente' === $voce['tipo'] ) {
+				$righe_trascrizione[] = $name . ': ' . $voce['testo'];
+				$bubbles .= '<div style="text-align:right;margin:8px 0"><span style="display:inline-block;background:' . esc_attr( Sabriel_Module_Branding::colore_email_sfondo() ) . ';color:' . esc_attr( Sabriel_Module_Branding::colore_email_testo_intestazione() ) . ';padding:10px 15px;border-radius:14px 14px 4px 14px;font-size:14px;max-width:75%;text-align:left;line-height:1.5">' . nl2br( esc_html( $voce['testo'] ) ) . '</span><div style="font-size:11px;color:#999;margin-top:3px">' . esc_html( $name ) . '</div></div>';
+			} elseif ( 'bot' === $voce['tipo'] ) {
+				$righe_trascrizione[] = $business_name . ': ' . Sabriel_Helpers::testo_bot_semplice( $voce['testo'] );
+				$bubbles .= '<div style="text-align:left;margin:8px 0"><span style="display:inline-block;background:#f5f5f5;color:#1a1a1a;border-left:3px solid ' . esc_attr( Sabriel_Module_Branding::colore_email_accento() ) . ';padding:10px 15px;border-radius:4px 14px 14px 14px;font-size:14px;max-width:75%;text-align:left;line-height:1.5">' . Sabriel_Helpers::testo_bot_html( $voce['testo'], Sabriel_Module_Branding::colore_email_accento() ) . '</span><div style="font-size:11px;color:#999;margin-top:3px">' . esc_html( $business_name ) . '</div></div>';
 			} else {
-				$bubbles .= '<div style="text-align:left;margin:8px 0"><span style="display:inline-block;background:#f5f5f5;color:#1a1a1a;border-left:3px solid ' . esc_attr( Sabriel_Module_Branding::colore_email_accento() ) . ';padding:10px 15px;border-radius:4px 14px 14px 14px;font-size:14px;max-width:75%;text-align:left;line-height:1.5">' . nl2br( esc_html( $text ) ) . '</span><div style="font-size:11px;color:#999;margin-top:3px">' . esc_html( $business_name ) . '</div></div>';
+				$righe_trascrizione[] = sprintf(
+					/* translators: %s: business name. Label of a chat summary line that the site cannot recognize as written by the bot. */
+					__( '%s (unverified line)', 'sabriel-ai' ),
+					$business_name
+				) . ': ' . $voce['testo'];
 			}
 		}
 
 		if ( $righe_trascrizione ) {
-			$team_subj = sprintf(
+			$team_subj_registro = sprintf(
 				/* translators: %s: business name */
 				__( 'Chat %s', 'sabriel-ai' ),
 				$business_name
-			) . ' - ' . $name . ' <' . $email . '>';
+			);
+			$team_subj = $team_subj_registro . ' - ' . $name . ' <' . $email . '>';
 			$team_html = '<pre style="font-family:monospace;font-size:13px;line-height:1.6">' . esc_html( implode( "\n", $righe_trascrizione ) ) . '</pre>';
 			$team_head = [ 'Content-Type: text/html; charset=UTF-8', Sabriel_Helpers::intestazione_mittente( $business_name, $support_email ) ];
-			wp_mail( $support_email, $team_subj, $team_html, $team_head );
+			/* Same email as always; if it fails, System status records «Chat <business>»
+			   without the visitor's name and address (see invia_email_riservata()). */
+			Sabriel_Module_Status::invia_email_riservata( $team_subj_registro, $support_email, $team_subj, $team_html, $team_head );
 		}
 
 		$righe_contatto = [];
@@ -152,6 +168,183 @@ class Sabriel_Module_Contatto extends Sabriel_Module {
 		return new WP_REST_Response( [ 'ok' => $sent ], $sent ? 200 : 500 );
 	}
 
+	/*
+	 * The summary lines, in the order they arrived.
+	 * The summary comes from the browser. The visitor's words stay theirs, as always; a bot
+	 * line counts as «bot» only if it really is the bot's:
+	 * - a reply with the right signature (Sabriel_Helpers::firma_testo_bot(), made by the
+	 *   server when the reply left). The SIGNED text is shown, cleaned here the way the widget
+	 *   cleans it, never the one told by the browser;
+	 * - one of the widget's own sentences (welcome, notices), recognized among its sentences
+	 *   in the bot language (frase_del_widget()).
+	 * Everything else is «non_verificato»: it stays out of the visitor's copy; the team
+	 * summary keeps it, marked, so nothing is lost from a conversation started before the
+	 * update or from an old widget still in the browser cache.
+	 * Returns [ 'tipo' => utente|bot|non_verificato, 'testo' => string ].
+	 */
+	private static function voci_del_riepilogo( array $messages, $email, $nome ) {
+		$voci = [];
+		$noti = null;
+		foreach ( $messages as $msg ) {
+			if ( ! is_array( $msg ) ) {
+				continue;
+			}
+			$testo = is_scalar( $msg['text'] ?? null ) ? (string) $msg['text'] : '';
+			if ( ! empty( $msg['isUser'] ) ) {
+				$voci[] = [ 'tipo' => 'utente', 'testo' => mb_substr( sanitize_textarea_field( $testo ), 0, self::TR_MAX_CARATTERI ) ];
+				continue;
+			}
+			$firma  = is_string( $msg['f'] ?? null ) ? $msg['f'] : '';
+			$grezzo = is_string( $msg['g'] ?? null ) ? $msg['g'] : $testo;
+			if ( '' !== $firma && strlen( $grezzo ) <= self::TR_MAX_GREZZO && Sabriel_Helpers::testo_bot_firmato( $email, $grezzo, $firma ) ) {
+				$pulito = Sabriel_Helpers::pulisci_testo_bot( $grezzo );
+				if ( '' !== $pulito ) {
+					$voci[] = [ 'tipo' => 'bot', 'testo' => mb_substr( $pulito, 0, self::TR_MAX_CARATTERI ) ];
+				}
+				continue;
+			}
+			$senza_marcatori = Sabriel_Helpers::togli_marcatori_bot( mb_substr( $testo, 0, self::TR_MAX_CARATTERI ) );
+			if ( '' === $senza_marcatori ) {
+				continue;
+			}
+			if ( null === $noti ) {
+				$noti = self::valori_noti_del_widget( $nome );
+			}
+			$voci[] = [
+				'tipo'  => self::frase_del_widget( $senza_marcatori, $noti ) ? 'bot' : 'non_verificato',
+				'testo' => sanitize_textarea_field( $senza_marcatori ),
+			];
+		}
+		return $voci;
+	}
+
+	/*
+	 * The sentences with variable spots that the widget really writes as bot lines (addBot()
+	 * in widget-body.js) and, for each one, what goes in its spots, in the order of the values
+	 * (%1$s, %2$s; a plain %s takes the next one in line):
+	 * - 'sito': a value of the site (business name, support email, phone). A different text
+	 *   does not pass: a fake contact inside «write to us at %s» is exactly what this check
+	 *   has to stop;
+	 * - 'nome': the visitor's name, which comes with the summary.
+	 * The other sentences with variable spots (email labels, attachment and history notes) are
+	 * never written by the widget as bot lines and don't count: before, a «Name: %s» let almost
+	 * any short line through. Sentences without variable spots all count: there is nothing
+	 * inside that someone else could write.
+	 * A new addBot(sabT('key', ...)) with variable spots must be added HERE, otherwise that
+	 * line comes out «unverified» in the summary.
+	 */
+	const TR_FRASI_BOT = [
+		'benvenuto'         => [ 'nome', 'sito' ],
+		'servizioErrore'    => [ 'sito' ],
+		'prevConnessioneKo' => [ 'sito', 'sito' ],
+		'nonHoCapito'       => [ 'sito' ],
+	];
+
+	/*
+	 * True when the text is one of the widget's sentences (in the bot language): a sentence
+	 * without variable spots, or one of TR_FRASI_BOT with only allowed values
+	 * (valore_ammesso()) in its variable spots. Sentences that are regular expressions (kw...)
+	 * don't count.
+	 */
+	private static function frase_del_widget( $testo, array $noti ) {
+		static $modelli = null;
+		if ( null === $modelli ) {
+			$modelli = [];
+			$frasi   = class_exists( 'Sabriel_Module_Widget' ) ? Sabriel_Module_Widget::stringhe_js_lingua_bot() : [];
+			foreach ( (array) $frasi as $chiave => $frase ) {
+				$chiave = (string) $chiave;
+				if ( ! is_string( $frase ) || '' === trim( $frase ) || 0 === strpos( $chiave, 'kw' ) ) {
+					continue;
+				}
+				$pezzi = preg_split( '/(%\d+\$[sd]|%%|%[sd])/', $frase, -1, PREG_SPLIT_DELIM_CAPTURE );
+				$re    = '';
+				$tipi  = [];
+				$fila  = 0;
+				foreach ( (array) $pezzi as $i => $pezzo ) {
+					if ( 0 === $i % 2 ) {
+						$re .= preg_quote( $pezzo, '/' );
+					} elseif ( '%%' === $pezzo ) {
+						$re .= '%';
+					} else {
+						/* like sabT(): %2$s takes the second value, %s the next one in line */
+						$posto  = preg_match( '/^%(\d+)\$/', $pezzo, $numero ) ? (int) $numero[1] : ++$fila;
+						$tipi[] = self::TR_FRASI_BOT[ $chiave ][ $posto - 1 ] ?? 'sito';
+						$re    .= 'd' === substr( $pezzo, -1 ) ? '(\d{1,6})' : '(.{0,200}?)';
+					}
+				}
+				if ( $tipi && ! isset( self::TR_FRASI_BOT[ $chiave ] ) ) {
+					continue;
+				}
+				$modelli[] = [ '/^' . $re . '$/su', $tipi ];
+			}
+		}
+		foreach ( $modelli as $modello ) {
+			if ( 1 !== preg_match( $modello[0], $testo, $valori ) ) {
+				continue;
+			}
+			array_shift( $valori );
+			$tutti_ok = true;
+			foreach ( $valori as $i => $valore ) {
+				if ( ! self::valore_ammesso( $valore, $modello[1][ $i ] ?? 'sito', $noti ) ) {
+					$tutti_ok = false;
+					break;
+				}
+			}
+			if ( $tutti_ok ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/*
+	 * The values the widget puts in its sentences: 'sito' those the site already knows,
+	 * 'nome' the visitor's name that came with the summary. Spaces are joined as in
+	 * valore_ammesso(), so a double space in the business name doesn't matter.
+	 */
+	private static function valori_noti_del_widget( $nome ) {
+		$sito = [
+			class_exists( 'Sabriel_Module_Widget' ) ? Sabriel_Module_Widget::nome_attivita_visibile() : (string) Sabriel_Module_Settings::get( 'business_name' ),
+			(string) ( Sabriel_Module_Settings::get( 'support_email' ) ?: get_option( 'admin_email' ) ),
+			(string) Sabriel_Module_Settings::get( 'phone_display' ),
+		];
+		/* the welcome uses the first name only, the summary first and last name */
+		$nomi   = [];
+		$parole = preg_split( '/\s+/u', trim( (string) $nome ), -1, PREG_SPLIT_NO_EMPTY );
+		for ( $i = 1, $n = count( (array) $parole ); $i <= $n; $i++ ) {
+			$nomi[] = implode( ' ', array_slice( $parole, 0, $i ) );
+		}
+		$ripulisci = function ( array $valori ) {
+			$valori = array_map( function ( $v ) { return trim( (string) preg_replace( '/\s+/u', ' ', (string) $v ) ); }, $valori );
+			return array_values( array_filter( array_unique( $valori ), function ( $v ) { return '' !== $v; } ) );
+		};
+		return [ 'sito' => $ripulisci( $sito ), 'nome' => $ripulisci( $nomi ) ];
+	}
+
+	/*
+	 * A variable spot of a widget sentence, by what goes in it (TR_FRASI_BOT):
+	 * - 'sito': only a value the site already knows;
+	 * - 'nome': the name of the summary, or a short piece of words with no web or email
+	 *   address inside (the visitor writes the name, and it is in the summary anyway).
+	 * Empty is always fine: there is nothing inside.
+	 */
+	private static function valore_ammesso( $valore, $tipo, array $noti ) {
+		$valore = trim( (string) preg_replace( '/\s+/u', ' ', (string) $valore ) );
+		if ( '' === $valore || in_array( $valore, $noti['sito'], true ) ) {
+			return true;
+		}
+		if ( 'nome' !== $tipo ) {
+			return false;
+		}
+		if ( in_array( $valore, $noti['nome'], true ) ) {
+			return true;
+		}
+		if ( mb_strlen( $valore ) > 60 || preg_match( '/@|:\/\/|www\.|[\p{L}\p{N}-]\.[a-z]{2,}\b/iu', $valore ) ) {
+			return false;
+		}
+		return 1 === preg_match( '/^[\p{L}\p{M}\p{N}][\p{L}\p{M}\p{N}\s.,:;\'\x{2019}\/()+\-]*$/u', $valore );
+	}
+
 	public function rest_quick_message( WP_REST_Request $req ) {
 		$body    = json_decode( (string) $req->get_body(), true );
 		$nome    = mb_substr( sanitize_text_field( $body['nome'] ?? '' ), 0, 100 );
@@ -182,7 +375,7 @@ class Sabriel_Module_Contatto extends Sabriel_Module {
 		Sabriel_Helpers::freno_ricorda_chiave( $rl_key, HOUR_IN_SECONDS );
 
 		$support_email = ( Sabriel_Module_Settings::get( 'support_email' ) ?: get_option( 'admin_email' ) );
-		$business_name = Sabriel_Module_Settings::get( 'business_name' );
+		$business_name = class_exists( 'Sabriel_Module_Widget' ) ? Sabriel_Module_Widget::nome_attivita_visibile() : Sabriel_Module_Settings::get( 'business_name' );
 
 		/* translators: %s: name of the person who wrote from the chat, or "Visitor". */
 		$oggetto = sprintf( __( 'Chat message - %s', 'sabriel-ai' ), $nome ?: __( 'Visitor', 'sabriel-ai' ) );
@@ -195,7 +388,16 @@ class Sabriel_Module_Contatto extends Sabriel_Module {
 			$headers[] = 'Reply-To: ' . $email;
 		}
 
-		$sent = wp_mail( $support_email, $oggetto, $html, $headers );
+		/* Same email as always; if it fails, System status records the same subject
+		   with «Visitor» in place of the name (see invia_email_riservata()). */
+		$sent = Sabriel_Module_Status::invia_email_riservata(
+			/* translators: %s: name of the person who wrote from the chat, or "Visitor". */
+			sprintf( __( 'Chat message - %s', 'sabriel-ai' ), __( 'Visitor', 'sabriel-ai' ) ),
+			$support_email,
+			$oggetto,
+			$html,
+			$headers
+		);
 		return new WP_REST_Response( [ 'ok' => $sent ], $sent ? 200 : 500 );
 	}
 }

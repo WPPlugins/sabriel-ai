@@ -14,21 +14,30 @@ class Sabriel_Module_AI extends Sabriel_Module {
 
 	const MODELLI = [
 		'gemini' => [
-			/* Verificati il 28/09/2026 sul listino ufficiale di Google, sempre al prezzo
+			/* Verificati il 14/10/2026 sul listino ufficiale di Google, sempre al prezzo
 			   PIENO: le promozioni finiscono in giorni o mesi e il pannello resterebbe
 			   sbagliato (3.8 Flash costa $0.75 / $3.75 solo fino al 31/12/2026, poi
 			   $1.50 / $7.50). 3.1 Flash-Lite resta il consigliato perche' costa meno di
-			   tutti; Google lo spegne non prima del 7 maggio 2027 e indica 3.5 Flash-Lite
-			   come sostituto: prima di quella data il consigliato va spostato INSIEME a
-			   DEFAULT_MODEL del provider. I modelli tolti stanno in MODELLI_SOSTITUITI. */
+			   tutti (scelta confermata il 14/10/2026); Google lo spegne non prima del
+			   7 maggio 2027 e indica 3.5 Flash-Lite come sostituto: prima di quella data il
+			   consigliato va spostato INSIEME a DEFAULT_MODEL del provider e al valore di
+			   riserva in class-sabriel-base.php.
+			   Gemini 4 Argon (uscito il 13/10/2026) NON e' in elenco, ed e' una scelta presa
+			   il 14/10/2026 dopo aver sistemato il ragionamento dei Gemini 3 nel provider:
+			   non ha piano gratuito, Google consiglia almeno 32.768 token di uscita e attese
+			   fino a 20 minuti, e le risposte lunghe arrivano a pezzi da ricucire. Non adatto
+			   a una chat dal vivo. I modelli tolti stanno in MODELLI_SOSTITUITI. */
 			[ 'gemini-3.1-pro-preview', 'Gemini 3.1 Pro', '$2 / $12', false ],
 			[ 'gemini-3.8-flash', 'Gemini 3.8 Flash', '$1.50 / $7.50', false ],
 			[ 'gemini-3.5-flash-lite', 'Gemini 3.5 Flash-Lite', '$0.30 / $2.50', false ],
 			[ 'gemini-3.1-flash-lite', 'Gemini 3.1 Flash-Lite', '$0.25 / $1.50', true ],
 		],
 		'openai' => [
-			/* Verificati il 28/09/2026 sul listino ufficiale di OpenAI. GPT-6 (Astra, Sol,
-			   Luna) funziona anche con Chat Completions, la strada che usa il plugin.
+			/* Verificati il 14/10/2026 sul listino ufficiale di OpenAI. GPT-6.1 Sol (uscito il
+			   29/09/2026) ha preso il posto di GPT-6 Sol allo stesso prezzo. GPT-6 Astra,
+			   GPT-6.1 Sol e GPT-6 Luna funzionano anche con Chat Completions, la strada che
+			   usa il plugin (senza strumenti, che il plugin non usa). GPT-6.1 Sol non accetta
+			   il livello di ragionamento «none»: non conta, il plugin non lo manda mai.
 			   GPT-6 Luna e' il CONSIGLIATO: costa meno di tutti e la bolletta la paga il
 			   proprietario con la SUA chiave. E' un modello con ragionamento, come lo era
 			   GPT-5.6 Luna: temperatura e max_tokens rifiutati li corregge da solo
@@ -38,18 +47,22 @@ class Sabriel_Module_AI extends Sabriel_Module {
 			   a DEFAULT_MODEL del provider e al valore di riserva in class-sabriel-base.php:
 			   separati, farebbero comparire «Modello personalizzato» su un sito mai toccato. */
 			[ 'gpt-6-astra', 'GPT-6 Astra', '$10 / $50', false ],
-			[ 'gpt-6-sol', 'GPT-6 Sol', '$2 / $10', false ],
+			[ 'gpt-6.1-sol', 'GPT-6.1 Sol', '$2 / $10', false ],
 			[ 'gpt-6-luna', 'GPT-6 Luna', '$0.10 / $0.50', true ],
 		],
 		'claude' => [
-			/* Verificati il 29/09/2026 sulla pagina modelli ufficiale di Anthropic: sono
-			   esattamente i quattro modelli attuali (Sonnet 5.5, uscito il 28/09/2026,
-			   sostituisce Sonnet 5 allo stesso prezzo). Le regole su temperatura e
-			   ragionamento per ogni modello stanno in regole_modello() del provider. */
+			/* Verificati il 14/10/2026 sulla pagina modelli ufficiale di Anthropic: sono
+			   esattamente i quattro modelli attuali. Haiku 5.5 (uscito il 07/10/2026) e' il
+			   CONSIGLIATO al posto di Haiku 4.5: $0.10 / $0.50 per un prompt fino a 100.000
+			   token, $0.50 / $2.50 oltre (il prompt del plugin resta sotto, salvo una
+			   Conoscenza del sito enorme). Il consigliato va cambiato INSIEME a DEFAULT_MODEL
+			   del provider e al valore di riserva in class-sabriel-base.php. Le regole su
+			   temperatura e ragionamento per ogni modello stanno in regole_modello() del
+			   provider. */
 			[ 'claude-fable-5-1', 'Fable 5.1', '$10 / $50', false ],
 			[ 'claude-opus-5-5', 'Opus 5.5', '$4 / $20', false ],
 			[ 'claude-sonnet-5-5', 'Sonnet 5.5', '$2 / $10', false ],
-			[ 'claude-haiku-4-5-20251001', 'Haiku 4.5', '$1 / $5', true ],
+			[ 'claude-haiku-5-5', 'Haiku 5.5', '$0.10 / $0.50', true ],
 		],
 	];
 
@@ -66,23 +79,29 @@ class Sabriel_Module_AI extends Sabriel_Module {
 	 */
 	const MODELLI_SOSTITUITI = [
 		'gemini' => [
+			'gemini-3.7-flash'       => [ 'Gemini 3.7 Flash', 'gemini-3.8-flash' ],
 			'gemini-3.6-flash'       => [ 'Gemini 3.6 Flash', 'gemini-3.8-flash' ],
 			'gemini-3.5-flash'       => [ 'Gemini 3.5 Flash', 'gemini-3.8-flash' ],
 			'gemini-3-flash-preview' => [ 'Gemini 3 Flash', 'gemini-3.8-flash' ],
 		],
 		'openai' => [
-			'gpt-5.6-sol'   => [ 'GPT-5.6 Sol', 'gpt-6-sol' ],
-			'gpt-5.6-terra' => [ 'GPT-5.6 Terra', 'gpt-6-sol' ],
-			'gpt-5.5'       => [ 'GPT-5.5', 'gpt-6-sol' ],
-			'gpt-5.4'       => [ 'GPT-5.4', 'gpt-6-sol' ],
+			'gpt-6-sol'     => [ 'GPT-6 Sol', 'gpt-6.1-sol' ],
+			'gpt-5.6-sol'   => [ 'GPT-5.6 Sol', 'gpt-6.1-sol' ],
+			'gpt-5.6-terra' => [ 'GPT-5.6 Terra', 'gpt-6.1-sol' ],
+			'gpt-5.5'       => [ 'GPT-5.5', 'gpt-6.1-sol' ],
+			'gpt-5.4'       => [ 'GPT-5.4', 'gpt-6.1-sol' ],
 			'gpt-5.4-mini'  => [ 'GPT-5.4 mini', 'gpt-6-luna' ],
 			'gpt-5.6-luna'  => [ 'GPT-5.6 Luna', 'gpt-6-luna' ],
 		],
 		'claude' => [
-			'claude-fable-5'  => [ 'Fable 5', 'claude-fable-5-1' ],
-			'claude-opus-5'   => [ 'Opus 5', 'claude-opus-5-5' ],
-			'claude-opus-4-8' => [ 'Opus 4.8', 'claude-opus-5-5' ],
-			'claude-sonnet-5' => [ 'Sonnet 5', 'claude-sonnet-5-5' ],
+			'claude-haiku-4-5-20251001'  => [ 'Haiku 4.5', 'claude-haiku-5-5' ],
+			'claude-haiku-4-5'           => [ 'Haiku 4.5', 'claude-haiku-5-5' ],
+			'claude-sonnet-4-5-20250929' => [ 'Sonnet 4.5', 'claude-sonnet-5-5' ],
+			'claude-sonnet-4-5'          => [ 'Sonnet 4.5', 'claude-sonnet-5-5' ],
+			'claude-fable-5'             => [ 'Fable 5', 'claude-fable-5-1' ],
+			'claude-opus-5'              => [ 'Opus 5', 'claude-opus-5-5' ],
+			'claude-opus-4-8'            => [ 'Opus 4.8', 'claude-opus-5-5' ],
+			'claude-sonnet-5'            => [ 'Sonnet 5', 'claude-sonnet-5-5' ],
 		],
 	];
 
@@ -92,7 +111,7 @@ class Sabriel_Module_AI extends Sabriel_Module {
 		'claude' => 'https://platform.claude.com/docs/en/about-claude/pricing',
 	];
 
-	const MODELLI_VERIFICATI_IL = '2026-09-28';
+	const MODELLI_VERIFICATI_IL = '2026-10-14';
 
 	public static function icona_provider( $slug ) {
 		$loghi = [
@@ -202,9 +221,10 @@ class Sabriel_Module_AI extends Sabriel_Module {
 	/**
 	 * Prefixes each service has used for its keys. Only a hint, never a rule:
 	 * providers rebrand their key format whenever they like. Google moved from
-	 * 'AIza' (standard keys) to 'AQ.' (auth keys) during 2026, and standard keys
-	 * stop being accepted in September 2026. Anything not listed here is treated
-	 * as valid, so a new format can never lock anyone out.
+	 * 'AIza' (standard keys) to 'AQ.' (auth keys) during 2026 and is phasing the
+	 * standard keys out (official page, October 2026: no end date announced yet).
+	 * Anything not listed here is treated as valid, so a new format can never
+	 * lock anyone out.
 	 */
 	const FIRME_CHIAVI = [
 		'gemini' => [ 'AIza', 'AQ.', 'IQ.' ],
@@ -294,6 +314,27 @@ class Sabriel_Module_AI extends Sabriel_Module {
 		}
 
 		return '';
+	}
+
+	/**
+	 * The warning shown when a custom model ID is refused because it contains
+	 * characters that model IDs never have.
+	 *
+	 * ⚠ Public because the setup wizard (class-module-settings.php) refuses the
+	 * same IDs in the same way: one sentence in one place, so the two pages cannot
+	 * drift apart.
+	 *
+	 * @param string $provider The engine code (gemini, openai, claude).
+	 * @param string $modello  The ID typed by the user, already sanitized.
+	 * @return string
+	 */
+	public static function avviso_modello_scartato( $provider, $modello ) {
+		return sprintf(
+			/* translators: 1: name of the AI engine; 2: model ID typed by the user */
+			__( 'The custom model for %1$s was not saved: «%2$s» contains characters that model IDs never have (only letters, digits, dot, hyphen and underscore are allowed). The previous one is still in place.', 'sabriel-ai' ),
+			isset( self::PROVIDERS[ $provider ] ) ? self::PROVIDERS[ $provider ][0] : $provider,
+			$modello
+		);
 	}
 
 	public static function provider_attivo() {
@@ -448,9 +489,20 @@ class Sabriel_Module_AI extends Sabriel_Module {
 					$scelta = sanitize_text_field( wp_unslash( $_POST[ 'ai_model_' . $chiave . '_custom' ] ?? '' ) );
 				}
 				$scelta = trim( $scelta );
-				if ( '' !== $scelta && preg_match( '/^[A-Za-z0-9._-]+$/', $scelta ) ) {
-					Sabriel_Base::update( 'ai_model_' . $chiave, $scelta );
+				if ( '' === $scelta ) {
+					continue;
 				}
+				/*
+				 * The same filter the bot applies when it calls the engine, brought
+				 * forward to saving: an ID with characters that model IDs never have is
+				 * refused. It used to be refused in SILENCE, with «AI Engine saved.» on
+				 * top and the previous model still there: now the owner is told why.
+				 */
+				if ( ! preg_match( '/^[A-Za-z0-9._-]+$/', $scelta ) ) {
+					$sab_chiavi_scartate[] = self::avviso_modello_scartato( $chiave, $scelta );
+					continue;
+				}
+				Sabriel_Base::update( 'ai_model_' . $chiave, $scelta );
 			}
 			if ( ! empty( $sab_in_chiaro ) ) {
 				$sab_chiavi_scartate[] = Sabriel_Crypto::avviso_chiave_in_chiaro();
@@ -581,9 +633,9 @@ class Sabriel_Module_AI extends Sabriel_Module {
 							<?php endif; ?>
 							<option value="__custom__" <?php selected( $is_custom ); ?>><?php esc_html_e( 'Custom model…', 'sabriel-ai' ); ?></option>
 						</select>
-						<input type="text" name="ai_model_<?php echo esc_attr( $chiave ); ?>_custom" class="sab-model-custom" data-provider="<?php echo esc_attr( $chiave ); ?>" value="<?php echo $is_custom ? esc_attr( $modello_corr ) : ''; ?>" placeholder="<?php echo esc_attr( sprintf( /* translators: %s: example of a model identifier */ __( 'Exact model ID (e.g. %s)', 'sabriel-ai' ), $ids_mod[0] ) ); ?>" style="width:100%;margin-top:8px;padding:8px 10px;border:1px solid #ccc;border-radius:6px;box-sizing:border-box;font-family:monospace;font-size:12.5px;display:<?php echo esc_attr( $is_custom ? 'block' : 'none' ); ?>" autocomplete="off">
+						<input type="text" name="ai_model_<?php echo esc_attr( $chiave ); ?>_custom" class="sab-model-custom" data-provider="<?php echo esc_attr( $chiave ); ?>" value="<?php echo $is_custom ? esc_attr( $modello_corr ) : ''; ?>" placeholder="<?php echo esc_attr( sprintf( /* translators: %s: example of a model identifier. */ __( 'Exact model ID (e.g. %s)', 'sabriel-ai' ), $ids_mod[0] ) ); ?>" style="width:100%;margin-top:8px;padding:8px 10px;border:1px solid #ccc;border-radius:6px;box-sizing:border-box;font-family:monospace;font-size:12.5px;display:<?php echo esc_attr( $is_custom ? 'block' : 'none' ); ?>" autocomplete="off">
 						<p style="color:#888;font-size:11px;margin:8px 0 0;line-height:1.5">
-							<?php echo esc_html( sprintf( /* translators: %s: date the prices were checked */ __( 'Prices in USD per 1M tokens (input / output), billed to your API key. Verified on %s. Some engines charge more above a certain request length (usually 200,000 tokens): the figure here is the standard rate, and with a very long prompt the bill on those models can be higher.', 'sabriel-ai' ), date_i18n( get_option( 'date_format' ), strtotime( self::MODELLI_VERIFICATI_IL ) ) ) ); ?>
+							<?php echo esc_html( sprintf( /* translators: %s: date the prices were checked */ __( 'Prices in USD per 1M tokens (input / output), billed to your API key. Verified on %s. Some models cost more once a request goes past a certain length, and the threshold differs from model to model (you will find it in the official price list): the figure here is the standard rate, and with a very long prompt the bill on those models can be higher.', 'sabriel-ai' ), Sabriel_Helpers::data_locale( self::MODELLI_VERIFICATI_IL, null, true ) ) ); ?>
 							<?php esc_html_e( 'These are full list prices: temporary discounts from the providers are not shown.', 'sabriel-ai' ); ?>
 							<a href="<?php echo esc_url( self::LISTINI[ $chiave ] ); ?>" target="_blank" rel="noopener" style="color:#1461CC"><?php esc_html_e( 'Official pricing', 'sabriel-ai' ); ?></a>
 						</p>
