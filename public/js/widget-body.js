@@ -170,6 +170,83 @@ function showToast(msg){toast.textContent=msg;toast.classList.add('show');clearT
 
 var SAR_HDR='#header-wrapper,.fusion-header-wrapper,.fusion-header,.fusion-tb-header,#masthead,.site-header,#wpadminbar';
 var sabBodyBloccato=false,sabOverscrollPrima='';
+/* Leftover of B28, BRAVE WITH THE BOTTOM TOOLBAR (October 23, 2026): Brave for Android
+   with its toolbar at the bottom (the default), when the keyboard opens hides the bar but
+   keeps taking its room away from the visible area it reports to the page
+   (visualViewport): the chat, which takes that size, ended about 50 px above the keyboard
+   with a band below it. It is a Brave bug (reported on October 20, 2026, still open) and
+   no browser measure gives the right number, not even navigator.virtualKeyboard.
+   Remedy: ONLY in Brave for Android (navigator.brave and Android in the user agent), ONLY
+   on phones and ONLY while the chat covers the screen (lockBody), the page's meta
+   viewport asks the browser to resize the page with the keyboard
+   (interactive-widget=resizes-content, a standard setting): Brave then reports the right
+   size and the chat reaches the keyboard. On closing (unlockBody) the meta goes back
+   IDENTICAL; if the site changed it in the meantime, the site's one stays. If the site
+   already chooses an interactive-widget nothing is touched. In the other browsers
+   navigator.brave does not exist and nothing happens. The LAST meta viewport is changed:
+   it is the one the browser applies.
+   Side effect kept off: with the page resizing, with the keyboard open the chat is less
+   than 500 px tall and the sideways compact block would kick in (widget.css,
+   @media(max-height:500px), and the B54 line with the same condition): smaller header and
+   spacing, changing every time the keyboard opens. That CSS is NOT touched (it applies to
+   every browser, the oldest too): while the chat WITHOUT the keyboard is taller than
+   500 px (phone held upright) only its condition is changed here to 'not all' through
+   the CSSOM, and it is put back identical when no longer needed (sideways, closing). Only
+   blocks with the exact condition (max-height:500px) that contain #sar-hdr or #sar-ta are
+   looked for: the phone block has a different condition and is not touched. A style
+   sheet served from another domain (CDN) cannot be read: there the chat with the
+   keyboard open stays compact, nothing else.
+   The keyboard only changes the height: the chat counts as "tall" again when the page
+   goes above 500 px and stops only if the width changes too (rotation, split screen). The
+   starting height is read BEFORE changing the meta, when the keyboard does not count
+   yet. */
+var sabBraveMeta=null,sabBravePrima='',sabBraveNostro='',sabBraveLargo=0,sabBraveAlta=false,sabBraveCompatte=[];
+function sabBraveTrovaCompatte(){
+  var out=[],fogli=document.styleSheets,i,j,k,rr,r,dentro;
+  for(i=0;i<fogli.length;i++){
+    try{rr=fogli[i].cssRules;}catch(e){rr=null;}
+    if(!rr)continue;
+    for(j=0;j<rr.length;j++){
+      r=rr[j];
+      if(!r.media||!r.cssRules||r.media.mediaText.replace(/\s+/g,'')!=='(max-height:500px)')continue;
+      dentro=false;
+      for(k=0;k<r.cssRules.length&&!dentro;k++){dentro=/#sar-(hdr|ta)\b/.test(r.cssRules[k].selectorText||'');}
+      if(dentro)out.push({r:r,testo:r.media.mediaText});
+    }
+  }
+  return out;
+}
+function sabBraveCompatta(){
+  var i,x,voluto;
+  if(window.innerHeight>500){sabBraveAlta=true;}
+  else if(window.innerWidth!==sabBraveLargo){sabBraveAlta=false;}
+  sabBraveLargo=window.innerWidth;
+  for(i=0;i<sabBraveCompatte.length;i++){
+    x=sabBraveCompatte[i];voluto=sabBraveAlta?'not all':x.testo;
+    if(x.r.media.mediaText!==voluto){x.r.media.mediaText=voluto;}
+  }
+}
+function sabBraveAccendi(){
+  if(sabBraveMeta||!navigator.brave||!/Android/i.test(navigator.userAgent))return;
+  var tutti=document.querySelectorAll('meta[name="viewport" i]'),m=tutti[tutti.length-1],c,base;
+  if(!m)return;
+  c=m.getAttribute('content')||'';
+  if(/interactive-widget/i.test(c))return;
+  base=c.replace(/[\s,;]+$/,'');
+  sabBraveMeta=m;sabBravePrima=c;sabBraveNostro=(base?base+', ':'')+'interactive-widget=resizes-content';
+  sabBraveCompatte=sabBraveTrovaCompatte();sabBraveAlta=false;sabBraveLargo=window.innerWidth;sabBraveCompatta();
+  window.addEventListener('resize',sabBraveCompatta);
+  m.setAttribute('content',sabBraveNostro);
+}
+function sabBraveSpegni(){
+  var i,x;
+  if(!sabBraveMeta)return;
+  window.removeEventListener('resize',sabBraveCompatta);
+  for(i=0;i<sabBraveCompatte.length;i++){x=sabBraveCompatte[i];if(x.r.media.mediaText!==x.testo){x.r.media.mediaText=x.testo;}}
+  sabBraveCompatte=[];
+  if(sabBraveMeta.getAttribute('content')===sabBraveNostro){sabBraveMeta.setAttribute('content',sabBravePrima);}
+  sabBraveMeta=null;
+}
 function lockBody(){
   if(!isMobile())return;
   sabBodyBloccato=true;
@@ -183,11 +260,13 @@ function lockBody(){
      back exactly as it was. */
   sabOverscrollPrima=document.documentElement.style.overscrollBehaviorY;
   document.documentElement.style.overscrollBehaviorY='none';
+  sabBraveAccendi();
 }
 function unlockBody(){
 
   if(!sabBodyBloccato)return;
   sabBodyBloccato=false;
+  sabBraveSpegni();
   document.documentElement.style.overscrollBehaviorY=sabOverscrollPrima||'';
   if(!document.documentElement.getAttribute('style')){document.documentElement.removeAttribute('style');}
   document.body.style.position='';document.body.style.top='';
@@ -216,10 +295,19 @@ function unlockBody(){
    Closing does NOT go through here: unlockBody() and ripristinaBolla() must stay
    free of width checks. */
 var sabSeguiFino=0,sabSeguiId=0,sabGiroLento=0,sabFondoT=0;
+/* Leftover of B28 (October 22, 2026): the window ALWAYS covers the whole visible
+   area. Height and top used to be rounded each on its own (Math.round): with the
+   fractional numbers the browser gives with the keyboard open, the top or bottom edge
+   stayed up to half a pixel inside the screen, showing the cover there (a light line
+   above the dark header) or, past the bottom of the page, the site.
+   Now the top edge is rounded up the screen (floor) and the bottom edge down (ceil):
+   the window can go past the visible area by less than a pixel, never fall short.
+   With whole numbers (keyboard closed, almost always) the result is identical. */
+function sabRettangolo(vvp){var t=Math.floor(vvp.offsetTop);return{t:t+'px',h:(Math.ceil(vvp.offsetTop+vvp.height)-t)+'px'};}
 function sabMisuraFinestra(){
   var vvp=window.visualViewport;
   if(!vvp)return false;
-  var h=Math.round(vvp.height)+'px',t=Math.round(vvp.offsetTop)+'px';
+  var r=sabRettangolo(vvp),h=r.h,t=r.t;
   if(win.style.height===h&&win.style.top===t)return false;
   win.style.height=h;win.style.top=t;
   clearTimeout(sabFondoT);sabFondoT=setTimeout(function(){msgs.scrollTop=msgs.scrollHeight;},50);
@@ -244,7 +332,7 @@ function applyVVP(){
   if(!isOpen)return;
   if(!isMobile()){ win.style.height=''; win.style.top=''; return; }
   var vvp=window.visualViewport;
-  if(vvp){win.style.height=Math.round(vvp.height)+'px';win.style.top=Math.round(vvp.offsetTop)+'px';setTimeout(function(){msgs.scrollTop=msgs.scrollHeight;},50);sabSeguiPer(600);}
+  if(vvp){var r=sabRettangolo(vvp);win.style.height=r.h;win.style.top=r.t;setTimeout(function(){msgs.scrollTop=msgs.scrollHeight;},50);sabSeguiPer(600);}
   else{win.style.height=window.innerHeight+'px';win.style.top='0px';}
 }
 if(window.visualViewport){window.visualViewport.addEventListener('resize',applyVVP);window.visualViewport.addEventListener('scroll',applyVVP);}
@@ -259,6 +347,18 @@ win.addEventListener('focusout',function(){sabSeguiPer(1200);});
    one customer message, as before. */
 ['input','keydown','pointerdown'].forEach(function(t){win.addEventListener(t,function(){resetInactTimer();},true);});
 window.addEventListener('resize',function(){sabSeguiPer(600);});
+/* Leftover of B28, THE FINGER IN FIREFOX (October 22, 2026): on phones the chat window is a
+   trap that scrolls by 1 pixel (see widget.css): it stops the drags that a list with nothing
+   to scroll would hand to the screen. Chrome and Safari bring it back to zero by themselves
+   at the end of the gesture (scroll-snap), Firefox does not and leaves it at the bottom. On
+   the next touch Firefox for Android sees that nothing in the chat can scroll down any more
+   and slides its address bar in and out: the chat jumps up and down (the shaking). Here,
+   once the gesture is over, the window goes back to zero (tested in a real Firefox with 240
+   rapid-fire gestures: at zero on the next touch 239 times; the only one at 1 pixel came
+   while the gesture before was still scrolling, and the screen did not move anyway). Where
+   scroll-snap already brought it back it does nothing; on a computer the window does not
+   scroll and the event never comes. */
+win.addEventListener('scrollend',function(){if(win.scrollTop){win.scrollTop=0;}});
 
 function show(name){
   sc=name;[scw,scc,sch].forEach(function(e){e.classList.remove('on')});

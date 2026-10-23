@@ -195,10 +195,35 @@ to{opacity:1;transform:none}}
 @media(max-width:640px),(max-height:500px),(max-width:960px) and (max-height:720px){
 #sar-tog{position:fixed!important;bottom:20px!important;right:20px!important;z-index:2147483646!important}
 #sar-tog.mob-gone{opacity:0!important;pointer-events:none!important;transform:scale(0.7)!important}
-#sar-win{position:fixed!important;top:0;left:0!important;right:0!important;bottom:0!important;width:auto!important;max-width:100%!important;height:100%;max-height:100%!important;border-radius:0!important;margin:0!important;box-shadow:none!important;border:none!important;z-index:2147483647!important;transform:translateY(100%)!important;visibility:hidden!important;transition:transform .3s cubic-bezier(.32,.72,0,1),opacity .3s ease,visibility 0s linear .3s!important}
+/* Leftover of B28 (October 22, 2026): on phones the window is NO longer capped by
+   the page (max-height was 100%, now none). It takes the height the browser reports
+   as visible (sabRettangolo in widget-body.js) and that is all. Firefox, while it
+   hides its bar during a scroll, reports the extra room at once but widens the page
+   only once the bar is fully gone: capped at 100% the chat stood still and a gap as
+   tall as the bar opened under it.
+   When the browser reports correctly the height never exceeds the page: same as
+   before. none also beats the desktop max-height (B51), as 100% did. */
+#sar-win{position:fixed!important;top:0;left:0!important;right:0!important;bottom:0!important;width:auto!important;max-width:100%!important;height:100%;max-height:none!important;border-radius:0!important;margin:0!important;box-shadow:none!important;border:none!important;z-index:2147483647!important;transform:translateY(100%)!important;visibility:hidden!important;transition:transform .3s cubic-bezier(.32,.72,0,1),opacity .3s ease,visibility 0s linear .3s!important}
 #sar-win.open{transform:none!important;opacity:1!important;visibility:visible!important;transition:transform .3s cubic-bezier(.32,.72,0,1),opacity .3s ease,visibility 0s!important}
 #sar-hdr{padding-top:max(14px,env(safe-area-inset-top,14px))}
-#sar-ia{padding-bottom:max(10px,env(safe-area-inset-bottom,10px))}
+/* Leftover of B28, THE NAME AT THE BOTTOM (October 22 and 23, 2026): the room for the
+   system bar at the bottom of the screen (env(safe-area-inset-bottom): the iPhone home
+   line, the Android buttons when the page reaches under them) sits BELOW the bot name, at
+   the bottom of the window, no longer between the field and the name (it was the
+   padding-bottom of #sar-ia). Where env() is 0 (Chrome, Samsung Internet, Opera, Brave)
+   it is identical to before: field 10 px, name 8 px. It also applies sideways (see B54
+   below).
+   FIREFOX: Firefox for Android (from 150, with the address bar at the top) reports the
+   whole button bar (about 48 px) as an area to avoid even though the page ends ABOVE the
+   buttons and never goes under them: a Firefox bug, reported to Mozilla. Between the
+   field and the name the name stood almost 50 px away; below the name an empty space
+   just as tall was left. So in Firefox that room is not used and the name stays 8 px
+   from the bottom as in the other browsers: only Firefox reads the @supports rule below
+   (-moz-appearance and ::-moz-range-thumb exist only there; tested: Chromium and WebKit
+   skip it, Firefox applies it). If Firefox ever draws the page under the system
+   buttons, this rule must go. */
+#sar-foot{padding-bottom:max(8px,env(safe-area-inset-bottom,8px))}
+@supports (-moz-appearance:none) or selector(::-moz-range-thumb){#sar-foot{padding-bottom:8px}}
 #sar-ta{font-size:16px}
 .sar-b{max-width:88%;font-size:14px}
 .sar-f input{font-size:16px}
@@ -219,7 +244,77 @@ to{opacity:1;transform:none}}
    would be trapped inside the window and stop covering.
    overscroll-behavior: at the top or bottom of a chat list, dragging no longer
    passes to the page underneath. */
-#sar-win.open::before{content:"";position:fixed;top:0;left:0;right:0;bottom:0;background:var(--sab-chat-bg);z-index:-1}
+/* Leftover of B28 (October 22, 2026): the cover reaches one screen height PAST the
+   page, above and below (top and bottom -100vh, they were 0). Some phone browsers
+   show a piece of screen outside the page: the strip of the bar Firefox hides, the room
+   Brave with its bottom toolbar leaves under the chat, the edge while the keyboard opens
+   or closes. The cover did not reach there and the site showed. The extra part is off
+   screen and does not make the page longer: a fixed box does not count for scrolling.
+   A finger on the cover drags nothing (touch-action pinch-zoom: only two-finger zoom is
+   left). The cover is fixed on the screen, so a drag starting there goes to the whole
+   screen, not to the window: in Brave the band under the chat made the screen scroll,
+   with the grey bar and the chat jumping (tested on the bench with a 60 px band: before
+   it moved on every gesture, now never).
+   Never change the color of the cover: it sits above the window background and shows
+   through the see-through parts (the bot name line is at 35%). */
+#sar-win.open::before{content:"";position:fixed;top:-100vh;left:0;right:0;bottom:-100vh;background:var(--sab-chat-bg);z-index:-1;touch-action:pinch-zoom}
+/* Leftover of B28 (October 22, 2026): with «Your details» open everything OUTSIDE the
+   window darkens like the profile veil (#sar-profov, same rgba). Where the browser
+   leaves room under the chat (Brave with its bottom toolbar) a white strip remained
+   under the dark veil.
+   How it works: ::after takes the top and height of the window (inherit, also the ones
+   written by sabRettangolo), so it sits exactly on the window, and its shadow, one
+   screen height wide, darkens only OUTSIDE its edge, above the cover.
+   Inside the window it draws nothing and stays under header, messages and field
+   (z-index -1): tested pixel by pixel. Do NOT darken the cover (it showed through the
+   bot name line, which is 35% see-through) and do NOT use the outline of the window
+   (it slightly changed how the texts inside were drawn).
+   Browsers without :has() only skip this rule: the strip keeps the chat color, never
+   the site. */
+#sar-win.open:has(#sar-profov.on)::after{content:"";position:fixed;left:0;right:0;top:inherit;height:inherit;box-shadow:0 0 0 100vh rgba(13,13,13,.55);z-index:-1}
+/* Leftover of B28, THE FINGER (October 22, 2026): on phones the open window keeps every
+   finger drag for itself. With the keyboard open (and with some browser bars) the
+   visible area is smaller than the page and the browser lets the whole screen be
+   dragged to show what is behind. Wherever the finger found no list to scroll (header,
+   field, bottom line, space below, «Your details», short conversation) the gesture went
+   to the screen, and every browser showed it its own way: Brave the scrollbar and a
+   grey strip, Firefox the chat moving up, Chrome and Samsung Internet the page under
+   the bottom of the chat, Opera when pushing past the end of the messages.
+   How it works, two defences together:
+   1. touch-action pinch-zoom: on the parts that do not scroll the finger drags
+      nothing, only two-finger zoom is left. The lists and the field with many lines
+      scroll as before, because every box that scrolls turns its own dragging back on
+      (a browser rule, the same in Chrome, Firefox and Safari). This defence also holds
+      when Firefox, on a slow phone, does not wait for the page and decides alone who
+      gets the gesture: it reads touch-action straight from the drawing of the page,
+      without asking the page.
+   2. the trap: the window is a box that scrolls by a single pixel (overflow-y auto,
+      and the ::after of the bottom line sticks out 1 px below the window) and never
+      hands a drag over to what is behind (overscroll-behavior none). It is there for
+      the lists and the field when they have nothing to scroll: their gesture ends
+      here, the window moves by that pixel at most, which cannot be seen, and the
+      screen stays still. At their edges the lists stop (overscroll-behavior contain,
+      below).
+   After the gesture the window goes back to zero: Chrome and Safari by themselves
+   (scroll-snap on the header), Firefox does not and widget-body.js does it
+   (scrollend). Left one pixel down, on the next touch Firefox for Android would slide
+   its address bar in and out and the chat would jump (the shaking), and with «Your
+   details» open a light line would stay at the bottom, not darkened.
+   Do NOT stop touches with JavaScript (preventDefault on touchmove): Firefox only
+   listens to it on the first movement of the finger, and when it does it can also take
+   the click away from buttons. And do NOT remove the pixel: a list with nothing to
+   scroll hands the gesture to the screen even with overscroll-behavior (tested). Taps,
+   long press, text selection and two-finger zoom stay with the browser. The window's
+   own scrollbar is not shown (it is 1 pixel long).
+   Tested on the bench in Chromium and in a real Firefox (without Fission, as on
+   Android): fast, slow and rapid-fire drags, short and long conversation: the screen
+   never moves, the window is at zero when the finger touches (239 touches out of 240
+   rapid-fire ones: the only one at 1 pixel while the gesture before was still
+   scrolling) and the lists scroll as before. */
+#sar-win.open{overflow-y:auto;overscroll-behavior:none;scrollbar-width:none;scroll-snap-type:y mandatory;touch-action:pinch-zoom}
+#sar-win.open>#sar-hdr{scroll-snap-align:start}
+#sar-win.open::-webkit-scrollbar{display:none}
+#sar-win.open #sar-foot::after{content:"";position:absolute;left:0;bottom:-1px;width:1px;height:1px;pointer-events:none}
 #sar-msgs,#sar-hl,#sar-sc-w,#sar-profbox{overscroll-behavior:contain}}
 @media(max-height:500px){
 #sar-hdr{padding:7px 12px!important}
@@ -330,14 +425,15 @@ to{opacity:1;transform:none}}
 #sar-ta:focus{border-color:var(--sab-primary)!important}
 /* B54: phone held sideways. The @media(max-height:500px) block above gives the
    field 6px top and bottom, but the armour rule just above (same specificity,
-   !important, written later) cancelled it. And the padding:6px 10px !important of
-   #sar-ia removed the room for the system bar at the bottom of the screen that the
-   phone block gives it. The SAME values of the sideways block are restated here,
-   after the armour. Without a system area env() is 0 and it stays 6px: identical
-   to the original design. */
+   !important, written later) cancelled it. The SAME values of the sideways block
+   are restated here, after the armour.
+   Leftover of B28 (October 22, 2026): the room for the system bar under the field
+   was also here (#sar-ia with env(), which the padding:6px 10px !important of the
+   sideways block removed). Now that room sits below the bot name (#sar-foot, in the
+   phone block, which also applies sideways and which that padding does not touch):
+   putting it back here would double it. */
 @media(max-height:500px){
   #sar-ta,#sar-ta:focus{padding-top:6px!important;padding-bottom:6px!important}
-  #sar-ia{padding-bottom:max(6px,env(safe-area-inset-bottom,6px))!important}
 }
 
 /* ---------------------------------------------------------------------------

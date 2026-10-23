@@ -4,7 +4,7 @@ Tags: chatbot, ai assistant, live chat, customer support, virtual assistant
 Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.7
+Stable tag: 1.0.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -168,6 +168,12 @@ The plugin never contacts any server belonging to Sabriel Agency on its own, and
 
 == Changelog ==
 
+= 1.0.8 =
+* Improved: on phones, the full-screen chat stays still under the finger, also with the keyboard open and while the browser hides or shows its bars.
+* Improved: on phones, the chat always covers the whole visible screen and reaches the open keyboard, also in Brave with its bottom toolbar; any extra room the browser shows below it takes the chat color, darkened while «Your details» is open.
+* Improved: the bot name at the bottom of the chat stays right below the typing field in every browser, Firefox included, with the room for the phone's system bar below it where it is needed.
+* Updated: the «The chat on phones» section of the documentation, in all languages.
+
 = 1.0.7 =
 * New: Claude Haiku 5.5 is the recommended Claude model and GPT-6.1 Sol replaces GPT-6 Sol. A model that leaves the list keeps working, and the panel suggests its replacement.
 * Improved: on phones, the full-screen chat stays in place while the keyboard is open, and the page behind it no longer scrolls or reloads. Better layout in landscape and on small laptop screens.
@@ -238,6 +244,9 @@ The plugin never contacts any server belonging to Sabriel Agency on its own, and
 * Documentation built into the plugin, in all nine languages, exportable as a single HTML file.
 
 == Upgrade Notice ==
+
+= 1.0.8 =
+Steadier full-screen chat on phones: it stays still under the finger, reaches the open keyboard in every browser and always covers the page behind it.
 
 = 1.0.7 =
 Updated AI models, a steadier chat on phones, clearer chat summaries and many refinements to the settings and translations.
