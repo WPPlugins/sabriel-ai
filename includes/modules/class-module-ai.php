@@ -409,13 +409,35 @@ class Sabriel_Module_AI extends Sabriel_Module {
 		} else {
 			$sab_motore = new Sabriel_AI_Provider_Claude();
 		}
-		$sab_prova = $sab_motore->generate(
-			'rispondi solo con: ok',
-			[ [ 'role' => 'user', 'parts' => [ [ 'text' => 'ok' ] ] ] ],
-			[ 'maxOutputTokens' => 16 ]
-		);
+		/* The last error as it was before the test: it tells the page whether the test
+		   closed it (see below). */
+		$sab_prima = Sabriel_AI_Provider::ultimo_errore();
+		/* The test does not go into the record of the last engine error: its result is
+		   shown right here, next to the button. When it succeeds, it closes the open error
+		   of this engine or of the engine selected now. «finally»: the mark is removed
+		   whatever happens to the test. */
+		Sabriel_AI_Provider::segna_prova_chiave( true );
+		try {
+			$sab_prova = $sab_motore->generate(
+				'rispondi solo con: ok',
+				[ [ 'role' => 'user', 'parts' => [ [ 'text' => 'ok' ] ] ] ],
+				[ 'maxOutputTokens' => 16 ]
+			);
+		} finally {
+			Sabriel_AI_Provider::segna_prova_chiave( false );
+		}
 		if ( ! empty( $sab_prova['ok'] ) ) {
-			return new WP_REST_Response( [ 'ok' => true ], 200 );
+			/* «chiuso»: this test closed the last error. The page then reloads by itself
+			   (see the button script), so the box at the top and the red dot of the menu
+			   show the new state right away, written by the server in the panel language. */
+			$sab_dopo = Sabriel_AI_Provider::ultimo_errore();
+			return new WP_REST_Response(
+				[
+					'ok'     => true,
+					'chiuso' => null !== $sab_prima && 0 === $sab_prima['risolto'] && null !== $sab_dopo && $sab_dopo['risolto'] > 0,
+				],
+				200
+			);
 		}
 		$sab_errore = '';
 		foreach ( [ 'dettaglio', 'error' ] as $sab_campo ) {
@@ -522,6 +544,7 @@ class Sabriel_Module_AI extends Sabriel_Module {
 			<?php foreach ( $sab_chiavi_scartate as $sab_avviso ) : ?>
 				<div style="background:#fef2f2;border:1.5px solid #f0a5a5;color:#b91c1c;padding:12px 18px;border-radius:8px;margin:16px 0;max-width:640px"><?php echo esc_html( $sab_avviso ); ?></div>
 			<?php endforeach; ?>
+			<?php $this->riquadro_ultimo_errore(); ?>
 
 			<form method="post" style="max-width:640px;background:#fff;border:1px solid #e5e5e5;border-radius:10px;padding:24px;margin-top:16px">
 				<?php wp_nonce_field( 'sab_ai_action', 'sab_ai_nonce' ); ?>
@@ -679,7 +702,12 @@ class Sabriel_Module_AI extends Sabriel_Module {
 					headers: { 'X-WP-Nonce': '<?php echo esc_js( wp_create_nonce( 'wp_rest' ) ); ?>' }
 				}).then(function(r){ return r.json(); }).then(function(data){
 					b.disabled = false;
-					if (data.ok) { out.textContent = '<?php echo esc_js( __( '✓ Works', 'sabriel-ai' ) ); ?>'; out.style.color = '#1a7d3a'; }
+					if (data.ok) {
+						out.textContent = '<?php echo esc_js( __( '✓ Works', 'sabriel-ai' ) ); ?>'; out.style.color = '#1a7d3a';
+						/* The test closed the last error: after a moment, to let the result be read,
+						   the page reloads and the box and the menu dot are updated. */
+						if (data.chiuso) { setTimeout(function(){ location.reload(); }, 1200); }
+					}
 					else { out.textContent = '✗ ' + (data.error || '<?php echo esc_js( __( 'Doesn\'t work', 'sabriel-ai' ) ); ?>'); out.style.color = '#b91c1c'; }
 				}).catch(function(){ b.disabled = false; out.textContent = '<?php echo esc_js( __( '✗ Connection error', 'sabriel-ai' ) ); ?>'; out.style.color = '#b91c1c'; });
 			});
@@ -737,6 +765,93 @@ class Sabriel_Module_AI extends Sabriel_Module {
 			});
 		})();
 		<?php } ); ?>
+		<?php
+	}
+
+	/**
+	 * The box with the last engine error, at the top of the page.
+	 * What is saved and what is not: see Sabriel_AI_Provider::ultimo_errore().
+	 * Red when the bot is stuck for a reason that does not clear up by itself: the
+	 * same case as the System status red dot (Sabriel_AI_Provider::errore_fermo()).
+	 * Yellow when it usually clears up by itself. Gray when it concerns an engine
+	 * that is not selected now, or when it is already solved: then it stays in view
+	 * for GIORNI_RISOLTO_VISIBILE days, after that it is only in System status.
+	 * Every text goes through esc_html(): nothing comes from the provider, but it is
+	 * escaped all the same.
+	 *
+	 * @return void
+	 */
+	private function riquadro_ultimo_errore() {
+		$sab_err = Sabriel_AI_Provider::ultimo_errore();
+		if ( null === $sab_err ) {
+			return;
+		}
+		$sab_risolto = $sab_err['risolto'] > 0;
+		if ( $sab_risolto && time() - $sab_err['risolto'] >= Sabriel_AI_Provider::GIORNI_RISOLTO_VISIBILE * 86400 ) {
+			return;
+		}
+		$sab_scelto  = self::provider_attivo();
+		$sab_fermo   = Sabriel_AI_Provider::errore_fermo( $sab_err );
+		$sab_altro   = ! $sab_risolto && $sab_err['motore'] !== $sab_scelto;
+		$sab_formato = get_option( 'date_format' ) . ' ' . get_option( 'time_format' );
+
+		if ( $sab_fermo ) {
+			$sab_colori = 'background:#fef2f2;border:1.5px solid #f0a5a5;color:#b91c1c';
+		} elseif ( $sab_risolto || $sab_altro ) {
+			$sab_colori = 'background:#f8fafc;border:1.5px solid #e2e8f0;color:#475569';
+		} else {
+			$sab_colori = 'background:#fffbeb;border:1.5px solid #f5d98a;color:#92400e';
+		}
+
+		$sab_parti = [
+			(string) Sabriel_Helpers::data_ora_locale( $sab_err['quando'], $sab_formato ),
+			Sabriel_AI_Provider::nome_motore( $sab_err['motore'] ),
+			'' !== $sab_err['modello']
+				/* translators: %s: AI model identifier, e.g. gemini-3.1-flash-lite */
+				? sprintf( __( 'model %s', 'sabriel-ai' ), $sab_err['modello'] )
+				: __( 'custom model', 'sabriel-ai' ),
+		];
+		if ( $sab_err['codice'] > 0 ) {
+			/* translators: %d: HTTP response code, e.g. 429 */
+			$sab_parti[] = sprintf( __( 'code %d', 'sabriel-ai' ), $sab_err['codice'] );
+		} elseif ( $sab_err['curl'] > 0 ) {
+			/* translators: %d: cURL network error number, e.g. 28 */
+			$sab_parti[] = sprintf( __( 'cURL network error %d', 'sabriel-ai' ), $sab_err['curl'] );
+		}
+
+		if ( $sab_risolto ) {
+			$sab_stato = sprintf(
+				/* translators: %s: date and time when the bot answered again */
+				__( 'Since then the bot has answered again (%s): there is nothing to do.', 'sabriel-ai' ),
+				Sabriel_Helpers::data_ora_locale( $sab_err['risolto'], $sab_formato )
+			);
+		} elseif ( $sab_altro ) {
+			$sab_stato = sprintf(
+				/* translators: 1: AI engine of the error; 2: AI engine selected now */
+				__( 'It concerns %1$s, which is not the selected engine now: the bot uses %2$s.', 'sabriel-ai' ),
+				Sabriel_AI_Provider::nome_motore( $sab_err['motore'] ),
+				Sabriel_AI_Provider::nome_motore( $sab_scelto )
+			);
+		} elseif ( $sab_fermo ) {
+			$sab_stato = __( 'Once you have fixed it, press «Test this key» below: if the engine answers, the notice closes.', 'sabriel-ai' );
+		} elseif ( 'altro' === $sab_err['tipo'] ) {
+			$sab_stato = '';
+		} else {
+			$sab_stato = __( 'It usually clears up by itself: the notice closes at the engine\'s first good answer.', 'sabriel-ai' );
+		}
+		?>
+		<div id="sab-ultimo-errore" style="<?php echo esc_attr( $sab_colori ); ?>;padding:12px 18px;border-radius:8px;margin:16px 0;max-width:640px;font-size:13px;line-height:1.55">
+			<strong style="display:block"><?php esc_html_e( 'Last AI engine error', 'sabriel-ai' ); ?></strong>
+			<span style="display:block;font-size:12px"><?php echo esc_html( implode( ', ', $sab_parti ) ); ?></span>
+			<?php /* «Happening since» only while the error is open: once solved, the box already says when the bot answered again. */ ?>
+			<?php if ( ! $sab_risolto && $sab_err['quando'] - $sab_err['dal'] >= Sabriel_AI_Provider::SECONDI_FRA_SCRITTURE ) : ?>
+				<span style="display:block;font-size:12px"><?php echo esc_html( sprintf( /* translators: %s: date and time of the first error of the series */ __( 'Happening since %s.', 'sabriel-ai' ), Sabriel_Helpers::data_ora_locale( $sab_err['dal'], $sab_formato ) ) ); ?></span>
+			<?php endif; ?>
+			<span style="display:block;margin-top:6px"><?php echo esc_html( Sabriel_AI_Provider::descrivi_errore( $sab_err ) ); ?></span>
+			<?php if ( '' !== $sab_stato ) : ?>
+				<span style="display:block;margin-top:6px;font-weight:600"><?php echo esc_html( $sab_stato ); ?></span>
+			<?php endif; ?>
+		</div>
 		<?php
 	}
 

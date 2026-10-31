@@ -4,7 +4,7 @@ Tags: chatbot, ai assistant, live chat, customer support, virtual assistant
 Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.8
+Stable tag: 1.0.9
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -168,6 +168,19 @@ The plugin never contacts any server belonging to Sabriel Agency on its own, and
 
 == Changelog ==
 
+= 1.0.9 =
+* New: at the top of the AI Engine page, the "Last AI engine error" box tells you when the engine refused a request, with which engine and model, the error code and what to do; System status flags it when the assistant has stopped answering. Neither the key nor visitors' texts are ever stored.
+* Improved: the days the customer asks about ("29 October", "29/10", "tomorrow", "in 5 days", "Saturday or Sunday", "this weekend") are read by the plugin in all 9 languages and checked against your opening hours, so the assistant knows straight away whether you are open that day and, for today, whether you are open right now.
+* Improved: "are you open now?" and questions about lunch breaks or being open all day get the right answer, worked out by the plugin from your opening hours.
+* Improved: opening hours reach the assistant in a clearer form, open days first and then all closing days together, so a closed day no longer looks attached to an open one.
+* Improved: when you save the opening hours, a note points out a time range that starts at midnight without the evening shift before it, for example one left over from a night shift you removed. The saved hours stay as they are.
+* Improved: prices in the chat. "VAT excluded" is written with the words of the reply's language, a price written as a single figure is given as a fixed price, and the payment split is explained in full sentences.
+* Improved: the assistant knows your WhatsApp number when a customer asks how to reach you.
+* Improved: when you allow off-topic conversations, the assistant really answers them, briefly, and then reminds the customer what you do.
+* Improved: the AI engine's internal reasoning no longer reaches the customer or the chat summary email.
+* Improved: in the setup wizard, "Read my site with AI" suggests the motto and tone in the bot's language.
+* Updated: documentation and translations in all nine languages.
+
 = 1.0.8 =
 * Improved: on phones, the full-screen chat stays still under the finger, also with the keyboard open and while the browser hides or shows its bars.
 * Improved: on phones, the chat always covers the whole visible screen and reaches the open keyboard, also in Brave with its bottom toolbar; any extra room the browser shows below it takes the chat color, darkened while «Your details» is open.
@@ -244,6 +257,9 @@ The plugin never contacts any server belonging to Sabriel Agency on its own, and
 * Documentation built into the plugin, in all nine languages, exportable as a single HTML file.
 
 == Upgrade Notice ==
+
+= 1.0.9 =
+Clearer answers about opening days, open now and lunch breaks, VAT written in the customer's language, real answers to off-topic questions when you allow them, and a box that explains AI engine errors.
 
 = 1.0.8 =
 Steadier full-screen chat on phones: it stays still under the finger, reaches the open keyboard in every browser and always covers the page behind it.

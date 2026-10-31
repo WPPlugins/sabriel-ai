@@ -494,7 +494,90 @@ class Sabriel_Helpers {
 		$t = trim( (string) $testo );
 		$t = str_replace( [ "\u{2014}", "\u{2013}" ], [ ',', '-' ], $t );
 		$t = trim( (string) preg_replace( '/^\s*[.\-\x{2013}\x{2014}]{1,3}\s*\n+/u', '', $t ) );
+		$t = self::togli_ragionamento( $t );
 		return self::togli_marcatori_bot( $t );
+	}
+
+	/*
+	 * The model's internal reasoning, if it wrote it in the reply: the reasoning tags and, at the start, the paragraphs
+	 * of its plan and the sentence saying which language the bot will answer in. Twin copy of sabTogliRagionamento() in public/js/widget-body.js, where the history is: if it changes
+	 * there, change it here too.
+	 */
+	public static function togli_ragionamento( $testo ) {
+		$t = (string) $testo;
+		$s = (string) preg_replace( '/<(reasoning_effort|reasoning|thinking|think)\b[^>]*>[\s\S]*?<\/\1\s*>/iu', '', $t );
+		$s = (string) preg_replace( '/<\/?(?:reasoning_effort|reasoning|thinking|think)\b[^>]*>/iu', '', $s );
+		/* only at the top, before the first real paragraph: the bot deciding what to do with the customer in the third person,
+		   telling what the system found, or starting a sentence by quoting the rules */
+		$testa = [
+			'/\bI (?:should|need to|must|have to) (?:show|reply|answer|respond|use|put|write|offer|say|give|list|keep|avoid|not)\b[\s\S]*\bthe (?:customer|client)\b|\bthe (?:customer|client)\b[\s\S]*\bI (?:should|need to|must|have to) (?:show|reply|answer|respond|use|put|write|offer|say|give|list|keep|avoid|not)\b/iu',
+			'/\b(?:catalog(?:ue)? lookup|product lookup|the lookup)\b|\bthe rule(?: says)?:|\bthen \[(?:PORTFOLIO|BOOKING|AUTOBOOK|PREVENTIVO|SITEAUDIT|LIVE)\b/iu',
+			'/(?:^\s*|[.!?]\s+)(?:Per (?:the )?rules?|Per de regels|Per regel):/iu',
+		];
+		$tenute   = [];
+		$tolto    = ( $s !== $t );
+		$in_testa = true;
+		foreach ( (array) preg_split( '/\n[ \t]*\n/u', $s ) as $p ) {
+			$p   = (string) $p;
+			$via = false;
+			if ( $in_testa ) {
+				$via = self::parla_del_marcatore( $p );
+				foreach ( $testa as $regola ) {
+					if ( $via ) {
+						break;
+					}
+					$via = (bool) preg_match( $regola, $p );
+				}
+			}
+			if ( ! $via ) {
+				$tenute[] = $p;
+				if ( preg_match( '/\S/u', $p ) ) {
+					$in_testa = false;
+				}
+				continue;
+			}
+			$tolto = true;
+			if ( preg_match( '/(?:\[(?:PORTFOLIO|BOOKING|AUTOBOOK|PREVENTIVO|SITEAUDIT|LIVE)\b[^\]]*\]\s*)+$/iu', trim( $p, " \t\n\r\0\x0B" ), $m ) ) {
+				$tenute[] = trim( $m[0], " \t\n\r\0\x0B" );
+			}
+		}
+		/* at the start, the sentence saying which language it will answer in: only if it talks about the question or the customer
+		   and names a language right after the verb (30 characters at most: «so I answer in Dutch», not «antworte ... nach Italien») */
+		$primo = 0;
+		while ( $primo < count( $tenute ) && ! preg_match( '/\S/u', $tenute[ $primo ] ) ) {
+			++$primo;
+		}
+		if ( $primo < count( $tenute )
+			&& preg_match( '/^([^.!?:\n]{0,160}?(?:\bso I(?:\'ll| will)? (?:answer|reply|respond)\b|\bI(?:\'ll| will)? (?:answer|reply|respond)\b|\bquindi rispondo\b|\brispondo\b|\bantworte ich\b|\bich antworte\b|\bik antwoord\b|\bantwoord ik\b|\brespondo\b|\bje r[ée]ponds\b|отвечу|отвечаю|\bsaya (?:akan )?menjawab\b))([^.!?:\n]*)[.!?:]?\s*/iu', $tenute[ $primo ], $m2 )
+			&& preg_match( '/question|domanda|vraag|frage|pregunta|pergunta|вопрос|pertanyaan|client|customer|cliente|kunde|klant|клиент|pelanggan|should I/iu', $m2[0] )
+			&& preg_match( '/\b(?:italian|italien|italiaans|ingl[eéê]s|english|englisch|anglais|engels|inggris|german|tedesco|deutsch|alem[aá]n|allemand|alem[aã]o|duits|jerman|spanish|spagnolo|spanisch|espa[ñn]ol|espagnol|espanhol|spaans|spanyol|french|francese|franz[oö]sisch|franc[eéê]s|fran[çc]ais|frans|prancis|portuguese|portoghese|portugiesisch|portugu[eéê]s|portugais|portugees|portugis|dutch|olandese|niederl[aä]ndisch|holl[aä]ndisch|neerland[eé]s|holand[eéê]s|n[ée]erlandais|nederlands|belanda|russian|russo|russisch|ruso|russe|rusia|indonesian|indonesisch|indonesio|indon[ée]sien|indon[eé]sio|indonesia)|английск|немецк|испанск|французск|португальск|нидерландск|голландск|русск|индонезийск/iu', mb_substr( $m2[2], 0, 30, 'UTF-8' ) ) ) {
+			$tenute[ $primo ] = trim( substr( $tenute[ $primo ], strlen( $m2[0] ) ), " \t\n\r\0\x0B" );
+			if ( '' === $tenute[ $primo ] ) {
+				array_splice( $tenute, $primo, 1 );
+			}
+			$tolto = true;
+		}
+		/* nothing to remove: the text stays identical, line breaks included */
+		if ( ! $tolto ) {
+			return trim( $t, " \t\n\r\0\x0B" );
+		}
+		$fuori = trim( (string) preg_replace( '/\n{3,}/u', "\n\n", implode( "\n\n", $tenute ) ), " \t\n\r\0\x0B" );
+		return preg_match( '/\S/u', (string) preg_replace( '/\[[^\]]*\]/u', '', $fuori ) ) ? $fuori : trim( $t, " \t\n\r\0\x0B" );
+	}
+
+	/*
+	 * The bot talking about the marker (see togli_ragionamento()): «marker» or «marcatore» outside the brackets and in no
+	 * bracket (a shop that sells markers writes [PORTFOLIO:marker copic]), with a bare marker or the word right next to it.
+	 * Twin copy of parlaDelMarcatore() inside sabTogliRagionamento() in public/js/widget-body.js.
+	 */
+	private static function parla_del_marcatore( $p ) {
+		if ( ! preg_match_all( '/\[(?:PORTFOLIO|BOOKING|AUTOBOOK|PREVENTIVO|SITEAUDIT|LIVE)\b[^\]]*\]/iu', $p, $dentro ) ) {
+			return false;
+		}
+		if ( ! preg_match( '/\b(?:marker|marcatore)\b/iu', (string) preg_replace( '/\[[^\]]*\]/u', ' ', $p ) ) || preg_match( '/\b(?:marker|marcatore)\b/iu', implode( ' ', $dentro[0] ) ) ) {
+			return false;
+		}
+		return (bool) preg_match( '/\[(?:PORTFOLIO|BOOKING|AUTOBOOK|PREVENTIVO|SITEAUDIT|LIVE)\]/iu', $p ) || (bool) preg_match( '/\]\s*(?:marker|marcatore)\b|\b(?:marker|marcatore)\s*\[/iu', $p );
 	}
 
 	/* Only the real markers, with the punctuation mark that follows them (as in the widget). */

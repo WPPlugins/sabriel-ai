@@ -460,7 +460,7 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 		$testo = mb_substr( $testo, 0, 3000 );
 
 		$sab_lingua_lettura = Sabriel_Helpers::nome_lingua_bot();
-		$sys_lettura = "Read this text taken from the homepage of a real business website. Reply ONLY with a valid JSON object, nothing before or after it, with exactly this structure: {\"tagline\":\"...\",\"tono_suggerito\":\"...\"}. tagline: a short motto or slogan (10 words maximum) that suits this business, written in {$sab_lingua_lettura}, inferred from the text: if you cannot infer a sensible one, leave it empty. tono_suggerito: 2-3 sentences written in {$sab_lingua_lettura} explaining to a virtual assistant of this business HOW to talk to customers (how formal to be, what to highlight, what to avoid), written as direct instructions such as 'Reply in a...': if the text is not enough to understand the kind of business, leave it empty.";
+		$sys_lettura = "Read this text taken from the homepage of a real business website. Reply ONLY with a valid JSON object, nothing before or after it, with exactly this structure: {\"tagline\":\"...\",\"tono_suggerito\":\"...\"}. tagline: a short motto or slogan (10 words maximum) that suits this business, written in {$sab_lingua_lettura}, inferred from the text: if you cannot infer a sensible one, leave it empty. tono_suggerito: 2-3 sentences written in {$sab_lingua_lettura} explaining to a virtual assistant of this business HOW to talk to customers (how formal to be, what to highlight, what to avoid), written as direct instructions such as 'Reply in a...': if the text is not enough to understand the kind of business, leave it empty. ⚠ Even if the homepage text is written in another language, tagline and tono_suggerito must be written in {$sab_lingua_lettura}: translate them.";
 		$contents    = [ [ 'role' => 'user', 'parts' => [ [ 'text' => $testo ] ] ] ];
 
 		$chat_module = new Sabriel_Module_Chat();
@@ -1396,7 +1396,8 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 	 * setting and the save does not look at.
 	 *
 	 * @param mixed $sab_orari_inviati The hours as the form sent them or the file holds them.
-	 * @return array [ cleaned hours, warnings, notes, how many parts were thrown away ]
+	 * @return array [ cleaned hours, warnings, notes, how many parts were thrown away, notes about time ranges
+	 *               starting at midnight left on their own ]
 	 */
 	public static function orari_come_al_salvataggio( $sab_orari_inviati ) {
 		$sab_scarti        = 0;
@@ -1531,7 +1532,47 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 				$sab_orari_puliti[ $sab_dow_dopo ] = [ 'aperto' => true, 'fasce' => $sab_finali ];
 			}
 		}
-		return [ $sab_orari_puliti, $sab_orari_errori, $sab_orari_note, $sab_scarti ];
+		/*
+		 * ⚠ A TIME RANGE STARTING AT MIDNIGHT, LEFT ON ITS OWN (25 October 2026). A saved night shift is two time
+		 * ranges, «Friday 22:00 → 00:00» and «Saturday 00:00 → 02:00» (see above): whoever removes it from Friday and
+		 * keeps the other one ends up with Saturday open from 00:00 to 02:00, and the assistant uses it as it is. Here
+		 * ONLY a note, never a change: it can be wanted (a bakery opening at midnight). No note if the day before is
+		 * open with a time range ending at 00:00 or 23:59 (it is the same shift going on), for closed days (their
+		 * time ranges are a reminder) and for time ranges ending after noon (a shop open all day from 00:00 is not the
+		 * tail of a night).
+		 */
+		$sab_note_mezzanotte = [];
+		foreach ( $sab_orari_puliti as $sab_dow => $sab_giorno_dati ) {
+			if ( empty( $sab_giorno_dati['aperto'] ) || empty( $sab_giorno_dati['fasce'] ) ) {
+				continue;
+			}
+			$sab_dow_prima = ( 1 === (int) $sab_dow ) ? 7 : (int) $sab_dow - 1;
+			$sab_ieri      = $sab_orari_puliti[ $sab_dow_prima ] ?? [];
+			$sab_continua  = false;
+			if ( ! empty( $sab_ieri['aperto'] ) ) {
+				foreach ( (array) ( $sab_ieri['fasce'] ?? [] ) as $sab_f ) {
+					if ( in_array( (string) ( $sab_f['alle'] ?? '' ), [ '00:00', '23:59' ], true ) ) {
+						$sab_continua = true;
+						break;
+					}
+				}
+			}
+			if ( $sab_continua ) {
+				continue;
+			}
+			foreach ( $sab_giorno_dati['fasce'] as $sab_f ) {
+				if ( '00:00' === (string) ( $sab_f['dalle'] ?? '' ) && (string) ( $sab_f['alle'] ?? '' ) <= '12:00' ) {
+					$sab_note_mezzanotte[] = sprintf(
+						/* translators: 1: day of the time range; 2: time when the time range ends; 3: the day before */
+						__( '%1$s 00:00 → %2$s starts at midnight, that is in the night between %3$s and %1$s: for the assistant it is %1$s. If it is the end of a %3$s night shift you no longer work, remove this time range too.', 'sabriel-ai' ),
+						$sab_giorni_label[ (int) $sab_dow ],
+						$sab_f['alle'],
+						$sab_giorni_label[ $sab_dow_prima ]
+					);
+				}
+			}
+		}
+		return [ $sab_orari_puliti, $sab_orari_errori, $sab_orari_note, $sab_scarti, $sab_note_mezzanotte ];
 	}
 
 	/**
@@ -1614,7 +1655,7 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 			$sab_orari_inviati = wp_unslash( $_POST['orari_apertura'] ?? [] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- the raw array is never used as is: orari_come_al_salvataggio() sanitizes every cell one by one.
 			/* The cleaning moved into orari_come_al_salvataggio(), unchanged, so that
 			   the configuration import applies the very same rule. */
-			list( $sab_orari_puliti, $sab_orari_errori, $sab_orari_note ) = self::orari_come_al_salvataggio( $sab_orari_inviati );
+			list( $sab_orari_puliti, $sab_orari_errori, $sab_orari_note, , $sab_orari_mezzanotte ) = self::orari_come_al_salvataggio( $sab_orari_inviati );
 			Sabriel_Base::update( 'orari_apertura', $sab_orari_puliti );
 			Sabriel_Base::update( 'rate_abilitate', isset( $_POST['rate_abilitate'] ) );
 			Sabriel_Base::update( 'permetti_fuori_tema', isset( $_POST['permetti_fuori_tema'] ) );
@@ -1811,6 +1852,21 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 					<strong><?php esc_html_e( 'Overnight shifts sorted out:', 'sabriel-ai' ); ?></strong>
 					<ul style="margin:8px 0 0;padding-left:18px">
 						<?php foreach ( $sab_note_orari as $sab_nota ) : ?>
+							<li style="margin:2px 0"><?php echo esc_html( $sab_nota ); ?></li>
+						<?php endforeach; ?>
+					</ul>
+				</div>
+			<?php endif; ?>
+
+			<?php
+
+			$sab_note_mezzanotte = isset( $sab_orari_mezzanotte ) ? $sab_orari_mezzanotte : [];
+			if ( $sab_note_mezzanotte ) :
+			?>
+				<div style="background:#eff6ff;border:1.5px solid #93c5fd;color:#1e3a5f;padding:12px 18px;border-radius:8px;margin:16px 0;max-width:680px">
+					<strong><?php esc_html_e( 'Time ranges starting at midnight:', 'sabriel-ai' ); ?></strong>
+					<ul style="margin:8px 0 0;padding-left:18px">
+						<?php foreach ( $sab_note_mezzanotte as $sab_nota ) : ?>
 							<li style="margin:2px 0"><?php echo esc_html( $sab_nota ); ?></li>
 						<?php endforeach; ?>
 					</ul>

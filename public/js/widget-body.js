@@ -580,15 +580,17 @@ function sabImprontaBot(t){
   return String(t||'').replace(/\[[^\]]*\]/g,'').replace(SAB_RE_NON_LETTERE,'').toLowerCase();
 }
 function sabRicordaFirmaBot(grezzo,firma){
-  if(typeof grezzo!=='string'||!grezzo||typeof firma!=='string'||!firma)return;
-  sabFirmeBot.push({g:grezzo,f:firma,i:sabImprontaBot(grezzo)});
+  if(typeof grezzo!=='string'||!grezzo||typeof firma!=='string'||!firma)return null;
+  var voce={g:grezzo,f:firma,i:sabImprontaBot(grezzo)};
+  sabFirmeBot.push(voce);
   if(sabFirmeBot.length>6)sabFirmeBot.shift();
+  return voce;
 }
 function sabFirmaDelTesto(t){
   if(!sabFirmeBot.length)return null;
   var imp=sabImprontaBot(t);
   if(!imp)return null;
-  for(var i=sabFirmeBot.length-1;i>=0;i--){if(sabFirmeBot[i].i===imp)return sabFirmeBot[i];}
+  for(var i=sabFirmeBot.length-1;i>=0;i--){if(sabFirmeBot[i].i===imp||sabFirmeBot[i].j===imp)return sabFirmeBot[i];}
   return null;
 }
 /* The lines for /transcript, the same for the normal send and the one on leaving the page. */
@@ -698,10 +700,17 @@ async function doSend(){
     var rep=data&&data.candidates&&data.candidates[0]&&data.candidates[0].content&&data.candidates[0].content.parts&&data.candidates[0].content.parts[0]?data.candidates[0].content.parts[0].text:'';
     if(data&&data.sab_transcript_token){ window.sabTranscriptToken=data.sab_transcript_token; try{localStorage.setItem('sab_trtok_v1',data.sab_transcript_token);}catch(e){} }
     /* The signature is for the EXACT text the server sent, before any cleaning. */
-    if(data&&typeof data.sab_firma_risposta==='string')sabRicordaFirmaBot(rep,data.sab_firma_risposta);
+    var sabFirmaRisposta=(data&&typeof data.sab_firma_risposta==='string')?sabRicordaFirmaBot(rep,data.sab_firma_risposta):null;
     rep=(rep||'').trim()||sabT('nonHoCapito',NOTIFY);
     rep=rep.replace(/\u2014/g,',').replace(/\u2013/g,'-');
     rep=rep.replace(/^\s*[.\-\u2013\u2014]{1,3}\s*\n+/,'').trim();
+    /* The model's internal reasoning, if it wrote it in the reply: see sabTogliRagionamento().
+       If it removed something, this reply's signature must also recognize the text without the reasoning, since the
+       bubble will show that one (`j` next to `i`): otherwise addBot() finds no signature and in the summary the bot line
+       becomes «not verified». The server removes the same reasoning from the signed text (pulisci_testo_bot()). */
+    var sabSenzaRagionamento=sabTogliRagionamento(rep);
+    if(sabFirmaRisposta&&sabSenzaRagionamento!==rep)sabFirmaRisposta.j=sabImprontaBot(sabSenzaRagionamento);
+    rep=sabSenzaRagionamento;
     var hasLive=rep.indexOf('[LIVE]')>-1;
 
     if(hasLive){
@@ -1202,6 +1211,71 @@ function mkAvBot(){
 function mkAvUser(){var av=document.createElement('div');av.className='sar-av-sm user';av.textContent=(user&&user.name)?sabIniziale(user.name):'U';return av;}
 function mkRow(cls){var r=document.createElement('div');r.className='sar-msg-row '+cls;return r;}
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+/*
+ * (October 2026) THE MODEL'S REASONING DOES NOT REACH THE VISITOR.
+ * Measured on Claude Haiku 5.5: now and then the reply started with the model's internal reasoning, in plain sight in
+ * the bubble: «The client is writing in English, so I reply in English.», «Dutch question, so I answer in Dutch.», or a
+ * «<reasoning_effort>8</reasoning_effort>» in the middle of the text (about 1 reply in 400). It comes from the model,
+ * not from the prompt, so it can happen with any prompt. Only what a visitor must never read is removed:
+ *  - the reasoning tags (reasoning_effort, reasoning, thinking, think), with their content;
+ *  - at the top, before the first real paragraph, the paragraphs where the bot talks about the marker («then the
+ *    [PORTFOLIO] marker»), decides what to do with the customer in the third person («I should show the cheapest product
+ *    to the customer»), tells what the system found («The catalog lookup showed...») or starts a sentence by quoting the
+ *    rules with a colon («Per the rules:», «Per regel:»). A marker that closes that paragraph stays;
+ *  - at the start, the sentence saying which language the bot will answer in, only if it talks about the question or the
+ *    customer and names the language right after the verb («Dutch question, so I answer in Dutch.»).
+ * Better to leave a piece of reasoning than to remove a piece of a real answer. So upper-case names with underscores are
+ * not removed in general (a discount code or a product code, BLACK_FRIDAY, SKU_RED, is written just like that), the word
+ * «marker» counts only when it is not inside the bracket too (a shop that sells markers writes [PORTFOLIO:marker copic]),
+ * «I should» only with a verb of the plan («show», «reply»...), and the language only right after the verb («Ich antworte
+ * Ihnen gern auf Ihre Frage zum Versand nach Italien» stays).
+ * If removing it would leave nothing to read, the text stays as it was.
+ * Twin copy in Sabriel_Helpers::togli_ragionamento() (class-sabriel-helpers.php): if it changes here, change it there too.
+ */
+function sabTogliRagionamento(testo){
+  var t=String(testo||'');
+  var s=t.replace(/<(reasoning_effort|reasoning|thinking|think)\b[^>]*>[\s\S]*?<\/\1\s*>/gi,'').replace(/<\/?(?:reasoning_effort|reasoning|thinking|think)\b[^>]*>/gi,'');
+  /* only at the top, before the first real paragraph: the bot deciding what to do with the customer in the third person,
+     telling what the system found, or starting a sentence by quoting the rules */
+  var testa=[
+    /\bI (?:should|need to|must|have to) (?:show|reply|answer|respond|use|put|write|offer|say|give|list|keep|avoid|not)\b[\s\S]*\bthe (?:customer|client)\b|\bthe (?:customer|client)\b[\s\S]*\bI (?:should|need to|must|have to) (?:show|reply|answer|respond|use|put|write|offer|say|give|list|keep|avoid|not)\b/i,
+    /\b(?:catalog(?:ue)? lookup|product lookup|the lookup)\b|\bthe rule(?: says)?:|\bthen \[(?:PORTFOLIO|BOOKING|AUTOBOOK|PREVENTIVO|SITEAUDIT|LIVE)\b/i,
+    /(?:^\s*|[.!?]\s+)(?:Per (?:the )?rules?|Per de regels|Per regel):/i
+  ];
+  /* the bot talking about the marker: «marker» or «marcatore» outside the brackets and in no bracket (a shop that sells
+     markers writes [PORTFOLIO:marker copic]), with a bare marker or with the word right next to the bracket */
+  function parlaDelMarcatore(p){
+    var dentro=p.match(/\[(?:PORTFOLIO|BOOKING|AUTOBOOK|PREVENTIVO|SITEAUDIT|LIVE)\b[^\]]*\]/gi);
+    if(!dentro||!/\b(?:marker|marcatore)\b/i.test(p.replace(/\[[^\]]*\]/g,' '))||/\b(?:marker|marcatore)\b/i.test(dentro.join(' ')))return false;
+    return /\[(?:PORTFOLIO|BOOKING|AUTOBOOK|PREVENTIVO|SITEAUDIT|LIVE)\]/i.test(p)||/\]\s*(?:marker|marcatore)\b|\b(?:marker|marcatore)\s*\[/i.test(p);
+  }
+  var marcatoriInFondo=/(?:\[(?:PORTFOLIO|BOOKING|AUTOBOOK|PREVENTIVO|SITEAUDIT|LIVE)\b[^\]]*\]\s*)+$/i;
+  var tenute=[];
+  var tolto=(s!==t);
+  var inTesta=true;
+  s.split(/\n[ \t]*\n/).forEach(function(p){
+    var via=inTesta&&(parlaDelMarcatore(p)||testa.some(function(r){return r.test(p);}));
+    if(!via){tenute.push(p);if(/\S/.test(p))inTesta=false;return;}
+    tolto=true;
+    var m=p.trim().match(marcatoriInFondo);
+    if(m)tenute.push(m[0].trim());
+  });
+  /* at the start, the sentence saying which language it will answer in: only if it talks about the question or the customer
+     and names a language right after the verb (30 characters at most: «so I answer in Dutch», not «antworte ... nach Italien») */
+  var primo=0;
+  while(primo<tenute.length&&!/\S/.test(tenute[primo]))primo++;
+  if(primo<tenute.length){
+    var lingua=/^([^.!?:\n]{0,160}?(?:\bso I(?:'ll| will)? (?:answer|reply|respond)\b|\bI(?:'ll| will)? (?:answer|reply|respond)\b|\bquindi rispondo\b|\brispondo\b|\bantworte ich\b|\bich antworte\b|\bik antwoord\b|\bantwoord ik\b|\brespondo\b|\bje r[ée]ponds\b|отвечу|отвечаю|\bsaya (?:akan )?menjawab\b))([^.!?:\n]*)[.!?:]?\s*/i;
+    var chi=/question|domanda|vraag|frage|pregunta|pergunta|вопрос|pertanyaan|client|customer|cliente|kunde|klant|клиент|pelanggan|should I/i;
+    var nome=/\b(?:italian|italien|italiaans|ingl[eéê]s|english|englisch|anglais|engels|inggris|german|tedesco|deutsch|alem[aá]n|allemand|alem[aã]o|duits|jerman|spanish|spagnolo|spanisch|espa[ñn]ol|espagnol|espanhol|spaans|spanyol|french|francese|franz[oö]sisch|franc[eéê]s|fran[çc]ais|frans|prancis|portuguese|portoghese|portugiesisch|portugu[eéê]s|portugais|portugees|portugis|dutch|olandese|niederl[aä]ndisch|holl[aä]ndisch|neerland[eé]s|holand[eéê]s|n[ée]erlandais|nederlands|belanda|russian|russo|russisch|ruso|russe|rusia|indonesian|indonesisch|indonesio|indon[ée]sien|indon[eé]sio|indonesia)|английск|немецк|испанск|французск|португальск|нидерландск|голландск|русск|индонезийск/i;
+    var m2=tenute[primo].match(lingua);
+    if(m2&&chi.test(m2[0])&&nome.test(m2[2].slice(0,30))){tenute[primo]=tenute[primo].slice(m2[0].length).trim();if(!tenute[primo])tenute.splice(primo,1);tolto=true;}
+  }
+  /* nothing to remove: the text stays identical, line breaks included */
+  if(!tolto)return t.trim();
+  var fuori=tenute.join('\n\n').replace(/\n{3,}/g,'\n\n').trim();
+  return /[^\s]/.test(fuori.replace(/\[[^\]]*\]/g,''))?fuori:t.trim();
+}
 
 function sabPulisciMarcatoriSpenti(testo,attivi){
 

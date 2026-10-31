@@ -75,7 +75,9 @@ class Sabriel_AI_Provider_Gemini extends Sabriel_AI_Provider {
 		for ( $tentativo = 1; $tentativo <= 3; $tentativo++ ) {
 			$sab_rimasti = self::secondi_rimasti( $sab_scadenza );
 			if ( $sab_rimasti < 5 ) {
-				return self::errore_tempo_scaduto();
+				/* Every exit after a call to the provider goes through con_registro(): it
+				   records the result for AI Engine and System status and returns it unchanged. */
+				return self::con_registro( 'gemini', self::errore_tempo_scaduto(), $sab_modello );
 			}
 			$payload = [
 				'system_instruction' => [ 'parts' => [ [ 'text' => $system_text ] ] ],
@@ -94,7 +96,7 @@ class Sabriel_AI_Provider_Gemini extends Sabriel_AI_Provider {
 			] );
 
 			if ( is_wp_error( $res ) ) {
-				return [ 'ok' => false, 'error' => $res->get_error_message(), 'http_status' => 502 ];
+				return self::con_registro( 'gemini', [ 'ok' => false, 'error' => $res->get_error_message(), 'http_status' => 502 ], $sab_modello, 0, null, $res );
 			}
 
 			$code = wp_remote_retrieve_response_code( $res );
@@ -124,15 +126,15 @@ class Sabriel_AI_Provider_Gemini extends Sabriel_AI_Provider {
 		}
 
 		if ( 429 === $code || 503 === $code ) {
-			return [ 'ok' => false, 'ai_overload' => true, 'error' => __( 'The AI service is very busy right now.', 'sabriel-ai' ), 'dettaglio' => self::errore_leggibile( 'Google Gemini', $code, $data, self::modello() ), 'http_status' => 429 ];
+			return self::con_registro( 'gemini', [ 'ok' => false, 'ai_overload' => true, 'error' => __( 'The AI service is very busy right now.', 'sabriel-ai' ), 'dettaglio' => self::errore_leggibile( 'Google Gemini', $code, $data, self::modello() ), 'http_status' => 429 ], $sab_modello, $code, $data );
 		}
 
 		if ( $code < 200 || $code >= 300 ) {
 			$msg = self::errore_leggibile( 'Google Gemini', $code, $data, self::modello() );
-			return [ 'ok' => false, 'error' => $msg, 'http_status' => $code ];
+			return self::con_registro( 'gemini', [ 'ok' => false, 'error' => $msg, 'http_status' => $code ], $sab_modello, $code, $data );
 		}
 
-		return [ 'ok' => true, 'data' => self::normalizza_risposta( $data ), 'http_status' => $code ?: 200 ];
+		return self::con_registro( 'gemini', [ 'ok' => true, 'data' => self::normalizza_risposta( $data ), 'http_status' => $code ?: 200 ], $sab_modello );
 	}
 
 	private static function chiave_profilo() {

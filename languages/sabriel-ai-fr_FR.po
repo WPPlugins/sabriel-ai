@@ -4718,3 +4718,277 @@ msgstr "Faire défiler avec le doigt :"
 #: includes/modules/class-module-documentazione.php:633
 msgid "with the chat open on a phone only the messages and the other lists of the chat scroll: dragging a finger anywhere else (on the header, on the typing field or on the space below) moves nothing, also with the keyboard open and also when insisting, and a finger on the chat does not make the browser bars show up or disappear; two-finger zoom stays free. Some browsers hide or show their bars, or leave a little extra screen below the chat: the chat stretches as far as the free screen goes and any space left below has the color of the chat, darkened like the rest while «Your details» is open. The site underneath never shows, not even as a thin line. In Brave for Android the chat reaches the keyboard also when the Brave toolbar is at the bottom: while the chat is open on a phone the page underneath, covered by the chat, resizes together with the keyboard and, when the chat closes, it goes back exactly as before. The bot name stays right below the typing field in every browser, Firefox included: there is room below the name only where it is really needed, for example above the line at the bottom of the iPhone screen."
 msgstr "quand le chat est ouvert sur smartphone, seuls les messages et les autres listes du chat défilent : si l'on fait glisser le doigt ailleurs (sur l'en-tête, dans le champ de saisie ou dans l'espace en dessous), rien ne bouge, même avec le clavier ouvert et même en insistant, et le doigt sur le chat ne fait ni apparaître ni disparaître les barres du navigateur ; le zoom à deux doigts reste libre. Certains navigateurs masquent ou affichent leurs barres, ou laissent un peu plus d'écran sous le chat : le chat s'allonge jusqu'où va l'écran libre et tout espace qui reste en dessous a la couleur du chat, assombrie comme le reste tant que « Vos données » est ouvert. Le site en dessous ne se voit jamais, pas même comme une fine ligne. Avec Brave pour Android, le chat va jusqu'au clavier même quand la barre d'outils de Brave est en bas : tant que le chat est ouvert sur le téléphone, la page en dessous, couverte par le chat, se redimensionne avec le clavier et, quand le chat se ferme, elle redevient exactement comme avant. Le nom du bot reste juste sous le champ de saisie dans tous les navigateurs, Firefox compris : il ne reste de la place sous le nom que là où elle est vraiment nécessaire, par exemple au-dessus de la ligne en bas de l'écran de l'iPhone."
+
+#: includes/ai-providers/class-sabriel-ai-provider.php:563
+msgid "Key refused"
+msgstr "Clé refusée"
+
+#: includes/ai-providers/class-sabriel-ai-provider.php:564
+msgid "Model not available"
+msgstr "Modèle non disponible"
+
+#: includes/ai-providers/class-sabriel-ai-provider.php:565
+msgid "Out of credit"
+msgstr "Crédit épuisé"
+
+#: includes/ai-providers/class-sabriel-ai-provider.php:566
+msgid "Key not allowed to use this service"
+msgstr "Clé non autorisée pour ce service"
+
+#: includes/ai-providers/class-sabriel-ai-provider.php:567
+msgid "Model not in the free plan"
+msgstr "Modèle hors de l'offre gratuite"
+
+#: includes/ai-providers/class-sabriel-ai-provider.php:568
+msgid "Request limit reached"
+msgstr "Limite de requêtes atteinte"
+
+#: includes/ai-providers/class-sabriel-ai-provider.php:569
+msgid "Service overloaded"
+msgstr "Service surchargé"
+
+#: includes/ai-providers/class-sabriel-ai-provider.php:570
+msgid "Provider error"
+msgstr "Erreur du fournisseur"
+
+#: includes/ai-providers/class-sabriel-ai-provider.php:571
+msgid "No answer in time"
+msgstr "Pas de réponse à temps"
+
+#: includes/ai-providers/class-sabriel-ai-provider.php:572
+msgid "Connection failed"
+msgstr "Échec de la connexion"
+
+#: includes/ai-providers/class-sabriel-ai-provider.php:590
+msgid "%s did not answer in time. This happens when the service is slow or very busy: if it happens often, choose a faster model."
+msgstr "%s n'a pas répondu à temps. Cela arrive quand le service est lent ou très sollicité : si cela se produit souvent, choisissez un modèle plus rapide."
+
+#: includes/ai-providers/class-sabriel-ai-provider.php:597
+msgid "The site could not connect to %s. It is usually a temporary problem of the network or of the server hosting the site: if it keeps happening, ask your hosting provider whether it blocks outgoing connections."
+msgstr "Le site n'a pas réussi à se connecter à %s. C'est généralement un problème passager du réseau ou du serveur qui héberge le site : si cela continue, demandez à votre hébergeur s'il bloque les connexions sortantes."
+
+#: includes/ai-providers/class-sabriel-ai-provider.php:604
+msgid "The chosen model is not included in the free plan of %s: choose another one from the list or turn on billing in your provider account."
+msgstr "Le modèle choisi n'est pas inclus dans l'offre gratuite de %s : choisissez-en un autre dans la liste ou activez la facturation dans votre compte chez le fournisseur."
+
+#: includes/ai-providers/class-sabriel-ai-provider.php:614
+msgid "%1$s answered with an error (code %2$d). If it keeps happening, press «Test this key» on the AI Engine page: there you can read the exact reason."
+msgstr "%1$s a répondu par une erreur (code %2$d). Si cela continue, cliquez sur « Tester cette clé » dans la page Moteur IA : vous y lirez la raison exacte."
+
+#: includes/modules/class-module-ai.php:793
+msgid "model %s"
+msgstr "modèle %s"
+
+#: includes/modules/class-module-ai.php:794
+msgid "custom model"
+msgstr "modèle personnalisé"
+
+#: includes/modules/class-module-ai.php:798
+msgid "code %d"
+msgstr "code %d"
+
+#: includes/modules/class-module-ai.php:801
+msgid "cURL network error %d"
+msgstr "erreur réseau cURL %d"
+
+#: includes/modules/class-module-ai.php:807
+msgid "Since then the bot has answered again (%s): there is nothing to do."
+msgstr "Depuis, le bot a de nouveau répondu (%s) : il n'y a rien à faire."
+
+#: includes/modules/class-module-ai.php:813
+msgid "It concerns %1$s, which is not the selected engine now: the bot uses %2$s."
+msgstr "Cela concerne %1$s, qui n'est plus le moteur choisi : le bot utilise %2$s."
+
+#: includes/modules/class-module-ai.php:818
+msgid "Once you have fixed it, press «Test this key» below: if the engine answers, the notice closes."
+msgstr "Une fois le problème réglé, cliquez sur « Tester cette clé » ci-dessous : si le moteur répond, l'avis se ferme."
+
+#: includes/modules/class-module-ai.php:822
+msgid "It usually clears up by itself: the notice closes at the engine's first good answer."
+msgstr "En général, cela se règle tout seul : à la première bonne réponse du moteur, l'avis se ferme."
+
+#: includes/modules/class-module-ai.php:826
+msgid "Last AI engine error"
+msgstr "Dernière erreur du moteur IA"
+
+#: includes/modules/class-module-ai.php:829
+msgid "Happening since %s."
+msgstr "Cela dure depuis le %s."
+
+#: includes/modules/class-module-status.php:1429
+msgid "%1$s, since %2$s"
+msgstr "%1$s, depuis le %2$s"
+
+#: includes/modules/class-module-status.php:1433
+msgid "%1$s on %2$s, then the bot answered again"
+msgstr "%1$s le %2$s, puis le bot a de nouveau répondu"
+
+#: includes/modules/class-module-status.php:1437
+msgid "%1$s on %2$s, which is not the selected engine now"
+msgstr "%1$s sur %2$s, qui n'est plus le moteur choisi"
+
+#: includes/modules/class-module-status.php:1440
+msgid "%1$s, last time on %2$s"
+msgstr "%1$s, la dernière fois le %2$s"
+
+#: includes/modules/class-module-status.php:1448
+msgid "None recorded"
+msgstr "Aucune enregistrée"
+
+#: includes/modules/class-module-documentazione.php:399
+msgid "When the engine does not answer"
+msgstr "Quand le moteur ne répond pas"
+
+#: includes/modules/class-module-documentazione.php:472
+msgid "What you see:"
+msgstr "Ce que vous voyez :"
+
+#: includes/modules/class-module-documentazione.php:472
+msgid "when Google Gemini, OpenAI or Claude refuse a request, the visitor in the chat only reads a generic message. You find the real reason at the top of the AI Engine page, in the «Last AI engine error» box: when it happened, with which engine and model, the error code and what to do. It covers everything that uses the engine: the chat, the WhatsApp briefing and the Setup wizard."
+msgstr "quand Google Gemini, OpenAI ou Claude refusent une requête, le visiteur ne lit dans le chat qu'un message générique. La vraie raison se trouve en haut de la page Moteur IA, dans l'encadré « Dernière erreur du moteur IA » : quand c'est arrivé, avec quel moteur et quel modèle, le code de l'erreur et ce qu'il faut faire. Cela vaut pour tout ce qui utilise le moteur : le chat, le récapitulatif WhatsApp et l'Assistant de configuration."
+
+#: includes/modules/class-module-documentazione.php:473
+msgid "The colors:"
+msgstr "Les couleurs :"
+
+#: includes/modules/class-module-documentazione.php:473
+msgid "red when the bot is stuck for a reason that does not clear up by itself (key refused, out of credit, key not allowed, model not available or not in the free plan): in that case System status also shows the red dot in the menu. Yellow for problems that usually clear up by themselves, such as the per-minute request limit or an overloaded service. Gray when the error is already solved, or concerns an engine that is not the selected one now."
+msgstr "rouge quand le bot est bloqué pour une raison qui ne se règle pas toute seule (clé refusée, crédit épuisé, clé non autorisée, modèle non disponible ou hors de l'offre gratuite) : dans ce cas, État du système affiche aussi la pastille rouge dans le menu. Jaune pour les problèmes qui se règlent en général tout seuls, comme la limite de requêtes par minute ou un service surchargé. Gris quand l'erreur est déjà résolue, ou concerne un moteur qui n'est plus celui choisi."
+
+#: includes/modules/class-module-documentazione.php:474
+msgid "When it closes:"
+msgstr "Quand il se ferme :"
+
+#: includes/modules/class-module-documentazione.php:474
+msgid "as soon as the engine answers again, the box says so by itself and turns gray: you do not have to delete anything. If you fixed it yourself, for example by topping up the credit, press «Test this key»: if the test succeeds, the notice closes right away. A solved error stays in view for 7 days, then you only find it in System status and in the technical summary for support."
+msgstr "dès que le moteur répond de nouveau, l'encadré l'indique tout seul et devient gris : vous n'avez rien à effacer. Si vous avez réglé le problème vous-même, par exemple en rechargeant le crédit, cliquez sur « Tester cette clé » : si le test réussit, l'avis se ferme tout de suite. Une erreur résolue reste visible 7 jours, ensuite vous la trouvez seulement dans État du système et dans le récapitulatif technique pour le support."
+
+#: includes/modules/class-module-documentazione.php:475
+msgid "What is saved, and what is not:"
+msgstr "Ce qui est enregistré, et ce qui ne l'est pas :"
+
+#: includes/modules/class-module-documentazione.php:475
+msgid "only the date and time, the engine, the model (only if it is one from the list), the code and the type of error. The text sent by the provider is never saved, because it can contain a piece of your key, and nothing that visitors write is saved. During an outage this information is updated at most once a minute, not at every message. The «Test this key» check is not recorded: you already read its result next to the button."
+msgstr "seulement la date et l'heure, le moteur, le modèle (seulement s'il fait partie de la liste), le code et le type d'erreur. Le texte envoyé par le fournisseur n'est jamais enregistré, car il peut contenir un morceau de votre clé, et rien de ce qu'écrivent les visiteurs n'est enregistré. Pendant une panne, cette information est mise à jour au maximum une fois par minute, pas à chaque message. Le test de « Tester cette clé » n'est pas enregistré : vous lisez déjà son résultat à côté du bouton."
+
+#: includes/modules/class-module-documentazione.php:813
+msgid "Last AI engine error:"
+msgstr "Dernière erreur du moteur IA :"
+
+#: includes/modules/class-module-documentazione.php:813
+msgid "the row tells you whether the engine refused a request and how it ended: green if it never happened, red if the bot is stuck for a reason that does not clear up by itself (then the red dot also appears in the menu), yellow if it usually clears up by itself, gray if it is already solved or concerns an engine that is not selected now. The link takes you to AI Engine, where you find the reason and what to do. The same information goes into the technical summary for support, without provider texts and without keys."
+msgstr "la ligne indique si le moteur a refusé une requête et comment cela s'est terminé : verte si cela n'est jamais arrivé, rouge si le bot est bloqué pour une raison qui ne se règle pas toute seule (la pastille rouge apparaît alors aussi dans le menu), jaune si cela se règle en général tout seul, grise si c'est déjà résolu ou si cela concerne un moteur qui n'est plus choisi. Le lien mène à Moteur IA, où vous trouvez la raison et ce qu'il faut faire. La même information figure dans le récapitulatif technique pour le support, sans textes du fournisseur et sans clés."
+
+#: includes/modules/class-module-documentazione.php:686
+msgid "The bot receives your hours written so that they cannot be misread: first the open days, with their time ranges in time order and separated by a semicolon, then all the closing days together, at the end. This way a closed day can never look attached to the open day written just before it."
+msgstr "Le bot reçoit vos horaires écrits de façon à ne pas pouvoir être mal compris : d'abord les jours d'ouverture, avec leurs plages horaires dans l'ordre et séparés par un point-virgule, puis tous les jours de fermeture ensemble, à la fin. Ainsi, un jour fermé ne peut jamais sembler rattaché au jour ouvert écrit juste avant."
+
+#: includes/modules/class-module-documentazione.php:680
+msgid "Why it matters:"
+msgstr "Pourquoi ça compte :"
+
+#: includes/modules/class-module-documentazione.php:685
+msgid "The days customers ask about:"
+msgstr "Les jours demandés par le client :"
+
+#: includes/modules/class-module-documentazione.php:685
+msgid "if a customer asks about a day, for example «are you open on 29 October?», «on 29/10?», «tomorrow?», «in 5 days?» or «on Thursday?», the plugin works out by itself, in the 9 languages («il 29 ottobre», «am 29. Oktober», «el 29 de octubre», «domani»), which day it is and checks against your opening hours whether you are open that day. If the customer names more than one («Saturday or Sunday?», «from Monday to Friday», «from 24 to 26 December», «this weekend?») it checks them all, and if the day is today the assistant also knows whether you are open right now and until when, or at what time you open again. The assistant receives the answer already worked out, «closed» or «open» with that day's hours, so it does not have to look it up in the hours table. Dates written with numbers and no year («29/10») only count when the message talks about opening hours or appointments, so a size like «10/12», a measure like «3/4», a price or a time like «10.30» never becomes a date. If the opening hours are not set, there is no such check."
+msgstr "si un client demande un jour, par exemple « vous êtes ouverts le 29 octobre ? », « le 29/10 ? », « demain ? », « dans 5 jours ? » ou « jeudi ? », le plugin comprend tout seul dans les 9 langues (« il 29 ottobre », « October 29 », « am 29. Oktober », « domani ») de quel jour il s'agit et vérifie avec vos horaires d'ouverture si vous êtes ouverts ce jour-là. S'il en nomme plusieurs (« samedi ou dimanche ? », « du lundi au vendredi », « du 24 au 26 décembre », « le week-end ? »), il les vérifie tous, et si le jour est aujourd'hui l'assistant sait aussi si vous êtes ouverts en ce moment et jusqu'à quelle heure, ou à quelle heure vous rouvrez. L'assistant reçoit la réponse toute prête, « fermés » ou « ouverts » avec les horaires de ce jour-là, et n'a pas à la chercher dans le tableau des horaires. Les dates écrites en chiffres et sans année (« 29/10 ») ne comptent que si le message parle d'horaires ou de rendez-vous : ainsi une taille comme « 10/12 », une mesure comme « 3/4 », un prix ou une heure comme « 10.30 » ne deviennent jamais une date. Si les horaires d'ouverture ne sont pas configurés, ce contrôle n'a pas lieu."
+
+#. translators: 1: day of the time range; 2: time when the time range ends; 3: the day before
+#: includes/modules/class-module-settings.php:1567
+#, php-format
+msgid "%1$s 00:00 → %2$s starts at midnight, that is in the night between %3$s and %1$s: for the assistant it is %1$s. If it is the end of a %3$s night shift you no longer work, remove this time range too."
+msgstr "%1$s 00:00 → %2$s commence à minuit, c'est-à-dire dans la nuit du %3$s au %1$s : pour l'assistant, c'est %1$s. Si c'est la fin d'un créneau de nuit du %3$s que vous ne faites plus, retirez aussi cette plage horaire."
+
+#: includes/modules/class-module-settings.php:1867
+msgid "Time ranges starting at midnight:"
+msgstr "Plages horaires qui commencent à minuit :"
+
+#: includes/modules/class-module-documentazione.php:684
+msgid "To remove a night shift:"
+msgstr "Pour retirer un créneau de nuit :"
+
+#: includes/modules/class-module-documentazione.php:684
+msgid "remove both time ranges: the evening one (for example Friday 22:00 → 00:00) and the next day's tail (Saturday 00:00 → 02:00). If Saturday was open only for that tail, switch it off again. If a time range starting at midnight is left without the shift of the evening before, the plugin tells you with a note when you save: for the assistant that time range belongs to the next day, not to the evening before."
+msgstr "retirez les deux plages horaires : celle du soir (par exemple vendredi 22:00 → 00:00) et la fin de service du lendemain (samedi 00:00 → 02:00). Si le samedi n'était ouvert que pour cette fin de service, désactivez-le de nouveau. S'il reste une plage horaire qui commence à minuit sans le créneau de la veille au soir, l'extension vous le signale par une note quand vous enregistrez : pour l'assistant, cette plage horaire appartient au lendemain, pas à la veille au soir."
+
+#: includes/modules/class-module-documentazione.php:687
+msgid "Closed days and breaks:"
+msgstr "Jours fermés et pauses :"
+
+#: includes/modules/class-module-documentazione.php:687
+msgid "if the customer wants to come or drop by on a day you are closed, or today after closing time, the assistant is told to say so first, at the start of its answer. If you take a break, for example from 13:00 to 15:00, the assistant receives the break written out next to the day asked about, so it knows you are closed during those hours."
+msgstr "si le client veut venir ou passer un jour où vous êtes fermés, ou aujourd'hui après l'heure de fermeture, l'assistant reçoit la consigne de le dire en premier, au début de sa réponse. Si vous faites une pause, par exemple de 13:00 à 15:00, l'assistant reçoit aussi la pause écrite à côté du jour demandé, ainsi il sait que vous êtes fermés pendant ces heures."
+
+#: includes/modules/class-module-documentazione.php:580
+msgid "When a customer asks how to reach you:"
+msgstr "Quand un client demande comment vous contacter :"
+
+#: includes/modules/class-module-documentazione.php:580
+msgid "the bot knows the phone, the email and the WhatsApp number you write here, so to anyone who asks «do you have WhatsApp?» it gives that number, written with the plus sign in front. If the WhatsApp field is empty, the bot has no WhatsApp number to give."
+msgstr "le bot connaît le téléphone, l'e-mail et le numéro WhatsApp que vous écrivez ici : à qui demande « vous avez WhatsApp ? », il donne donc ce numéro, écrit avec le signe plus devant. Si le champ WhatsApp est vide, le bot n'a aucun numéro WhatsApp à donner."
+
+#: includes/modules/class-module-documentazione.php:605
+msgid "Fixed price or price range:"
+msgstr "Prix fixe ou fourchette de prix :"
+
+#: includes/modules/class-module-documentazione.php:605
+msgid "a price written as a single figure, for example «1,200», is a fixed price for the bot: it states it as it is, without «starting from», without saying it may vary and without asking questions before giving it. With a range («1,200 - 1,800») or a starting price («from 900») it gives that figure, and only afterwards may it add that the price depends on the details. When it explains what a service includes, it uses only what you wrote in the description of that row."
+msgstr "un prix écrit comme un seul nombre, par exemple « 1 200 », est un prix fixe pour le bot : il le donne tel quel, sans « à partir de », sans dire qu'il peut varier et sans poser de questions avant de le donner. Avec une fourchette (« 1 200 - 1 800 ») ou un prix de départ (« à partir de 900 »), il donne ce chiffre, et ce n'est qu'après qu'il peut ajouter que le prix dépend des détails. Quand il explique ce que comprend un service, il n'utilise que ce que vous avez écrit dans la description de cette ligne."
+
+#: includes/modules/class-module-documentazione.php:606
+msgid "VAT next to the prices in the chat:"
+msgstr "La TVA à côté des prix dans le chat :"
+
+#: includes/modules/class-module-documentazione.php:692
+msgid "Open all day without a break:"
+msgstr "Horaires en continu :"
+
+#: includes/modules/class-module-documentazione.php:750
+msgid "How the bot explains it in the chat:"
+msgstr "Comment le bot l'explique dans le chat :"
+
+#: includes/modules/class-module-documentazione.php:750
+msgid "for each share the bot says when it is paid: at the start as a non-refundable deposit, halfway through the work, on delivery. Without a deposit it says so plainly, for example «no deposit, 50% halfway through the work and 50% on delivery», and does not turn it into a payment before the work starts. When there is a share on delivery, it adds that it must be paid before the finished work is handed over."
+msgstr "pour chaque part, le bot dit quand elle se paie : au début comme acompte non remboursable, à mi-parcours, à la livraison. Sans acompte, il le dit clairement, par exemple « pas d'acompte, 50 % à mi-parcours et 50 % à la livraison », et n'en fait pas un paiement avant de commencer. Quand il y a une part à la livraison, il ajoute qu'elle doit être réglée avant de recevoir le travail terminé."
+
+#: includes/modules/class-module-documentazione.php:429
+msgid "Read my site with AI:"
+msgstr "Lire mon site avec l'IA :"
+
+#: includes/modules/class-module-documentazione.php:429
+msgid "the button reads your homepage and suggests a motto and a starting tone for the bot. It writes them in the language chosen for the bot, even when the homepage is written in another language. They are only a suggestion: check and correct them before saving."
+msgstr "le bouton lit votre page d'accueil et propose une devise et un ton de départ pour le bot. Il les écrit dans la langue choisie pour le bot, même quand la page d'accueil est écrite dans une autre langue. Ce n'est qu'une proposition : vérifiez-les et corrigez-les avant d'enregistrer."
+
+#: includes/modules/class-module-documentazione.php:693
+msgid "for the bot, a day with a single time range that covers lunch, for example from 09:00 to 19:00, is a day without a break: to «are you open all day?» it answers yes, and to «do you close for lunch?» it answers that there is no break that day. For days with two time ranges, instead, it gives the ranges one by one and never says you are open without a break, because you are closed in between. A day open only in the morning or only in the afternoon, for example from 15:00 to 19:00, has no break: the bot gives the hours of that day. When the customer asks about a break, lunch or being open all day, in any language, the plugin looks at your hours and gives the bot the answer already worked out day by day, so it cannot answer the other way round."
+msgstr "pour le bot, un jour avec une seule plage horaire qui couvre le déjeuner, par exemple de 09:00 à 19:00, est un jour en continu : à « vous êtes ouverts en continu ? » il répond oui, et à « vous fermez à midi ? » il répond que ce jour-là il n'y a pas de pause. Pour les jours avec deux plages, en revanche, il donne les plages une par une et ne parle jamais d'horaires en continu, parce que vous êtes fermés entre les deux. Un jour ouvert seulement le matin ou seulement l'après-midi, par exemple de 15:00 à 19:00, n'a pas de pause : le bot donne les horaires de ce jour-là. Quand le client pose une question sur la pause, le déjeuner ou l'ouverture en continu, dans n'importe quelle langue, le plugin regarde vos horaires et transmet au bot la réponse déjà prête jour par jour, pour qu'il ne puisse pas répondre le contraire."
+
+#: includes/modules/class-module-documentazione.php:606
+msgid "if in Settings → Behavior, under «VAT on prices», the prices in your list are VAT excluded and you chose a country or a rate, the bot writes next to every price that VAT is excluded, with the words of the language it is answering in and only those: «IVA esclusa» in Italian, «VAT excluded» in English, «zzgl. MwSt.» in German, «IVA no incluido» in Spanish, «HT» in French, «IVA não incluído» in Portuguese, «excl. btw» in Dutch, «без НДС» in Russian and «belum termasuk PPN» in Indonesian. With VAT included it never writes that and, if the customer asks, it answers that VAT is already included. Without a rate it writes nothing about VAT."
+msgstr "si dans Réglages → Comportement, à la rubrique « TVA sur les prix », les prix de votre liste sont hors TVA et que vous avez choisi un pays ou un taux, le bot écrit à côté de chaque prix qu'il est hors TVA, avec les mots de la langue dans laquelle il répond et seulement ceux-là : « IVA esclusa » en italien, « VAT excluded » en anglais, « zzgl. MwSt. » en allemand, « IVA no incluido » en espagnol, « HT » en français, « IVA não incluído » en portugais, « excl. btw » en néerlandais, « без НДС » en russe et « belum termasuk PPN » en indonésien. Avec la TVA incluse, il ne l'écrit jamais et, si le client le demande, il répond que la TVA est déjà comprise. Sans taux, il n'écrit rien sur la TVA."
+
+#: includes/modules/class-module-documentazione.php:691
+msgid "When the customer asks if you are open now:"
+msgstr "Quand le client demande si vous êtes ouverts maintenant :"
+
+#: includes/modules/class-module-documentazione.php:691
+msgid "when the customer asks if you are open now without naming a day, for example «Siete aperti adesso?», «Are you open now?» or «Вы сейчас открыты?», the plugin checks your hours by itself and gives the bot the answer already worked out: open and until what time, or closed and when you open again. If your business information gives different hours for one thing only, for example the kitchen, what you wrote applies to that."
+msgstr "quand le client demande si vous êtes ouverts maintenant sans nommer de jour, par exemple « Siete aperti adesso? », « Are you open now? » ou « Вы сейчас открыты? », le plugin vérifie lui-même vos horaires et transmet au bot la réponse déjà prête : ouverts et jusqu'à quelle heure, ou fermés et quand vous rouvrez. Si les informations sur votre activité donnent un horaire différent pour une seule chose, par exemple la cuisine, c'est ce que vous avez écrit qui vaut pour elle."
+
+#: includes/modules/class-module-documentazione.php:780
+msgid "The engine's reasoning:"
+msgstr "Le raisonnement du moteur :"
+
+#: includes/modules/class-module-documentazione.php:780
+msgid "now and then an AI engine also writes its internal reasoning in the reply, for example «The customer is writing in English, so I reply in English.», or a piece of technical text between angle brackets. The plugin removes it before the reply reaches the customer, and also removes it from the conversation summary sent by email. The rest of the reply, the widget's internal signals and the links stay as they are, and if removing it would leave nothing to read, the reply stays as it was."
+msgstr "de temps en temps, un moteur d'IA écrit aussi dans la réponse son raisonnement interne, par exemple « Le client écrit en français, donc je réponds en français. », ou un morceau de texte technique entre chevrons. Le plugin le retire avant que la réponse n'arrive au client, et le retire aussi du récapitulatif de la conversation envoyé par e-mail. Le reste de la réponse, les signaux internes du widget et les liens restent tels quels, et si en le retirant il ne restait rien à lire, la réponse reste comme elle était."
+
+#: includes/modules/class-module-documentazione.php:654
+msgid "When you allow off-topic conversations:"
+msgstr "Quand vous autorisez les conversations hors sujet :"
+
+#: includes/modules/class-module-documentazione.php:654
+msgid "if in Settings → Behavior you turn on «Allow off-topic conversations», to an off-topic question, for example «Can you recommend a good film for tonight?» or «How do you make pesto?», the bot really answers, briefly and with a concrete suggestion, in the customer's language, as a kind member of your staff would. It does not make up titles, names or facts, and afterwards, if it comes naturally, it reminds them in one line what you do."
+msgstr "si dans Réglages → Comportement vous activez « Autoriser les conversations hors sujet », à une question hors sujet, par exemple « Vous me conseillez un bon film pour ce soir ? » ou « Comment on fait le pesto ? », le bot répond vraiment, brièvement et avec un conseil concret, dans la langue du client, comme le ferait une personne aimable de votre équipe. Il n'invente pas de titres, de noms ni de faits et ensuite, si cela vient naturellement, il rappelle en une ligne ce que vous faites."

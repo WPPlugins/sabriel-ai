@@ -25,6 +25,8 @@ function sabriel_ai_disinstalla_sito() {
 	wp_clear_scheduled_hook( 'sab_rinfresca_conoscenza' );
 
 	delete_option( 'sabriel_ai_ultimo_errore_email' );
+	/* The last AI engine error (AI Engine page and System status). */
+	delete_option( 'sabriel_ai_ultimo_errore_motore' );
 	delete_option( 'sabriel_ai_ultima_prova_email' );
 	delete_option( 'sabriel_ai_freni_attivi' );
 

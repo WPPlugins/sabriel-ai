@@ -65,7 +65,9 @@ class Sabriel_AI_Provider_OpenAI extends Sabriel_AI_Provider {
 		for ( $tentativo = 1; $tentativo <= 4; $tentativo++ ) {
 			$sab_rimasti = self::secondi_rimasti( $sab_scadenza );
 			if ( $sab_rimasti < 5 ) {
-				return self::errore_tempo_scaduto();
+				/* Every exit after a call to the provider goes through con_registro(): it
+				   records the result for AI Engine and System status and returns it unchanged. */
+				return self::con_registro( 'openai', self::errore_tempo_scaduto(), self::modello() );
 			}
 			$res = wp_remote_post( 'https://api.openai.com/v1/chat/completions', [
 				'headers'   => [ 'Content-Type' => 'application/json', 'Authorization' => 'Bearer ' . $apikey ],
@@ -75,7 +77,7 @@ class Sabriel_AI_Provider_OpenAI extends Sabriel_AI_Provider {
 			] );
 
 			if ( is_wp_error( $res ) ) {
-				return [ 'ok' => false, 'error' => $res->get_error_message(), 'http_status' => 502 ];
+				return self::con_registro( 'openai', [ 'ok' => false, 'error' => $res->get_error_message(), 'http_status' => 502 ], self::modello(), 0, null, $res );
 			}
 
 			$code = wp_remote_retrieve_response_code( $res );
@@ -120,21 +122,27 @@ class Sabriel_AI_Provider_OpenAI extends Sabriel_AI_Provider {
 				}
 			}
 			if ( false !== strpos( $sab_tipo, 'insufficient_quota' ) || false !== strpos( $sab_tipo, 'billing' ) ) {
-				return [
-					'ok'          => false,
-					'error'       => __( 'The OpenAI account has run out of credit. Top up the balance or add a payment method on platform.openai.com, then try the key again.', 'sabriel-ai' ),
-					'http_status' => 402,
-				];
+				return self::con_registro(
+					'openai',
+					[
+						'ok'          => false,
+						'error'       => __( 'The OpenAI account has run out of credit. Top up the balance or add a payment method on platform.openai.com, then try the key again.', 'sabriel-ai' ),
+						'http_status' => 402,
+					],
+					self::modello(),
+					$code,
+					$data
+				);
 			}
-			return [ 'ok' => false, 'ai_overload' => true, 'error' => __( 'The AI service is very busy right now.', 'sabriel-ai' ), 'dettaglio' => self::errore_leggibile( 'OpenAI (ChatGPT)', $code, $data, self::modello() ), 'http_status' => 429 ];
+			return self::con_registro( 'openai', [ 'ok' => false, 'ai_overload' => true, 'error' => __( 'The AI service is very busy right now.', 'sabriel-ai' ), 'dettaglio' => self::errore_leggibile( 'OpenAI (ChatGPT)', $code, $data, self::modello() ), 'http_status' => 429 ], self::modello(), $code, $data );
 		}
 		if ( $code < 200 || $code >= 300 ) {
 			$msg = self::errore_leggibile( 'OpenAI (ChatGPT)', $code, $data, self::modello() );
-			return [ 'ok' => false, 'error' => $msg, 'http_status' => $code ];
+			return self::con_registro( 'openai', [ 'ok' => false, 'error' => $msg, 'http_status' => $code ], self::modello(), $code, $data );
 		}
 
 		$testo = $data['choices'][0]['message']['content'] ?? '';
-		return [ 'ok' => true, 'data' => [ 'candidates' => [ [ 'content' => [ 'parts' => [ [ 'text' => $testo ] ] ] ] ] ], 'http_status' => $code ];
+		return self::con_registro( 'openai', [ 'ok' => true, 'data' => [ 'candidates' => [ [ 'content' => [ 'parts' => [ [ 'text' => $testo ] ] ] ] ] ], 'http_status' => $code ], self::modello() );
 	}
 
 	private static function chiave_profilo() {

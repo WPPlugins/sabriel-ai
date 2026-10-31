@@ -264,12 +264,30 @@ class Sabriel_Module_Status extends Sabriel_Module {
 			'Motore scelto'  => ( Sabriel_Module_AI::PROVIDERS[ $provider ][0] ?? $provider ) . ' (' . $provider . ')'
 				. ( '' === (string) get_option( Sabriel_Module_AI::PROVIDERS[ $provider ][1], '' ) ? ' (NESSUNA CHIAVE SALVATA)' : '' ),
 			'Modello in uso' => $this->valore_diagnostica( Sabriel_Module_AI::modello_provider( $provider ), '(non determinato)' ),
+			'Ultimo errore'  => $this->riga_diagnostica_errore_motore(),
 		];
 		foreach ( Sabriel_Module_AI::PROVIDERS as $sab_slug => $sab_info ) {
 			$righe[ 'Chiave ' . $sab_slug ] = $this->stato_chiave_diagnostica( $sab_info[1] )
 				. ( $sab_slug === $provider ? ' (in uso)' : '' );
 		}
 		return $righe;
+	}
+
+	/* The last engine error for support: only the fields of the record, that is no
+	   provider wording and no keys (see Sabriel_AI_Provider::ultimo_errore()). Dates
+	   and times in the site's time zone; in Italian like the rest of this summary. */
+	private function riga_diagnostica_errore_motore() {
+		$e = Sabriel_AI_Provider::ultimo_errore();
+		if ( null === $e ) {
+			return 'nessuno registrato';
+		}
+		$out = wp_date( 'Y-m-d H:i', $e['quando'] ) . ' ' . $e['motore']
+			. ' ' . ( '' !== $e['modello'] ? $e['modello'] : '(modello personalizzato)' )
+			. ' tipo ' . $e['tipo']
+			. ( $e['codice'] > 0 ? ' codice ' . $e['codice'] : '' )
+			. ( $e['curl'] > 0 ? ' cURL ' . $e['curl'] : '' )
+			. ( $e['dal'] < $e['quando'] ? ', dal ' . wp_date( 'Y-m-d H:i', $e['dal'] ) : '' );
+		return $out . ( $e['risolto'] > 0 ? ', risolto ' . wp_date( 'Y-m-d H:i', $e['risolto'] ) : ', ANCORA APERTO' );
 	}
 
 	private function diagnostica_lingue() {
@@ -777,6 +795,13 @@ class Sabriel_Module_Status extends Sabriel_Module {
 		if ( class_exists( 'Sabriel_Crypto' ) && '' === (string) Sabriel_Crypto::decrypt( $grezza ) ) {
 			return true;
 
+		}
+		/* The engine refused the last request for a reason that does not clear up by
+		   itself (key, credit, permission, model) and it concerns the selected engine:
+		   the bot does not answer until you fix it. It is shown in the «Last AI engine
+		   error» row of this page and at the top of AI Engine. Reads one option only. */
+		if ( Sabriel_AI_Provider::errore_fermo( Sabriel_AI_Provider::ultimo_errore() ) ) {
+			return true;
 		}
 		return false;
 	}
@@ -1384,6 +1409,53 @@ class Sabriel_Module_Status extends Sabriel_Module {
 								<span style="color:#b45309;font-size:12px;margin-left:6px"><?php esc_html_e( '(the key is saved but can no longer be decrypted: this usually happens after changing the security keys in wp-config.php or migrating the site. The bot can\'t work until you re-enter it under AI Engine.)', 'sabriel-ai' ); ?></span>
 							<?php endif; ?>
 							<a href="<?php echo esc_url( admin_url( 'admin.php?page=sabriel-ai-motore' ) ); ?>" style="margin-left:8px;font-size:12.5px"><?php esc_html_e( 'Go to AI Engine →', 'sabriel-ai' ); ?></a>
+						</td>
+					</tr>
+					<?php
+					/* The last engine error (Sabriel_AI_Provider::ultimo_errore()). Red only
+					   when the bot is stuck for a reason that does not clear up by itself: the
+					   same case that lights the red dot in the menu (has_critical_issues).
+					   Yellow when it usually clears up by itself, gray when it is solved or
+					   concerns an engine that is not selected now. Details are on AI Engine. */
+					$sab_err_motore = Sabriel_AI_Provider::ultimo_errore();
+					$sab_err_fermo  = Sabriel_AI_Provider::errore_fermo( $sab_err_motore );
+					$sab_err_grigio = false;
+					$sab_err_testo  = '';
+					if ( null !== $sab_err_motore ) {
+						$sab_err_fmt   = get_option( 'date_format' ) . ' ' . get_option( 'time_format' );
+						$sab_err_nome  = Sabriel_AI_Provider::etichetta_errore( $sab_err_motore['tipo'] );
+						if ( $sab_err_fermo ) {
+							/* translators: 1: kind of error, e.g. Out of credit; 2: date and time of the first error */
+							$sab_err_testo = sprintf( __( '%1$s, since %2$s', 'sabriel-ai' ), $sab_err_nome, Sabriel_Helpers::data_ora_locale( $sab_err_motore['dal'], $sab_err_fmt ) );
+						} elseif ( $sab_err_motore['risolto'] > 0 ) {
+							$sab_err_grigio = true;
+							/* translators: 1: kind of error, e.g. Request limit reached; 2: date and time of the error */
+							$sab_err_testo  = sprintf( __( '%1$s on %2$s, then the bot answered again', 'sabriel-ai' ), $sab_err_nome, Sabriel_Helpers::data_ora_locale( $sab_err_motore['quando'], $sab_err_fmt ) );
+						} elseif ( $sab_err_motore['motore'] !== $provider_attivo ) {
+							$sab_err_grigio = true;
+							/* translators: 1: kind of error, e.g. Out of credit; 2: name of the AI engine */
+							$sab_err_testo  = sprintf( __( '%1$s on %2$s, which is not the selected engine now', 'sabriel-ai' ), $sab_err_nome, Sabriel_AI_Provider::nome_motore( $sab_err_motore['motore'] ) );
+						} else {
+							/* translators: 1: kind of error, e.g. Service overloaded; 2: date and time of the last error */
+							$sab_err_testo = sprintf( __( '%1$s, last time on %2$s', 'sabriel-ai' ), $sab_err_nome, Sabriel_Helpers::data_ora_locale( $sab_err_motore['quando'], $sab_err_fmt ) );
+						}
+					}
+					?>
+					<tr id="sab-riga-errore-motore">
+						<td><?php esc_html_e( 'Last AI engine error', 'sabriel-ai' ); ?></td>
+						<td>
+							<?php if ( null === $sab_err_motore ) : ?>
+								<span style="display:inline-block;padding:3px 10px;border-radius:12px;font-weight:600;font-size:12.5px;color:#1a7d3a;background:#eff9f0">✓ <?php esc_html_e( 'None recorded', 'sabriel-ai' ); ?></span>
+							<?php elseif ( $sab_err_fermo ) : ?>
+								<span style="display:inline-block;padding:3px 10px;border-radius:12px;font-weight:600;font-size:12.5px;color:#b91c1c;background:#fef2f2">✗ <?php echo esc_html( $sab_err_testo ); ?></span>
+							<?php elseif ( $sab_err_grigio ) : ?>
+								<span style="display:inline-block;padding:3px 10px;border-radius:12px;font-weight:600;font-size:12.5px;color:#475569;background:#f1f5f9"><?php echo esc_html( $sab_err_testo ); ?></span>
+							<?php else : ?>
+								<span style="display:inline-block;padding:3px 10px;border-radius:12px;font-weight:600;font-size:12.5px;color:#92400e;background:#fffbeb"><?php echo esc_html( $sab_err_testo ); ?></span>
+							<?php endif; ?>
+							<?php if ( null !== $sab_err_motore ) : ?>
+								<a href="<?php echo esc_url( admin_url( 'admin.php?page=sabriel-ai-motore' ) ); ?>" style="margin-left:8px;font-size:12.5px;display:inline-block"><?php esc_html_e( 'Go to AI Engine →', 'sabriel-ai' ); ?></a>
+							<?php endif; ?>
 						</td>
 					</tr>
 					<?php if ( $apikey_salvata ) : ?>

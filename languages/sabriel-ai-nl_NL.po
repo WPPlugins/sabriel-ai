@@ -4718,3 +4718,277 @@ msgstr "Scrollen met de vinger:"
 #: includes/modules/class-module-documentazione.php:633
 msgid "with the chat open on a phone only the messages and the other lists of the chat scroll: dragging a finger anywhere else (on the header, on the typing field or on the space below) moves nothing, also with the keyboard open and also when insisting, and a finger on the chat does not make the browser bars show up or disappear; two-finger zoom stays free. Some browsers hide or show their bars, or leave a little extra screen below the chat: the chat stretches as far as the free screen goes and any space left below has the color of the chat, darkened like the rest while «Your details» is open. The site underneath never shows, not even as a thin line. In Brave for Android the chat reaches the keyboard also when the Brave toolbar is at the bottom: while the chat is open on a phone the page underneath, covered by the chat, resizes together with the keyboard and, when the chat closes, it goes back exactly as before. The bot name stays right below the typing field in every browser, Firefox included: there is room below the name only where it is really needed, for example above the line at the bottom of the iPhone screen."
 msgstr "met de chat open op de telefoon scrollen alleen de berichten en de andere lijsten van de chat: wie de vinger ergens anders sleept (op de kopbalk, in het invoerveld of in de ruimte eronder) verplaatst niets, ook niet met het toetsenbord open en ook niet bij aandringen, en de vinger op de chat laat de balken van de browser niet verschijnen of verdwijnen; zoomen met twee vingers blijft vrij. Sommige browsers verbergen of tonen hun balken, of laten wat extra scherm onder de chat: de chat rekt zich uit tot waar het vrije scherm reikt en elke ruimte die eronder overblijft heeft de kleur van de chat, verdonkerd zoals de rest zolang «Jouw gegevens» open is. De site eronder is nooit te zien, zelfs niet als een dun lijntje. Bij Brave voor Android reikt de chat tot aan het toetsenbord, ook als de werkbalk van Brave onderaan staat: zolang de chat op de telefoon open is, past de pagina eronder, bedekt door de chat, zich aan het toetsenbord aan, en als de chat sluit, is alles weer precies zoals ervoor. De naam van de bot staat in alle browsers direct onder het invoerveld, ook in Firefox: onder de naam blijft alleen ruimte waar die echt nodig is, bijvoorbeeld boven de lijn onderaan het scherm van de iPhone."
+
+#: includes/ai-providers/class-sabriel-ai-provider.php:563
+msgid "Key refused"
+msgstr "Sleutel geweigerd"
+
+#: includes/ai-providers/class-sabriel-ai-provider.php:564
+msgid "Model not available"
+msgstr "Model niet beschikbaar"
+
+#: includes/ai-providers/class-sabriel-ai-provider.php:565
+msgid "Out of credit"
+msgstr "Tegoed op"
+
+#: includes/ai-providers/class-sabriel-ai-provider.php:566
+msgid "Key not allowed to use this service"
+msgstr "Sleutel niet toegestaan voor deze dienst"
+
+#: includes/ai-providers/class-sabriel-ai-provider.php:567
+msgid "Model not in the free plan"
+msgstr "Model niet in het gratis abonnement"
+
+#: includes/ai-providers/class-sabriel-ai-provider.php:568
+msgid "Request limit reached"
+msgstr "Aanvraaglimiet bereikt"
+
+#: includes/ai-providers/class-sabriel-ai-provider.php:569
+msgid "Service overloaded"
+msgstr "Dienst overbelast"
+
+#: includes/ai-providers/class-sabriel-ai-provider.php:570
+msgid "Provider error"
+msgstr "Fout van de aanbieder"
+
+#: includes/ai-providers/class-sabriel-ai-provider.php:571
+msgid "No answer in time"
+msgstr "Geen antwoord op tijd"
+
+#: includes/ai-providers/class-sabriel-ai-provider.php:572
+msgid "Connection failed"
+msgstr "Verbinding mislukt"
+
+#: includes/ai-providers/class-sabriel-ai-provider.php:590
+msgid "%s did not answer in time. This happens when the service is slow or very busy: if it happens often, choose a faster model."
+msgstr "%s heeft niet op tijd geantwoord. Dat gebeurt als de dienst traag of erg druk is: als het vaak voorkomt, kies dan een sneller model."
+
+#: includes/ai-providers/class-sabriel-ai-provider.php:597
+msgid "The site could not connect to %s. It is usually a temporary problem of the network or of the server hosting the site: if it keeps happening, ask your hosting provider whether it blocks outgoing connections."
+msgstr "De site kon geen verbinding maken met %s. Meestal is dat een tijdelijk probleem van het netwerk of van de server waarop de site draait: als het blijft gebeuren, vraag je hostingprovider of die uitgaande verbindingen blokkeert."
+
+#: includes/ai-providers/class-sabriel-ai-provider.php:604
+msgid "The chosen model is not included in the free plan of %s: choose another one from the list or turn on billing in your provider account."
+msgstr "Het gekozen model zit niet in het gratis abonnement van %s: kies een ander model uit de lijst of schakel facturering in bij je account van de aanbieder."
+
+#: includes/ai-providers/class-sabriel-ai-provider.php:614
+msgid "%1$s answered with an error (code %2$d). If it keeps happening, press «Test this key» on the AI Engine page: there you can read the exact reason."
+msgstr "%1$s antwoordde met een fout (code %2$d). Als het blijft gebeuren, klik dan op de pagina AI-engine op «Deze sleutel testen»: daar lees je de precieze reden."
+
+#: includes/modules/class-module-ai.php:793
+msgid "model %s"
+msgstr "model %s"
+
+#: includes/modules/class-module-ai.php:794
+msgid "custom model"
+msgstr "aangepast model"
+
+#: includes/modules/class-module-ai.php:798
+msgid "code %d"
+msgstr "code %d"
+
+#: includes/modules/class-module-ai.php:801
+msgid "cURL network error %d"
+msgstr "netwerkfout cURL %d"
+
+#: includes/modules/class-module-ai.php:807
+msgid "Since then the bot has answered again (%s): there is nothing to do."
+msgstr "Sindsdien heeft de bot weer geantwoord (%s): je hoeft niets te doen."
+
+#: includes/modules/class-module-ai.php:813
+msgid "It concerns %1$s, which is not the selected engine now: the bot uses %2$s."
+msgstr "Het gaat om %1$s, dat nu niet de gekozen engine is: de bot gebruikt %2$s."
+
+#: includes/modules/class-module-ai.php:818
+msgid "Once you have fixed it, press «Test this key» below: if the engine answers, the notice closes."
+msgstr "Als je het hebt opgelost, klik dan hieronder op «Deze sleutel testen»: als de engine antwoordt, sluit de melding."
+
+#: includes/modules/class-module-ai.php:822
+msgid "It usually clears up by itself: the notice closes at the engine's first good answer."
+msgstr "Meestal lost het zichzelf op: bij het eerste goede antwoord van de engine sluit de melding."
+
+#: includes/modules/class-module-ai.php:826
+msgid "Last AI engine error"
+msgstr "Laatste fout van de AI-engine"
+
+#: includes/modules/class-module-ai.php:829
+msgid "Happening since %s."
+msgstr "Gebeurt sinds %s."
+
+#: includes/modules/class-module-status.php:1429
+msgid "%1$s, since %2$s"
+msgstr "%1$s, sinds %2$s"
+
+#: includes/modules/class-module-status.php:1433
+msgid "%1$s on %2$s, then the bot answered again"
+msgstr "%1$s op %2$s, daarna antwoordde de bot weer"
+
+#: includes/modules/class-module-status.php:1437
+msgid "%1$s on %2$s, which is not the selected engine now"
+msgstr "%1$s bij %2$s, dat nu niet de gekozen engine is"
+
+#: includes/modules/class-module-status.php:1440
+msgid "%1$s, last time on %2$s"
+msgstr "%1$s, de laatste keer op %2$s"
+
+#: includes/modules/class-module-status.php:1448
+msgid "None recorded"
+msgstr "Geen geregistreerd"
+
+#: includes/modules/class-module-documentazione.php:399
+msgid "When the engine does not answer"
+msgstr "Als de engine niet antwoordt"
+
+#: includes/modules/class-module-documentazione.php:472
+msgid "What you see:"
+msgstr "Wat je ziet:"
+
+#: includes/modules/class-module-documentazione.php:472
+msgid "when Google Gemini, OpenAI or Claude refuse a request, the visitor in the chat only reads a generic message. You find the real reason at the top of the AI Engine page, in the «Last AI engine error» box: when it happened, with which engine and model, the error code and what to do. It covers everything that uses the engine: the chat, the WhatsApp briefing and the Setup wizard."
+msgstr "als Google Gemini, OpenAI of Claude een verzoek weigeren, leest de bezoeker in de chat alleen een algemene melding. De echte reden vind je bovenaan de pagina AI-engine, in het vak «Laatste fout van de AI-engine»: wanneer het gebeurde, met welke engine en welk model, de foutcode en wat je moet doen. Het geldt voor alles wat de engine gebruikt: de chat, de WhatsApp-samenvatting en de Installatie-assistent."
+
+#: includes/modules/class-module-documentazione.php:473
+msgid "The colors:"
+msgstr "De kleuren:"
+
+#: includes/modules/class-module-documentazione.php:473
+msgid "red when the bot is stuck for a reason that does not clear up by itself (key refused, out of credit, key not allowed, model not available or not in the free plan): in that case System status also shows the red dot in the menu. Yellow for problems that usually clear up by themselves, such as the per-minute request limit or an overloaded service. Gray when the error is already solved, or concerns an engine that is not the selected one now."
+msgstr "rood als de bot stilstaat om een reden die niet vanzelf overgaat (sleutel geweigerd, tegoed op, sleutel niet toegestaan, model niet beschikbaar of niet in het gratis abonnement): dan toont ook Systeemstatus de rode stip in het menu. Geel voor problemen die meestal vanzelf overgaan, zoals de aanvraaglimiet per minuut of een overbelaste dienst. Grijs als de fout al is opgelost, of gaat over een engine die nu niet de gekozen is."
+
+#: includes/modules/class-module-documentazione.php:474
+msgid "When it closes:"
+msgstr "Wanneer de melding sluit:"
+
+#: includes/modules/class-module-documentazione.php:474
+msgid "as soon as the engine answers again, the box says so by itself and turns gray: you do not have to delete anything. If you fixed it yourself, for example by topping up the credit, press «Test this key»: if the test succeeds, the notice closes right away. A solved error stays in view for 7 days, then you only find it in System status and in the technical summary for support."
+msgstr "zodra de engine weer antwoordt, zegt het vak dat vanzelf en wordt het grijs: je hoeft niets te wissen. Heb je het zelf opgelost, bijvoorbeeld door het tegoed op te waarderen, klik dan op «Deze sleutel testen»: als de test lukt, sluit de melding meteen. Een opgeloste fout blijft 7 dagen zichtbaar; daarna vind je hem alleen nog in Systeemstatus en in de technische samenvatting voor ondersteuning."
+
+#: includes/modules/class-module-documentazione.php:475
+msgid "What is saved, and what is not:"
+msgstr "Wat wordt opgeslagen, en wat niet:"
+
+#: includes/modules/class-module-documentazione.php:475
+msgid "only the date and time, the engine, the model (only if it is one from the list), the code and the type of error. The text sent by the provider is never saved, because it can contain a piece of your key, and nothing that visitors write is saved. During an outage this information is updated at most once a minute, not at every message. The «Test this key» check is not recorded: you already read its result next to the button."
+msgstr "alleen de datum en tijd, de engine, het model (alleen als het er een uit de lijst is), de code en het soort fout. De tekst die de aanbieder stuurt wordt nooit opgeslagen, omdat die een stukje van je sleutel kan bevatten, en niets van wat bezoekers schrijven wordt opgeslagen. Tijdens een storing wordt deze informatie hooguit één keer per minuut bijgewerkt, niet bij elk bericht. De test met «Deze sleutel testen» wordt niet vastgelegd: het resultaat lees je al naast de knop."
+
+#: includes/modules/class-module-documentazione.php:813
+msgid "Last AI engine error:"
+msgstr "Laatste fout van de AI-engine:"
+
+#: includes/modules/class-module-documentazione.php:813
+msgid "the row tells you whether the engine refused a request and how it ended: green if it never happened, red if the bot is stuck for a reason that does not clear up by itself (then the red dot also appears in the menu), yellow if it usually clears up by itself, gray if it is already solved or concerns an engine that is not selected now. The link takes you to AI Engine, where you find the reason and what to do. The same information goes into the technical summary for support, without provider texts and without keys."
+msgstr "de regel zegt of de engine een verzoek heeft geweigerd en hoe het is afgelopen: groen als het nooit is gebeurd, rood als de bot stilstaat om een reden die niet vanzelf overgaat (dan verschijnt ook de rode stip in het menu), geel als het meestal vanzelf overgaat, grijs als het al is opgelost of gaat over een engine die nu niet gekozen is. De link brengt je naar AI-engine, waar je de reden vindt en wat je moet doen. Dezelfde informatie komt in de technische samenvatting voor ondersteuning, zonder teksten van de aanbieder en zonder sleutels."
+
+#: includes/modules/class-module-documentazione.php:686
+msgid "The bot receives your hours written so that they cannot be misread: first the open days, with their time ranges in time order and separated by a semicolon, then all the closing days together, at the end. This way a closed day can never look attached to the open day written just before it."
+msgstr "De bot krijgt je openingstijden zo geschreven dat ze niet verkeerd begrepen kunnen worden: eerst de open dagen, met hun tijdvakken op volgorde en gescheiden door een puntkomma, daarna alle sluitingsdagen samen, aan het eind. Zo kan een gesloten dag nooit lijken vast te zitten aan de open dag die er net voor staat."
+
+#: includes/modules/class-module-documentazione.php:680
+msgid "Why it matters:"
+msgstr "Waarom dit uitmaakt:"
+
+#: includes/modules/class-module-documentazione.php:685
+msgid "The days customers ask about:"
+msgstr "De dagen waar klanten naar vragen:"
+
+#: includes/modules/class-module-documentazione.php:685
+msgid "if a customer asks about a day, for example «are you open on 29 October?», «on 29/10?», «tomorrow?», «in 5 days?» or «on Thursday?», the plugin works out by itself, in the 9 languages («il 29 ottobre», «am 29. Oktober», «el 29 de octubre», «domani»), which day it is and checks against your opening hours whether you are open that day. If the customer names more than one («Saturday or Sunday?», «from Monday to Friday», «from 24 to 26 December», «this weekend?») it checks them all, and if the day is today the assistant also knows whether you are open right now and until when, or at what time you open again. The assistant receives the answer already worked out, «closed» or «open» with that day's hours, so it does not have to look it up in the hours table. Dates written with numbers and no year («29/10») only count when the message talks about opening hours or appointments, so a size like «10/12», a measure like «3/4», a price or a time like «10.30» never becomes a date. If the opening hours are not set, there is no such check."
+msgstr "als een klant naar een dag vraagt, bijvoorbeeld «zijn jullie open op 29 oktober?», «op 29/10?», «morgen?», «over 5 dagen?» of «op donderdag?», begrijpt de plugin zelf in de 9 talen («il 29 ottobre», «October 29», «am 29. Oktober», «domani») om welke dag het gaat en controleert hij met je openingstijden of jullie die dag open zijn. Noemt hij er meer dan één («zaterdag of zondag?», «van maandag tot en met vrijdag», «van 24 tot 26 december», «in het weekend?»), dan controleert hij ze allemaal, en is de dag vandaag, dan weet de assistent ook of jullie nu open zijn en tot hoe laat, of hoe laat jullie weer opengaan. De assistent krijgt het antwoord kant-en-klaar, «gesloten» of «open» met de tijden van die dag, en hoeft het niet in de tabel met openingstijden op te zoeken. Data in cijfers zonder jaar («29/10») tellen alleen als het bericht over openingstijden of afspraken gaat, zodat een maat als «10/12», een afmeting als «3/4», een prijs of een tijd als «10.30» nooit een datum wordt. Als de openingstijden niet zijn ingesteld, is er geen controle."
+
+#. translators: 1: day of the time range; 2: time when the time range ends; 3: the day before
+#: includes/modules/class-module-settings.php:1567
+#, php-format
+msgid "%1$s 00:00 → %2$s starts at midnight, that is in the night between %3$s and %1$s: for the assistant it is %1$s. If it is the end of a %3$s night shift you no longer work, remove this time range too."
+msgstr "Het tijdvak %1$s 00:00 → %2$s begint om middernacht, dus in de nacht van %3$s op %1$s: voor de assistent is het %1$s. Als het het einde is van een nachtdienst van %3$s die je niet meer doet, verwijder dan ook dit tijdvak."
+
+#: includes/modules/class-module-settings.php:1867
+msgid "Time ranges starting at midnight:"
+msgstr "Tijdvakken die om middernacht beginnen:"
+
+#: includes/modules/class-module-documentazione.php:684
+msgid "To remove a night shift:"
+msgstr "Om een nachtdienst te verwijderen:"
+
+#: includes/modules/class-module-documentazione.php:684
+msgid "remove both time ranges: the evening one (for example Friday 22:00 → 00:00) and the next day's tail (Saturday 00:00 → 02:00). If Saturday was open only for that tail, switch it off again. If a time range starting at midnight is left without the shift of the evening before, the plugin tells you with a note when you save: for the assistant that time range belongs to the next day, not to the evening before."
+msgstr "verwijder allebei de tijdvakken: dat van de avond (bijvoorbeeld vrijdag 22:00 → 00:00) en de staart van de volgende dag (zaterdag 00:00 → 02:00). Was zaterdag alleen voor die staart open, zet die dag dan weer uit. Blijft er een tijdvak over dat om middernacht begint zonder de dienst van de avond ervoor, dan meldt de plugin dat bij het opslaan met een notitie: voor de assistent hoort dat tijdvak bij de volgende dag, niet bij de avond ervoor."
+
+#: includes/modules/class-module-documentazione.php:687
+msgid "Closed days and breaks:"
+msgstr "Gesloten dagen en pauzes:"
+
+#: includes/modules/class-module-documentazione.php:687
+msgid "if the customer wants to come or drop by on a day you are closed, or today after closing time, the assistant is told to say so first, at the start of its answer. If you take a break, for example from 13:00 to 15:00, the assistant receives the break written out next to the day asked about, so it knows you are closed during those hours."
+msgstr "wil de klant komen of langskomen op een dag dat jullie gesloten zijn, of vandaag na sluitingstijd, dan krijgt de assistent de aanwijzing om dat als eerste te zeggen, aan het begin van zijn antwoord. Hebben jullie een pauze, bijvoorbeeld van 13:00 tot 15:00, dan krijgt de assistent naast de gevraagde dag ook de pauze uitgeschreven, zodat hij weet dat jullie in die uren gesloten zijn."
+
+#: includes/modules/class-module-documentazione.php:580
+msgid "When a customer asks how to reach you:"
+msgstr "Als een klant vraagt hoe hij jullie bereikt:"
+
+#: includes/modules/class-module-documentazione.php:580
+msgid "the bot knows the phone, the email and the WhatsApp number you write here, so to anyone who asks «do you have WhatsApp?» it gives that number, written with the plus sign in front. If the WhatsApp field is empty, the bot has no WhatsApp number to give."
+msgstr "de bot kent het telefoonnummer, het e-mailadres en het WhatsApp-nummer die je hier invult, dus wie vraagt «hebben jullie WhatsApp?», krijgt dat nummer, met het plusteken ervoor. Is het WhatsApp-veld leeg, dan heeft de bot geen WhatsApp-nummer om te geven."
+
+#: includes/modules/class-module-documentazione.php:605
+msgid "Fixed price or price range:"
+msgstr "Vaste prijs of prijsklasse:"
+
+#: includes/modules/class-module-documentazione.php:605
+msgid "a price written as a single figure, for example «1,200», is a fixed price for the bot: it states it as it is, without «starting from», without saying it may vary and without asking questions before giving it. With a range («1,200 - 1,800») or a starting price («from 900») it gives that figure, and only afterwards may it add that the price depends on the details. When it explains what a service includes, it uses only what you wrote in the description of that row."
+msgstr "een prijs die als één getal is geschreven, bijvoorbeeld «1.200», is voor de bot een vaste prijs: hij noemt hem zoals hij is, zonder «vanaf», zonder te zeggen dat hij kan variëren en zonder eerst vragen te stellen. Bij een prijsklasse («1.200 - 1.800») of een vanafprijs («vanaf 900») noemt hij dat bedrag, en pas daarna mag hij toevoegen dat de prijs van de details afhangt. Als hij uitlegt wat een dienst omvat, gebruikt hij alleen wat je in de beschrijving van die regel hebt geschreven."
+
+#: includes/modules/class-module-documentazione.php:606
+msgid "VAT next to the prices in the chat:"
+msgstr "De btw naast de prijzen in de chat:"
+
+#: includes/modules/class-module-documentazione.php:692
+msgid "Open all day without a break:"
+msgstr "Doorlopend open:"
+
+#: includes/modules/class-module-documentazione.php:750
+msgid "How the bot explains it in the chat:"
+msgstr "Hoe de bot het in de chat uitlegt:"
+
+#: includes/modules/class-module-documentazione.php:750
+msgid "for each share the bot says when it is paid: at the start as a non-refundable deposit, halfway through the work, on delivery. Without a deposit it says so plainly, for example «no deposit, 50% halfway through the work and 50% on delivery», and does not turn it into a payment before the work starts. When there is a share on delivery, it adds that it must be paid before the finished work is handed over."
+msgstr "voor elk deel zegt de bot wanneer het betaald wordt: aan het begin als niet-terugbetaalbare aanbetaling, halverwege het werk, bij levering. Zonder aanbetaling zegt hij dat duidelijk, bijvoorbeeld «geen aanbetaling, 50% halverwege het werk en 50% bij levering», en maakt hij er geen betaling vóór de start van. Is er een deel bij levering, dan voegt hij toe dat dat betaald moet zijn voordat het afgeronde werk wordt overgedragen."
+
+#: includes/modules/class-module-documentazione.php:429
+msgid "Read my site with AI:"
+msgstr "Mijn site lezen met AI:"
+
+#: includes/modules/class-module-documentazione.php:429
+msgid "the button reads your homepage and suggests a motto and a starting tone for the bot. It writes them in the language chosen for the bot, even when the homepage is written in another language. They are only a suggestion: check and correct them before saving."
+msgstr "de knop leest je homepage en stelt een motto en een starttoon voor de bot voor. Hij schrijft ze in de taal die voor de bot is gekozen, ook als de homepage in een andere taal is geschreven. Het is maar een voorstel: controleer en verbeter ze voordat je opslaat."
+
+#: includes/modules/class-module-documentazione.php:693
+msgid "for the bot, a day with a single time range that covers lunch, for example from 09:00 to 19:00, is a day without a break: to «are you open all day?» it answers yes, and to «do you close for lunch?» it answers that there is no break that day. For days with two time ranges, instead, it gives the ranges one by one and never says you are open without a break, because you are closed in between. A day open only in the morning or only in the afternoon, for example from 15:00 to 19:00, has no break: the bot gives the hours of that day. When the customer asks about a break, lunch or being open all day, in any language, the plugin looks at your hours and gives the bot the answer already worked out day by day, so it cannot answer the other way round."
+msgstr "voor de bot is een dag met één tijdvak dat over de lunchtijd loopt, bijvoorbeeld van 09:00 tot 19:00, een dag zonder pauze: op «zijn jullie de hele dag open?» antwoordt hij ja, en op «zijn jullie tussen de middag dicht?» antwoordt hij dat er die dag geen pauze is. Bij dagen met twee tijdvakken noemt hij de tijdvakken juist een voor een en zegt hij nooit dat jullie doorlopend open zijn, want daartussen zijn jullie dicht. Een dag die alleen 's ochtends of alleen 's middags open is, bijvoorbeeld van 15:00 tot 19:00, heeft geen pauze: de bot noemt de openingstijden van die dag. Vraagt de klant naar een pauze, de lunch of de hele dag open zijn, in welke taal ook, dan kijkt de plugin naar je openingstijden en geeft de bot per dag het kant-en-klare antwoord, zodat hij niet het omgekeerde kan zeggen."
+
+#: includes/modules/class-module-documentazione.php:606
+msgid "if in Settings → Behavior, under «VAT on prices», the prices in your list are VAT excluded and you chose a country or a rate, the bot writes next to every price that VAT is excluded, with the words of the language it is answering in and only those: «IVA esclusa» in Italian, «VAT excluded» in English, «zzgl. MwSt.» in German, «IVA no incluido» in Spanish, «HT» in French, «IVA não incluído» in Portuguese, «excl. btw» in Dutch, «без НДС» in Russian and «belum termasuk PPN» in Indonesian. With VAT included it never writes that and, if the customer asks, it answers that VAT is already included. Without a rate it writes nothing about VAT."
+msgstr "als bij Instellingen → Gedrag, onder «Btw op de prijzen», de prijzen in je lijst exclusief btw zijn en je een land of een tarief hebt gekozen, schrijft de bot naast elke prijs dat die exclusief btw is, met de woorden van de taal waarin hij antwoordt en alleen die: «IVA esclusa» in het Italiaans, «VAT excluded» in het Engels, «zzgl. MwSt.» in het Duits, «IVA no incluido» in het Spaans, «HT» in het Frans, «IVA não incluído» in het Portugees, «excl. btw» in het Nederlands, «без НДС» in het Russisch en «belum termasuk PPN» in het Indonesisch. Met btw inbegrepen schrijft hij dat nooit en antwoordt hij, als de klant het vraagt, dat de btw al inbegrepen is. Zonder tarief schrijft hij niets over btw."
+
+#: includes/modules/class-module-documentazione.php:691
+msgid "When the customer asks if you are open now:"
+msgstr "Als de klant vraagt of jullie nu open zijn:"
+
+#: includes/modules/class-module-documentazione.php:691
+msgid "when the customer asks if you are open now without naming a day, for example «Siete aperti adesso?», «Are you open now?» or «Вы сейчас открыты?», the plugin checks your hours by itself and gives the bot the answer already worked out: open and until what time, or closed and when you open again. If your business information gives different hours for one thing only, for example the kitchen, what you wrote applies to that."
+msgstr "als de klant vraagt of jullie nu open zijn zonder een dag te noemen, bijvoorbeeld «Siete aperti adesso?», «Are you open now?» of «Вы сейчас открыты?», controleert de plugin zelf je openingstijden en geeft de bot het kant-en-klare antwoord: open en tot hoe laat, of dicht en wanneer jullie weer opengaan. Staat er in de informatie over je bedrijf een andere tijd voor één ding, bijvoorbeeld de keuken, dan geldt daarvoor wat je hebt geschreven."
+
+#: includes/modules/class-module-documentazione.php:780
+msgid "The engine's reasoning:"
+msgstr "De redenering van de engine:"
+
+#: includes/modules/class-module-documentazione.php:780
+msgid "now and then an AI engine also writes its internal reasoning in the reply, for example «The customer is writing in English, so I reply in English.», or a piece of technical text between angle brackets. The plugin removes it before the reply reaches the customer, and also removes it from the conversation summary sent by email. The rest of the reply, the widget's internal signals and the links stay as they are, and if removing it would leave nothing to read, the reply stays as it was."
+msgstr "af en toe schrijft een AI-engine in het antwoord ook zijn interne redenering, bijvoorbeeld «De klant schrijft in het Nederlands, dus ik antwoord in het Nederlands.», of een stukje technische tekst tussen punthaken. De plugin haalt het weg voordat het antwoord bij de klant aankomt, en haalt het ook weg uit de samenvatting van het gesprek per e-mail. De rest van het antwoord, de interne signalen van de widget en de links blijven zoals ze zijn, en als er na het weghalen niets te lezen zou overblijven, blijft het antwoord zoals het was."
+
+#: includes/modules/class-module-documentazione.php:654
+msgid "When you allow off-topic conversations:"
+msgstr "Als je gesprekken buiten het onderwerp toestaat:"
+
+#: includes/modules/class-module-documentazione.php:654
+msgid "if in Settings → Behavior you turn on «Allow off-topic conversations», to an off-topic question, for example «Can you recommend a good film for tonight?» or «How do you make pesto?», the bot really answers, briefly and with a concrete suggestion, in the customer's language, as a kind member of your staff would. It does not make up titles, names or facts, and afterwards, if it comes naturally, it reminds them in one line what you do."
+msgstr "zet je bij Instellingen → Gedrag «Gesprekken buiten het onderwerp toestaan» aan, dan antwoordt de bot op een vraag buiten het onderwerp, bijvoorbeeld «Kun je me een goede film voor vanavond aanraden?» of «Hoe maak je pesto?», echt, kort en met een concreet advies, in de taal van de klant, zoals een vriendelijke medewerker van je team zou doen. Hij verzint geen titels, namen of feiten en herinnert daarna, als het vanzelf gaat, in één regel aan wat jullie doen."

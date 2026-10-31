@@ -3,7 +3,7 @@
  * Plugin Name:       Sabriel AI
  * Plugin URI:        https://sabrielagency.com/sabriel-ai-en/
  * Description:       AI chat assistant for your site: answers customers using your own price list, opening hours and tone of voice. Bring your own key for Gemini, OpenAI or Claude.
- * Version:           1.0.8
+ * Version:           1.0.9
  * Requires at least: 6.8
  * Tested up to:      7.1
  * Requires PHP:      7.4
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'SABRIEL_AI_VERSION', '1.0.8' );
+define( 'SABRIEL_AI_VERSION', '1.0.9' );
 
 define( 'SABRIEL_AI_FILE', __FILE__ );
 define( 'SABRIEL_AI_DIR', plugin_dir_path( __FILE__ ) );
@@ -32,6 +32,7 @@ require_once SABRIEL_AI_DIR . 'includes/class-sabriel-helpers.php';
 require_once SABRIEL_AI_DIR . 'includes/class-sabriel-crypto.php';
 require_once SABRIEL_AI_DIR . 'includes/class-sabriel-dettagli.php';
 require_once SABRIEL_AI_DIR . 'includes/class-sabriel-orari.php';
+require_once SABRIEL_AI_DIR . 'includes/class-sabriel-date-scritte.php';
 require_once SABRIEL_AI_DIR . 'includes/modules/class-sabriel-module.php';
 require_once SABRIEL_AI_DIR . 'includes/modules/class-module-dashboard.php';
 require_once SABRIEL_AI_DIR . 'includes/modules/class-module-core.php';

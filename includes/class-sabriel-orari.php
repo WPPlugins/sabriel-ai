@@ -68,8 +68,14 @@ class Sabriel_Orari {
 		return false;
 	}
 
-	public static function aperto_adesso() {
-		$adesso   = Sabriel_Helpers::now();
+	/**
+	 * @param DateTimeInterface|null $adesso The time to look at. The chat passes its own, so «now» in the line of the
+	 *                                       asked day (Sabriel_Date_Scritte::stato_del_giorno()) is the same check as
+	 *                                       STATO_APERTURA_ORA. Without it, the real time: everything as before.
+	 * @return bool
+	 */
+	public static function aperto_adesso( $adesso = null ) {
+		$adesso   = ( $adesso instanceof DateTimeInterface ) ? $adesso : Sabriel_Helpers::now();
 		$ora_min  = (int) $adesso->format( 'G' ) * 60 + (int) $adesso->format( 'i' );
 		$dow_oggi = (int) $adesso->format( 'N' );
 
@@ -100,8 +106,70 @@ class Sabriel_Orari {
 		if ( ! self::orari_sono_configurati() ) {
 			return '';
 		}
-		$tutti  = self::orari_configurati();
 		$gruppi = [];
+		foreach ( self::fasce_ricucite() as $dow => $fasce ) {
+			if ( $fasce ) {
+				if ( $per_modello ) {
+					/* For the model the time ranges go in time order: when saving, the tail of
+					   a night shift is appended at the end of the next day, and two days with
+					   the same hours saved in a different order ended up in two groups. */
+					$fasce = self::in_ordine( $fasce );
+				}
+				$parti = [];
+				foreach ( $fasce as $f ) {
+					$parti[] = $f['dalle'] . '-' . $f['alle'];
+				}
+				$chiave = implode( $per_modello ? ' and ' : '/', $parti );
+			} else {
+				$chiave = 'chiuso';
+			}
+			$gruppi[ $chiave ][] = $dow;
+		}
+
+		$pezzi = [];
+		foreach ( $gruppi as $chiave => $giorni ) {
+			if ( $per_modello && 'chiuso' === $chiave ) {
+				continue;
+			}
+			sort( $giorni );
+			$sab_chiuso = $per_modello ? 'closed' : __( 'closed', 'sabriel-ai' );
+			/* 'chiuso' is the internal key given above to a day with no time ranges: comparing
+			   it with 'closed' never matched, so the translated word never came out and the
+			   panel showed the Italian key («Sat, Sun chiuso») in every language. */
+			$pezzi[] = self::etichetta_giorni( $giorni, $per_modello ) . ' ' . ( 'chiuso' === $chiave ? $sab_chiuso : $chiave );
+		}
+		if ( ! $per_modello ) {
+			return implode( ', ', $pezzi );
+		}
+
+		/*
+		 * ⚠ THE LINE FOR THE MODEL CAN BE READ IN ONE WAY ONLY.
+		 * The comma used to separate both the groups and the days inside a group, and the
+		 * group of closed days fell in the middle: with «Mon-Wed, Fri 09:00-13:00/15:00-19:00,
+		 * Thu, Sun closed, Sat 09:00-13:00» Thursday looked attached to the open Friday.
+		 * Now the open groups are separated by «; » and the closed days all go at the end:
+		 * «Mon-Wed, Fri 09:00-13:00 and 15:00-19:00; Sat 09:00-13:00; closed: Thu, Sun».
+		 * The panel (System status) stays as it was.
+		 * Whoever writes more text after this line must start a new sentence: after
+		 * «closed: Thu, Sun» a comma would make what follows look like a closed day.
+		 */
+		if ( isset( $gruppi['chiuso'] ) ) {
+			$pezzi[] = 'closed: ' . self::etichetta_giorni( $gruppi['chiuso'], true );
+		}
+		return implode( '; ', $pezzi );
+	}
+
+	/**
+	 * The time ranges of every day, from 1 (Monday) to 7 (Sunday), as
+	 * descrizione_orari_per_prompt() tells them: a missing day or a day with no ranges is an
+	 * empty list and the night shift is already stitched back (see below). The ranges keep the
+	 * order they were saved in. Used by descrizione_orari_per_prompt() and giorno_per_il_modello(),
+	 * so the hours line and the asked day can never say two different things.
+	 *
+	 * @return array[]
+	 */
+	private static function fasce_ricucite() {
+		$tutti  = self::orari_configurati();
 		$fasce_giorno = [];
 		// Si scorrono sempre tutti e 7 i giorni, non solo quelli salvati: un giorno
 		// mancante deve risultare "chiuso" nella descrizione data all'AI, altrimenti
@@ -165,6 +233,7 @@ class Sabriel_Orari {
 			$coda[ $dow ]     = [ 'i' => $i_notte, 'alle' => $fasce_giorno[ $domani ][ $i_coda ]['alle'] ];
 			$togli[ $domani ] = $i_coda;
 		}
+		$out = [];
 		for ( $dow = 1; $dow <= 7; $dow++ ) {
 			$fasce = $fasce_giorno[ $dow ];
 			if ( isset( $coda[ $dow ] ) ) {
@@ -174,28 +243,60 @@ class Sabriel_Orari {
 				unset( $fasce[ $togli[ $dow ] ] );
 				$fasce = array_values( $fasce );
 			}
-			if ( $fasce ) {
-				$parti = [];
-				foreach ( $fasce as $f ) {
-					$parti[] = $f['dalle'] . '-' . $f['alle'];
-				}
-				$chiave = implode( '/', $parti );
-			} else {
-				$chiave = 'chiuso';
-			}
-			$gruppi[ $chiave ][] = $dow;
+			$out[ $dow ] = $fasce;
 		}
+		return $out;
+	}
 
-		$pezzi = [];
-		foreach ( $gruppi as $chiave => $giorni ) {
-			sort( $giorni );
-			$sab_chiuso = $per_modello ? 'closed' : __( 'closed', 'sabriel-ai' );
-			/* 'chiuso' is the internal key given above to a day with no time ranges: comparing
-			   it with 'closed' never matched, so the translated word never came out and the
-			   panel showed the Italian key («Sat, Sun chiuso») in every language. */
-			$pezzi[] = self::etichetta_giorni( $giorni, $per_modello ) . ' ' . ( 'chiuso' === $chiave ? $sab_chiuso : $chiave );
+	/* The ranges in time order: the one that opens first first, on a tie the one that closes first. */
+	private static function in_ordine( array $fasce ) {
+		usort(
+			$fasce,
+			function ( $a, $b ) {
+				list( $a_apre, $a_chiude ) = self::fascia_minuti( $a['dalle'], $a['alle'] );
+				list( $b_apre, $b_chiude ) = self::fascia_minuti( $b['dalle'], $b['alle'] );
+				return ( $a_apre - $b_apre ) ? ( $a_apre - $b_apre ) : ( $a_chiude - $b_chiude );
+			}
+		);
+		return $fasce;
+	}
+
+	/**
+	 * ONE DAY ONLY, AS THE MODEL READS IT: used to tell the assistant whether you are open that
+	 * day without making it look the day up in the hours line (Sabriel_Date_Scritte::stato_del_giorno()).
+	 * ⚠ These are the ranges of descrizione_orari_per_prompt( true ), taken from fasce_ricucite(): the
+	 * ORARI_APERTURA line and the asked day cannot say two different hours. The night shift belongs to
+	 * the day it starts on («Friday 22:00-02:00»): a day that only has the end of that shift stays
+	 * closed, as in the hours line, and 'coda' says until what time the shift started the day
+	 * before goes on.
+	 *
+	 * @param int $dow Day of the week, 1 = Monday ... 7 = Sunday.
+	 * @return array|null null when the hours are not set; otherwise 'fasce' (the day's ranges in time
+	 *                    order, like «09:00-13:00»; empty when closed) and 'coda' («02:00» or '').
+	 */
+	public static function giorno_per_il_modello( $dow ) {
+		if ( ! self::orari_sono_configurati() ) {
+			return null;
 		}
-		return implode( ', ', $pezzi );
+		$dow   = (int) $dow;
+		$tutte = self::fasce_ricucite();
+		$parti = [];
+		foreach ( self::in_ordine( $tutte[ $dow ] ?? [] ) as $f ) {
+			$parti[] = $f['dalle'] . '-' . $f['alle'];
+		}
+		$coda = '';
+		foreach ( $tutte[ ( 1 === $dow ) ? 7 : $dow - 1 ] ?? [] as $f ) {
+			/* a range of the day before that ends after midnight: «22:00-02:00» */
+			/* the latest end, if there are several; «10:00-10:00» is read as fascia_minuti() reads it: 24 hours into the next day */
+			if ( '00:00' !== $f['alle'] && self::minuti_orario( $f['alle'] ) <= self::minuti_orario( $f['dalle'] )
+				&& ( '' === $coda || self::minuti_orario( $f['alle'] ) > self::minuti_orario( $coda ) ) ) {
+				$coda = $f['alle'];
+			}
+		}
+		return [
+			'fasce' => $parti,
+			'coda'  => $coda,
+		];
 	}
 
 	private static function nome_giorno( $dow, $per_modello = false ) {

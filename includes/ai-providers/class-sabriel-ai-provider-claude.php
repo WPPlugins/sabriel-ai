@@ -109,7 +109,9 @@ class Sabriel_AI_Provider_Claude extends Sabriel_AI_Provider {
 		for ( $sab_tentativo = 1; $sab_tentativo <= 3; $sab_tentativo++ ) {
 			$sab_rimasti = self::secondi_rimasti( $sab_scadenza );
 			if ( $sab_rimasti < 5 ) {
-				return self::errore_tempo_scaduto();
+				/* Every exit after a call to the provider goes through con_registro(): it
+				   records the result for AI Engine and System status and returns it unchanged. */
+				return self::con_registro( 'claude', self::errore_tempo_scaduto(), self::modello() );
 			}
 			$res = wp_remote_post( 'https://api.anthropic.com/v1/messages', [
 				'headers'   => [
@@ -123,7 +125,7 @@ class Sabriel_AI_Provider_Claude extends Sabriel_AI_Provider {
 			] );
 
 			if ( is_wp_error( $res ) ) {
-				return [ 'ok' => false, 'error' => $res->get_error_message(), 'http_status' => 502 ];
+				return self::con_registro( 'claude', [ 'ok' => false, 'error' => $res->get_error_message(), 'http_status' => 502 ], self::modello(), 0, null, $res );
 			}
 
 			$code = wp_remote_retrieve_response_code( $res );
@@ -149,11 +151,11 @@ class Sabriel_AI_Provider_Claude extends Sabriel_AI_Provider {
 		}
 
 		if ( 429 === $code || 529 === $code ) {
-			return [ 'ok' => false, 'ai_overload' => true, 'error' => __( 'The AI service is very busy right now.', 'sabriel-ai' ), 'dettaglio' => self::errore_leggibile( 'Claude (Anthropic)', $code, $data, self::modello() ), 'http_status' => 429 ];
+			return self::con_registro( 'claude', [ 'ok' => false, 'ai_overload' => true, 'error' => __( 'The AI service is very busy right now.', 'sabriel-ai' ), 'dettaglio' => self::errore_leggibile( 'Claude (Anthropic)', $code, $data, self::modello() ), 'http_status' => 429 ], self::modello(), $code, $data );
 		}
 		if ( $code < 200 || $code >= 300 ) {
 			$msg = self::errore_leggibile( 'Claude (Anthropic)', $code, $data, self::modello() );
-			return [ 'ok' => false, 'error' => $msg, 'http_status' => $code ];
+			return self::con_registro( 'claude', [ 'ok' => false, 'error' => $msg, 'http_status' => $code ], self::modello(), $code, $data );
 		}
 
 		$testo = '';
@@ -170,7 +172,7 @@ class Sabriel_AI_Provider_Claude extends Sabriel_AI_Provider {
 				$testo .= (string) $blocco['text'];
 			}
 		}
-		return [ 'ok' => true, 'data' => [ 'candidates' => [ [ 'content' => [ 'parts' => [ [ 'text' => $testo ] ] ] ] ] ], 'http_status' => $code ];
+		return self::con_registro( 'claude', [ 'ok' => true, 'data' => [ 'candidates' => [ [ 'content' => [ 'parts' => [ [ 'text' => $testo ] ] ] ] ] ], 'http_status' => $code ], self::modello() );
 	}
 
 	/**

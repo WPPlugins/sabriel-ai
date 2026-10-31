@@ -4707,3 +4707,277 @@ msgstr "Menggulir dengan jari:"
 #: includes/modules/class-module-documentazione.php:633
 msgid "with the chat open on a phone only the messages and the other lists of the chat scroll: dragging a finger anywhere else (on the header, on the typing field or on the space below) moves nothing, also with the keyboard open and also when insisting, and a finger on the chat does not make the browser bars show up or disappear; two-finger zoom stays free. Some browsers hide or show their bars, or leave a little extra screen below the chat: the chat stretches as far as the free screen goes and any space left below has the color of the chat, darkened like the rest while «Your details» is open. The site underneath never shows, not even as a thin line. In Brave for Android the chat reaches the keyboard also when the Brave toolbar is at the bottom: while the chat is open on a phone the page underneath, covered by the chat, resizes together with the keyboard and, when the chat closes, it goes back exactly as before. The bot name stays right below the typing field in every browser, Firefox included: there is room below the name only where it is really needed, for example above the line at the bottom of the iPhone screen."
 msgstr "saat chat terbuka di ponsel, hanya pesan dan daftar lain di chat yang bergulir: menggeser jari di tempat lain (di bagian atas, di kolom tempat mengetik, atau di ruang di bawahnya) tidak menggerakkan apa pun, bahkan saat papan ketik terbuka dan bahkan jika dicoba berulang kali, dan jari di atas chat tidak membuat bilah browser muncul atau hilang; zoom dengan dua jari tetap bebas. Beberapa browser menyembunyikan atau menampilkan bilahnya, atau menyisakan sedikit layar tambahan di bawah chat: chat memanjang sejauh layar yang kosong dan ruang apa pun yang tersisa di bawahnya berwarna seperti chat, digelapkan seperti bagian lainnya selama «Datamu» terbuka. Situs di bawahnya tidak pernah terlihat, bahkan sebagai garis tipis. Di Brave untuk Android, chat mencapai keyboard juga saat bilah alat Brave ada di bawah: selama chat terbuka di ponsel, halaman di bawahnya, yang tertutup chat, menyesuaikan ukurannya bersama keyboard dan, saat chat ditutup, kembali persis seperti sebelumnya. Nama bot tetap tepat di bawah kolom tempat mengetik di semua browser, termasuk Firefox: ruang di bawah nama hanya tersisa di tempat yang benar-benar perlu, misalnya di atas garis di bagian bawah layar iPhone."
+
+#: includes/ai-providers/class-sabriel-ai-provider.php:563
+msgid "Key refused"
+msgstr "Kunci ditolak"
+
+#: includes/ai-providers/class-sabriel-ai-provider.php:564
+msgid "Model not available"
+msgstr "Model tidak tersedia"
+
+#: includes/ai-providers/class-sabriel-ai-provider.php:565
+msgid "Out of credit"
+msgstr "Kredit habis"
+
+#: includes/ai-providers/class-sabriel-ai-provider.php:566
+msgid "Key not allowed to use this service"
+msgstr "Kunci tidak diizinkan untuk layanan ini"
+
+#: includes/ai-providers/class-sabriel-ai-provider.php:567
+msgid "Model not in the free plan"
+msgstr "Model di luar paket gratis"
+
+#: includes/ai-providers/class-sabriel-ai-provider.php:568
+msgid "Request limit reached"
+msgstr "Batas permintaan tercapai"
+
+#: includes/ai-providers/class-sabriel-ai-provider.php:569
+msgid "Service overloaded"
+msgstr "Layanan kelebihan beban"
+
+#: includes/ai-providers/class-sabriel-ai-provider.php:570
+msgid "Provider error"
+msgstr "Kesalahan penyedia"
+
+#: includes/ai-providers/class-sabriel-ai-provider.php:571
+msgid "No answer in time"
+msgstr "Tidak ada jawaban tepat waktu"
+
+#: includes/ai-providers/class-sabriel-ai-provider.php:572
+msgid "Connection failed"
+msgstr "Koneksi gagal"
+
+#: includes/ai-providers/class-sabriel-ai-provider.php:590
+msgid "%s did not answer in time. This happens when the service is slow or very busy: if it happens often, choose a faster model."
+msgstr "%s tidak menjawab tepat waktu. Ini terjadi saat layanan lambat atau sedang sangat ramai: jika sering terjadi, pilih model yang lebih cepat."
+
+#: includes/ai-providers/class-sabriel-ai-provider.php:597
+msgid "The site could not connect to %s. It is usually a temporary problem of the network or of the server hosting the site: if it keeps happening, ask your hosting provider whether it blocks outgoing connections."
+msgstr "Situs tidak berhasil terhubung ke %s. Biasanya ini masalah sementara pada jaringan atau server tempat situs dihosting: jika terus terjadi, tanyakan ke penyedia hostingmu apakah mereka memblokir koneksi keluar."
+
+#: includes/ai-providers/class-sabriel-ai-provider.php:604
+msgid "The chosen model is not included in the free plan of %s: choose another one from the list or turn on billing in your provider account."
+msgstr "Model yang dipilih tidak termasuk dalam paket gratis %s: pilih model lain dari daftar atau aktifkan penagihan di akun penyediamu."
+
+#: includes/ai-providers/class-sabriel-ai-provider.php:614
+msgid "%1$s answered with an error (code %2$d). If it keeps happening, press «Test this key» on the AI Engine page: there you can read the exact reason."
+msgstr "%1$s menjawab dengan kesalahan (kode %2$d). Jika terus terjadi, tekan «Uji kunci ini» di halaman Mesin AI: di sana kamu bisa membaca alasan pastinya."
+
+#: includes/modules/class-module-ai.php:793
+msgid "model %s"
+msgstr "model %s"
+
+#: includes/modules/class-module-ai.php:794
+msgid "custom model"
+msgstr "model khusus"
+
+#: includes/modules/class-module-ai.php:798
+msgid "code %d"
+msgstr "kode %d"
+
+#: includes/modules/class-module-ai.php:801
+msgid "cURL network error %d"
+msgstr "kesalahan jaringan cURL %d"
+
+#: includes/modules/class-module-ai.php:807
+msgid "Since then the bot has answered again (%s): there is nothing to do."
+msgstr "Sejak itu bot sudah menjawab lagi (%s): tidak perlu melakukan apa pun."
+
+#: includes/modules/class-module-ai.php:813
+msgid "It concerns %1$s, which is not the selected engine now: the bot uses %2$s."
+msgstr "Ini menyangkut %1$s, yang sekarang bukan mesin yang dipilih: bot memakai %2$s."
+
+#: includes/modules/class-module-ai.php:818
+msgid "Once you have fixed it, press «Test this key» below: if the engine answers, the notice closes."
+msgstr "Setelah kamu memperbaikinya, tekan «Uji kunci ini» di bawah: jika mesin menjawab, pemberitahuan ini tertutup."
+
+#: includes/modules/class-module-ai.php:822
+msgid "It usually clears up by itself: the notice closes at the engine's first good answer."
+msgstr "Biasanya ini hilang dengan sendirinya: pada jawaban baik pertama dari mesin, pemberitahuan ini tertutup."
+
+#: includes/modules/class-module-ai.php:826
+msgid "Last AI engine error"
+msgstr "Kesalahan terakhir mesin AI"
+
+#: includes/modules/class-module-ai.php:829
+msgid "Happening since %s."
+msgstr "Terjadi sejak %s."
+
+#: includes/modules/class-module-status.php:1429
+msgid "%1$s, since %2$s"
+msgstr "%1$s, sejak %2$s"
+
+#: includes/modules/class-module-status.php:1433
+msgid "%1$s on %2$s, then the bot answered again"
+msgstr "%1$s pada %2$s, lalu bot menjawab lagi"
+
+#: includes/modules/class-module-status.php:1437
+msgid "%1$s on %2$s, which is not the selected engine now"
+msgstr "%1$s di %2$s, yang sekarang bukan mesin yang dipilih"
+
+#: includes/modules/class-module-status.php:1440
+msgid "%1$s, last time on %2$s"
+msgstr "%1$s, terakhir kali pada %2$s"
+
+#: includes/modules/class-module-status.php:1448
+msgid "None recorded"
+msgstr "Belum ada yang tercatat"
+
+#: includes/modules/class-module-documentazione.php:399
+msgid "When the engine does not answer"
+msgstr "Saat mesin tidak menjawab"
+
+#: includes/modules/class-module-documentazione.php:472
+msgid "What you see:"
+msgstr "Apa yang kamu lihat:"
+
+#: includes/modules/class-module-documentazione.php:472
+msgid "when Google Gemini, OpenAI or Claude refuse a request, the visitor in the chat only reads a generic message. You find the real reason at the top of the AI Engine page, in the «Last AI engine error» box: when it happened, with which engine and model, the error code and what to do. It covers everything that uses the engine: the chat, the WhatsApp briefing and the Setup wizard."
+msgstr "saat Google Gemini, OpenAI, atau Claude menolak permintaan, pengunjung di obrolan hanya membaca pesan umum. Alasan sebenarnya kamu temukan di bagian atas halaman Mesin AI, di kotak «Kesalahan terakhir mesin AI»: kapan terjadi, dengan mesin dan model apa, kode kesalahannya, dan apa yang harus dilakukan. Ini berlaku untuk semua yang memakai mesin: obrolan, ringkasan WhatsApp, dan Wizard konfigurasi."
+
+#: includes/modules/class-module-documentazione.php:473
+msgid "The colors:"
+msgstr "Warna:"
+
+#: includes/modules/class-module-documentazione.php:473
+msgid "red when the bot is stuck for a reason that does not clear up by itself (key refused, out of credit, key not allowed, model not available or not in the free plan): in that case System status also shows the red dot in the menu. Yellow for problems that usually clear up by themselves, such as the per-minute request limit or an overloaded service. Gray when the error is already solved, or concerns an engine that is not the selected one now."
+msgstr "merah saat bot berhenti karena alasan yang tidak hilang dengan sendirinya (kunci ditolak, kredit habis, kunci tidak diizinkan, model tidak tersedia atau di luar paket gratis): dalam hal itu Status sistem juga menampilkan titik merah di menu. Kuning untuk masalah yang biasanya hilang sendiri, seperti batas permintaan per menit atau layanan yang kelebihan beban. Abu-abu saat kesalahan sudah teratasi, atau menyangkut mesin yang sekarang tidak dipilih."
+
+#: includes/modules/class-module-documentazione.php:474
+msgid "When it closes:"
+msgstr "Kapan pemberitahuan tertutup:"
+
+#: includes/modules/class-module-documentazione.php:474
+msgid "as soon as the engine answers again, the box says so by itself and turns gray: you do not have to delete anything. If you fixed it yourself, for example by topping up the credit, press «Test this key»: if the test succeeds, the notice closes right away. A solved error stays in view for 7 days, then you only find it in System status and in the technical summary for support."
+msgstr "begitu mesin menjawab lagi, kotak itu memberitahukannya sendiri dan berubah abu-abu: kamu tidak perlu menghapus apa pun. Jika kamu memperbaikinya sendiri, misalnya dengan mengisi ulang kredit, tekan «Uji kunci ini»: jika pengujian berhasil, pemberitahuan langsung tertutup. Kesalahan yang sudah teratasi tetap terlihat selama 7 hari, setelah itu hanya ada di Status sistem dan di ringkasan teknis untuk dukungan."
+
+#: includes/modules/class-module-documentazione.php:475
+msgid "What is saved, and what is not:"
+msgstr "Apa yang disimpan, dan apa yang tidak:"
+
+#: includes/modules/class-module-documentazione.php:475
+msgid "only the date and time, the engine, the model (only if it is one from the list), the code and the type of error. The text sent by the provider is never saved, because it can contain a piece of your key, and nothing that visitors write is saved. During an outage this information is updated at most once a minute, not at every message. The «Test this key» check is not recorded: you already read its result next to the button."
+msgstr "hanya tanggal dan jam, mesin, model (hanya jika termasuk dalam daftar), kode, dan jenis kesalahan. Teks yang dikirim penyedia tidak pernah disimpan, karena bisa berisi potongan kuncimu, dan tidak ada yang disimpan dari apa yang ditulis pengunjung. Selama gangguan, informasi ini diperbarui paling banyak sekali per menit, bukan di setiap pesan. Pengujian «Uji kunci ini» tidak dicatat: hasilnya sudah kamu baca di samping tombol."
+
+#: includes/modules/class-module-documentazione.php:813
+msgid "Last AI engine error:"
+msgstr "Kesalahan terakhir mesin AI:"
+
+#: includes/modules/class-module-documentazione.php:813
+msgid "the row tells you whether the engine refused a request and how it ended: green if it never happened, red if the bot is stuck for a reason that does not clear up by itself (then the red dot also appears in the menu), yellow if it usually clears up by itself, gray if it is already solved or concerns an engine that is not selected now. The link takes you to AI Engine, where you find the reason and what to do. The same information goes into the technical summary for support, without provider texts and without keys."
+msgstr "baris ini memberi tahu apakah mesin pernah menolak permintaan dan bagaimana akhirnya: hijau jika tidak pernah terjadi, merah jika bot berhenti karena alasan yang tidak hilang dengan sendirinya (maka titik merah juga muncul di menu), kuning jika biasanya hilang sendiri, abu-abu jika sudah teratasi atau menyangkut mesin yang sekarang tidak dipilih. Tautannya membawa ke Mesin AI, tempat kamu menemukan alasannya dan apa yang harus dilakukan. Informasi yang sama masuk ke ringkasan teknis untuk dukungan, tanpa teks dari penyedia dan tanpa kunci."
+
+#: includes/modules/class-module-documentazione.php:686
+msgid "The bot receives your hours written so that they cannot be misread: first the open days, with their time ranges in time order and separated by a semicolon, then all the closing days together, at the end. This way a closed day can never look attached to the open day written just before it."
+msgstr "Bot menerima jam bukamu dalam bentuk yang tidak bisa disalahpahami: pertama hari-hari buka, dengan rentang jamnya berurutan dan dipisahkan titik koma, lalu semua hari tutup bersama-sama di bagian akhir. Dengan begitu, hari tutup tidak akan pernah terlihat menempel pada hari buka yang ditulis tepat sebelumnya."
+
+#: includes/modules/class-module-documentazione.php:680
+msgid "Why it matters:"
+msgstr "Mengapa ini penting:"
+
+#: includes/modules/class-module-documentazione.php:685
+msgid "The days customers ask about:"
+msgstr "Hari yang ditanyakan pelanggan:"
+
+#: includes/modules/class-module-documentazione.php:685
+msgid "if a customer asks about a day, for example «are you open on 29 October?», «on 29/10?», «tomorrow?», «in 5 days?» or «on Thursday?», the plugin works out by itself, in the 9 languages («il 29 ottobre», «am 29. Oktober», «el 29 de octubre», «domani»), which day it is and checks against your opening hours whether you are open that day. If the customer names more than one («Saturday or Sunday?», «from Monday to Friday», «from 24 to 26 December», «this weekend?») it checks them all, and if the day is today the assistant also knows whether you are open right now and until when, or at what time you open again. The assistant receives the answer already worked out, «closed» or «open» with that day's hours, so it does not have to look it up in the hours table. Dates written with numbers and no year («29/10») only count when the message talks about opening hours or appointments, so a size like «10/12», a measure like «3/4», a price or a time like «10.30» never becomes a date. If the opening hours are not set, there is no such check."
+msgstr "jika pelanggan bertanya tentang suatu hari, misalnya «apakah buka tanggal 29 Oktober?», «tanggal 29/10?», «besok?», «5 hari lagi?» atau «hari Kamis?», plugin memahami sendiri dalam 9 bahasa («il 29 ottobre», «October 29», «am 29. Oktober», «domani») hari mana yang dimaksud dan memeriksa dengan jam bukamu apakah toko buka pada hari itu. Jika ia menyebut lebih dari satu hari («Sabtu atau Minggu?», «dari Senin sampai Jumat», «dari tanggal 24 sampai 26 Desember», «akhir pekan?»), plugin memeriksa semuanya, dan jika harinya hari ini asisten juga tahu apakah toko sedang buka sekarang dan sampai jam berapa, atau jam berapa buka lagi. Asisten menerima jawabannya sudah jadi, «tutup» atau «buka» dengan jam hari itu, jadi tidak perlu mencarinya di tabel jam buka. Tanggal yang ditulis dengan angka tanpa tahun («29/10») hanya dihitung jika pesannya membicarakan jam buka atau janji temu, jadi ukuran seperti «10/12», takaran seperti «3/4», harga atau jam seperti «10.30» tidak pernah menjadi tanggal. Jika jam buka belum diatur, pemeriksaan ini tidak ada."
+
+#. translators: 1: day of the time range; 2: time when the time range ends; 3: the day before
+#: includes/modules/class-module-settings.php:1567
+#, php-format
+msgid "%1$s 00:00 → %2$s starts at midnight, that is in the night between %3$s and %1$s: for the assistant it is %1$s. If it is the end of a %3$s night shift you no longer work, remove this time range too."
+msgstr "%1$s 00:00 → %2$s dimulai tengah malam, yaitu pada malam antara %3$s dan %1$s: bagi asisten, ini termasuk hari %1$s. Jika ini akhir sif malam hari %3$s yang sudah tidak kamu jalani lagi, hapus juga rentang jam ini."
+
+#: includes/modules/class-module-settings.php:1867
+msgid "Time ranges starting at midnight:"
+msgstr "Rentang jam yang dimulai tengah malam:"
+
+#: includes/modules/class-module-documentazione.php:684
+msgid "To remove a night shift:"
+msgstr "Untuk menghapus sif malam:"
+
+#: includes/modules/class-module-documentazione.php:684
+msgid "remove both time ranges: the evening one (for example Friday 22:00 → 00:00) and the next day's tail (Saturday 00:00 → 02:00). If Saturday was open only for that tail, switch it off again. If a time range starting at midnight is left without the shift of the evening before, the plugin tells you with a note when you save: for the assistant that time range belongs to the next day, not to the evening before."
+msgstr "hapus kedua rentang jam: yang di malam hari (misalnya Jumat 22:00 → 00:00) dan sisanya di hari berikutnya (Sabtu 00:00 → 02:00). Kalau hari Sabtu buka hanya untuk sisa itu, matikan lagi. Kalau masih ada rentang jam yang dimulai tengah malam tanpa sif malam sebelumnya, saat kamu menyimpan plugin akan memberitahumu lewat catatan: bagi asisten, rentang jam itu milik hari berikutnya, bukan malam sebelumnya."
+
+#: includes/modules/class-module-documentazione.php:687
+msgid "Closed days and breaks:"
+msgstr "Hari tutup dan jam istirahat:"
+
+#: includes/modules/class-module-documentazione.php:687
+msgid "if the customer wants to come or drop by on a day you are closed, or today after closing time, the assistant is told to say so first, at the start of its answer. If you take a break, for example from 13:00 to 15:00, the assistant receives the break written out next to the day asked about, so it knows you are closed during those hours."
+msgstr "jika pelanggan ingin datang atau mampir pada hari toko tutup, atau hari ini setelah jam tutup, asisten mendapat petunjuk untuk menyebutkannya lebih dulu, di awal jawabannya. Jika toko istirahat, misalnya dari pukul 13:00 sampai 15:00, asisten juga menerima jam istirahat itu secara tertulis di samping hari yang ditanyakan, jadi ia tahu bahwa pada jam-jam itu toko tutup."
+
+#: includes/modules/class-module-documentazione.php:580
+msgid "When a customer asks how to reach you:"
+msgstr "Saat pelanggan bertanya cara menghubungi kalian:"
+
+#: includes/modules/class-module-documentazione.php:580
+msgid "the bot knows the phone, the email and the WhatsApp number you write here, so to anyone who asks «do you have WhatsApp?» it gives that number, written with the plus sign in front. If the WhatsApp field is empty, the bot has no WhatsApp number to give."
+msgstr "bot mengetahui telepon, email, dan nomor WhatsApp yang kamu tulis di sini, jadi kepada yang bertanya «ada WhatsApp?» bot memberikan nomor itu, ditulis dengan tanda plus di depannya. Kalau kolom WhatsApp kosong, bot tidak punya nomor WhatsApp untuk diberikan."
+
+#: includes/modules/class-module-documentazione.php:605
+msgid "Fixed price or price range:"
+msgstr "Harga tetap atau rentang harga:"
+
+#: includes/modules/class-module-documentazione.php:605
+msgid "a price written as a single figure, for example «1,200», is a fixed price for the bot: it states it as it is, without «starting from», without saying it may vary and without asking questions before giving it. With a range («1,200 - 1,800») or a starting price («from 900») it gives that figure, and only afterwards may it add that the price depends on the details. When it explains what a service includes, it uses only what you wrote in the description of that row."
+msgstr "harga yang ditulis sebagai satu angka saja, misalnya «1.200», bagi bot adalah harga tetap: bot menyebutkannya apa adanya, tanpa «mulai dari», tanpa bilang harganya bisa berubah, dan tanpa bertanya dulu sebelum memberikannya. Dengan rentang («1.200 - 1.800») atau harga awal («mulai 900») bot menyebutkan angka itu, dan baru sesudahnya boleh menambahkan bahwa harganya tergantung detailnya. Saat menjelaskan apa saja yang termasuk dalam sebuah layanan, bot hanya memakai apa yang kamu tulis di deskripsi baris itu."
+
+#: includes/modules/class-module-documentazione.php:606
+msgid "VAT next to the prices in the chat:"
+msgstr "PPN di samping harga di chat:"
+
+#: includes/modules/class-module-documentazione.php:692
+msgid "Open all day without a break:"
+msgstr "Buka tanpa jeda:"
+
+#: includes/modules/class-module-documentazione.php:750
+msgid "How the bot explains it in the chat:"
+msgstr "Cara bot menjelaskannya di chat:"
+
+#: includes/modules/class-module-documentazione.php:750
+msgid "for each share the bot says when it is paid: at the start as a non-refundable deposit, halfway through the work, on delivery. Without a deposit it says so plainly, for example «no deposit, 50% halfway through the work and 50% on delivery», and does not turn it into a payment before the work starts. When there is a share on delivery, it adds that it must be paid before the finished work is handed over."
+msgstr "untuk setiap bagian, bot menyebutkan kapan dibayar: di awal sebagai uang muka yang tidak dapat dikembalikan, di tengah pekerjaan, saat pengiriman. Tanpa uang muka bot mengatakannya dengan jelas, misalnya «tanpa uang muka, 50% di tengah pekerjaan dan 50% saat pengiriman», dan tidak mengubahnya menjadi pembayaran sebelum mulai. Kalau ada bagian saat pengiriman, bot menambahkan bahwa bagian itu harus dilunasi sebelum pekerjaan yang selesai diterima."
+
+#: includes/modules/class-module-documentazione.php:429
+msgid "Read my site with AI:"
+msgstr "Baca situs saya dengan AI:"
+
+#: includes/modules/class-module-documentazione.php:429
+msgid "the button reads your homepage and suggests a motto and a starting tone for the bot. It writes them in the language chosen for the bot, even when the homepage is written in another language. They are only a suggestion: check and correct them before saving."
+msgstr "tombol ini membaca beranda situsmu lalu mengusulkan moto dan nada awal untuk bot. Tombol menuliskannya dalam bahasa yang dipilih untuk bot, meskipun beranda ditulis dalam bahasa lain. Itu hanya usulan: periksa dan perbaiki sebelum menyimpan."
+
+#: includes/modules/class-module-documentazione.php:693
+msgid "for the bot, a day with a single time range that covers lunch, for example from 09:00 to 19:00, is a day without a break: to «are you open all day?» it answers yes, and to «do you close for lunch?» it answers that there is no break that day. For days with two time ranges, instead, it gives the ranges one by one and never says you are open without a break, because you are closed in between. A day open only in the morning or only in the afternoon, for example from 15:00 to 19:00, has no break: the bot gives the hours of that day. When the customer asks about a break, lunch or being open all day, in any language, the plugin looks at your hours and gives the bot the answer already worked out day by day, so it cannot answer the other way round."
+msgstr "bagi bot, hari dengan satu rentang jam saja yang mencakup jam makan siang, misalnya dari 09:00 sampai 19:00, adalah hari buka tanpa jeda: untuk «apakah buka terus tanpa istirahat?» bot menjawab ya, dan untuk «apakah tutup saat makan siang?» bot menjawab bahwa hari itu tidak ada jeda. Untuk hari dengan dua rentang jam, sebaliknya, bot menyebutkan rentangnya satu per satu dan tidak pernah bilang buka tanpa jeda, karena di antaranya kalian tutup. Hari yang buka hanya pagi atau hanya sore, misalnya dari 15:00 sampai 19:00, tidak punya jeda: bot menyebutkan jam buka hari itu. Saat pelanggan bertanya tentang jeda, makan siang, atau buka tanpa istirahat, dalam bahasa apa pun, plugin melihat jam bukamu dan memberikan kepada bot jawaban yang sudah jadi untuk setiap hari, sehingga bot tidak bisa menjawab sebaliknya."
+
+#: includes/modules/class-module-documentazione.php:606
+msgid "if in Settings → Behavior, under «VAT on prices», the prices in your list are VAT excluded and you chose a country or a rate, the bot writes next to every price that VAT is excluded, with the words of the language it is answering in and only those: «IVA esclusa» in Italian, «VAT excluded» in English, «zzgl. MwSt.» in German, «IVA no incluido» in Spanish, «HT» in French, «IVA não incluído» in Portuguese, «excl. btw» in Dutch, «без НДС» in Russian and «belum termasuk PPN» in Indonesian. With VAT included it never writes that and, if the customer asks, it answers that VAT is already included. Without a rate it writes nothing about VAT."
+msgstr "jika di Pengaturan → Perilaku, pada «PPN pada harga», harga di daftarmu belum termasuk PPN dan kamu memilih negara atau tarif, bot menulis di samping setiap harga bahwa harga itu belum termasuk PPN, dengan kata-kata dari bahasa yang sedang ia pakai untuk menjawab dan hanya itu: «IVA esclusa» dalam bahasa Italia, «VAT excluded» dalam bahasa Inggris, «zzgl. MwSt.» dalam bahasa Jerman, «IVA no incluido» dalam bahasa Spanyol, «HT» dalam bahasa Prancis, «IVA não incluído» dalam bahasa Portugis, «excl. btw» dalam bahasa Belanda, «без НДС» dalam bahasa Rusia, dan «belum termasuk PPN» dalam bahasa Indonesia. Jika PPN sudah termasuk, bot tidak pernah menulisnya dan, kalau pelanggan bertanya, menjawab bahwa PPN sudah termasuk. Tanpa tarif, bot tidak menulis apa pun tentang PPN."
+
+#: includes/modules/class-module-documentazione.php:691
+msgid "When the customer asks if you are open now:"
+msgstr "Saat pelanggan bertanya apakah kalian buka sekarang:"
+
+#: includes/modules/class-module-documentazione.php:691
+msgid "when the customer asks if you are open now without naming a day, for example «Siete aperti adesso?», «Are you open now?» or «Вы сейчас открыты?», the plugin checks your hours by itself and gives the bot the answer already worked out: open and until what time, or closed and when you open again. If your business information gives different hours for one thing only, for example the kitchen, what you wrote applies to that."
+msgstr "saat pelanggan bertanya apakah kalian buka sekarang tanpa menyebut hari, misalnya «Siete aperti adesso?», «Are you open now?», atau «Вы сейчас открыты?», plugin sendiri memeriksa jam bukamu dan memberikan kepada bot jawaban yang sudah jadi: buka dan sampai jam berapa, atau tutup dan kapan buka lagi. Jika di informasi usahamu ada jam yang berbeda untuk satu hal saja, misalnya dapur, untuk hal itu berlaku apa yang kamu tulis."
+
+#: includes/modules/class-module-documentazione.php:780
+msgid "The engine's reasoning:"
+msgstr "Penalaran mesin:"
+
+#: includes/modules/class-module-documentazione.php:780
+msgid "now and then an AI engine also writes its internal reasoning in the reply, for example «The customer is writing in English, so I reply in English.», or a piece of technical text between angle brackets. The plugin removes it before the reply reaches the customer, and also removes it from the conversation summary sent by email. The rest of the reply, the widget's internal signals and the links stay as they are, and if removing it would leave nothing to read, the reply stays as it was."
+msgstr "sesekali mesin AI juga menulis penalaran internalnya di dalam jawaban, misalnya «Pelanggan menulis dalam bahasa Indonesia, jadi saya menjawab dalam bahasa Indonesia.», atau sepotong teks teknis di antara kurung sudut. Plugin menghapusnya sebelum jawaban sampai ke pelanggan, dan juga menghapusnya dari ringkasan percakapan lewat surel. Bagian lain dari jawaban, sinyal internal widget, dan tautan tidak diubah, dan jika setelah dihapus tidak ada lagi yang bisa dibaca, jawabannya dibiarkan seperti semula."
+
+#: includes/modules/class-module-documentazione.php:654
+msgid "When you allow off-topic conversations:"
+msgstr "Saat kamu mengizinkan percakapan di luar topik:"
+
+#: includes/modules/class-module-documentazione.php:654
+msgid "if in Settings → Behavior you turn on «Allow off-topic conversations», to an off-topic question, for example «Can you recommend a good film for tonight?» or «How do you make pesto?», the bot really answers, briefly and with a concrete suggestion, in the customer's language, as a kind member of your staff would. It does not make up titles, names or facts, and afterwards, if it comes naturally, it reminds them in one line what you do."
+msgstr "jika di Pengaturan → Perilaku kamu menyalakan «Izinkan percakapan di luar topik», untuk pertanyaan di luar topik, misalnya «Bisa rekomendasikan film yang bagus untuk nanti malam?» atau «Bagaimana cara membuat pesto?», bot benar-benar menjawab, singkat dan dengan saran yang konkret, dalam bahasa pelanggan, seperti yang akan dilakukan seorang staf yang ramah. Bot tidak mengarang judul, nama, atau fakta, lalu, jika terasa wajar, mengingatkan dalam satu baris apa yang kalian kerjakan."
