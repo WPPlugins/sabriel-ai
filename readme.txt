@@ -1,14 +1,14 @@
-=== Sabriel AI ===
+=== Sabriel AI - AI Agent & Chatbot for Customer Support ===
 Contributors: sabrielagency, gabrieledaprile
 Tags: chatbot, ai assistant, live chat, customer support, virtual assistant
 Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.9
+Stable tag: 1.0.10
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-A white-label AI chat assistant. Bring your own key for Gemini, OpenAI or Claude. Your name, logo and colors, 9 languages, no account.
+A white-label AI agent that answers your customers 24/7 in their own language. Your own Gemini, OpenAI or Claude key, your brand, no account.
 
 == Description ==
 
@@ -22,7 +22,7 @@ You connect **your own API key** for Google Gemini, OpenAI or Anthropic Claude. 
 * Speak the language your visitor writes in, and switch mid-conversation if they do
 * Read images your visitor attaches, and PDFs too when the engine you picked supports them
 * Take voice messages: the visitor speaks instead of typing, and only the text reaches your site and the assistant. The speech is turned into text by the visitor's own browser, which usually does it on its maker's servers (Google for Chrome, Microsoft for Edge, Apple for Safari)
-* Know your opening hours, and tell a visitor writing at 11pm that you are closed instead of letting them wait
+* Know your opening hours, check the day a visitor asks about ("tomorrow", "this weekend"), and tell someone writing at 11pm that you are closed instead of letting them wait
 * Give prices in your currency, with your VAT rate, your deposit and your installment terms, exactly as you set them
 * Hand the conversation over to a person, with the message already written. The WhatsApp button carries a short briefing the assistant writes on the spot (who is writing, what they were asking, where the conversation had got to) falling back to their last three messages if the engine is slow. The email button opens a message with the conversation already transcribed inside it, trimmed if the chat was very long, because mail links have a length limit that is not ours. The phone button dials the number you set, if you set one
 * Take a written message when nobody is available, from a box inside the chat itself: it reaches your inbox through your own site, without the visitor having to open their mail program
@@ -35,6 +35,7 @@ You connect **your own API key** for Google Gemini, OpenAI or Anthropic Claude. 
 * **Seven ready-made tones** (e-commerce, professional practice, salon, restaurant, medical practice, craftsperson, estate agency) as a starting point you then edit in your own words.
 * **A dashboard** with visits, unique visitors, chats opened, daily average, blocked abuse attempts and your most visited pages, over the last 30 days. Counted on your own site, without cookies.
 * **A system status page** that checks the things that actually break: whether your key is readable, whether the server can encrypt it, whether your site can send email at all. With a real test button for each.
+* **An AI engine error box.** If the engine refuses a request, for example because of a wrong key or used-up credit, the top of the AI Engine page tells you why and what to do. Neither the key nor visitors' texts are ever stored.
 * **Export and import** of the whole configuration, to move a finished setup onto the next site.
 
 = What you control =
@@ -47,30 +48,31 @@ You connect **your own API key** for Google Gemini, OpenAI or Anthropic Claude. 
 * **Links to your pages.** The assistant cites them naturally when they are relevant, and never invents an address that does not exist.
 * **Anti-abuse limits.** How many messages one visitor gets in 24 hours (a number you set, not one we impose) how many conversation summaries a single address can receive in an hour, and disposable email addresses turned away.
 
-= Nine languages, out of the box =
+= All languages, nine of them built in =
 
 Italian, English, Spanish, French, German, Portuguese, Dutch, Russian and Indonesian: for both the assistant and the admin panel, and they can be different from each other. There is also a single switch, «the bot speaks every language», that frees the assistant from your choice altogether: it then answers in whatever language each visitor writes in, whichever one that is.
 
 = Documentation inside the plugin =
 
-There is a full Documentation page in the admin menu, in all nine languages, with live previews that reflect your actual configuration. You can also export it as a single HTML file, in the language you pick, and publish it on your own site for your team.
+There is a full Documentation page in the admin menu, in all nine languages, with live previews that reflect your actual configuration. You can also export it as a single HTML file, in the language you pick, and publish it on your own site for your team. The complete guide is also online: https://sabrielagency.com/en/sabriel-ai-complete-guide-en/
 
 = A larger version exists =
 
 A paid edition adds, on top of everything above:
 
-* Appointment booking inside the chat, on a calendar of its own, no Google Calendar, no Calendly, no third-party account. It knows your opening hours, how many people fit in each slot and the gap you want between one appointment and the next, and it will not double-book.
+* Appointment booking inside the chat, on a calendar of its own, no Google Calendar, no Calendly, no third-party account. It knows your opening hours, how many people fit in each slot and the gap you want between one appointment and the next, and it will not double-book. Customers get a confirmation email and can reschedule or cancel by themselves.
 * Numbered PDF quotes with space for a signature, issued during the conversation, carrying your logo and your own terms and conditions.
 * Lead scoring: every conversation is classified hot, warm or cold with a one-line reason, recalculated whenever the person writes again. Follow-up emails then go out on their own schedule, sent from your own site, each carrying an unsubscribe link, and they stop by themselves as soon as the person has an appointment booked.
 * A free website check the assistant can run for a visitor and hand back as a report: built for web agencies, it looks at what is publicly visible (speed, mobile rendering, headings and metadata, images, security headers, broken links and more) and turns it into a conversation starter instead of a cold quote.
 * Portfolio and products inside the chat, from wherever you already keep them: WooCommerce, a page of your own, a list you write by hand, your blog, or the portfolio your theme already provides. No rebuilding of a catalog you have built once already.
+* A product search that understands how customers ask, even by size, color or lowest price, and admits what is not in your catalog.
 * Knowledge of your site's pages, so the assistant answers from what is actually written on them: nothing to embed, no external index, no snippet to paste anywhere. It reads the pages you select, writes its own summary of each, and that summary is yours to correct.
 * Client management dashboard: appointments, quotes, checks, analytics and consents in one place.
 * Recoverable history: a visitor keeps the conversation moving from phone to laptop.
 * Mailchimp synchronization with double opt-in.
 * Wider anti-abuse limits, and far more room for customization: over thirty colors and nine font families.
 * Native GDPR tools. Appointments and quotes plug straight into WordPress's own Export Personal Data and Erase Personal Data tools, so a visitor's "send me my data" or "delete me" request is one click, not a manual database search. Appointments and quotes are anonymized rather than deleted outright, since many countries require you to keep financial records; conversations are deleted in full.
-* Site hardening, in one panel. Nine switches (disable XML-RPC, hide the WordPress version, block user enumeration, limit login attempts, security headers, disable the file editor, hide your readme.txt, hide or move your login page) so you are not installing a second plugin just to close the basics.
+* Site hardening, in one panel. Nine switches (disable XML-RPC, hide the WordPress version, block user enumeration, limit login attempts, a generic login error, security headers, disable the file editor, hide your readme and license files, hide or move your login page) so you are not installing a second plugin just to close the basics, plus a database clean-up, manual or scheduled.
 
 Nothing here is locked. The paid edition is a separate plugin, not a key that unlocks code you already downloaded: none of the features listed above ship inside this one.
 
@@ -168,6 +170,11 @@ The plugin never contacts any server belonging to Sabriel Agency on its own, and
 
 == Changelog ==
 
+= 1.0.10 =
+* Improved: when a customer comes back and asks whether you remember them, the bot tells them what you talked about, taking it from the summary of previous conversations that their browser keeps, instead of replying that it has no details; it never confirms a price or a discount written in that summary on its own.
+* Improved: the plugin removes the AI engine's internal reasoning in more cases, for example a note on the language and tone to use, or reasoning written in English before a reply in another language, both in the chat and in the conversation summary sent by email.
+* Updated: documentation and translations in all nine languages.
+
 = 1.0.9 =
 * New: at the top of the AI Engine page, the "Last AI engine error" box tells you when the engine refused a request, with which engine and model, the error code and what to do; System status flags it when the assistant has stopped answering. Neither the key nor visitors' texts are ever stored.
 * Improved: the days the customer asks about ("29 October", "29/10", "tomorrow", "in 5 days", "Saturday or Sunday", "this weekend") are read by the plugin in all 9 languages and checked against your opening hours, so the assistant knows straight away whether you are open that day and, for today, whether you are open right now.
@@ -257,6 +264,9 @@ The plugin never contacts any server belonging to Sabriel Agency on its own, and
 * Documentation built into the plugin, in all nine languages, exportable as a single HTML file.
 
 == Upgrade Notice ==
+
+= 1.0.10 =
+Returning customers who ask whether you remember them get a real answer, and more of the AI engine's internal reasoning is kept out of the replies.
 
 = 1.0.9 =
 Clearer answers about opening days, open now and lunch breaks, VAT written in the customer's language, real answers to off-topic questions when you allow them, and a box that explains AI engine errors.

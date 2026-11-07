@@ -4981,10 +4981,6 @@ msgstr "als de klant vraagt of jullie nu open zijn zonder een dag te noemen, bij
 msgid "The engine's reasoning:"
 msgstr "De redenering van de engine:"
 
-#: includes/modules/class-module-documentazione.php:780
-msgid "now and then an AI engine also writes its internal reasoning in the reply, for example «The customer is writing in English, so I reply in English.», or a piece of technical text between angle brackets. The plugin removes it before the reply reaches the customer, and also removes it from the conversation summary sent by email. The rest of the reply, the widget's internal signals and the links stay as they are, and if removing it would leave nothing to read, the reply stays as it was."
-msgstr "af en toe schrijft een AI-engine in het antwoord ook zijn interne redenering, bijvoorbeeld «De klant schrijft in het Nederlands, dus ik antwoord in het Nederlands.», of een stukje technische tekst tussen punthaken. De plugin haalt het weg voordat het antwoord bij de klant aankomt, en haalt het ook weg uit de samenvatting van het gesprek per e-mail. De rest van het antwoord, de interne signalen van de widget en de links blijven zoals ze zijn, en als er na het weghalen niets te lezen zou overblijven, blijft het antwoord zoals het was."
-
 #: includes/modules/class-module-documentazione.php:654
 msgid "When you allow off-topic conversations:"
 msgstr "Als je gesprekken buiten het onderwerp toestaat:"
@@ -4992,3 +4988,15 @@ msgstr "Als je gesprekken buiten het onderwerp toestaat:"
 #: includes/modules/class-module-documentazione.php:654
 msgid "if in Settings → Behavior you turn on «Allow off-topic conversations», to an off-topic question, for example «Can you recommend a good film for tonight?» or «How do you make pesto?», the bot really answers, briefly and with a concrete suggestion, in the customer's language, as a kind member of your staff would. It does not make up titles, names or facts, and afterwards, if it comes naturally, it reminds them in one line what you do."
 msgstr "zet je bij Instellingen → Gedrag «Gesprekken buiten het onderwerp toestaan» aan, dan antwoordt de bot op een vraag buiten het onderwerp, bijvoorbeeld «Kun je me een goede film voor vanavond aanraden?» of «Hoe maak je pesto?», echt, kort en met een concreet advies, in de taal van de klant, zoals een vriendelijke medewerker van je team zou doen. Hij verzint geen titels, namen of feiten en herinnert daarna, als het vanzelf gaat, in één regel aan wat jullie doen."
+
+#: includes/modules/class-module-documentazione.php:780
+msgid "now and then an AI engine also writes its internal reasoning in the reply, for example «The customer is writing in English, so I reply in English.», a note on the language and tone to use, or a piece of technical text between angle brackets. The plugin removes it before the reply reaches the customer, and also removes it from the conversation summary sent by email. The rest of the reply, the widget's internal signals and the links stay as they are, and if removing it would leave nothing to read, the reply stays as it was."
+msgstr "af en toe schrijft een AI-engine in het antwoord ook zijn interne redenering, bijvoorbeeld «De klant schrijft in het Nederlands, dus ik antwoord in het Nederlands.», een notitie over taal en toon, of een stukje technische tekst tussen punthaken. De plugin haalt het weg voordat het antwoord bij de klant aankomt, en haalt het ook weg uit de samenvatting van het gesprek per e-mail. De rest van het antwoord, de interne signalen van de widget en de links blijven zoals ze zijn, en als er na het weghalen niets te lezen zou overblijven, blijft het antwoord zoals het was."
+
+#: includes/modules/class-module-documentazione.php:636
+msgid "The customer who asks if you remember them:"
+msgstr "De klant die vraagt of jullie je hem herinneren:"
+
+#: includes/modules/class-module-documentazione.php:636
+msgid "when a customer comes back and asks whether you remember them or what you talked about, the bot tells them in its own words, taking it from the summary of previous conversations that the customer's browser keeps, instead of replying that it has no details. A price or a discount written in that summary is never confirmed on its own: only those in your price list and your instructions count."
+msgstr "komt een klant terug en vraagt hij of jullie je hem herinneren of waar jullie het over hadden, dan zegt de bot het hem in zijn eigen woorden, uit de samenvatting van eerdere gesprekken die de browser van de klant bewaart, in plaats van te antwoorden dat hij de details niet heeft. Een prijs of een korting uit die samenvatting bevestigt hij nooit uit zichzelf: alleen die uit je prijslijst en je instructies gelden."

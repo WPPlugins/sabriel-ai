@@ -4981,10 +4981,6 @@ msgstr "quando il cliente chiede se siete aperti adesso senza nominare un giorno
 msgid "The engine's reasoning:"
 msgstr "Il ragionamento del motore:"
 
-#: includes/modules/class-module-documentazione.php:780
-msgid "now and then an AI engine also writes its internal reasoning in the reply, for example «The customer is writing in English, so I reply in English.», or a piece of technical text between angle brackets. The plugin removes it before the reply reaches the customer, and also removes it from the conversation summary sent by email. The rest of the reply, the widget's internal signals and the links stay as they are, and if removing it would leave nothing to read, the reply stays as it was."
-msgstr "ogni tanto un motore AI scrive nella risposta anche il suo ragionamento interno, per esempio «Il cliente scrive in italiano, quindi rispondo in italiano.», oppure un pezzo di testo tecnico fra parentesi angolari. Il plugin lo toglie prima che la risposta arrivi al cliente, e lo toglie anche dal riepilogo della conversazione per email. Il resto della risposta, i segnali interni del widget e i link restano come sono, e se togliendolo non restasse niente da leggere, la risposta resta com'era."
-
 #: includes/modules/class-module-documentazione.php:654
 msgid "When you allow off-topic conversations:"
 msgstr "Quando permetti le conversazioni fuori tema:"
@@ -4992,3 +4988,15 @@ msgstr "Quando permetti le conversazioni fuori tema:"
 #: includes/modules/class-module-documentazione.php:654
 msgid "if in Settings → Behavior you turn on «Allow off-topic conversations», to an off-topic question, for example «Can you recommend a good film for tonight?» or «How do you make pesto?», the bot really answers, briefly and with a concrete suggestion, in the customer's language, as a kind member of your staff would. It does not make up titles, names or facts, and afterwards, if it comes naturally, it reminds them in one line what you do."
 msgstr "se in Impostazioni → Comportamento accendi «Permetti conversazioni fuori tema», a una domanda fuori tema, per esempio «Mi consigli un bel film per stasera?» o «Come si fa il pesto?», il bot risponde davvero, in breve e con un consiglio concreto, nella lingua del cliente, come farebbe una persona gentile del tuo staff. Non inventa titoli, nomi o fatti e dopo, se viene naturale, ricorda in una riga cosa fate voi."
+
+#: includes/modules/class-module-documentazione.php:780
+msgid "now and then an AI engine also writes its internal reasoning in the reply, for example «The customer is writing in English, so I reply in English.», a note on the language and tone to use, or a piece of technical text between angle brackets. The plugin removes it before the reply reaches the customer, and also removes it from the conversation summary sent by email. The rest of the reply, the widget's internal signals and the links stay as they are, and if removing it would leave nothing to read, the reply stays as it was."
+msgstr "ogni tanto un motore AI scrive nella risposta anche il suo ragionamento interno, per esempio «Il cliente scrive in italiano, quindi rispondo in italiano.», una nota sulla lingua e sul tono da usare, oppure un pezzo di testo tecnico fra parentesi angolari. Il plugin lo toglie prima che la risposta arrivi al cliente, e lo toglie anche dal riepilogo della conversazione per email. Il resto della risposta, i segnali interni del widget e i link restano come sono, e se togliendolo non restasse niente da leggere, la risposta resta com'era."
+
+#: includes/modules/class-module-documentazione.php:636
+msgid "The customer who asks if you remember them:"
+msgstr "Il cliente che chiede se vi ricordate di lui:"
+
+#: includes/modules/class-module-documentazione.php:636
+msgid "when a customer comes back and asks whether you remember them or what you talked about, the bot tells them in its own words, taking it from the summary of previous conversations that the customer's browser keeps, instead of replying that it has no details. A price or a discount written in that summary is never confirmed on its own: only those in your price list and your instructions count."
+msgstr "quando un cliente torna e chiede se vi ricordate di lui o di cosa avevate parlato, il bot glielo dice con parole sue, prendendolo dal riepilogo delle conversazioni precedenti che il browser del cliente conserva, invece di rispondere che non ha i dettagli. Un prezzo o uno sconto scritti in quel riepilogo non li conferma mai da solo: valgono solo quelli del tuo listino e delle tue istruzioni."

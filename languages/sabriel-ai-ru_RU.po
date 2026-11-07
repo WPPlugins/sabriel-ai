@@ -4992,10 +4992,6 @@ msgstr "когда клиент спрашивает, открыты ли вы �
 msgid "The engine's reasoning:"
 msgstr "Рассуждения движка:"
 
-#: includes/modules/class-module-documentazione.php:780
-msgid "now and then an AI engine also writes its internal reasoning in the reply, for example «The customer is writing in English, so I reply in English.», or a piece of technical text between angle brackets. The plugin removes it before the reply reaches the customer, and also removes it from the conversation summary sent by email. The rest of the reply, the widget's internal signals and the links stay as they are, and if removing it would leave nothing to read, the reply stays as it was."
-msgstr "иногда движок ИИ пишет в ответе и свои внутренние рассуждения, например «Клиент пишет на русском, поэтому отвечу на русском.», или кусок технического текста в угловых скобках. Плагин убирает их до того, как ответ дойдёт до клиента, и убирает их также из сводки разговора по электронной почте. Остальная часть ответа, внутренние сигналы виджета и ссылки остаются как есть, а если после удаления читать было бы нечего, ответ остаётся прежним."
-
 #: includes/modules/class-module-documentazione.php:654
 msgid "When you allow off-topic conversations:"
 msgstr "Когда вы разрешаете разговоры не по теме:"
@@ -5003,3 +4999,15 @@ msgstr "Когда вы разрешаете разговоры не по тем
 #: includes/modules/class-module-documentazione.php:654
 msgid "if in Settings → Behavior you turn on «Allow off-topic conversations», to an off-topic question, for example «Can you recommend a good film for tonight?» or «How do you make pesto?», the bot really answers, briefly and with a concrete suggestion, in the customer's language, as a kind member of your staff would. It does not make up titles, names or facts, and afterwards, if it comes naturally, it reminds them in one line what you do."
 msgstr "если в разделе Настройки → Поведение вы включите «Разрешить разговоры не по теме», то на вопрос не по теме, например «Посоветуете хороший фильм на вечер?» или «Как приготовить песто?», бот действительно отвечает, коротко и с конкретным советом, на языке клиента, как сделал бы вежливый сотрудник вашей команды. Он не придумывает названия, имена или факты, а потом, если это уместно, одной строкой напоминает, чем вы занимаетесь."
+
+#: includes/modules/class-module-documentazione.php:780
+msgid "now and then an AI engine also writes its internal reasoning in the reply, for example «The customer is writing in English, so I reply in English.», a note on the language and tone to use, or a piece of technical text between angle brackets. The plugin removes it before the reply reaches the customer, and also removes it from the conversation summary sent by email. The rest of the reply, the widget's internal signals and the links stay as they are, and if removing it would leave nothing to read, the reply stays as it was."
+msgstr "иногда движок ИИ пишет в ответе и свои внутренние рассуждения, например «Клиент пишет на русском, поэтому отвечу на русском.», заметку о языке и тоне ответа, или кусок технического текста в угловых скобках. Плагин убирает их до того, как ответ дойдёт до клиента, и убирает их также из сводки разговора по электронной почте. Остальная часть ответа, внутренние сигналы виджета и ссылки остаются как есть, а если после удаления читать было бы нечего, ответ остаётся прежним."
+
+#: includes/modules/class-module-documentazione.php:636
+msgid "The customer who asks if you remember them:"
+msgstr "Клиент, который спрашивает, помните ли вы его:"
+
+#: includes/modules/class-module-documentazione.php:636
+msgid "when a customer comes back and asks whether you remember them or what you talked about, the bot tells them in its own words, taking it from the summary of previous conversations that the customer's browser keeps, instead of replying that it has no details. A price or a discount written in that summary is never confirmed on its own: only those in your price list and your instructions count."
+msgstr "когда клиент возвращается и спрашивает, помните ли вы его или о чём вы говорили, бот рассказывает ему это своими словами, по сводке прошлых разговоров, которую хранит браузер клиента, вместо того чтобы отвечать, что у него нет подробностей. Цену или скидку из этой сводки он никогда не подтверждает сам: действуют только те, что есть в вашем прайс-листе и ваших инструкциях."

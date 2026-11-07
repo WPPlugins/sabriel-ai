@@ -513,14 +513,30 @@ class Sabriel_Helpers {
 			'/\bI (?:should|need to|must|have to) (?:show|reply|answer|respond|use|put|write|offer|say|give|list|keep|avoid|not)\b[\s\S]*\bthe (?:customer|client)\b|\bthe (?:customer|client)\b[\s\S]*\bI (?:should|need to|must|have to) (?:show|reply|answer|respond|use|put|write|offer|say|give|list|keep|avoid|not)\b/iu',
 			'/\b(?:catalog(?:ue)? lookup|product lookup|the lookup)\b|\bthe rule(?: says)?:|\bthen \[(?:PORTFOLIO|BOOKING|AUTOBOOK|PREVENTIVO|SITEAUDIT|LIVE)\b/iu',
 			'/(?:^\s*|[.!?]\s+)(?:Per (?:the )?rules?|Per de regels|Per regel):/iu',
+			/* (5 November 2026, round 18) the engine's notes to itself: see sabTogliRagionamento() in public/js/widget-body.js */
+			'/^\s*(?:the )?customer[\'\x{2019}]s words\s*:/iu',
+			'/\b[Uu]se (?:the )?(?:\[(?:PORTFOLIO|BOOKING|AUTOBOOK|PREVENTIVO|SITEAUDIT|LIVE)\b|(?:PORTFOLIO|BOOKING|AUTOBOOK|PREVENTIVO|SITEAUDIT|LIVE) marker\b)/u',
+			'/^\s*(?:italian|english|german|spanish|french|portuguese|dutch|russian|indonesian|italiano|inglese|tedesco|spagnolo|francese|portoghese|olandese|russo|indonesiano)\s*[,:;(-]\s*(?:in)?formale?(?:\s+(?:register|tone|tono|registro))?(?:\s*[("\x{201c}\'\x{ab}]?\s*(?:je|jij|u|du|sie|tu|vous|вы|ты|kamu|anda|usted|tú|você|voi|lei|you)(?:\s*[\/,]\s*(?:je|jij|u|du|sie|tu|vous|вы|ты|kamu|anda|usted|tú|você|voi|lei|you))*\s*[)"\x{201d}\'\x{bb}]?)?\s*[.)]?\s*$/iu',
+			/* (7 November 2026, round 19) reasoning spread over several paragraphs before the reply, three rules with two signs
+			   in the same paragraph: see sabTogliRagionamento() in public/js/widget-body.js */
+			'/^(?=[\s\S]*\b(?:in)?formal\s+["\x{201c}\'(\x{ab}]\s*(?:je|jij|du|tu|vous|u|sie|usted|lei|voi|kamu|anda)(?![A-Za-z]))(?=[\s\S]*(?:^\s*Keep it (?:short|brief)\b|\bwithout inventing\b|\bI (?:should|must|need to|have to) only\b|\bI (?:shouldn[\'\x{2019}]t|should not|must not) (?:mention|state|invent|add|say)\b(?!\s+(?:that|you)\b)))/iu',
+			'/^(?=\s*Keep it (?:short|brief)\b)(?=[\s\S]*(?:\bwithout inventing\b|\bI (?:should|must|need to|have to) only\b|\bI (?:shouldn[\'\x{2019}]t|should not|must not) (?:mention|state|invent|add|say)\b(?!\s+(?:that|you)\b)))/iu',
+			'/^(?=[\s\S]*\bthe (?:client|customer)(?:[\'\x{2019}]s (?:language|words|message|question)\b| (?:is asking|asks|asked|wants|wanted|is writing|writes|wrote|says|said|is looking for|requests|requested)\b))(?=[\s\S]*(?:\bso I(?:[\'\x{2019}]ll| will| can)? (?:answer|reply|respond)\b(?!\s+in\b)|\bI(?:[\'\x{2019}]ll| will| can| should)? (?:answer|reply|respond) directly\b))/iu',
+			'/^(?=[\s\S]*\bI (?:shouldn[\'\x{2019}]t|should not|must not|mustn[\'\x{2019}]t) (?:state|mention|say|write|invent|show|give|use|add|quote)\b(?!\s+(?:you|this|that|so|it)\b))(?=[\s\S]*\b(?:catalog(?:ue)?|lookup|surfaced|the system|the prompt|the rules|the instructions)\b)/iu',
 		];
+		/* the sentence saying which language it will answer in (used below and at the end) */
+		$lingua = '/^([^.!?:\n]{0,160}?(?:\bso (?:I(?:\'ll| will)? )?(?:answer|reply|respond)\b|\bI(?:\'ll| will)? (?:answer|reply|respond)\b|\bquindi rispondo\b|\brispondo\b|\bantworte ich\b|\bich antworte\b|\bik antwoord\b|\bantwoord ik\b|\brespondo\b|\bje r[ée]ponds\b|отвечу|отвечаю|\bsaya (?:akan )?menjawab\b))([^.!?:\n]*)[.!?:]?\s*/iu';
+		$nome   = '/\b(?:italian|italien|italiaans|ingl[eéê]s|english|englisch|anglais|engels|inggris|german|tedesco|deutsch|alem[aá]n|allemand|alem[aã]o|duits|jerman|spanish|spagnolo|spanisch|espa[ñn]ol|espagnol|espanhol|spaans|spanyol|french|francese|franz[oö]sisch|franc[eéê]s|fran[çc]ais|frans|prancis|portuguese|portoghese|portugiesisch|portugu[eéê]s|portugais|portugees|portugis|dutch|olandese|niederl[aä]ndisch|holl[aä]ndisch|neerland[eé]s|holand[eéê]s|n[ée]erlandais|nederlands|belanda|russian|russo|russisch|ruso|russe|rusia|indonesian|indonesisch|indonesio|indon[ée]sien|indon[eé]sio|indonesia)|английск|немецк|испанск|французск|португальск|нидерландск|голландск|русск|индонезийск/iu';
+		/* (7 November 2026, round 19e) English reasoning in front of a reply in another language: see
+		   testa_in_inglese() and sabTogliRagionamento() in public/js/widget-body.js */
+		$parti    = array_map( 'strval', (array) preg_split( '/\n[ \t]*\n/u', $s ) );
+		$taglia   = self::testa_in_inglese( $parti, $testa, $lingua, $nome );
 		$tenute   = [];
 		$tolto    = ( $s !== $t );
 		$in_testa = true;
-		foreach ( (array) preg_split( '/\n[ \t]*\n/u', $s ) as $p ) {
-			$p   = (string) $p;
-			$via = false;
-			if ( $in_testa ) {
+		foreach ( $parti as $n => $p ) {
+			$via = $n < $taglia;
+			if ( ! $via && $in_testa ) {
 				$via = self::parla_del_marcatore( $p );
 				foreach ( $testa as $regola ) {
 					if ( $via ) {
@@ -548,9 +564,9 @@ class Sabriel_Helpers {
 			++$primo;
 		}
 		if ( $primo < count( $tenute )
-			&& preg_match( '/^([^.!?:\n]{0,160}?(?:\bso I(?:\'ll| will)? (?:answer|reply|respond)\b|\bI(?:\'ll| will)? (?:answer|reply|respond)\b|\bquindi rispondo\b|\brispondo\b|\bantworte ich\b|\bich antworte\b|\bik antwoord\b|\bantwoord ik\b|\brespondo\b|\bje r[ée]ponds\b|отвечу|отвечаю|\bsaya (?:akan )?menjawab\b))([^.!?:\n]*)[.!?:]?\s*/iu', $tenute[ $primo ], $m2 )
+			&& preg_match( $lingua, $tenute[ $primo ], $m2 )
 			&& preg_match( '/question|domanda|vraag|frage|pregunta|pergunta|вопрос|pertanyaan|client|customer|cliente|kunde|klant|клиент|pelanggan|should I/iu', $m2[0] )
-			&& preg_match( '/\b(?:italian|italien|italiaans|ingl[eéê]s|english|englisch|anglais|engels|inggris|german|tedesco|deutsch|alem[aá]n|allemand|alem[aã]o|duits|jerman|spanish|spagnolo|spanisch|espa[ñn]ol|espagnol|espanhol|spaans|spanyol|french|francese|franz[oö]sisch|franc[eéê]s|fran[çc]ais|frans|prancis|portuguese|portoghese|portugiesisch|portugu[eéê]s|portugais|portugees|portugis|dutch|olandese|niederl[aä]ndisch|holl[aä]ndisch|neerland[eé]s|holand[eéê]s|n[ée]erlandais|nederlands|belanda|russian|russo|russisch|ruso|russe|rusia|indonesian|indonesisch|indonesio|indon[ée]sien|indon[eé]sio|indonesia)|английск|немецк|испанск|французск|португальск|нидерландск|голландск|русск|индонезийск/iu', mb_substr( $m2[2], 0, 30, 'UTF-8' ) ) ) {
+			&& preg_match( $nome, mb_substr( $m2[2], 0, 30, 'UTF-8' ) ) ) {
 			$tenute[ $primo ] = trim( substr( $tenute[ $primo ], strlen( $m2[0] ) ), " \t\n\r\0\x0B" );
 			if ( '' === $tenute[ $primo ] ) {
 				array_splice( $tenute, $primo, 1 );
@@ -581,6 +597,140 @@ class Sabriel_Helpers {
 	}
 
 	/* Only the real markers, with the punctuation mark that follows them (as in the widget). */
+	/**
+	 * (7 November 2026, round 19e) How many paragraphs at the top are English reasoning in front of a reply in another
+	 * language (0 when the rule does not apply). Twin copy of the part of sabTogliRagionamento() in
+	 * public/js/widget-body.js that computes «taglia», where the history is: if it changes there, change it here too.
+	 *
+	 * @param string[] $parti  The reply's paragraphs.
+	 * @param string[] $testa  The rules of the reasoning at the top.
+	 * @param string   $lingua The sentence saying which language it will answer in.
+	 * @param string   $nome   The language names.
+	 * @return int
+	 */
+	private static function testa_in_inglese( $parti, $testa, $lingua, $nome ) {
+		$parole = [
+			'en' => "the and to that this with for you they their not should shouldn't must can can't would be at from about if but or only don't just which what have has there here then than any it it's i'm i'll i've my our your are isn't doesn't user customer client",
+			'nl' => 'de het een en van dat die ik je jij jou jouw wij ons onze voor met op niet maar zijn wat bij zie wil heb hebben hebt kost nog ook zo dan deze dit hem welke laat kunt zal graag geen er kan hier u',
+			'de' => 'der die das und ist nicht ich du sie wir ein eine einen mit für auf zu den dem es sind haben wie auch noch gibt ihr ihnen bei oder aber kein keine unsere unser gerne sehr hier dich dir euch',
+			'it' => 'il la le lo gli un una e è di che per non sono ho abbiamo ti della del nel questo questa anche più ci con se ma mi',
+			'fr' => 'le la les et est pour avec ne pas nous vous du des une un sur dans ce cette mais aussi très je il elle qui que au aux en notre votre nos vos',
+			'es' => 'el la los las y es de que un una por para con del al lo le se te muy pero también está este esta puedo hay tenemos nuestro nuestra su sus como',
+			'pt' => 'o os e é de que um uma para com não temos do da dos das em se mas também você está isso este esta nosso nossa seu sua por ao à',
+			'id' => 'yang dan di untuk dengan ini itu kami anda ada tidak bisa saya akan dari ke juga kamu kita apa sudah harga',
+		];
+		$nomi  = [
+			'nl' => '/\b(?:dutch|nederlands|olandese|niederl[aä]ndisch|holl[aä]ndisch|n[ée]erlandais|neerland[eé]s|holand[eéê]s|belanda)\b/iu',
+			'de' => '/\b(?:german|deutsch|tedesco|allemand|alem[aá]n|alem[aã]o|duits|jerman)\b/iu',
+			'it' => '/\b(?:italian|italiano|italienisch|italien|italiaans)\b/iu',
+			'fr' => '/\b(?:french|fran[çc]ais|francese|franz[oö]sisch|franc[eéê]s|frans|prancis)\b/iu',
+			'es' => '/\b(?:spanish|espa[ñn]ol|spagnolo|spanisch|espagnol|espanhol|spaans|spanyol)\b/iu',
+			'pt' => '/\b(?:portuguese|portugu[eéê]s|portoghese|portugiesisch|portugais|portugees|portugis)\b/iu',
+			'ru' => '/\b(?:russian|russo|russisch|ruso|russe|rusia)\b|русск/iu',
+			'id' => '/\b(?:indonesian|indonesio|indonesisch|indon[ée]sien|indonesiano|indonesia)\b/iu',
+		];
+		$segno = '/\b(?:then|write|response|answer|marker|keep|short|informal|formal|neutral|line|note|rule|rules|price|prices|user|customer|client|words|actually|wait|tone|register|reply|respond|mention|avoid|draft|final|english|dutch|german|italian|french|spanish|portuguese|russian|indonesian)\b/iu';
+		$primo = 0;
+		while ( $primo < count( $parti ) && ! preg_match( '/\S/u', $parti[ $primo ] ) ) {
+			++$primo;
+		}
+		if ( $primo >= count( $parti ) ) {
+			return 0;
+		}
+		$p0 = $parti[ $primo ];
+		$ok = self::parla_del_marcatore( $p0 );
+		foreach ( $testa as $regola ) {
+			if ( $ok ) {
+				break;
+			}
+			$ok = (bool) preg_match( $regola, $p0 );
+		}
+		if ( ! $ok && ! ( preg_match( $lingua, $p0, $m0 ) && preg_match( $nome, mb_substr( $m0[2], 0, 30, 'UTF-8' ) ) ) ) {
+			return 0;
+		}
+		$dette = [];
+		foreach ( $nomi as $l => $regola ) {
+			if ( preg_match( $regola, $p0 ) ) {
+				$dette[] = $l;
+			}
+		}
+		if ( 1 !== count( $dette ) ) {
+			return 0;
+		}
+		$l      = $dette[0];
+		$en     = array_flip( explode( ' ', $parole['en'] ) );
+		$suo    = 'ru' === $l ? [] : array_flip( explode( ' ', $parole[ $l ] ) );
+		$classi = [];
+		foreach ( $parti as $p ) {
+			$classi[] = self::lingua_del_paragrafo( $p, $l, $en, $suo );
+		}
+		$ultima = '';
+		for ( $i = count( $parti ) - 1; $i > $primo; $i-- ) {
+			if ( '' !== $classi[ $i ] ) {
+				$ultima = $classi[ $i ];
+				break;
+			}
+		}
+		if ( 'l' !== $ultima || 'en' !== $classi[ $primo ] ) {
+			return 0;
+		}
+		for ( $k = $primo + 1; $k < count( $parti ); $k++ ) {
+			if ( 'l' === $classi[ $k ] ) {
+				break;
+			}
+			$scritto = self::scritto_del_paragrafo( $parti[ $k ] );
+			$vuoto   = ! preg_match( '/[A-Za-z\x{c0}-\x{24f}\x{400}-\x{4ff}]/u', $scritto );
+			if ( ! ( 'en' === $classi[ $k ] || ( '' === $classi[ $k ] && ( $vuoto || preg_match( $segno, $scritto ) ) ) ) ) {
+				break;
+			}
+		}
+		return $k;
+	}
+
+	/**
+	 * A paragraph's text without markers, links and quoted pieces (see testa_in_inglese()).
+	 *
+	 * @param string $p The paragraph.
+	 * @return string
+	 */
+	private static function scritto_del_paragrafo( $p ) {
+		$p = (string) preg_replace( '/\[[^\]]*\]/u', ' ', (string) $p );
+		$p = (string) preg_replace( '/https?:\/\/\S+/u', ' ', $p );
+		$p = (string) preg_replace( '/«[^»]*»?|"[^"]*"?|\x{201c}[^\x{201d}]*\x{201d}?|\x{201e}[^\x{201c}\x{201d}]*[\x{201c}\x{201d}]?/u', ' ', $p );
+		return str_replace( "\u{2019}", "'", $p );
+	}
+
+	/**
+	 * A paragraph's language between English and the one named in the reasoning: «l», «en» or nothing when it is not
+	 * clear (see testa_in_inglese()).
+	 *
+	 * @param string $p   The paragraph.
+	 * @param string $l   The language named in the reasoning.
+	 * @param array  $en  English small words.
+	 * @param array  $suo That language's small words.
+	 * @return string
+	 */
+	private static function lingua_del_paragrafo( $p, $l, $en, $suo ) {
+		preg_match_all( '/[a-z\x{df}-\x{ff}\x{400}-\x{4ff}\']+/u', mb_strtolower( self::scritto_del_paragrafo( $p ), 'UTF-8' ), $w );
+		$a = 0;
+		$b = 0;
+		foreach ( $w[0] as $x ) {
+			if ( isset( $en[ $x ] ) ) {
+				++$a;
+			}
+			if ( 'ru' === $l ? (bool) preg_match( '/[\x{400}-\x{4ff}]/u', $x ) : isset( $suo[ $x ] ) ) {
+				++$b;
+			}
+		}
+		if ( $b >= 2 && $b >= 2 * $a ) {
+			return 'l';
+		}
+		if ( $a >= 2 && $a >= 2 * $b ) {
+			return 'en';
+		}
+		return '';
+	}
+
 	public static function togli_marcatori_bot( $testo ) {
 		return trim( (string) preg_replace(
 			[

@@ -4970,10 +4970,6 @@ msgstr "saat pelanggan bertanya apakah kalian buka sekarang tanpa menyebut hari,
 msgid "The engine's reasoning:"
 msgstr "Penalaran mesin:"
 
-#: includes/modules/class-module-documentazione.php:780
-msgid "now and then an AI engine also writes its internal reasoning in the reply, for example «The customer is writing in English, so I reply in English.», or a piece of technical text between angle brackets. The plugin removes it before the reply reaches the customer, and also removes it from the conversation summary sent by email. The rest of the reply, the widget's internal signals and the links stay as they are, and if removing it would leave nothing to read, the reply stays as it was."
-msgstr "sesekali mesin AI juga menulis penalaran internalnya di dalam jawaban, misalnya «Pelanggan menulis dalam bahasa Indonesia, jadi saya menjawab dalam bahasa Indonesia.», atau sepotong teks teknis di antara kurung sudut. Plugin menghapusnya sebelum jawaban sampai ke pelanggan, dan juga menghapusnya dari ringkasan percakapan lewat surel. Bagian lain dari jawaban, sinyal internal widget, dan tautan tidak diubah, dan jika setelah dihapus tidak ada lagi yang bisa dibaca, jawabannya dibiarkan seperti semula."
-
 #: includes/modules/class-module-documentazione.php:654
 msgid "When you allow off-topic conversations:"
 msgstr "Saat kamu mengizinkan percakapan di luar topik:"
@@ -4981,3 +4977,15 @@ msgstr "Saat kamu mengizinkan percakapan di luar topik:"
 #: includes/modules/class-module-documentazione.php:654
 msgid "if in Settings → Behavior you turn on «Allow off-topic conversations», to an off-topic question, for example «Can you recommend a good film for tonight?» or «How do you make pesto?», the bot really answers, briefly and with a concrete suggestion, in the customer's language, as a kind member of your staff would. It does not make up titles, names or facts, and afterwards, if it comes naturally, it reminds them in one line what you do."
 msgstr "jika di Pengaturan → Perilaku kamu menyalakan «Izinkan percakapan di luar topik», untuk pertanyaan di luar topik, misalnya «Bisa rekomendasikan film yang bagus untuk nanti malam?» atau «Bagaimana cara membuat pesto?», bot benar-benar menjawab, singkat dan dengan saran yang konkret, dalam bahasa pelanggan, seperti yang akan dilakukan seorang staf yang ramah. Bot tidak mengarang judul, nama, atau fakta, lalu, jika terasa wajar, mengingatkan dalam satu baris apa yang kalian kerjakan."
+
+#: includes/modules/class-module-documentazione.php:780
+msgid "now and then an AI engine also writes its internal reasoning in the reply, for example «The customer is writing in English, so I reply in English.», a note on the language and tone to use, or a piece of technical text between angle brackets. The plugin removes it before the reply reaches the customer, and also removes it from the conversation summary sent by email. The rest of the reply, the widget's internal signals and the links stay as they are, and if removing it would leave nothing to read, the reply stays as it was."
+msgstr "sesekali mesin AI juga menulis penalaran internalnya di dalam jawaban, misalnya «Pelanggan menulis dalam bahasa Indonesia, jadi saya menjawab dalam bahasa Indonesia.», catatan tentang bahasa dan nada yang dipakai, atau sepotong teks teknis di antara kurung sudut. Plugin menghapusnya sebelum jawaban sampai ke pelanggan, dan juga menghapusnya dari ringkasan percakapan lewat surel. Bagian lain dari jawaban, sinyal internal widget, dan tautan tidak diubah, dan jika setelah dihapus tidak ada lagi yang bisa dibaca, jawabannya dibiarkan seperti semula."
+
+#: includes/modules/class-module-documentazione.php:636
+msgid "The customer who asks if you remember them:"
+msgstr "Pelanggan yang bertanya apakah kalian masih ingat dia:"
+
+#: includes/modules/class-module-documentazione.php:636
+msgid "when a customer comes back and asks whether you remember them or what you talked about, the bot tells them in its own words, taking it from the summary of previous conversations that the customer's browser keeps, instead of replying that it has no details. A price or a discount written in that summary is never confirmed on its own: only those in your price list and your instructions count."
+msgstr "saat pelanggan kembali dan bertanya apakah kalian masih ingat dia atau apa yang dulu dibicarakan, bot menceritakannya dengan kata-katanya sendiri, dari ringkasan percakapan sebelumnya yang disimpan browser pelanggan, alih-alih menjawab bahwa ia tidak punya detailnya. Harga atau diskon yang tertulis di ringkasan itu tidak pernah ia konfirmasi sendiri: yang berlaku hanya yang ada di daftar hargamu dan instruksimu."

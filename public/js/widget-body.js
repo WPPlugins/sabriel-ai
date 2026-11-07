@@ -1240,7 +1240,31 @@ function sabTogliRagionamento(testo){
   var testa=[
     /\bI (?:should|need to|must|have to) (?:show|reply|answer|respond|use|put|write|offer|say|give|list|keep|avoid|not)\b[\s\S]*\bthe (?:customer|client)\b|\bthe (?:customer|client)\b[\s\S]*\bI (?:should|need to|must|have to) (?:show|reply|answer|respond|use|put|write|offer|say|give|list|keep|avoid|not)\b/i,
     /\b(?:catalog(?:ue)? lookup|product lookup|the lookup)\b|\bthe rule(?: says)?:|\bthen \[(?:PORTFOLIO|BOOKING|AUTOBOOK|PREVENTIVO|SITEAUDIT|LIVE)\b/i,
-    /(?:^\s*|[.!?]\s+)(?:Per (?:the )?rules?|Per de regels|Per regel):/i
+    /(?:^\s*|[.!?]\s+)(?:Per (?:the )?rules?|Per de regels|Per regel):/i,
+    /* (5 November 2026, round 18) The engine's notes to itself: the customer's words it writes down, the marker it orders
+       itself to use («Use [PORTFOLIO:barbecue]», «Use the PORTFOLIO marker»: upper-case names, «use the portfolio page»
+       stays) and the bare note on language and tone («Dutch, informal "je/jij".»). Real case: test of 4 November, N72,
+       2 engine replies out of 10 on a Dutch shop. */
+    /^\s*(?:the )?customer['\u2019]s words\s*:/i,
+    /\b[Uu]se (?:the )?(?:\[(?:PORTFOLIO|BOOKING|AUTOBOOK|PREVENTIVO|SITEAUDIT|LIVE)\b|(?:PORTFOLIO|BOOKING|AUTOBOOK|PREVENTIVO|SITEAUDIT|LIVE) marker\b)/,
+    /^\s*(?:italian|english|german|spanish|french|portuguese|dutch|russian|indonesian|italiano|inglese|tedesco|spagnolo|francese|portoghese|olandese|russo|indonesiano)\s*[,:;(-]\s*(?:in)?formale?(?:\s+(?:register|tone|tono|registro))?(?:\s*[("\u201c'\u00ab]?\s*(?:je|jij|u|du|sie|tu|vous|вы|ты|kamu|anda|usted|tú|você|voi|lei|you)(?:\s*[\/,]\s*(?:je|jij|u|du|sie|tu|vous|вы|ты|kamu|anda|usted|tú|você|voi|lei|you))*\s*[)"\u201d'\u00bb]?)?\s*[.)]?\s*$/i,
+    /* (7 November 2026, round 19) Reasoning spread over several paragraphs before the reply. Final megatest 2 of 6
+       November, N72 (Dutch shop, «which is the cheapest barbecue?»): 3 replies out of 10 reached the customer with an
+       English paragraph still in front of the real reply, because only the first piece was removed here. Three rules,
+       each with TWO signs in the same paragraph (one alone can be in a real reply):
+        - the note on the register in quotes («informal "je" form») together with «Keep it short» at the start or with
+          the bot giving itself a precise order («I should only mention...», «without inventing»), or «Keep it short»
+          together with that order: «we use the informal "tu"» and «Keep it short: cut the grass at 4 cm» stay;
+        - the customer in the third person asking or writing («The client is asking...», «the client's language»),
+          together with the bot deciding how to reply («so I can answer directly»; not «so I reply in Dutch», which is
+          the language sentence and is removed on its own): «the customer service team» stays;
+        - the bot forbidding itself something («I shouldn't state the price myself», never «I can't give you» nor «I
+          shouldn't say this»), together
+          with where it takes its information from (catalog, lookup, the system, the prompt, the rules). */
+    /^(?=[\s\S]*\b(?:in)?formal\s+["\u201c'(\u00ab]\s*(?:je|jij|du|tu|vous|u|sie|usted|lei|voi|kamu|anda)(?![A-Za-z]))(?=[\s\S]*(?:^\s*Keep it (?:short|brief)\b|\bwithout inventing\b|\bI (?:should|must|need to|have to) only\b|\bI (?:shouldn['\u2019]t|should not|must not) (?:mention|state|invent|add|say)\b(?!\s+(?:that|you)\b)))/i,
+    /^(?=\s*Keep it (?:short|brief)\b)(?=[\s\S]*(?:\bwithout inventing\b|\bI (?:should|must|need to|have to) only\b|\bI (?:shouldn['\u2019]t|should not|must not) (?:mention|state|invent|add|say)\b(?!\s+(?:that|you)\b)))/i,
+    /^(?=[\s\S]*\bthe (?:client|customer)(?:['\u2019]s (?:language|words|message|question)\b| (?:is asking|asks|asked|wants|wanted|is writing|writes|wrote|says|said|is looking for|requests|requested)\b))(?=[\s\S]*(?:\bso I(?:['\u2019]ll| will| can)? (?:answer|reply|respond)\b(?!\s+in\b)|\bI(?:['\u2019]ll| will| can| should)? (?:answer|reply|respond) directly\b))/i,
+    /^(?=[\s\S]*\bI (?:shouldn['\u2019]t|should not|must not|mustn['\u2019]t) (?:state|mention|say|write|invent|show|give|use|add|quote)\b(?!\s+(?:you|this|that|so|it)\b))(?=[\s\S]*\b(?:catalog(?:ue)?|lookup|surfaced|the system|the prompt|the rules|the instructions)\b)/i
   ];
   /* the bot talking about the marker: «marker» or «marcatore» outside the brackets and in no bracket (a shop that sells
      markers writes [PORTFOLIO:marker copic]), with a bare marker or with the word right next to the bracket */
@@ -1250,11 +1274,83 @@ function sabTogliRagionamento(testo){
     return /\[(?:PORTFOLIO|BOOKING|AUTOBOOK|PREVENTIVO|SITEAUDIT|LIVE)\]/i.test(p)||/\]\s*(?:marker|marcatore)\b|\b(?:marker|marcatore)\s*\[/i.test(p);
   }
   var marcatoriInFondo=/(?:\[(?:PORTFOLIO|BOOKING|AUTOBOOK|PREVENTIVO|SITEAUDIT|LIVE)\b[^\]]*\]\s*)+$/i;
+  /* the sentence saying which language it will answer in (used below and at the end) */
+  var lingua=/^([^.!?:\n]{0,160}?(?:\bso (?:I(?:'ll| will)? )?(?:answer|reply|respond)\b|\bI(?:'ll| will)? (?:answer|reply|respond)\b|\bquindi rispondo\b|\brispondo\b|\bantworte ich\b|\bich antworte\b|\bik antwoord\b|\bantwoord ik\b|\brespondo\b|\bje r[ée]ponds\b|отвечу|отвечаю|\bsaya (?:akan )?menjawab\b))([^.!?:\n]*)[.!?:]?\s*/i;
+  var chi=/question|domanda|vraag|frage|pregunta|pergunta|вопрос|pertanyaan|client|customer|cliente|kunde|klant|клиент|pelanggan|should I/i;
+  var nome=/\b(?:italian|italien|italiaans|ingl[eéê]s|english|englisch|anglais|engels|inggris|german|tedesco|deutsch|alem[aá]n|allemand|alem[aã]o|duits|jerman|spanish|spagnolo|spanisch|espa[ñn]ol|espagnol|espanhol|spaans|spanyol|french|francese|franz[oö]sisch|franc[eéê]s|fran[çc]ais|frans|prancis|portuguese|portoghese|portugiesisch|portugu[eéê]s|portugais|portugees|portugis|dutch|olandese|niederl[aä]ndisch|holl[aä]ndisch|neerland[eé]s|holand[eéê]s|n[ée]erlandais|nederlands|belanda|russian|russo|russisch|ruso|russe|rusia|indonesian|indonesisch|indonesio|indon[ée]sien|indon[eé]sio|indonesia)|английск|немецк|испанск|французск|португальск|нидерландск|голландск|русск|индонезийск/i;
+  /* (7 November 2026, round 19e) ENGLISH REASONING IN FRONT OF A REPLY IN ANOTHER LANGUAGE.
+     Haiku bench of 7 November, N72 (Dutch shop, «which is the cheapest barbecue?»): 9 replies out of 40 reached the
+     customer with pieces of English reasoning in front of the real Dutch reply («Keep the message short.», «Dutch
+     informal.», «Marker: [PORTFOLIO:barbecue] (their words, in Dutch).»), different every time: the rules above catch
+     them one by one and are not enough. Here the language counts, and three things are needed together: the first
+     paragraph is surely reasoning (the rules above would remove it, or it starts with the language sentence), it is in
+     English and it names ONE language that is not English («Dutch question, so I answer in Dutch»), and the last
+     paragraph with a clear language is in that very language. Then everything before the first paragraph in that
+     language goes, but only English paragraphs, paragraphs made only of markers or quoted text («Write: "..."») and
+     paragraphs with no clear language that have a reasoning word («Then [PORTFOLIO:...]», «Dutch informal.»). A
+     paragraph that is not like that stops the cut there. With an English customer it never applies: reasoning and reply
+     have the same language, and the rules above remain. A paragraph's language: the small words typical of English and
+     of the named language are counted (outside markers, quotes and links); the one with at least two and at least twice
+     the other wins, otherwise the language is not clear. */
+  var parti=s.split(/\n[ \t]*\n/);
+  var taglia=0;
+  (function(){
+    var PAROLE={
+      en:'the and to that this with for you they their not should shouldn\'t must can can\'t would be at from about if but or only don\'t just which what have has there here then than any it it\'s i\'m i\'ll i\'ve my our your are isn\'t doesn\'t user customer client',
+      nl:'de het een en van dat die ik je jij jou jouw wij ons onze voor met op niet maar zijn wat bij zie wil heb hebben hebt kost nog ook zo dan deze dit hem welke laat kunt zal graag geen er kan hier u',
+      de:'der die das und ist nicht ich du sie wir ein eine einen mit für auf zu den dem es sind haben wie auch noch gibt ihr ihnen bei oder aber kein keine unsere unser gerne sehr hier dich dir euch',
+      it:'il la le lo gli un una e è di che per non sono ho abbiamo ti della del nel questo questa anche più ci con se ma mi',
+      fr:'le la les et est pour avec ne pas nous vous du des une un sur dans ce cette mais aussi très je il elle qui que au aux en notre votre nos vos',
+      es:'el la los las y es de que un una por para con del al lo le se te muy pero también está este esta puedo hay tenemos nuestro nuestra su sus como',
+      pt:'o os e é de que um uma para com não temos do da dos das em se mas também você está isso este esta nosso nossa seu sua por ao à',
+      id:'yang dan di untuk dengan ini itu kami anda ada tidak bisa saya akan dari ke juga kamu kita apa sudah harga'
+    };
+    var NOMI={
+      nl:/\b(?:dutch|nederlands|olandese|niederl[aä]ndisch|holl[aä]ndisch|n[ée]erlandais|neerland[eé]s|holand[eéê]s|belanda)\b/i,
+      de:/\b(?:german|deutsch|tedesco|allemand|alem[aá]n|alem[aã]o|duits|jerman)\b/i,
+      it:/\b(?:italian|italiano|italienisch|italien|italiaans)\b/i,
+      fr:/\b(?:french|fran[çc]ais|francese|franz[oö]sisch|franc[eéê]s|frans|prancis)\b/i,
+      es:/\b(?:spanish|espa[ñn]ol|spagnolo|spanisch|espagnol|espanhol|spaans|spanyol)\b/i,
+      pt:/\b(?:portuguese|portugu[eéê]s|portoghese|portugiesisch|portugais|portugees|portugis)\b/i,
+      ru:/\b(?:russian|russo|russisch|ruso|russe|rusia)\b|русск/i,
+      id:/\b(?:indonesian|indonesio|indonesisch|indon[ée]sien|indonesiano|indonesia)\b/i
+    };
+    var segno=/\b(?:then|write|response|answer|marker|keep|short|informal|formal|neutral|line|note|rule|rules|price|prices|user|customer|client|words|actually|wait|tone|register|reply|respond|mention|avoid|draft|final|english|dutch|german|italian|french|spanish|portuguese|russian|indonesian)\b/i;
+    function insieme(l){var o=Object.create(null);PAROLE[l].split(' ').forEach(function(w){o[w]=true;});return o;}
+    function scritto(p){return p.replace(/\[[^\]]*\]/g,' ').replace(/https?:\/\/\S+/g,' ').replace(/«[^»]*»?|"[^"]*"?|“[^”]*”?|„[^“”]*[“”]?/g,' ').replace(/’/g,'\'');}
+    function linguaDi(p,l,en,suo){
+      var w=scritto(p).toLowerCase().match(/[a-zß-ÿЀ-ӿ']+/g)||[];
+      var a=0,b=0;
+      w.forEach(function(x){if(en[x])a++;if(l==='ru'?/[Ѐ-ӿ]/.test(x):suo[x])b++;});
+      if(b>=2&&b>=2*a)return 'l';
+      if(a>=2&&a>=2*b)return 'en';
+      return '';
+    }
+    var primo=0;
+    while(primo<parti.length&&!/\S/.test(parti[primo]))primo++;
+    if(primo>=parti.length)return;
+    var p0=parti[primo];
+    var m0=p0.match(lingua);
+    if(!(parlaDelMarcatore(p0)||testa.some(function(r){return r.test(p0);})||(m0&&nome.test(m0[2].slice(0,30)))))return;
+    var dette=Object.keys(NOMI).filter(function(l){return NOMI[l].test(p0);});
+    if(dette.length!==1)return;
+    var l=dette[0],en=insieme('en'),suo=l==='ru'?Object.create(null):insieme(l);
+    var classi=parti.map(function(p){return linguaDi(p,l,en,suo);});
+    var ultima='';
+    for(var i=parti.length-1;i>primo;i--){if(classi[i]){ultima=classi[i];break;}}
+    if(ultima!=='l'||classi[primo]!=='en')return;
+    for(var k=primo+1;k<parti.length;k++){
+      if(classi[k]==='l')break;
+      var vuoto=!/[A-Za-zÀ-ɏЀ-ӿ]/.test(scritto(parti[k]));
+      if(!(classi[k]==='en'||(classi[k]===''&&(vuoto||segno.test(scritto(parti[k]))))))break;
+    }
+    taglia=k;
+  })();
   var tenute=[];
   var tolto=(s!==t);
   var inTesta=true;
-  s.split(/\n[ \t]*\n/).forEach(function(p){
-    var via=inTesta&&(parlaDelMarcatore(p)||testa.some(function(r){return r.test(p);}));
+  parti.forEach(function(p,n){
+    var via=n<taglia||(inTesta&&(parlaDelMarcatore(p)||testa.some(function(r){return r.test(p);})));
     if(!via){tenute.push(p);if(/\S/.test(p))inTesta=false;return;}
     tolto=true;
     var m=p.trim().match(marcatoriInFondo);
@@ -1265,9 +1361,6 @@ function sabTogliRagionamento(testo){
   var primo=0;
   while(primo<tenute.length&&!/\S/.test(tenute[primo]))primo++;
   if(primo<tenute.length){
-    var lingua=/^([^.!?:\n]{0,160}?(?:\bso I(?:'ll| will)? (?:answer|reply|respond)\b|\bI(?:'ll| will)? (?:answer|reply|respond)\b|\bquindi rispondo\b|\brispondo\b|\bantworte ich\b|\bich antworte\b|\bik antwoord\b|\bantwoord ik\b|\brespondo\b|\bje r[ée]ponds\b|отвечу|отвечаю|\bsaya (?:akan )?menjawab\b))([^.!?:\n]*)[.!?:]?\s*/i;
-    var chi=/question|domanda|vraag|frage|pregunta|pergunta|вопрос|pertanyaan|client|customer|cliente|kunde|klant|клиент|pelanggan|should I/i;
-    var nome=/\b(?:italian|italien|italiaans|ingl[eéê]s|english|englisch|anglais|engels|inggris|german|tedesco|deutsch|alem[aá]n|allemand|alem[aã]o|duits|jerman|spanish|spagnolo|spanisch|espa[ñn]ol|espagnol|espanhol|spaans|spanyol|french|francese|franz[oö]sisch|franc[eéê]s|fran[çc]ais|frans|prancis|portuguese|portoghese|portugiesisch|portugu[eéê]s|portugais|portugees|portugis|dutch|olandese|niederl[aä]ndisch|holl[aä]ndisch|neerland[eé]s|holand[eéê]s|n[ée]erlandais|nederlands|belanda|russian|russo|russisch|ruso|russe|rusia|indonesian|indonesisch|indonesio|indon[ée]sien|indon[eé]sio|indonesia)|английск|немецк|испанск|французск|португальск|нидерландск|голландск|русск|индонезийск/i;
     var m2=tenute[primo].match(lingua);
     if(m2&&chi.test(m2[0])&&nome.test(m2[2].slice(0,30))){tenute[primo]=tenute[primo].slice(m2[0].length).trim();if(!tenute[primo])tenute.splice(primo,1);tolto=true;}
   }
