@@ -2,18 +2,19 @@
 <html lang="{{LANG}}">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
 <title>{{TITOLO}} | Sabriel AI</title>
 <style>
 body{margin:0;background:#f6f7f9;color:#1a1a1a;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.6}
 .sab-doc-page{max-width:1400px;margin:0 auto;padding:28px 28px 80px}
+@media (max-width:860px){.sab-doc-page{padding:14px 12px 56px}.sab-doc-nav-col:before{content:"";position:absolute;left:-12px;right:-12px;top:-8px;bottom:-8px;background:#f6f7f9;z-index:-1}}
 {{CSS}}
 [data-doc-nav-lang]{display:block !important}[data-doc-lang]{display:block !important}
 </style>
 </head>
 <body>
 <div class="sab-doc-page">
-<div class="sab-doc-banner"><div class="sab-doc-banner-badge"><span>Sabriel AI</span></div><h1>{{TITOLO}}</h1><p>{{SOTTO}}</p></div>
+<div class="sab-doc-banner"><div class="sab-doc-banner-badge"><span>Sabriel AI</span></div><h1>{{TITOLO}}</h1><p>{{SOTTO}}</p><p>{{INIZIO}}</p></div>
 <div class="sab-doc-wrap"><div class="sab-doc-nav-col">{{INDICE}}</div><div class="sab-doc-main">{{CORPO}}</div></div>
 <p style="max-width:1400px;margin:34px auto 0;padding:16px 28px 0;border-top:1px solid #e3e5e8;color:#999;font-size:12px;text-align:center">{{FIRMA}}</p>
 </div>

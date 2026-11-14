@@ -8,6 +8,9 @@ class Sabriel_Module_Documentazione extends Sabriel_Module {
 
 	private $in_export = false;
 
+	/* Language of the exported file, for the product page behind the buy buttons (Sabriel_Module_Prezzi::url_pagina_prodotto()). */
+	private $lingua_export = '';
+
 	public function get_id() {
 		return 'documentazione';
 	}
@@ -36,7 +39,8 @@ class Sabriel_Module_Documentazione extends Sabriel_Module {
 		}
 
 		$html = $this->genera_export_html( $loc );
-		$this->in_export = false;
+		$this->in_export     = false;
+		$this->lingua_export = '';
 		$nome = 'documentation-sabriel-ai-' . strtolower( substr( $loc, 0, 2 ) ) . '-' . SABRIEL_AI_VERSION . '.html';
 
 		nocache_headers();
@@ -108,11 +112,78 @@ class Sabriel_Module_Documentazione extends Sabriel_Module {
 		.sab-doc-banner-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);color:#9CC3F0;font-size:12px;font-weight:700;padding:6px 14px;border-radius:20px;margin-bottom:14px;letter-spacing:.02em;line-height:1}
 		.sab-doc-banner h1{color:#fff;font-size:32px;margin:0 0 8px;font-weight:800}
 		.sab-doc-banner p{color:#cbd5e1;font-size:14px;margin:0;max-width:560px;line-height:1.6}
+		.sab-doc-banner p+p{margin-top:10px}
 		.sab-doc-lang-switch{position:absolute;top:32px;right:36px}
 		.sab-doc-lang-btn{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:8px 12px;font-size:12.5px;cursor:pointer;font-family:inherit}
 		.sab-doc-lang-panel{position:absolute;top:calc(100% + 6px);right:0;background:#fff;border-radius:10px;box-shadow:0 8px 26px rgba(0,0,0,.18);padding:6px;min-width:190px;max-height:280px;overflow-y:auto;z-index:50}
 		.sab-doc-lang-panel a{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:7px;color:#222;text-decoration:none;font-size:13px}
 		.sab-doc-lang-panel a:hover{background:#f0f5ff}
+		' . $this->css_telefono();
+	}
+
+	/*
+	 * ⚠ THE DOCUMENTATION ON A PHONE. Everything here sits inside @media (max-width:860px):
+	 * above that width the page stays IDENTICAL to before, pixel for pixel (checked with
+	 * before and after screenshots). Do NOT move rules out of the @media blocks.
+	 * Why it was needed: the index column is a fixed 260px wide and stayed next to the text
+	 * on phones too; on a 390px screen the text was left with 74px, one word per line.
+	 * On a phone the index becomes an «Index» bar that stays at the top and opens with a tap
+	 * (button and script in render_indice()), and the text takes the full width.
+	 * The .wp-admin rules are only for the page in the dashboard, where the black WordPress
+	 * bar at the top is fixed between 601 and 860px (32px above 782, 46px below).
+	 * Same rules and same 860px limit as the paid edition.
+	 * On a phone the plans sit one under the other, so the Monthly / Annual / One-time
+	 * choice of the plans table (Sabriel_Module_Prezzi, class sab-piani-cicli) stays stuck
+	 * at the top while the plans of that table scroll by, then leaves with the table:
+	 * prices can be compared without scrolling back up. It goes UNDER the «Index» bar,
+	 * which is already stuck there: bar position + 48px of bar + 8px of space (export
+	 * and below 600px 8+48+8 = 64; dashboard 40+56 = 96 between 783 and 860, 54+56 = 110
+	 * between 601 and 782). If the bar height changes, these numbers change too. The
+	 * holder spans the full width but only the pill in it takes taps (pointer-events),
+	 * so the content passing under its empty sides stays clickable.
+	 * Sample row of the Opening hours (.sab-doc-orari): on Android phones the time field is
+	 * not 53px wide as on a computer but 10em (about 125px, set by the browser). With the
+	 * columns 110px auto 1fr 1fr the row could not get narrower than 476px and the page
+	 * scrolled sideways, with a lot of empty space. Below 600px it becomes two rows of two
+	 * (day and «Open», then the two times) and the time fields shrink into their column.
+	 * Desktop Chromium does not show it: test it with the time field 10em wide.
+	 */
+	private function css_telefono() {
+		return '
+		@media (max-width:860px){
+		.sab-doc-wrap{display:block}
+		.sab-doc-nav-col{position:sticky;top:8px;z-index:30;width:auto;max-height:none;overflow:visible;margin:0 0 28px;border-radius:12px}
+		.wp-admin .sab-doc-nav-col{top:40px}
+		.sab-doc-indice-btn{display:flex !important;align-items:center;gap:10px;width:100%;box-sizing:border-box;margin:0;padding:13px 16px;background:#fff;border:1px solid #e5e5e5;border-radius:12px;box-shadow:0 4px 14px rgba(15,23,42,.08);font-family:inherit;font-size:15px;font-weight:700;line-height:1.3;color:#111;text-align:left;cursor:pointer}
+		.sab-doc-indice-btn span{flex:1}
+		.sab-doc-indice-btn svg{flex-shrink:0;color:#1461CC}
+		.sab-doc-indice-freccia{transition:transform .2s}
+		.sab-doc-indice-aperto .sab-doc-indice-freccia{transform:rotate(180deg)}
+		.sab-doc-nav{display:none;position:absolute;top:calc(100% + 6px);left:0;right:0;max-height:calc(100vh - 110px);max-height:calc(100dvh - 90px);overflow-y:auto;overscroll-behavior:contain;border-radius:12px;padding:8px 6px 12px;box-shadow:0 14px 36px rgba(15,23,42,.18)}
+		.sab-doc-indice-aperto .sab-doc-nav{display:block}
+		.sab-doc-nav a{padding:9px 12px;font-size:14px}
+		.sab-doc-nav a.sab-doc-nav-sezione{font-size:14.5px;margin-top:6px}
+		.sab-doc-nav a.sab-doc-nav-sotto{padding-left:24px;font-size:13.5px}
+		.sab-doc-main{padding:0 0 40px;overflow-wrap:break-word}
+		.sab-doc-sezione,.sab-doc-voce{scroll-margin-top:76px}
+		.wp-admin .sab-doc-sezione,.wp-admin .sab-doc-voce{scroll-margin-top:110px}
+		.sab-doc-sezione{margin-bottom:44px}
+		.sab-doc-sezione h1{font-size:22px;line-height:1.3}
+		.sab-doc-sezione > p.sab-doc-intro{font-size:14.5px;margin-bottom:20px}
+		.sab-doc-voce{margin:26px 0}
+		.sab-doc-voce h2{line-height:1.35}
+		.sab-doc-voce p{font-size:14.5px}
+		.sab-doc-live{padding:16px;margin:12px 0 16px}
+		.sab-doc-live input{min-width:0}
+		.sab-doc-tip,.sab-doc-warn{font-size:13.5px;padding:12px 14px}
+		.sab-doc-banner{padding:26px 22px}
+		.sab-doc-banner h1{font-size:26px;line-height:1.2}
+		.sab-doc-main .sab-piani .sab-piani-cicli{position:sticky;top:64px;z-index:5;pointer-events:none}
+		.sab-doc-main .sab-piani .sab-piani-cicli > div{pointer-events:auto;box-shadow:0 4px 14px rgba(15,23,42,.08)}
+		.wp-admin .sab-doc-main .sab-piani .sab-piani-cicli{top:96px}
+		}
+		@media (max-width:782px){.wp-admin .sab-doc-nav-col{top:54px}.wp-admin .sab-doc-main .sab-piani .sab-piani-cicli{top:110px}}
+		@media (max-width:600px){.wp-admin .sab-doc-nav-col{top:8px}.wp-admin .sab-doc-sezione,.wp-admin .sab-doc-voce{scroll-margin-top:76px}.wp-admin .sab-doc-main .sab-piani .sab-piani-cicli{top:64px}.sab-doc-orari{grid-template-columns:repeat(2,minmax(0,1fr)) !important}.sab-doc-orari input[type=time]{width:100%;min-width:0;box-sizing:border-box}}
 		';
 	}
 
@@ -201,7 +272,8 @@ class Sabriel_Module_Documentazione extends Sabriel_Module {
 	 * Sabriel_Base::script_inline_da() instead.
 	 */
 	private function genera_export_html( $loc ) {
-		$this->in_export = true;
+		$this->in_export     = true;
+		$this->lingua_export = $loc;
 
 		$indice = Sabriel_Base::cattura( function () use ( $loc ) {
 			$this->con_lingua( $loc, function () { $this->render_indice(); } );
@@ -226,7 +298,7 @@ class Sabriel_Module_Documentazione extends Sabriel_Module {
 		} );
 
 		/*
-		 * The three texts of the exported page, read in the chosen language.
+		 * The four texts of the exported page, read in the chosen language.
 		 *
 		 * ⚠ THEY USED TO BE PRINTED INTO A BUFFER INSIDE MARKER TAGS AND FISHED BACK
 		 * OUT WITH REGULAR EXPRESSIONS. The only reason for that detour was that
@@ -238,10 +310,13 @@ class Sabriel_Module_Documentazione extends Sabriel_Module {
 		 */
 		$titolo = '';
 		$sotto  = '';
+		$inizio = '';
 		$firma  = '';
-		$this->con_lingua( $loc, function () use ( &$titolo, &$sotto, &$firma, $loc ) {
+		$this->con_lingua( $loc, function () use ( &$titolo, &$sotto, &$inizio, &$firma, $loc ) {
 			$titolo = __( 'Documentation', 'sabriel-ai' );
 			$sotto  = __( 'Every setting of the plugin, explained: what it really does and how to configure it best.', 'sabriel-ai' );
+			/* Same line as under the title of the Documentation page: the bot answers by itself, nobody has to stay online. */
+			$inizio = __( 'Sabriel AI answers on its own, at any hour: no human agent needs to be online. When a person is needed, it shows WhatsApp, email and phone and sends you a summary of the conversation.', 'sabriel-ai' );
 			/* The date goes through Sabriel_Helpers::data_ora_locale() and not wp_date():
 			   wp_date() takes the month and weekday from WordPress's own language files, so a
 			   file exported in German on a site without the German WordPress pack read
@@ -265,6 +340,9 @@ class Sabriel_Module_Documentazione extends Sabriel_Module {
 		 * than in PHP is also what tells anyone reading this code, or scanning it:
 		 * that it is not markup this plugin prints on a WordPress page.
 		 *
+		 * Its viewport carries minimum-scale=1: on a phone a pinch cannot shrink the page,
+		 * zooming in still works. Do NOT add maximum-scale or user-scalable=no there.
+		 *
 		 * The footer line with the version and the export date is there on purpose:
 		 * without it two exports taken at different moments look identical and the
 		 * older one gets published by mistake.
@@ -282,6 +360,7 @@ class Sabriel_Module_Documentazione extends Sabriel_Module {
 				'{{LANG}}'   => esc_attr( substr( $loc, 0, 2 ) ),
 				'{{TITOLO}}' => esc_html( $titolo ),
 				'{{SOTTO}}'  => esc_html( $sotto ),
+				'{{INIZIO}}' => esc_html( $inizio ),
 				'{{FIRMA}}'  => esc_html( $firma ),
 				'{{CSS}}'    => $this->css_condiviso(),
 				'{{INDICE}}' => $indice,
@@ -314,6 +393,7 @@ class Sabriel_Module_Documentazione extends Sabriel_Module {
 			<div class="sab-doc-banner-badge"><?php Sabriel_Base::stampa( Sabriel_Base::icona_libro() ); ?><span>Sabriel AI</span></div>
 			<h1><?php esc_html_e( 'Documentation', 'sabriel-ai' ); ?></h1>
 			<p><?php esc_html_e( 'Every setting of the plugin, explained: what it really does and how to configure it best.', 'sabriel-ai' ); ?></p>
+			<p><?php esc_html_e( 'Sabriel AI answers on its own, at any hour: no human agent needs to be online. When a person is needed, it shows WhatsApp, email and phone and sends you a summary of the conversation.', 'sabriel-ai' ); ?></p>
 		</div>
 		</div>
 		<p style="color:#888;font-size:12.5px;max-width:680px;margin:14px 0 20px">💡 <?php esc_html_e( 'Click an item in the index to jump straight to that point.', 'sabriel-ai' ); ?></p>
@@ -409,6 +489,16 @@ class Sabriel_Module_Documentazione extends Sabriel_Module {
 
 		$voci['premium'] = [ __( 'Complete edition', 'sabriel-ai' ), [] ];
 
+		/*
+		 * The «Index» bar for PHONES (see css_telefono()). On a computer it is not shown:
+		 * display:none is written inline, so it stays hidden even where the CSS is missing.
+		 */
+		echo '<button type="button" class="sab-doc-indice-btn" aria-expanded="false" style="display:none">'
+			. '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>'
+			/* translators: title of the Documentation index, the list of its sections (on a phone it is the button that opens it) */
+			. '<span>' . esc_html__( 'Index', 'sabriel-ai' ) . '</span>'
+			. '<svg class="sab-doc-indice-freccia" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'
+			. '</button>';
 		echo '<div class="sab-doc-nav">';
 		foreach ( $voci as $id => $dati ) {
 			echo '<a href="#' . esc_attr( $id ) . '" data-doc-target="' . esc_attr( $id ) . '" class="sab-doc-nav-sezione">' . esc_html( $dati[0] ) . '</a>';
@@ -417,6 +507,35 @@ class Sabriel_Module_Documentazione extends Sabriel_Module {
 			}
 		}
 		echo '</div>';
+		/*
+		 * Opens and closes the index on a phone. Tapping an item closes it: the list sits
+		 * ABOVE the text (position:absolute), so closing it does not move the text and the
+		 * jump lands in the right place. It also closes on a tap outside or with Esc.
+		 * On a computer the class does nothing: the index is always open.
+		 * Printed like every other script of this plugin: in the exported file, which has
+		 * left WordPress, with wp_print_inline_script_tag(); on the dashboard page, queued.
+		 */
+		$sab_js = Sabriel_Base::cattura( function () { ?>
+		(function(){
+			var btn = document.querySelector('.sab-doc-indice-btn');
+			var col = btn && btn.closest ? btn.closest('.sab-doc-nav-col') : null;
+			if (!col) return;
+			function chiudi(){ col.classList.remove('sab-doc-indice-aperto'); btn.setAttribute('aria-expanded', 'false'); }
+			btn.addEventListener('click', function(){
+				var apri = !col.classList.contains('sab-doc-indice-aperto');
+				col.classList.toggle('sab-doc-indice-aperto', apri);
+				btn.setAttribute('aria-expanded', apri ? 'true' : 'false');
+			});
+			col.querySelectorAll('.sab-doc-nav a').forEach(function(a){ a.addEventListener('click', chiudi); });
+			document.addEventListener('click', function(e){ if (col.classList.contains('sab-doc-indice-aperto') && !col.contains(e.target)) { chiudi(); } });
+			document.addEventListener('keydown', function(e){ if ('Escape' === e.key) { chiudi(); } });
+		})();
+		<?php } );
+		if ( $this->in_export ) {
+			wp_print_inline_script_tag( $sab_js );
+		} else {
+			Sabriel_Base::script_inline( $sab_js );
+		}
 	}
 
 	private function sezione_avvio_guidato() {
@@ -434,6 +553,7 @@ class Sabriel_Module_Documentazione extends Sabriel_Module {
 				<p><strong><?php esc_html_e( 'Why this distinction exists:', 'sabriel-ai' ); ?></strong> <?php esc_html_e( 'Whoever installs the plugin and whoever uses it to talk to the bot are almost always different people: you configure the site in Italian, but the customers writing in chat could be Spanish, English, any nationality. If the panel and the bot shared the same language, changing one would change the other without you wanting it: that\'s why they\'re two completely separate settings, even though they resemble each other.', 'sabriel-ai' ); ?></p>
 				<p><strong><?php esc_html_e( 'How to configure it best:', 'sabriel-ai' ); ?></strong> <?php esc_html_e( 'Choose your customers\' main language. If your audience writes in multiple languages, don\'t worry: by default the bot always replies in the language the customer uses to write, whatever it is. This choice only serves as a starting point for the first greeting, even before the customer has written anything the bot can use to understand the right language.', 'sabriel-ai' ); ?></p>
 				<p><strong><?php esc_html_e( 'Dates and numbers:', 'sabriel-ai' ); ?></strong> <?php esc_html_e( 'month and weekday names follow the language of the text around them: the panel\'s language in the panel, the bot\'s language in the chat, and the chosen language in the exported documentation, even when WordPress itself is in another language. Sentences that count something agree with the number (1 day, 2 days), also in languages with more plural forms, such as Russian.', 'sabriel-ai' ); ?></p>
+				<p><strong><?php esc_html_e( 'Multilingual sites:', 'sabriel-ai' ); ?></strong> <?php esc_html_e( 'with Polylang or WPML the language of each page counts: the details are in Settings → Behavior → Bot language.', 'sabriel-ai' ); ?></p>
 			</div>
 		</div>
 		<?php
@@ -454,7 +574,7 @@ class Sabriel_Module_Documentazione extends Sabriel_Module {
 					<?php Sabriel_Base::stampa( $this->live_motori_ai() ); ?>
 				</div>
 				<p><strong><?php esc_html_e( 'Why changing engine doesn\'t break anything:', 'sabriel-ai' ); ?></strong> <?php esc_html_e( 'The chosen engine affects ONLY how the bot processes the NEXT message: your configuration, texts and already recorded data stay exactly where they were. You can try an engine for a week, switch it, and no customer data is touched: it is a switch on "who thinks", not on "what has already been saved".', 'sabriel-ai' ); ?></p>
-				<p><strong><?php esc_html_e( 'How to configure it best:', 'sabriel-ai' ); ?></strong> <?php esc_html_e( 'Google Gemini is the cheapest choice and has a generous free tier, good for starting without spending anything at first. ChatGPT and Claude are excellent alternatives if you already have a subscription or a personal preference: the quality of responses for the type of conversations this bot handles (commercial chat, not complex creative tasks) is comparable across all three.', 'sabriel-ai' ); ?></p>
+				<p><strong><?php esc_html_e( 'How to configure it best:', 'sabriel-ai' ); ?></strong> <?php esc_html_e( 'Google Gemini is the cheapest choice. It also has a free tier you can use for testing, but for a public website with visitors in the European Economic Area, Switzerland or the UK, Google requires the paid tier. ChatGPT and Claude are excellent alternatives if you already use their services or have a personal preference: the quality of responses for the type of conversations this bot handles (commercial chat, not complex creative tasks) is comparable across all three.', 'sabriel-ai' ); ?></p>
 				<p><strong><?php esc_html_e( 'Your engine stays private:', 'sabriel-ai' ); ?></strong> <?php esc_html_e( 'the visitor\'s browser receives only the text of each reply. The name of the engine and of the model never reach it, not even in the technical data a curious visitor can read in the browser, so a site you deliver under your own brand does not reveal which engine it runs on.', 'sabriel-ai' ); ?></p>
 				<p><strong><?php esc_html_e( 'Photos the customer attaches in the chat:', 'sabriel-ai' ); ?></strong> <?php esc_html_e( 'the three engines do not accept the same images: Gemini does not read GIFs, ChatGPT only still ones, and Claude refuses photos larger than 8000 pixels per side. So before sending it, the widget turns a GIF into a still image (its first frame) and shrinks photos larger than 2560 pixels on the long side, which is already more than the engines actually look at: this way the same photo works with any engine, and it is also sent faster. Smaller photos and PDFs are sent as they are.', 'sabriel-ai' ); ?> <?php esc_html_e( 'The tooltip of the attachment button gives the largest file your server accepts, to one decimal place written the way the bot language writes it (for example 5.8 MB in English, 5,8 MB in Italian), and the notices about a file that is too big use the same number.', 'sabriel-ai' ); ?></p>
 			</div>
@@ -476,11 +596,12 @@ class Sabriel_Module_Documentazione extends Sabriel_Module {
 				<p><strong><?php esc_html_e( 'What is saved, and what is not:', 'sabriel-ai' ); ?></strong> <?php esc_html_e( 'only the date and time, the engine, the model (only if it is one from the list), the code and the type of error. The text sent by the provider is never saved, because it can contain a piece of your key, and nothing that visitors write is saved. During an outage this information is updated at most once a minute, not at every message. The «Test this key» check is not recorded: you already read its result next to the button.', 'sabriel-ai' ); ?></p>
 			</div>
 			<div class="sab-doc-voce" id="motore-gemini">
-				<h2><?php esc_html_e( 'How to get a Google Gemini key (free)', 'sabriel-ai' ); ?></h2>
+				<h2><?php esc_html_e( 'How to get a Google Gemini key', 'sabriel-ai' ); ?></h2>
 				<p>1. <?php esc_html_e( 'Go to aistudio.google.com and sign in with a Google account.', 'sabriel-ai' ); ?></p>
 				<p>2. <?php esc_html_e( 'Click "Get API key", then "Create API key".', 'sabriel-ai' ); ?></p>
 				<p>3. <?php esc_html_e( 'Copy the generated key and paste it into the panel field. New keys begin with "AQ."; older ones begin with "AIza" and Google is phasing them out, so if yours is an old one, create a new key now.', 'sabriel-ai' ); ?></p>
-				<p><strong><?php esc_html_e( 'Good to know:', 'sabriel-ai' ); ?></strong> <?php esc_html_e( 'Google\'s free tier has a limit on requests per minute and per day: plenty for a bot on a site with normal traffic, but if your site gets an unusual wave of visitors one day, you might temporarily exhaust it. Google always shows current usage on the same page where you created the key.', 'sabriel-ai' ); ?></p>
+				<p>4. <?php esc_html_e( 'For a public website, switch to the paid tier: on the same page click «Set up billing» next to the key\'s project and follow the steps. The key stays the same.', 'sabriel-ai' ); ?></p>
+				<p><strong><?php esc_html_e( 'Good to know:', 'sabriel-ai' ); ?></strong> <?php esc_html_e( 'without billing the key uses Google\'s free tier: fine for testing, but it has a limit on requests per minute and per day, and Google asks you not to send it personal information, which a chat with customers always contains. For a public website with visitors in the European Economic Area, Switzerland or the UK, Google requires the paid tier. Credit is usually loaded in advance and, when it runs out, the key stops: on the billing page you can turn on automatic top-up. Google always shows current usage on the same page where you created the key.', 'sabriel-ai' ); ?></p>
 				<p><strong><?php esc_html_e( 'Gemini 3.1 Pro and 3.8 Flash:', 'sabriel-ai' ); ?></strong> <?php esc_html_e( 'by default these models reason at length before answering, and on Gemini that reasoning uses the same room as the answer. The plugin asks them for brief reasoning, which Google recommends for chats and which also makes them answer sooner, and leaves extra room: this way the answer never comes back cut short or empty. If it happened anyway, it retries once by itself with more room before replying to the visitor. With the Flash-Lite models, the recommended one included, nothing changes.', 'sabriel-ai' ); ?></p>
 			</div>
 			<div class="sab-doc-voce" id="motore-openai">
@@ -496,7 +617,7 @@ class Sabriel_Module_Documentazione extends Sabriel_Module {
 				<p>2. <?php esc_html_e( 'Go to "API Keys", click "Create Key".', 'sabriel-ai' ); ?></p>
 				<p>3. <?php esc_html_e( 'Copy the key (starts with "sk-ant-...") and paste it into the panel.', 'sabriel-ai' ); ?></p>
 				<p><strong><?php esc_html_e( 'Good to know:', 'sabriel-ai' ); ?></strong> <?php esc_html_e( 'like OpenAI, requires a payment method and doesn\'t have a permanent free tier (they sometimes offer trial credits for new accounts). Here too you can set spending limits from the console.', 'sabriel-ai' ); ?></p>
-				<p><strong><?php esc_html_e( 'Newest models:', 'sabriel-ai' ); ?></strong> <?php esc_html_e( 'Starting with the newest models (Opus 5.5, Fable 5.1, Sonnet 5.5, Haiku 5.5 and later), Anthropic no longer accepts the temperature setting, and some models reason on their own before answering. The plugin takes care of this by itself: it does not send the temperature to these models, it turns reasoning off on Sonnet 5.5 and Haiku 5.5 and keeps it to a minimum on the others, leaving the room needed so that the reply is not cut short. Haiku 5.5 is the recommended model; if you still use Haiku 4.5, it receives the same request as always. The «Test this key» button checks the chosen model with the same request the chat uses, not a simplified one.', 'sabriel-ai' ); ?></p>
+				<p><strong><?php esc_html_e( 'Newest models:', 'sabriel-ai' ); ?></strong> <?php esc_html_e( 'Starting with the newest models (Opus 5.5, Fable 5.2, Sonnet 5.5, Haiku 5.5 and later), Anthropic no longer accepts the temperature setting, and some models reason on their own before answering. The plugin takes care of this by itself: it does not send the temperature to these models, it turns reasoning off on Sonnet 5.5 and Haiku 5.5 and keeps it to a minimum on the others, leaving the room needed so that the reply is not cut short. Haiku 5.5 is the recommended model; if you still use Haiku 4.5, it receives the same request as always. The «Test this key» button checks the chosen model with the same request the chat uses, not a simplified one.', 'sabriel-ai' ); ?></p>
 				<div class="sab-doc-warn">⚠️ <?php esc_html_e( 'When the server allows it (almost always) every key is encrypted before being saved in the database, and not even by looking inside WordPress or the database can it be read in clear. If your server is missing the PHP OpenSSL extension, encryption is not possible: you are told right away, in a warning above the form, the moment you save the key, and the System status page keeps saying so in the «Key encryption available» row. In any case, do not share the key with anyone: it is tied to your account and to your usage costs, exactly like a password.', 'sabriel-ai' ); ?></div>
 			</div>
 		</div>
@@ -627,7 +748,7 @@ class Sabriel_Module_Documentazione extends Sabriel_Module {
 			<div class="sab-doc-voce" id="comp-cronologia">
 				<h2><?php esc_html_e( 'Conversation history', 'sabriel-ai' ); ?></h2>
 				<p><strong><?php esc_html_e( 'The text of a conversation is never shortened:', 'sabriel-ai' ); ?></strong> <?php esc_html_e( 'whatever was written stays there, from the first message to the last. What does have a limit is something else, and there are three separate things that are easy to mistake for a cut.', 'sabriel-ai' ); ?></p>
-				<p><strong><?php esc_html_e( '1. After five minutes of silence a new conversation begins.', 'sabriel-ai' ); ?></strong> <?php esc_html_e( 'If the visitor stops and picks up again later, the history shows two entries instead of one. Nothing has been lost: they are two conversations.', 'sabriel-ai' ); ?></p>
+				<p><strong><?php esc_html_e( '1. After five minutes of silence the chat closes by itself.', 'sabriel-ai' ); ?></strong> <?php esc_html_e( 'If the visitor reopens it on the same page, the conversation carries on where it stopped: the bot has all the messages in front of it, including those from before the pause, and if the customer asks whether you remember them or picks up what they were saying, it answers from there instead of saying it has no memory. If instead they come back more than five minutes after the last message from another page, or by reloading that one, a new conversation begins and the history shows two entries instead of one. Nothing has been lost: they are two conversations.', 'sabriel-ai' ); ?></p>
 				<p><strong><?php esc_html_e( 'The chat does not close while the customer is using it:', 'sabriel-ai' ); ?></strong> <?php esc_html_e( 'if nothing happens for five minutes the chat closes by itself, but typing, tapping or clicking inside the window counts as activity: someone writing a long message does not see it close in front of them.', 'sabriel-ai' ); ?></p>
 				<p><strong><?php esc_html_e( '2. The last thirty conversations are kept.', 'sabriel-ai' ); ?></strong> <?php esc_html_e( 'When the thirty-first arrives, the oldest one drops out. The cap exists because the history lives in the visitor\'s browser storage, which is small and shared with everything else on the site: without a limit it would fill up and stop saving the very conversation in progress. Thirty conversations are far more than a real visitor ever has.', 'sabriel-ai' ); ?></p>
 				<p><strong><?php esc_html_e( '3. The bot remembers the last sixty exchanges.', 'sabriel-ai' ); ?></strong> <?php esc_html_e( 'In a very long conversation it may forget how things started, but the text stays written and readable: it is its memory that stops there, not the history.', 'sabriel-ai' ); ?></p>
@@ -669,6 +790,7 @@ class Sabriel_Module_Documentazione extends Sabriel_Module {
 				<p><strong><?php esc_html_e( 'How to set it up best:', 'sabriel-ai' ); ?></strong> <?php esc_html_e( 'Leave it on (it is the default): the bot adapts by itself to the customer\'s language, whatever it is, even one that is not among the nine in the list. Turn it off only if you have a specific reason to want replies always in the same language.', 'sabriel-ai' ); ?></p>
 				<div class="sab-doc-tip">💡 <?php esc_html_e( 'The language chosen above still counts in both cases: it always decides the language of the buttons and of the widget\'s wording, and the language the assistant greets in first. The switch only concerns which language the assistant replies in.', 'sabriel-ai' ); ?></div>
 				<div class="sab-doc-tip">💡 <?php esc_html_e( 'With the switch on, the bot follows the customer\'s language from their very first message, even if it is just a «hello». The language chosen above stays as the fallback and is used only when the message makes it impossible to tell which language it is written in (digits only, emoji only, or mixed languages): never a random one. With the switch off there is no way round it: the assistant answers in the language chosen above and in that one only. A customer who writes in another language, and even one who asks it outright to switch, gets a polite line back in the chosen language saying that here it only answers in this one, and then the conversation carries on. Asked which languages it speaks, it says what is true of this site: at the moment, only that one.', 'sabriel-ai' ); ?></div>
+				<div class="sab-doc-tip">💡 <?php esc_html_e( 'Multilingual sites: if the site uses Polylang or WPML with at least two languages, for whoever writes from a page the language of that page counts. On the English pages the widget opens in English and the bot greets and replies in English even if you chose Italian above, and the chat emails (to the customer and to you) follow the page too. The language chosen above stays for pages in a language the plugin does not have.', 'sabriel-ai' ); ?></div>
 			</div>
 			<div class="sab-doc-voce" id="comp-orari">
 				<h2><?php esc_html_e( 'Opening hours', 'sabriel-ai' ); ?></h2>
@@ -676,7 +798,7 @@ class Sabriel_Module_Documentazione extends Sabriel_Module {
 				<p><strong><?php esc_html_e( 'What it does:', 'sabriel-ai' ); ?></strong> <?php esc_html_e( 'They let the bot know, in ANY conversation, whether the business is open or closed right now, and when it reopens. If you say you are closed on Tuesdays and a customer writes on a Tuesday, the bot says so and offers the first available day instead of letting them believe someone will reply straight away.', 'sabriel-ai' ); ?></p>
 				<div class="sab-doc-live">
 					<div class="sab-doc-live-label"><?php esc_html_e( 'How you see it in the panel', 'sabriel-ai' ); ?></div>
-					<div style="display:grid;grid-template-columns:110px auto 1fr 1fr;gap:8px;align-items:center;padding:8px 10px;background:#fff;border-radius:8px;border:1px solid #eee;font-size:13px">
+					<div class="sab-doc-orari" style="display:grid;grid-template-columns:110px auto 1fr 1fr;gap:8px;align-items:center;padding:8px 10px;background:#fff;border-radius:8px;border:1px solid #eee;font-size:13px">
 						<span style="font-weight:600"><?php esc_html_e( 'Monday', 'sabriel-ai' ); ?></span>
 						<label style="display:flex;align-items:center;gap:6px;font-size:12px;color:#666"><input type="checkbox" checked disabled> <?php esc_html_e( 'Open', 'sabriel-ai' ); ?></label>
 						<input type="time" value="09:00" disabled style="padding:6px 8px;border:1px solid #ccc;border-radius:6px;font-size:12.5px">
@@ -689,7 +811,7 @@ class Sabriel_Module_Documentazione extends Sabriel_Module {
 				<p><strong><?php esc_html_e( 'If the next day is closed, we open it just for the tail:', 'sabriel-ai' ); ?></strong> <?php esc_html_e( 'a shift like Friday 22:00 → 02:00 ends on Saturday. If Saturday is switched off, the plugin now opens it with that tail alone (00:00 → 02:00) and tells you so with a note. Before, the tail was discarded: between midnight and two the bot answered "we are closed" while the place was still full. ⚠ Saturday does not become an opening day: in the chat the bot keeps saying Saturday is closed and shows the shift on Friday. The only thing that changes is the answer to "are you open right now?", and, in the complete edition, which hours can be booked.', 'sabriel-ai' ); ?></p>
 				<p><strong><?php esc_html_e( 'To remove a night shift:', 'sabriel-ai' ); ?></strong> <?php esc_html_e( 'remove both time ranges: the evening one (for example Friday 22:00 → 00:00) and the next day\'s tail (Saturday 00:00 → 02:00). If Saturday was open only for that tail, switch it off again. If a time range starting at midnight is left without the shift of the evening before, the plugin tells you with a note when you save: for the assistant that time range belongs to the next day, not to the evening before.', 'sabriel-ai' ); ?></p>
 				<p><strong><?php esc_html_e( 'How to configure it best:', 'sabriel-ai' ); ?></strong> <?php esc_html_e( 'Switch closing days off completely (use the "Open" checkbox, do not just leave the times at zero): a day left "open" by mistake with random times makes the assistant say you are open when you are not.', 'sabriel-ai' ); ?></p>
-				<p><strong><?php esc_html_e( 'The days customers ask about:', 'sabriel-ai' ); ?></strong> <?php esc_html_e( 'if a customer asks about a day, for example «are you open on 29 October?», «on 29/10?», «tomorrow?», «in 5 days?» or «on Thursday?», the plugin works out by itself, in the 9 languages («il 29 ottobre», «am 29. Oktober», «el 29 de octubre», «domani»), which day it is and checks against your opening hours whether you are open that day. If the customer names more than one («Saturday or Sunday?», «from Monday to Friday», «from 24 to 26 December», «this weekend?») it checks them all, and if the day is today the assistant also knows whether you are open right now and until when, or at what time you open again. The assistant receives the answer already worked out, «closed» or «open» with that day\'s hours, so it does not have to look it up in the hours table. Dates written with numbers and no year («29/10») only count when the message talks about opening hours or appointments, so a size like «10/12», a measure like «3/4», a price or a time like «10.30» never becomes a date. If the opening hours are not set, there is no such check.', 'sabriel-ai' ); ?></p>
+				<p><strong><?php esc_html_e( 'The days customers ask about:', 'sabriel-ai' ); ?></strong> <?php esc_html_e( 'if a customer asks about a day, for example «are you open on 29 October?», «on 29/10?», «tomorrow?», «in 5 days?» or «on Thursday?», the plugin works out by itself, in the 9 languages («il 29 ottobre», «am 29. Oktober», «el 29 de octubre», «domani»), which day it is and checks against your opening hours whether you are open that day. If the customer names more than one («Saturday or Sunday?», «from Monday to Friday», «from 24 to 26 December», «this weekend?») it checks them all, and if the day is today the assistant also knows whether you are open right now and until when, or at what time you open again. The assistant receives the answer already worked out, «closed» or «open» with that day\'s hours, so it does not have to look it up in the hours table. Dates written with numbers and no year («29/10») only count when the message talks about opening hours or appointments, so a size like «10/12», a measure like «3/4», a price or a time like «10.30» never becomes a date. If the opening hours are not set, there is no such check.', 'sabriel-ai' ); ?> <?php esc_html_e( 'A day already gone («last Friday»), a street named after a date («via 25 Aprile») or a date of birth does not count as a day asked about: the assistant reads the whole message.', 'sabriel-ai' ); ?></p>
 				<p><strong><?php esc_html_e( 'When the customer asks if you are open now:', 'sabriel-ai' ); ?></strong> <?php esc_html_e( 'when the customer asks if you are open now without naming a day, for example «Siete aperti adesso?», «Are you open now?» or «Вы сейчас открыты?», the plugin checks your hours by itself and gives the bot the answer already worked out: open and until what time, or closed and when you open again. If your business information gives different hours for one thing only, for example the kitchen, what you wrote applies to that.', 'sabriel-ai' ); ?></p>
 				<p><strong><?php esc_html_e( 'Closed days and breaks:', 'sabriel-ai' ); ?></strong> <?php esc_html_e( 'if the customer wants to come or drop by on a day you are closed, or today after closing time, the assistant is told to say so first, at the start of its answer. If you take a break, for example from 13:00 to 15:00, the assistant receives the break written out next to the day asked about, so it knows you are closed during those hours.', 'sabriel-ai' ); ?></p>
 				<p><strong><?php esc_html_e( 'Open all day without a break:', 'sabriel-ai' ); ?></strong> <?php esc_html_e( 'for the bot, a day with a single time range that covers lunch, for example from 09:00 to 19:00, is a day without a break: to «are you open all day?» it answers yes, and to «do you close for lunch?» it answers that there is no break that day. For days with two time ranges, instead, it gives the ranges one by one and never says you are open without a break, because you are closed in between. A day open only in the morning or only in the afternoon, for example from 15:00 to 19:00, has no break: the bot gives the hours of that day. When the customer asks about a break, lunch or being open all day, in any language, the plugin looks at your hours and gives the bot the answer already worked out day by day, so it cannot answer the other way round.', 'sabriel-ai' ); ?></p>
@@ -798,6 +920,7 @@ class Sabriel_Module_Documentazione extends Sabriel_Module {
 				<p><strong><?php esc_html_e( 'How long visits are kept:', 'sabriel-ai' ); ?></strong> <?php esc_html_e( 'visit data is kept for 90 days and then deleted on its own: the cleanup runs every day, so no day stays longer.', 'sabriel-ai' ); ?></p>
 				<p><strong><?php esc_html_e( 'Pages with non-Latin addresses:', 'sabriel-ai' ); ?></strong> <?php esc_html_e( 'pages whose address is in Cyrillic, in Greek or with accented letters appear in «Most visited pages» with their real address, each on its own line.', 'sabriel-ai' ); ?></p>
 				<p><strong><?php esc_html_e( 'Shared connections:', 'sabriel-ai' ); ?></strong> <?php esc_html_e( 'visits coming from one single connection (an office, a school) are counted up to an hourly cap, so that a single source cannot inflate the numbers; when the hour is over, counting starts again on its own.', 'sabriel-ai' ); ?></p>
+				<p><strong><?php esc_html_e( 'Review invitation:', 'sabriel-ai' ); ?></strong> <?php esc_html_e( 'after at least ten conversations and a week since the first one, a box appears once at the top of the Dashboard asking you, if you like, for a review on WordPress.org. It offers nothing in return and does not ask for a particular rating. It closes for good with «No, thanks», with the X or by opening the review, and only administrators see it.', 'sabriel-ai' ); ?></p>
 			</div>
 			<div class="sab-doc-voce">
 				<h2><?php esc_html_e( 'Unlock the limits', 'sabriel-ai' ); ?></h2>
@@ -863,7 +986,7 @@ class Sabriel_Module_Documentazione extends Sabriel_Module {
 				);
 				?>
 				</p>
-				<div class="sab-doc-warn">⚠️ <?php esc_html_e( 'One special case to be aware of: Anthropic\'s Fable 5.1 model requires data to be kept for 30 days and is not available with the no-retention mode. If that is a problem for your clients, pick a different model on the AI Engine page.', 'sabriel-ai' ); ?></div>
+				<div class="sab-doc-warn">⚠️ <?php esc_html_e( 'One special case to be aware of: Anthropic\'s Fable 5.2 model requires data to be kept for 30 days and is not available with the no-retention mode. If that is a problem for your clients, pick a different model on the AI Engine page.', 'sabriel-ai' ); ?></div>
 				<p><strong><?php esc_html_e( 'The visitor\'s name.', 'sabriel-ai' ); ?></strong> <?php esc_html_e( 'The first name the visitor gives can reach the AI service too: it is in the greeting that opens the chat, which is part of the conversation, and the briefing prepared for WhatsApp is written by the AI service with their full name.', 'sabriel-ai' ); ?></p>
 				<p><strong><?php esc_html_e( 'The line under the welcome form.', 'sabriel-ai' ); ?></strong> <?php esc_html_e( 'Before starting, the visitor reads what their details are used for and that the conversation is processed by an artificial intelligence service, followed by a link to your privacy policy: the page of the «privacy» row in Settings, Page links or, if there is none, the page set and published in WordPress (Settings, Privacy). The link takes the color of the line and is underlined, so it stays visible even with themes that color links white.', 'sabriel-ai' ); ?></p>
 				<p><strong><?php esc_html_e( 'Voice messages.', 'sabriel-ai' ); ?></strong> <?php esc_html_e( 'If a visitor uses the microphone button, the speech is turned into text by their own browser, which usually does it on its maker\'s servers: Chrome sends the audio to Google, Edge to Microsoft, and Safari may send it to Apple, under that company\'s own terms. Your site never receives the audio and the plugin stores none of it: only the resulting text arrives, like a typed message.', 'sabriel-ai' ); ?></p>
@@ -884,7 +1007,7 @@ class Sabriel_Module_Documentazione extends Sabriel_Module {
 				<p><strong><?php esc_html_e( 'Where the switch is:', 'sabriel-ai' ); ?></strong> <?php esc_html_e( 'Settings, Limits tab. System status also shows whether it is on or off, so you can check it in one glance.', 'sabriel-ai' ); ?> <strong>&laquo;<?php echo esc_html( __( 'Collect visit statistics', 'sabriel-ai' ) ); ?>&raquo;</strong></p>
 				<p><strong><?php esc_html_e( 'The conversations and the contacts.', 'sabriel-ai' ); ?></strong> <?php esc_html_e( 'The traffic counts and the whole configuration stay inside your WordPress, in your database: they are not copied anywhere. Conversations and the visitor\'s contact details are not saved in your database: the visitor\'s own browser keeps them for the chat history, the messages go to the AI engine to get the replies, and the summary reaches you and the visitor by email, as described in «What leaves your site».', 'sabriel-ai' ); ?></p>
 				<p><strong><?php esc_html_e( 'The AI service keys.', 'sabriel-ai' ); ?></strong> <?php esc_html_e( 'They are saved encrypted, so not even by looking inside the database can they be read in clear. For that to be possible the PHP OpenSSL extension is needed: it is there almost always, and the System status page tells you whether it really is on your server. If it is missing, the key stays written in clear and there you see it stated plainly. If one day the WordPress security keys change or you move the site, the encrypted keys may become unreadable: the panel tells you and you just enter them again.', 'sabriel-ai' ); ?></p>
-				<p><strong><?php esc_html_e( 'When you uninstall.', 'sabriel-ai' ); ?></strong> <?php esc_html_e( 'Deleting the plugin from the Plugins screen always removes its whole configuration, the AI keys, the visit counters and its scheduled tasks. The switch «Also delete customer data left over from a previous version» (Settings, Limits tab) is off by default and only concerns that: customer data left on the site by an earlier version, such as appointments, quotes and saved conversations of the complete edition. Switch it on before uninstalling if you want those deleted too.', 'sabriel-ai' ); ?></p>
+				<p><strong><?php esc_html_e( 'When you uninstall.', 'sabriel-ai' ); ?></strong> <?php esc_html_e( 'Deleting the plugin from the Plugins screen always removes its whole configuration, the AI keys, the visit counters and its scheduled tasks. The switch «Also delete customer data left over from a previous version» (Settings, Limits tab) is off by default and only concerns that: customer data left on the site by an earlier version, such as appointments, quotes and saved conversations of the complete edition. Switch it on before uninstalling if you want those deleted too.', 'sabriel-ai' ); ?> <?php esc_html_e( 'The only exception: if the complete edition of Sabriel AI is also installed on this site, even switched off, deleting this edition removes nothing, because the two share the same settings and keys.', 'sabriel-ai' ); ?></p>
 				<p><strong><?php esc_html_e( 'The day of the statistics:', 'sabriel-ai' ); ?></strong> <?php esc_html_e( 'visits are counted in the days of your site\'s time zone (WordPress Settings, General), not in London days: the day starts at your site\'s midnight. On the day of the update a few hours of visits may land on the neighboring day, once only.', 'sabriel-ai' ); ?></p>
 			</div>
 
@@ -906,9 +1029,10 @@ class Sabriel_Module_Documentazione extends Sabriel_Module {
 			<h1><?php Sabriel_Base::stampa( Sabriel_Base::icona( 'lucchetto', 22 ) ); ?> <?php esc_html_e( 'Complete edition', 'sabriel-ai' ); ?></h1>
 			<p class="sab-doc-intro"><?php esc_html_e( 'This edition is free and complete in itself: chat with three AI engines to choose from, a customizable widget, nine languages, anti-abuse limits, traffic analysis and direct contact by email. There are no locked features to unlock and no licenses to activate: what you see in the panel is all there is.', 'sabriel-ai' ); ?></p>
 			<p><?php esc_html_e( 'There is also a paid full edition, sold separately, which adds things not included here: appointments in chat, PDF quotes, lead scoring, a site check on a prospective customer, portfolio, recoverable conversation history, reading of your site\'s pages, a Mailchimp connection and a protection pack for WordPress. The "Complete edition" page in the menu lists them one by one and leads to the purchase.', 'sabriel-ai' ); ?></p>
-			<?php if ( class_exists( 'Sabriel_Module_Prezzi' ) ) { Sabriel_Module_Prezzi::render_tabella_piani( [ 'id' => 'sabdoc', 'pubblico' => $this->in_export ] ); } ?>
+			<?php if ( class_exists( 'Sabriel_Module_Prezzi' ) ) { Sabriel_Module_Prezzi::render_tabella_piani( [ 'id' => 'sabdoc', 'pubblico' => $this->in_export, 'lingua' => $this->lingua_export ] ); } ?>
 			<div class="sab-doc-voce">
 				<p><strong><?php esc_html_e( 'Why the boundary is "how many sites" and not "which functions":', 'sabriel-ai' ); ?></strong> <?php esc_html_e( 'An agency managing 10 sites for different clients does not need different features from someone with a single site: it needs to install the same plugin several times. That is why the three paid plans contain the same things and differ only in the number of sites.', 'sabriel-ai' ); ?></p>
+				<p><strong><?php esc_html_e( 'The buy buttons in the exported documentation:', 'sabriel-ai' ); ?></strong> <?php esc_html_e( 'in the HTML page you download from the Documentation they lead to the checkout like the ones in the panel. If a reader cancels the payment, they go back to the product page, the Italian one for a file in Italian and the English one for every other language, and not to the site you exported from.', 'sabriel-ai' ); ?></p>
 			</div>
 		</div>
 		<?php

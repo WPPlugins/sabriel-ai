@@ -2,9 +2,14 @@
 'use strict';
 
 var SAB_REST=(window.SabrielAI&&window.SabrielAI.restUrl)||'/wp-json/sabriel/v1';
+/* On sites in more than one language (Polylang, WPML) the language of this page, sent back with every request:
+   without it the server does not know which page the request comes from and answers in the panel language. See
+   Sabriel_Module_Settings::lingua_della_pagina(). Empty on single-language sites: there the addresses stay the same. */
+var SAB_LINGUA_PAGINA=(window.SabrielAI&&typeof window.SabrielAI.linguaPagina==='string')?window.SabrielAI.linguaPagina.replace(/[^a-z]/g,'').slice(0,5):'';
 function sabUrl(percorso,query){
   var u=SAB_REST+(percorso||'');
   if(query){ u+=(u.indexOf('?')>-1?'&':'?')+query; }
+  if(SAB_LINGUA_PAGINA){ u+=(u.indexOf('?')>-1?'&':'?')+'sab_lang='+encodeURIComponent(SAB_LINGUA_PAGINA); }
   return u;
 }
 
@@ -514,6 +519,9 @@ function resumeOrStartSess(){
   var ancoraFresca=lastAct && (Date.now()-parseInt(lastAct)) < 5*60*1000;
   if(ultima && ultima.user && user && ultima.user.email===user.email && ultima.msgs && ultima.msgs.length>0 && ancoraFresca){
     sess={id:ultima.id,ts:ultima.ts,msgs:ultima.msgs.slice(),hist:msgsToHist(ultima.msgs)};
+    /* (8 November 2026) The same conversation, resumed after the inactivity close, keeps its mark on another page too
+       (see saveSess() and resetInactTimer()). */
+    if(ultima.ripresa===true)sess.ripresa=true;
     clearMsgs();
     sess.msgs.forEach(function(m){
       var row=mkRow(m.from==='user'?'user':'bot');
@@ -561,6 +569,10 @@ function saveSess(){
   if(!sess.msgs.some(function(m){return m.from==='user';}))return;
   var all=getSess(),i=all.findIndex(function(s){return s.id===sess.id});
   var d={id:sess.id,ts:sess.ts,user:Object.assign({},user),msgs:sess.msgs.slice()};
+  /* (8 November 2026) The mark of the chat resumed after the pause stays with the conversation: if the customer goes
+     on from another page within five minutes, resumeOrStartSess() puts it back (see resetInactTimer()). Conversations
+     without a pause have no such field, so they are saved as before. */
+  if(sess.ripresa===true)d.ripresa=true;
   if(i>=0)all[i]=d;else all.unshift(d);
   if(!setSess(all)&&!_avvisoMemoriaDato){_avvisoMemoriaDato=true;showToast(sabT('cronNonSalvata'));}
 }
@@ -667,11 +679,13 @@ async function doSend(){
     var r=await fetch(sabUrl('/chat'),{
       method:'POST',headers:{'Content-Type':'application/json','X-Sab-Fp':_fp,'X-Sab-User':_em},
       signal:sabAbortCtrl.signal,
-      body:JSON.stringify({
+      /* `ripresa` only in a chat reopened after the automatic close (see resetInactTimer()): every other request stays
+         exactly as before, without the field. */
+      body:JSON.stringify(Object.assign({
         contents:sess?sabAlleggerisciStoria(sess.hist.slice(-60)):parts,
         modo:'chat',
         memoria:sabCostruisciMemoria(_em)
-      })
+      },(sess&&sess.ripresa)?{ripresa:true}:{}))
     });
     clearTimeout(sabTimeoutId);
     var data=await r.json();
@@ -1434,6 +1448,12 @@ function resetInactTimer(){
   inactTimer=setTimeout(function(){
     if(!isOpen||!sess)return;
     addBot(sabT('chatInattiva'));
+    /* If the customer reopens it on this page it is the same conversation: the chat tells the server with `ripresa`
+       (see build_dynamic_context() in class-module-chat.php), otherwise the assistant said it had no memory. The notice
+       stays in the history sent to the engine: it needs it to understand what the customer means by «before».
+       The mark is saved with the conversation: if after reopening it the customer goes on from another page within
+       five minutes, resumeOrStartSess() puts it back (see saveSess()). */
+    sess.ripresa=true;
     sabInactChiusura=setTimeout(function(){
       sabInactChiusura=null;
       if(isOpen){

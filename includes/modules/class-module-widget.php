@@ -101,6 +101,9 @@ class Sabriel_Module_Widget extends Sabriel_Module {
 			'businessName'    => self::nome_attivita_visibile(),
 
 			'localeJs'           => self::locale_js(),
+			/* On sites in more than one language the language of this page, which the widget sends back with every
+			   request (sab_lang): see Sabriel_Module_Settings::lingua_della_pagina(). Empty on other sites. */
+			'linguaPagina'       => Sabriel_Module_Settings::lingua_della_pagina(),
 			/* Site time zone for the widget (visits; calendar where present): see sabOggiSito() in widget-body.js. */
 			'fusoSito'           => wp_timezone_string(),
 			'offsetSito'         => (int) wp_timezone()->getOffset( new DateTimeImmutable( 'now', new DateTimeZone( 'UTC' ) ) ),

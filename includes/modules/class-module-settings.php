@@ -1114,7 +1114,63 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 		return in_array( $prefisso, $supportate, true ) ? $prefisso : 'en';
 	}
 
+	/*
+	 * Sites in more than one language, with Polylang or WPML.
+	 * The bot used to speak one language for the whole site: on a Polylang site the English pages showed the widget
+	 * in Italian, and the bot's replies and emails stayed in the language chosen in the panel. Now, when the site has
+	 * at least two languages, for whoever writes from a page the language of that page counts: the widget receives it
+	 * when the page opens and sends it back with every request (sab_lang, see sabUrl() in widget-body.js). The
+	 * language chosen in the panel stays for pages in languages the plugin does not have, for the panel and for
+	 * scheduled jobs. With a single language configured in Polylang or WPML nothing changes: it is like any other site.
+	 */
+	public static function sito_multilingue() {
+		if ( function_exists( 'pll_languages_list' ) ) {
+			return count( (array) pll_languages_list() ) >= 2;
+		}
+		if ( defined( 'ICL_SITEPRESS_VERSION' ) ) {
+			$sab_attive = apply_filters( 'wpml_active_languages', null, [ 'skip_missing' => 0 ] ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WPML filter.
+			/* Before init WPML may not answer yet: then its presence is enough. */
+			return ! is_array( $sab_attive ) || count( $sab_attive ) >= 2;
+		}
+		return false;
+	}
+
+	/**
+	 * The language of the page the visitor writes from, on sites in more than one language: one of the plugin's 9
+	 * short codes ('en', 'de'...), or '' (single-language site, panel, scheduled jobs, WP-CLI, a page in a language the
+	 * plugin does not have).
+	 * - On a page of the site Polylang or WPML tells it.
+	 * - In a REST request of the plugin the widget sends it (sab_lang): there Polylang and WPML do not know which page
+	 *   it comes from. It is only a choice among the plugin's 9 languages, it changes no data and opens nothing: that is
+	 *   why no nonce is needed.
+	 *
+	 * @return string
+	 */
+	public static function lingua_della_pagina() {
+		if ( is_admin() || wp_doing_cron() || ( defined( 'WP_CLI' ) && WP_CLI ) || ! self::sito_multilingue() ) {
+			return '';
+		}
+		$sab_uri = isset( $_SERVER['REQUEST_URI'] ) ? rawurldecode( (string) wp_unslash( $_SERVER['REQUEST_URI'] ) ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- only checked for /sabriel/v1, never printed or stored.
+		if ( false !== strpos( $sab_uri, '/sabriel/v1' ) ) {
+			$sab_codice = isset( $_GET['sab_lang'] ) ? sanitize_key( wp_unslash( $_GET['sab_lang'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- see above: only a language among the 9.
+			return isset( self::LINGUE[ $sab_codice ] ) ? $sab_codice : '';
+		}
+		$sab_corrente = '';
+		if ( function_exists( 'pll_current_language' ) ) {
+			$sab_corrente = (string) pll_current_language( 'locale' );
+		} elseif ( defined( 'ICL_SITEPRESS_VERSION' ) ) {
+			$sab_corrente = (string) apply_filters( 'wpml_current_language', null ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WPML filter.
+		}
+		$sab_codice = strtolower( substr( $sab_corrente, 0, 2 ) );
+		return isset( self::LINGUE[ $sab_codice ] ) ? $sab_codice : '';
+	}
+
+	/* On sites in more than one language the page language wins (see lingua_della_pagina()). */
 	public static function bot_lingua_con_rilevamento() {
+		$sab_pagina = self::lingua_della_pagina();
+		if ( '' !== $sab_pagina ) {
+			return $sab_pagina;
+		}
 		return Sabriel_Base::has( 'bot_lingua' ) ? self::get( 'bot_lingua' ) : self::lingua_rilevata_da_wp();
 	}
 

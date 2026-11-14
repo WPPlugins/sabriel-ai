@@ -51,15 +51,18 @@ class Sabriel_Module_AI extends Sabriel_Module {
 			[ 'gpt-6-luna', 'GPT-6 Luna', '$0.10 / $0.50', true ],
 		],
 		'claude' => [
-			/* Verificati il 14/10/2026 sulla pagina modelli ufficiale di Anthropic: sono
-			   esattamente i quattro modelli attuali. Haiku 5.5 (uscito il 07/10/2026) e' il
+			/* Verificati l'11/11/2026 sulla pagina modelli ufficiale di Anthropic: sono
+			   esattamente i quattro modelli attuali. Fable 5.2 (uscito il 09/11/2026) ha preso
+			   il posto di Fable 5.1, a $8 / $40 invece di $10 / $50, con le stesse regole di
+			   richiesta del 5.1: ragionamento sempre acceso e niente temperatura, quindi
+			   regole_modello() del provider lo manda nella strada prudente (effort low). Haiku 5.5 (uscito il 07/10/2026) e' il
 			   CONSIGLIATO al posto di Haiku 4.5: $0.10 / $0.50 per un prompt fino a 100.000
 			   token, $0.50 / $2.50 oltre (il prompt del plugin resta sotto, salvo una
 			   Conoscenza del sito enorme). Il consigliato va cambiato INSIEME a DEFAULT_MODEL
 			   del provider e al valore di riserva in class-sabriel-base.php. Le regole su
 			   temperatura e ragionamento per ogni modello stanno in regole_modello() del
 			   provider. */
-			[ 'claude-fable-5-1', 'Fable 5.1', '$10 / $50', false ],
+			[ 'claude-fable-5-2', 'Fable 5.2', '$8 / $40', false ],
 			[ 'claude-opus-5-5', 'Opus 5.5', '$4 / $20', false ],
 			[ 'claude-sonnet-5-5', 'Sonnet 5.5', '$2 / $10', false ],
 			[ 'claude-haiku-5-5', 'Haiku 5.5', '$0.10 / $0.50', true ],
@@ -98,7 +101,8 @@ class Sabriel_Module_AI extends Sabriel_Module {
 			'claude-haiku-4-5'           => [ 'Haiku 4.5', 'claude-haiku-5-5' ],
 			'claude-sonnet-4-5-20250929' => [ 'Sonnet 4.5', 'claude-sonnet-5-5' ],
 			'claude-sonnet-4-5'          => [ 'Sonnet 4.5', 'claude-sonnet-5-5' ],
-			'claude-fable-5'             => [ 'Fable 5', 'claude-fable-5-1' ],
+			'claude-fable-5-1'           => [ 'Fable 5.1', 'claude-fable-5-2' ],
+			'claude-fable-5'             => [ 'Fable 5', 'claude-fable-5-2' ],
 			'claude-opus-5'              => [ 'Opus 5', 'claude-opus-5-5' ],
 			'claude-opus-4-8'            => [ 'Opus 4.8', 'claude-opus-5-5' ],
 			'claude-sonnet-5'            => [ 'Sonnet 5', 'claude-sonnet-5-5' ],
@@ -111,7 +115,17 @@ class Sabriel_Module_AI extends Sabriel_Module {
 		'claude' => 'https://platform.claude.com/docs/en/about-claude/pricing',
 	];
 
-	const MODELLI_VERIFICATI_IL = '2026-10-14';
+	/*
+	 * Il giorno in cui i modelli e i prezzi di ogni motore sono stati controllati sul listino
+	 * ufficiale, motore per motore: si aggiorna solo la data del motore controllato davvero
+	 * (il 14/10/2026 tutti e tre; l'11/11/2026 Claude, con Fable 5.2 al posto di Fable 5.1).
+	 * Il pannello lo scrive sotto la scelta del modello di ogni motore.
+	 */
+	const MODELLI_VERIFICATI_IL = [
+		'gemini' => '2026-10-14',
+		'openai' => '2026-10-14',
+		'claude' => '2026-11-11',
+	];
 
 	public static function icona_provider( $slug ) {
 		$loghi = [
@@ -658,7 +672,7 @@ class Sabriel_Module_AI extends Sabriel_Module {
 						</select>
 						<input type="text" name="ai_model_<?php echo esc_attr( $chiave ); ?>_custom" class="sab-model-custom" data-provider="<?php echo esc_attr( $chiave ); ?>" value="<?php echo $is_custom ? esc_attr( $modello_corr ) : ''; ?>" placeholder="<?php echo esc_attr( sprintf( /* translators: %s: example of a model identifier. */ __( 'Exact model ID (e.g. %s)', 'sabriel-ai' ), $ids_mod[0] ) ); ?>" style="width:100%;margin-top:8px;padding:8px 10px;border:1px solid #ccc;border-radius:6px;box-sizing:border-box;font-family:monospace;font-size:12.5px;display:<?php echo esc_attr( $is_custom ? 'block' : 'none' ); ?>" autocomplete="off">
 						<p style="color:#888;font-size:11px;margin:8px 0 0;line-height:1.5">
-							<?php echo esc_html( sprintf( /* translators: %s: date the prices were checked */ __( 'Prices in USD per 1M tokens (input / output), billed to your API key. Verified on %s. Some models cost more once a request goes past a certain length, and the threshold differs from model to model (you will find it in the official price list): the figure here is the standard rate, and with a very long prompt the bill on those models can be higher.', 'sabriel-ai' ), Sabriel_Helpers::data_locale( self::MODELLI_VERIFICATI_IL, null, true ) ) ); ?>
+							<?php echo esc_html( sprintf( /* translators: %s: date the prices were checked */ __( 'Prices in USD per 1M tokens (input / output), billed to your API key. Verified on %s. Some models cost more once a request goes past a certain length, and the threshold differs from model to model (you will find it in the official price list): the figure here is the standard rate, and with a very long prompt the bill on those models can be higher.', 'sabriel-ai' ), Sabriel_Helpers::data_locale( self::MODELLI_VERIFICATI_IL[ $chiave ], null, true ) ) ); ?>
 							<?php esc_html_e( 'These are full list prices: temporary discounts from the providers are not shown.', 'sabriel-ai' ); ?>
 							<a href="<?php echo esc_url( self::LISTINI[ $chiave ] ); ?>" target="_blank" rel="noopener" style="color:#1461CC"><?php esc_html_e( 'Official pricing', 'sabriel-ai' ); ?></a>
 						</p>

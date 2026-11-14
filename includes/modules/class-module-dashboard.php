@@ -4,6 +4,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/* The invitation to leave a review lives in its own small file; it is loaded here, together with the Dashboard that
+   shows it, so the main plugin file stays as it is. */
+require_once SABRIEL_AI_DIR . 'includes/class-sabriel-recensione.php';
+
 class Sabriel_Module_Dashboard extends Sabriel_Module {
 
 	public function get_id() {
@@ -60,6 +64,9 @@ class Sabriel_Module_Dashboard extends Sabriel_Module {
 
 <?php /* The title uses the same translated string as the menu item (add_submenu_page above): it used to be hard-coded and stayed «Dashboard» in a French or Russian panel. */ ?>
 <h1 style="display:flex;align-items:center;gap:8px">&#128197; <?php esc_html_e( 'Dashboard', 'sabriel-ai' ); ?> <?php echo esc_html( $business_name ); ?></h1>
+
+<?php /* The invitation to leave a review, shown once: see Sabriel_Recensione. */ ?>
+<?php if ( class_exists( 'Sabriel_Recensione' ) ) { Sabriel_Recensione::riquadro(); } ?>
 
 <div class="sab-fadeup" style="font-weight:700;font-size:16px;margin:26px 0 12px;animation-delay:60ms">&#127760; <?php esc_html_e( 'General site analytics', 'sabriel-ai' ); ?></div>
 <?php

@@ -4,7 +4,7 @@ Tags: chatbot, ai assistant, live chat, customer support, virtual assistant
 Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.10
+Stable tag: 1.0.11
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -83,7 +83,7 @@ It is **not** required and this plugin does not nag you about it: everything des
 1. Install the plugin from Plugins → Add New, or upload the folder to `/wp-content/plugins/`.
 2. Activate it. The setup wizard opens by itself.
 3. Choose the assistant's language and enter your business details.
-4. Pick an AI engine and paste your API key. Google Gemini offers a free tier that is enough to get started.
+4. Pick an AI engine and paste your API key. Google Gemini also has a free tier you can use for testing; for a public website with visitors in the European Economic Area, Switzerland or the UK, Google requires the paid tier.
 5. Save. The chat widget appears on your site right away.
 
 == Frequently Asked Questions ==
@@ -156,7 +156,7 @@ The plugin never contacts any server belonging to Sabriel Agency on its own, and
 
 **Emails.** The conversation summary is sent to the visitor's own address and to the address you configured, through your site's normal mail system.
 
-**Removing everything.** Deleting the plugin from the Plugins screen removes its settings, its visit counters and its scheduled tasks. Anything belonging to your customers is only removed if you first switch on "Also delete customer data" in Settings: it is off by default, so uninstalling in order to reinstall never loses anything. It also clears leftover data from the paid edition, if the site ever ran it.
+**Removing everything.** Deleting the plugin from the Plugins screen removes its settings, API keys, visit counters and scheduled tasks. Customer data left by the paid edition, if the site ever ran it, is only removed if you first switch on "Also delete customer data" in Settings, off by default. If the paid edition is still installed, deleting this one removes nothing: both share the same settings.
 
 == Screenshots ==
 
@@ -169,6 +169,18 @@ The plugin never contacts any server belonging to Sabriel Agency on its own, and
 7. The documentation, built into the plugin and exportable as a single HTML file.
 
 == Changelog ==
+
+= 1.0.11 =
+* Improved: dates written by the customer are read with more care when they ask whether you are open. "Saturday 21/11", "Friday next week" and "a week from today" now lead to the day the customer means, in all nine languages.
+* Improved: a day in the past ("last Friday"), a street named after a date or a date of birth no longer counts as the day the customer asks about: the assistant reads the whole message.
+* Improved: when the chat closes by itself after five minutes of silence and the visitor reopens it, the assistant carries on with the same conversation, even if the visitor has moved to another page in the meantime: it remembers everything written before the pause and does not make up anything that was never said.
+* Improved: on multilingual sites with Polylang or WPML, the chat follows the language of each page: the widget opens in that language, the assistant greets and answers in it, and the chat emails follow it too.
+* Improved: if the complete edition of Sabriel AI is also installed on the site, this edition steps aside without errors, and deleting this edition removes nothing, because the two share the same settings.
+* New: Claude Fable 5.2 takes the place of Fable 5.1 in the model list, at $8 / $40 instead of $10 / $50. If you were using Fable 5.1 it keeps working, and the AI engine page suggests Fable 5.2.
+* New: after the first conversations, a one-time invitation at the top of the Dashboard to leave a review on WordPress.org. It offers nothing in return and closes for good with one click.
+* Improved: in the exported documentation, a reader who cancels a payment goes back to the product page instead of the site the file was exported from.
+* Updated: the documentation explains when Google requires the Gemini paid tier, what happens when the chat closes by itself, how the chat works on multilingual sites, when the review invitation appears and which days count as the day asked about.
+* Updated: new plan prices of the complete edition.
 
 = 1.0.10 =
 * Improved: when a customer comes back and asks whether you remember them, the bot tells them what you talked about, taking it from the summary of previous conversations that their browser keeps, instead of replying that it has no details; it never confirms a price or a discount written in that summary on its own.
@@ -264,6 +276,9 @@ The plugin never contacts any server belonging to Sabriel Agency on its own, and
 * Documentation built into the plugin, in all nine languages, exportable as a single HTML file.
 
 == Upgrade Notice ==
+
+= 1.0.11 =
+Dates the customer writes are read with more care, the chat reopened after a pause carries on the same conversation, the chat follows the page language with Polylang and WPML, and Fable 5.2 joins the models.
 
 = 1.0.10 =
 Returning customers who ask whether you remember them get a real answer, and more of the AI engine's internal reasoning is kept out of the replies.

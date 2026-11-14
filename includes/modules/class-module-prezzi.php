@@ -9,14 +9,17 @@ class Sabriel_Module_Prezzi extends Sabriel_Module {
 	/* ⚠ La pagina del PRODOTTO, non la home: e' il link da cui parte chi ha
 	   scaricato la gratuita e vuole vedere l'edizione a pagamento. */
 	const URL_SITO             = 'https://sabrielagency.com/sabriel-ai-en/';
+	/* Where someone who cancels a payment started from the exported documentation lands (see url_pagina_prodotto()). */
+	const URL_PRODOTTO_IT      = 'https://sabrielagency.com/sabriel-ai/';
+	const URL_PRODOTTO_EN      = 'https://sabrielagency.com/en/sabriel-ai-en/';
 	const URL_CHECKOUT_PRO     = 'https://checkout.freemius.com/product/34648/plan/56982/licenses/1/';
 	const URL_CHECKOUT_STUDIO  = 'https://checkout.freemius.com/product/34648/plan/60238/licenses/5/';
 	const URL_CHECKOUT_AGENZIA = 'https://checkout.freemius.com/product/34648/plan/56983/licenses/20/';
 
 	const PREZZI = [
-		'pro'     => [ 'mensile' => '$19', 'annuale' => '$149', 'lifetime' => '$399',   'siti' => 1,  'sconto' => 35, 'ripaga' => 32 ],
-		'studio'  => [ 'mensile' => '$39', 'annuale' => '$299', 'lifetime' => '$749',   'siti' => 5,  'sconto' => 36, 'ripaga' => 30 ],
-		'agenzia' => [ 'mensile' => '$79', 'annuale' => '$599', 'lifetime' => '$1,490', 'siti' => 20, 'sconto' => 37, 'ripaga' => 30 ],
+		'pro'     => [ 'mensile' => '$12', 'annuale' => '$89',  'lifetime' => '$229', 'siti' => 1,  'sconto' => 38, 'ripaga' => 31 ],
+		'studio'  => [ 'mensile' => '$25', 'annuale' => '$189', 'lifetime' => '$479', 'siti' => 5,  'sconto' => 37, 'ripaga' => 30 ],
+		'agenzia' => [ 'mensile' => '$49', 'annuale' => '$369', 'lifetime' => '$949', 'siti' => 20, 'sconto' => 37, 'ripaga' => 31 ],
 	];
 
 	/**
@@ -355,6 +358,17 @@ class Sabriel_Module_Prezzi extends Sabriel_Module {
 	}
 
 	/**
+	 * The product page in the language of an exported file: the Italian one for
+	 * Italian, the English one for every other language (the product site has only these two).
+	 *
+	 * @param string $locale Language of the file, for example it_IT or de_DE.
+	 * @return string
+	 */
+	public static function url_pagina_prodotto( $locale ) {
+		return 0 === strpos( (string) $locale, 'it' ) ? self::URL_PRODOTTO_IT : self::URL_PRODOTTO_EN;
+	}
+
+	/**
 	 * Print the plans table.
 	 *
 	 * ⚠ THIS ONE HAS TWO DESTINATIONS, and that is why its JavaScript is handled
@@ -369,8 +383,11 @@ class Sabriel_Module_Prezzi extends Sabriel_Module {
 
 		$sab_file_autonomo = ! empty( $opzioni['pubblico'] );
 
+		/* In the exported file a cancelled payment goes back to the product page, in the
+		   file's language (`lingua`): the home page of whoever exported has nothing to do
+		   with that payment, and it is often a test site. */
 		$sab_ritorno = ! empty( $opzioni['pubblico'] )
-			? rawurlencode( home_url( '/' ) )
+			? rawurlencode( self::url_pagina_prodotto( isset( $opzioni['lingua'] ) ? $opzioni['lingua'] : '' ) )
 			: rawurlencode( admin_url( 'admin.php?page=sabriel-ai-prezzi' ) );
 
 		$sab_voci_pro = [ __( 'Everything in the free edition', 'sabriel-ai' ) ];
@@ -435,7 +452,7 @@ class Sabriel_Module_Prezzi extends Sabriel_Module {
 		?>
 		<div class="sab-piani" id="<?php echo esc_attr( $p ); ?>-piani">
 
-			<div style="display:flex;justify-content:center;margin-bottom:26px">
+			<div class="sab-piani-cicli" style="display:flex;justify-content:center;margin-bottom:26px">
 				<div style="display:inline-flex;background:#f0f0f0;border-radius:10px;padding:4px;gap:2px">
 					<button type="button" data-<?php echo esc_attr( $p ); ?>-ciclo="mensile" style="padding:8px 18px;border-radius:7px;border:none;font-size:12.5px;font-weight:700;cursor:pointer;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.15)"><?php esc_html_e( 'Monthly', 'sabriel-ai' ); ?></button>
 					<button type="button" data-<?php echo esc_attr( $p ); ?>-ciclo="annuale" style="padding:8px 18px;border-radius:7px;border:none;font-size:12.5px;font-weight:700;cursor:pointer;background:transparent"><?php esc_html_e( 'Annual', 'sabriel-ai' ); ?></button>

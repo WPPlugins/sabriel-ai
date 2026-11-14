@@ -246,6 +246,42 @@ class Sabriel_Date_Scritte {
 	 */
 	const GIORNI_AVANTI_SENZA_ANNO = 240;
 
+	/*
+	 * ⚠ NEL DUBBIO NESSUNA DATA CERTA (audit di novembre 2026, difetti DS1-DS15).
+	 * La riga dell'orario della PRO porta gia' scritto il marcatore della prenotazione: una data letta male diventa un
+	 * appuntamento nel giorno sbagliato. Quindi la classe restituisce una data solo quando la lettura e' una sola. Quando
+	 * nel messaggio ci sono due giorni diversi staccati fra loro («domani non riesco, va bene sabato?»), un numero dopo il
+	 * nome del giorno che non e' di sicuro il giorno del mese («sabato 5 pizze»), un giorno e una data che non tornano
+	 * («lunedi 15 alle 10» quando il 15 e' domenica), un giorno detto al passato («venerdi scorso») o un conto che il file
+	 * non sa fare («a week from tomorrow», «lundi en huit»), restituisce null: decide il modello col calendario dei prossimi
+	 * giorni, e nella riga GIORNO_CHIESTO_ADESSO restano tutti i giorni nominati col loro stato.
+	 */
+
+	/* Oltre questi caratteri il messaggio non si legge (decide il modello): un cliente che chiede un giorno scrive poche
+	   righe, e su un testo enorme la lettura costava decine di secondi (DS15). */
+	const MAX_CARATTERI = 2000;
+
+	/*
+	 * (DS8) Le parole da indirizzo: «via 25 Aprile», «piazza 24 Maggio», «rue du 8 Mai», «Calle 2 de Mayo», «Rua 25 de
+	 * Março», «Straße des 17. Juni», «улица 8 Марта». Dopo una di VIE (anche con una parola di DOPO_UNA_VIA in mezzo) o
+	 * subito dopo una di VIE_SOLO_ATTACCATE il numero col mese e' il nome della via, non una data. Le seconde solo
+	 * attaccate, perche' con «del», «du» in mezzo sono altro: «il corso del 5 maggio», «il ponte del 2 giugno», «le pont
+	 * du 8 mai», «le cours du 5 mai».
+	 * (14 novembre 2026, Giro 1 dei fix) In russo anche le forme declinate della via: «на улице 8 Марта», «на улицу 8 Марта»,
+	 * «по проспекту 8 Марта» restavano una data (l'8 marzo), perche' qui c'era solo la forma del dizionario. «на улице» vuol
+	 * dire anche «all'aperto»: «столик на улице 8 марта» resta senza data certa e decide il modello, come vuole la regola
+	 * «nel dubbio nessuna data certa».
+	 */
+	const VIE = [
+		'via', 'viale', 'piazza', 'piazzale', 'piazzetta', 'lungomare', 'rue', 'avenue', 'boulevard', 'bd', 'quai', 'place', 'impasse',
+		'calle', 'avenida', 'avda', 'plaza', 'paseo', 'rua', 'praca', 'travessa', 'estrada', 'strasse', 'platz', 'straat', 'plein', 'laan',
+		'jalan', 'улица', 'проспект', 'площадь', 'переулок', 'бульвар', 'street', 'road',
+		'улицы', 'улице', 'улицу', 'улицей', 'проспекта', 'проспекту', 'проспектом', 'проспекте', 'площади', 'площадью',
+		'переулка', 'переулку', 'переулком', 'переулке', 'бульвара', 'бульвару', 'бульваром', 'бульваре',
+	];
+	const VIE_SOLO_ATTACCATE = [ 'corso', 'largo', 'vicolo', 'ponte', 'pont', 'cours', 'puente', 'alameda', 'allee', 'weg', 'st', 'str', 'av', 'ave', 'rd', 'jl', 'jln', 'ул', 'пл', 'пр', 'square', 'bridge' ];
+	const DOPO_UNA_VIA       = [ 'del', 'della', 'dell', 'dello', 'dei', 'degli', 'delle', 'du', 'des', 'de', 'do', 'da', 'dos', 'das', 'di', 'd' ];
+
 	/**
 	 * Le date scritte nel testo, nell'ordine in cui compaiono, al massimo tre e senza doppioni.
 	 *
@@ -258,6 +294,9 @@ class Sabriel_Date_Scritte {
 	 *                 se accanto c'e' un «domani» o un giorno della settimana).
 	 */
 	public static function trova( $testo, DateTimeImmutable $oggi, $inglese = false ) {
+		if ( self::troppo_lungo( $testo ) ) {
+			return [];
+		}
 		$t = self::pulisci( $testo );
 		if ( '' === $t || ! preg_match( '/\d|primo|premier|primero|primeiro|first|erste|eerste/u', $t ) ) {
 			return [];
@@ -770,7 +809,7 @@ class Sabriel_Date_Scritte {
 		if ( ! class_exists( 'Sabriel_Orari' ) || ! method_exists( 'Sabriel_Orari', 'giorno_per_il_modello' ) || null === Sabriel_Orari::giorno_per_il_modello( 1 ) ) {
 			return '';
 		}
-		$g = self::giorni_chiesti( $testo, $oggi, $scritte );
+		$g = self::troppo_lungo( $testo ) ? [ 'periodo' => [] ] : self::giorni_chiesti( $testo, $oggi, $scritte );
 		if ( ! $g['periodo'] ) {
 			return '';
 		}
@@ -835,7 +874,11 @@ class Sabriel_Date_Scritte {
 		return [ $g, ( isset( $m[2] ) && '' !== $m[2] ) || ( isset( $m[3] ) && '' !== $m[3] ) ];
 	}
 
-	/* «2026» dopo il mese (anche «, 2026», «de 2026», «2026 года»): l'anno, oppure null. */
+	/*
+	 * «2026» dopo il mese (anche «, 2026», «de 2026», «2026 года»): l'anno, oppure null.
+	 * (DS9) Anche gli anni del Novecento: «nata il 12 maggio 1985» ha il suo anno, la data risulta passata e non si
+	 * legge. Prima «1985» non era un anno e «12 maggio» diventava il prossimo 12 maggio.
+	 */
 	private static function anno_dopo( array $p, $i ) {
 		$j = $i + 1;
 		if ( isset( $p[ $j ] ) && ',' === $p[ $j ]['w'] ) {
@@ -844,10 +887,22 @@ class Sabriel_Date_Scritte {
 		if ( isset( $p[ $j ] ) && in_array( $p[ $j ]['w'], [ 'de', 'del', 'of' ], true ) ) {
 			$j++;
 		}
-		if ( isset( $p[ $j ] ) && preg_match( '/^(20\d\d)\.?$/', $p[ $j ]['w'], $m ) ) {
+		if ( isset( $p[ $j ] ) && preg_match( '/^((?:19|20)\d\d)\.?$/', $p[ $j ]['w'], $m ) ) {
 			return [ (int) $m[1], $j ];
 		}
 		return null;
+	}
+
+	/* (DS8) Il giorno col mese che comincia al pezzo $inizio viene subito dopo una parola da indirizzo? Vedi VIE. */
+	private static function dopo_una_via( array $p, $inizio ) {
+		$k = $inizio - 1;
+		if ( $k < 0 ) {
+			return false;
+		}
+		if ( in_array( $p[ $k ]['w'], self::VIE, true ) || in_array( $p[ $k ]['w'], self::VIE_SOLO_ATTACCATE, true ) ) {
+			return true;
+		}
+		return $k >= 1 && in_array( $p[ $k ]['w'], self::DOPO_UNA_VIA, true ) && in_array( $p[ $k - 1 ]['w'], self::VIE, true );
 	}
 
 	/*
@@ -1045,6 +1100,10 @@ class Sabriel_Date_Scritte {
 				$fine           = $i + 1;
 				$col_mese_prima = true;
 			}
+			/* (DS8) «via 25 Aprile», «rue du 8 Mai», «Rua 25 de Março»: e' il nome di una via, non una data */
+			if ( self::dopo_una_via( $p, $inizio ) ) {
+				continue;
+			}
 			$anno = self::anno_dopo( $p, $fine );
 			if ( $anno ) {
 				$fine = $anno[1];
@@ -1131,12 +1190,20 @@ class Sabriel_Date_Scritte {
 				$a       = (int) $x[1][0];
 				$b       = (int) $x[3][0];
 				$davanti = self::parola_prima( $t, $x[0][1] );
-				if ( ! in_array( $davanti, self::DAVANTI, true ) ) {
+				/* (DS4) «sabato 21/11», «Samstag, 21.11.», «venerdi prossimo 20/11»: subito dopo il nome di un giorno della
+				   settimana e' una data, come dopo «il» o «am», e non serve che il messaggio parli di orari. Prima non si
+				   leggeva e restava il sabato piu' vicino. Se giorno e data non tornano lo dice la chat (nota_giorno_diverso()). */
+				$nome_giorno = self::giorno_prima_della_data( $t, $x[0][1] );
+				if ( '' === $nome_giorno && ! in_array( $davanti, self::DAVANTI, true ) ) {
 					continue;
 				}
-				/* Col punto: solo dopo DAVANTI_PUNTO e mai con «Uhr», «uur», «h» dopo (vedi in cima). */
+				/* Col punto: solo dopo DAVANTI_PUNTO, o dopo un giorno scritto in una lingua dove la data si scrive col punto
+				   (tedesco, olandese, russo, indonesiano: «sabato 9.10» in italiano puo' essere un orario), e mai con «Uhr»,
+				   «uur», «h» dopo (vedi in cima). */
 				$col_punto = ( '.' === $x[2][0] );
-				if ( $col_punto && ( ! in_array( $davanti, self::DAVANTI_PUNTO, true ) || self::ora_dopo( $t, $x[0][1] + strlen( $x[0][0] ) ) ) ) {
+				$punto_ok  = in_array( $davanti, self::DAVANTI_PUNTO, true )
+					|| ( '' !== $nome_giorno && preg_match( '/^(?:montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|sonnabend|maandag|dinsdag|woensdag|donderdag|vrijdag|zaterdag|zondag|senin|selasa|rabu|kamis|jumat|sabtu|minggu|\p{Cyrillic})/u', $nome_giorno ) );
+				if ( $col_punto && ( ! $punto_ok || self::ora_dopo( $t, $x[0][1] + strlen( $x[0][0] ) ) ) ) {
 					continue;
 				}
 				/* «1/2», «3/4», «5/8»: frazioni prima che date. */
@@ -1146,11 +1213,13 @@ class Sabriel_Date_Scritte {
 				if ( self::unita_dopo( $t, $x[0][1] + strlen( $x[0][0] ) ) ) {
 					continue;
 				}
-				if ( null === $parla_di_orari ) {
-					$parla_di_orari = self::parla_di_orari( $t );
-				}
-				if ( ! $parla_di_orari ) {
-					continue;
+				if ( '' === $nome_giorno ) {
+					if ( null === $parla_di_orari ) {
+						$parla_di_orari = self::parla_di_orari( $t );
+					}
+					if ( ! $parla_di_orari ) {
+						continue;
+					}
 				}
 				$gm = self::giorno_e_mese( $a, $b, $inglese, $col_punto );
 				if ( null === $gm ) {
@@ -1163,6 +1232,26 @@ class Sabriel_Date_Scritte {
 			}
 		}
 		return $out;
+	}
+
+	/*
+	 * (DS4) Subito prima della posizione $pos del testo pulito c'e' il nome di un giorno della settimana, con le cautele di
+	 * e_un_giorno() e saltando al massimo due parole di FRA_GIORNO_E_DATA («venerdi prossimo 20/11», «sexta-feira 20/11»)?
+	 * La parola scritta, oppure ''. Si guardano solo gli ultimi 80 byte: costa poco anche con tante date nel messaggio.
+	 */
+	private static function giorno_prima_della_data( $t, $pos ) {
+		$da = max( 0, $pos - 80 );
+		while ( $da < $pos && 0x80 === ( ord( $t[ $da ] ) & 0xC0 ) ) {
+			++$da;
+		}
+		$w = self::parole_di( substr( $t, $da, $pos - $da ) );
+		$k = count( $w ) - 1;
+		$n = 0;
+		while ( $k >= 0 && $n < 2 && in_array( $w[ $k ], self::FRA_GIORNO_E_DATA, true ) ) {
+			--$k;
+			++$n;
+		}
+		return ( $k >= 0 && null !== self::settimana_in( $w, $k ) ) ? $w[ $k ] : '';
 	}
 
 	/* Una data coi numeri trovata alla posizione $pos del testo pulito («29.10.» si scrive «29.10»). */
@@ -1348,6 +1437,8 @@ class Sabriel_Date_Scritte {
 		'пять' => 5, 'шесть' => 6, 'семь' => 7, 'восемь' => 8, 'девять' => 9, 'десять' => 10,
 		'одиннадцать' => 11, 'двенадцать' => 12, 'пятнадцать' => 15, 'восемнадцать' => 18,
 		'двадцать' => 20, 'тридцать' => 30,
+		/* (DS6) mancavano: «in a week», «dans une semaine», «daqui a quatro dias», «daqui a sete dias», «sebelas hari lagi» */
+		'a' => 1, 'une' => 1, 'quatro' => 4, 'sete' => 7, 'sebelas' => 11,
 	];
 	const CONTA_UNITA = [
 		'giorni' => 'g', 'giorno' => 'g', 'day' => 'g', 'days' => 'g', 'tag' => 'g', 'tage' => 'g',
@@ -1369,20 +1460,37 @@ class Sabriel_Date_Scritte {
 	];
 
 	public static function conteggi_nel_testo( $testo ) {
+		if ( self::troppo_lungo( $testo ) ) {
+			return [];
+		}
 		$t = mb_strtolower( (string) $testo, 'UTF-8' );
 		$t = strtr( $t, [ 'à'=>'a','è'=>'e','é'=>'e','ì'=>'i','ò'=>'o','ù'=>'u','ü'=>'u','ö'=>'o','ä'=>'a','ß'=>'ss','í'=>'i','ó'=>'o','ú'=>'u','ç'=>'c','ê'=>'e','â'=>'a','î'=>'i','ô'=>'o','û'=>'u' ] );
-		$t = preg_replace( '/[^\p{L}\p{N}]+/u', ' ', $t );
+		$t = (string) preg_replace( '/[^\p{L}\p{N}]+/u', ' ', $t );
 		/* Solo preposizioni che guardano AVANTI: «da tre mesi» (che guarda indietro) non deve entrare. */
 		$avanti = 'fra|tra|entro|in|dentro de|dentro|en|dans|d ici|dalam|over|binnen|daqui a|nach|na|через|cherez|apres|after|within';
 		$num    = implode( '|', array_map( 'preg_quote', array_keys( self::CONTA_NUMERI ) ) );
 		$uni    = implode( '|', array_map( 'preg_quote', array_keys( self::CONTA_UNITA ) ) );
+		/* (DS6) «fra 3 giorni da oggi», «in 3 days from now»: «da oggi» fa parte del conto, non e' un altro giorno. */
+		$da_oggi = '(?:\s+(?:da|a partire da|from|ab|von|desde|a partir de|a partir d|vanaf|от|dari)\s+(?:oggi|adesso|ora|today|now|heute|jetzt|hoy|ahora|aujourd hui|maintenant|hoje|agora|vandaag|nu|сегодня|сейчас|hari ini|sekarang)\b)?';
 		/* Il numero puo essere anche in due parole: «twenty five», «vingt cinq». */
-		$rx     = '/\b(?:' . $avanti . ')\s+(?:circa\s+|about\s+|etwa\s+)?(\d{1,3}|(?:' . $num . ')(?:\s+(?:' . $num . '))?)\s+(' . $uni . ')\b/u';
+		$rx     = '/\b(?:' . $avanti . ')\s+(?:circa\s+|about\s+|etwa\s+)?(\d{1,3}|(?:' . $num . ')(?:\s+(?:' . $num . '))?)\s+(' . $uni . ')\b' . $da_oggi . '/u';
 		preg_match_all( $rx, $t, $m, PREG_SET_ORDER );
 		/* Indonesiano: l'unita sta prima e la parola «lagi» chiude, «tiga hari lagi». */
 		$rx_id = '/\b(\d{1,3}|' . $num . ')\s+(' . $uni . ')\s+lagi\b/u';
 		if ( preg_match_all( $rx_id, $t, $m2, PREG_SET_ORDER ) ) {
 			$m = array_merge( $m, $m2 );
+		}
+		/* (DS6) In inglese il conto si dice anche senza preposizione davanti: «a week from today», «3 days from now». */
+		$rx_en = '/\b(\d{1,3}|(?:' . $num . ')(?:\s+(?:' . $num . '))?)\s+(' . $uni . ')\s+from\s+(?:now|today)\b/u';
+		if ( preg_match_all( $rx_en, $t, $m3, PREG_SET_ORDER ) ) {
+			$m = array_merge( $m, $m3 );
+		}
+		/* (DS6) In russo e in indonesiano «fra una settimana» si dice senza numero: «через неделю», «seminggu lagi». */
+		$senza_numero = [ 'день' => 'день', 'неделю' => 'неделю', 'месяц' => 'месяц', 'год' => 'год', 'sehari' => 'hari', 'seminggu' => 'minggu', 'sebulan' => 'bulan', 'setahun' => 'tahun' ];
+		if ( preg_match_all( '/\bчерез\s+(день|неделю|месяц|год)\b|\b(sehari|seminggu|sebulan|setahun)\s+lagi\b/u', $t, $m4, PREG_SET_ORDER ) ) {
+			foreach ( $m4 as $x ) {
+				$m[] = [ $x[0], '1', $senza_numero[ '' !== (string) $x[1] ? $x[1] : $x[2] ] ];
+			}
 		}
 		if ( empty( $m ) ) {
 			return [];
@@ -1409,7 +1517,21 @@ class Sabriel_Date_Scritte {
 			if ( isset( $out[ $chiave ] ) ) {
 				continue;
 			}
-			$out[ $chiave ] = [ 'n' => $n, 'u' => self::CONTA_UNITA[ $x[2] ], 'frase' => trim( $x[0], ' ' ) ];
+			$u = self::CONTA_UNITA[ $x[2] ];
+			/*
+			 * (DS7) «fra otto giorni», «dans huit jours», «en ocho días», «in acht Tagen» vogliono dire fra una settimana, e «fra
+			 * quindici giorni», «dans quinze jours», «en quince días» fra due settimane: non il giorno contato alla lettera.
+			 * Escono come settimane: la data e' quella che il cliente intende e la chat, che per le settimane fa proporre e
+			 * chiedere conferma, non prenota da sola un giorno dopo.
+			 */
+			if ( 8 === $n && in_array( $x[2], [ 'giorni', 'jours', 'dias', 'tagen', 'tage' ], true ) ) {
+				$n = 1;
+				$u = 's';
+			} elseif ( 15 === $n && in_array( $x[2], [ 'giorni', 'jours', 'dias' ], true ) ) {
+				$n = 2;
+				$u = 's';
+			}
+			$out[ $chiave ] = [ 'n' => $n, 'u' => $u, 'frase' => trim( $x[0], ' ' ) ];
 			if ( count( $out ) >= 3 ) {
 				break;
 			}
@@ -1600,6 +1722,112 @@ class Sabriel_Date_Scritte {
 	];
 
 	/*
+	 * (DS1) Le cose che si contano: «sabato 5 persone», «da venerdi 4 notti», «lunedi 7 biglietti». Dopo una di queste (o dopo
+	 * un'unita' di tempo di CONTA_UNITA) il numero scritto dopo il nome del giorno e' una quantita', non il giorno del mese:
+	 * resta il giorno piu' vicino (giorno_dal_nome()). Come le scrive normalizza(). Mancano apposta «ore», «ora» e «jam»,
+	 * che davanti a un numero introducono l'ora («sabato 21 ore 10»): li' si guarda se dopo c'e' un numero.
+	 */
+	const COSE_CONTATE = [
+		'persona', 'persone', 'adulto', 'adulti', 'bambino', 'bambini', 'bimbi', 'ragazzi', 'ospiti', 'coperti', 'posti', 'posto', 'tavoli',
+		'camere', 'camera', 'stanze', 'notte', 'notti', 'biglietti', 'biglietto', 'ingressi', 'minuti', 'pezzi', 'porzioni', 'pizze',
+		'appuntamenti', 'incontri', 'consulenze', 'sedute', 'lezioni',
+		'person', 'persons', 'people', 'pax', 'adult', 'adults', 'kid', 'kids', 'child', 'children', 'guest', 'guests', 'seat', 'seats',
+		'table', 'tables', 'room', 'rooms', 'night', 'nights', 'ticket', 'tickets', 'minutes', 'pieces', 'slot', 'slots', 'visits',
+		'visitors', 'meetings', 'appointments', 'sessions', 'lessons',
+		'personen', 'erwachsene', 'kinder', 'kind', 'gaste', 'leute', 'platze', 'tische', 'tisch', 'zimmer', 'nachte', 'nacht', 'karten',
+		'stunden', 'stunde', 'minuten', 'stuck', 'termine',
+		'personne', 'personnes', 'adulte', 'adultes', 'enfant', 'enfants', 'invites', 'couverts', 'places', 'chambres', 'chambre',
+		'nuits', 'nuit', 'billets', 'billet', 'seances',
+		'personas', 'adultos', 'nino', 'ninos', 'comensales', 'invitados', 'plazas', 'mesas', 'habitaciones', 'habitacion', 'noches',
+		'noche', 'entradas', 'boletos', 'minutos', 'piezas', 'citas', 'sesiones',
+		'pessoa', 'pessoas', 'criancas', 'convidados', 'lugares', 'quartos', 'noites', 'noite', 'bilhetes', 'ingressos', 'pecas', 'vagas',
+		'vaga', 'sessoes',
+		'persoon', 'volwassenen', 'kinderen', 'gasten', 'plaatsen', 'tafels', 'kamers', 'kamer', 'nachten', 'kaartjes', 'uren', 'stuks',
+		'afspraken',
+		'человек', 'человека', 'персон', 'персоны', 'взрослых', 'взрослые', 'детей', 'ребенка', 'гостей', 'мест', 'места', 'номера',
+		'номеров', 'ночей', 'ночь', 'билета', 'билетов', 'билет', 'минут', 'встречи',
+		'orang', 'dewasa', 'anak', 'tamu', 'kursi', 'meja', 'kamar', 'tiket', 'menit', 'buah',
+	];
+
+	/* (DS10) Le parole dell'ora che mancavano in ORE_DOPO: «samedi 10 heures», «sábado 10 horas», «в субботу 10 утра». Poi ci
+	   sono «o'clock», «a.m.» e «p.m.», che normalizza() scrive in due parole («o clock», «a m», «p m»): vedi giorno_dal_nome(). */
+	const ORE_DETTE = [ 'heure', 'heures', 'hour', 'hours', 'hrs', 'hr', 'hora', 'horas', 'oclock', 'утра', 'вечера', 'ночи', 'дня' ];
+
+	/*
+	 * (DS1) Le parole dopo cui «sabato 21» e' di sicuro sabato 21: quelle che introducono un orario o uno scopo («sabato 21
+	 * dalle 10», «sabato 21 per 4 persone») e le piu' comuni di una domanda («sabato 21 siete aperti?»). Con ogni altra
+	 * parola dopo il numero il giorno non e' sicuro (puo' essere «sabato 5 pizze»): vedi giorno_dal_nome().
+	 */
+	const DOPO_IL_GIORNO = [
+		'dalle', 'dalla', 'dall', 'verso', 'dopo', 'intorno', 'from', 'after', 'around', 'about', 'before', 'ab', 'gegen', 'nach', 'vor',
+		'vers', 'des', 'apres', 'avant', 'desde', 'sobre', 'despues', 'antes', 'depois', 'vanaf', 'rond', 'с', 'после', 'около', 'к', 'до',
+		'mulai', 'sekitar', 'setelah', 'sebelum',
+		'per', 'for', 'fur', 'para', 'pour', 'voor', 'для', 'untuk',
+		'siete', 'sei', 'avete', 'posso', 'possiamo', 'vorrei', 'volevo', 'va', 'c', 'ci', 'si', 'mi', 'vi', 'aperti', 'aperto', 'chiusi',
+		'chiuso', 'grazie', 'ok', 'sarebbe', 'andrebbe', 'potrei', 'riesco', 'riuscite',
+		'are', 'is', 'do', 'does', 'can', 'could', 'would', 'will', 'i', 'we', 'you', 'open', 'closed', 'please', 'thanks', 'thank', 'works',
+		'sind', 'haben', 'ist', 'kann', 'konnen', 'konnte', 'geht', 'ginge', 'ich', 'wir', 'sie', 'geoffnet', 'offen', 'geschlossen',
+		'bitte', 'danke', 'hatten', 'hatte', 'ware',
+		'vous', 'est', 'etes', 'avez', 'je', 'nous', 'on', 'ouvert', 'ouverts', 'ferme', 'fermes', 'merci', 'svp', 'serait', 'ca',
+		'estan', 'esta', 'hay', 'tienen', 'puedo', 'podemos', 'abren', 'abierto', 'abiertos', 'cerrado', 'cerrados', 'gracias', 'seria',
+		'me', 'nos',
+		'estao', 'tem', 'ha', 'abrem', 'aberto', 'abertos', 'fechado', 'fechados', 'obrigado', 'obrigada',
+		'zijn', 'kan', 'kunnen', 'jullie', 'ik', 'geopend', 'gesloten', 'dicht', 'alstublieft', 'bedankt', 'graag',
+		'вы', 'мы', 'я', 'можно', 'есть', 'открыты', 'закрыты', 'работаете', 'спасибо', 'пожалуйста',
+		'apakah', 'ada', 'bisa', 'saya', 'kami', 'buka', 'tutup', 'tolong', 'terima',
+	];
+
+	/* Le parti del giorno dette con una parola sola, come le scrive normalizza(): fra due giorni non li staccano («sabato sera
+	   o domenica a pranzo») e dopo «sabato 21» lasciano il 21 giorno del mese («sabato 21 sera»). */
+	const PARTI_SEMPLICI = [
+		'mattina', 'mattino', 'pomeriggio', 'sera', 'serata', 'notte', 'pranzo', 'cena', 'morning', 'afternoon', 'evening', 'night',
+		'lunch', 'dinner', 'vormittag', 'vormittags', 'nachmittag', 'nachmittags', 'abend', 'abends', 'morgens', 'mittag', 'mittags',
+		'matin', 'soir', 'midi', 'tarde', 'noche', 'manha', 'noite', 'ochtend', 'middag', 'avond', 'утром', 'днем', 'вечером',
+		'pagi', 'siang', 'sore', 'malam',
+	];
+
+	/* (DS12) Il giorno detto al passato: «venerdi scorso», «lo scorso sabato», «last Friday», «letzten Freitag», «el viernes
+	   pasado», «vendredi dernier», «na sexta passada», «vorige vrijdag», «в прошлую пятницу», «Jumat lalu». Non e' un giorno
+	   chiesto. «passe» (francese) solo dopo il giorno: prima e' «je passe samedi», passo sabato. */
+	const PASSATO = [
+		'scorso', 'scorsa', 'scorsi', 'scorse', 'passato', 'passata', 'last', 'past', 'previous', 'letzten', 'letzter', 'letzte',
+		'letztes', 'vergangenen', 'vergangene', 'vergangener', 'vorigen', 'voriger', 'pasado', 'pasada', 'anterior', 'dernier',
+		'derniere', 'passe', 'passee', 'passado', 'passada', 'vorige', 'vorig', 'afgelopen', 'verleden', 'прошлый', 'прошлую',
+		'прошлая', 'прошлое', 'прошлой', 'прошлого', 'прошлом', 'lalu', 'kemarin', 'kemaren',
+	];
+
+	/*
+	 * (DS2) «la settimana prossima» nelle 9 lingue, come la scrive normalizza(). Attaccata al nome del giorno («venerdi della
+	 * prossima settimana», «next week Friday», «Freitag nächste Woche», con in mezzo al massimo due parole di
+	 * LEGA_ALLA_SETTIMANA) il giorno e' quello della settimana che comincia il lunedi dopo oggi. Se c'e' ma lontana dal
+	 * giorno («la prossima settimana sono via, posso venire venerdi?») non si sa quale venerdi: null.
+	 */
+	const SETTIMANA_PROSSIMA = [
+		'prossima settimana', 'settimana prossima', 'settimana entrante', 'settimana che viene', 'next week', 'nachste woche',
+		'nachsten woche', 'nachster woche', 'kommende woche', 'kommenden woche', 'kommender woche', 'semana que viene',
+		'proxima semana', 'semana proxima', 'semana entrante', 'semana siguiente', 'semaine prochaine', 'prochaine semaine',
+		'semana que vem', 'volgende week', 'komende week', 'aankomende week', 'следующей неделе', 'следующую неделю',
+		'следующей недели', 'будущей неделе', 'minggu depan', 'pekan depan',
+	];
+	const LEGA_ALLA_SETTIMANA = [ 'di', 'della', 'de', 'la', 'da', 'do', 'na', 'in', 'der', 'den', 'of', 'the', 'на', 'в', 'om', 'op', 'am', 'el', 'il', 'le', 'du', 'a', 'al', 'on', 'hari', 'feira' ];
+
+	/*
+	 * (DS6) Le code che spostano di una settimana o due il giorno scritto subito prima, e che il file non sa contare: «Friday
+	 * week», «tomorrow week», «lundi en huit», «samedi en quinze», «oggi a otto», «de hoy en ocho». Con una di queste dopo,
+	 * o con un conto davanti legato da una parola di DA_QUEL_GIORNO («a week from tomorrow», «two weeks from Monday», «a
+	 * week on Friday», «una settimana da domani»), quel giorno non e' il giorno chiesto: vedi coda_di_spostamento().
+	 */
+	const CODE_DOPO      = [ 'week', 'en huit', 'en quinze', 'a otto', 'a quindici', 'en ocho', 'en quince' ];
+	const DA_QUEL_GIORNO = [ 'from', 'da', 'dal', 'dall', 'a', 'partire', 'ab', 'von', 'desde', 'de', 'partir', 'vanaf', 'от', 'с', 'dari', 'on', 'di', 'del', 'el', 'the', 'this', 'il', 'l' ];
+
+	/* (DS11) Le parole che presentano una persona o un luogo: dopo una di queste «Domenica», «Domingo», «Domingos», «Sunday»
+	   sono un nome («sono Domenica Rossi», «soy Domingo», «Sr. Domingos», «via Santa Domenica»), non la domenica. */
+	const PRESENTA_UN_NOME = [
+		'sono', 'chiamo', 'signora', 'signor', 'signorina', 'sig', 'sra', 'sr', 'srta', 'soy', 'llamo', 'senor', 'senora', 'don', 'dona',
+		'sou', 'chamo', 'nome', 'nombre', 'name', 'mr', 'mrs', 'ms', 'miss', 'santa', 'san', 'via', 'dott', 'dottoressa', 'dra', 'dr',
+	];
+
+	/*
 	 * ⚠ Gli accenti da togliere coprono tutte le 9 lingue del plugin. Mancava la «á»
 	 * (spagnolo e portoghese): «sábado» non diventava mai «sabado» e il sabato non si
 	 * trovava, e «¿cuánto?» non contava per lo spagnolo in lingua_rilevata() della PRO. Con lei
@@ -1697,6 +1925,10 @@ class Sabriel_Date_Scritte {
 				return false;
 			}
 		}
+		/* (DS11) «sono Domenica Rossi», «soy Domingo García», «Sr. Domingos», «via Santa Domenica»: un nome, non la domenica */
+		if ( in_array( $k, [ 'domenica', 'domingo', 'sunday' ], true ) && in_array( $prima, self::PRESENTA_UN_NOME, true ) ) {
+			return false;
+		}
 		if ( 'domingo' === $k && in_array( $prima, [ 'santo', 'sao' ], true ) ) {
 			return false;
 		}
@@ -1744,9 +1976,16 @@ class Sabriel_Date_Scritte {
 	 * @param DateTimeImmutable $oggi    Adesso, nel fuso del sito.
 	 * @param array[]           $scritte Le date scritte gia' trovate da trova() (ogni build decide a modo suo se
 	 *                                   il messaggio e' in inglese).
+	 * @param string            $ora     L'ora chiesta nello stesso messaggio (HH:MM), se chi chiama la sa leggere (la chat
+	 *                                   della PRO), oppure ''. Serve solo a giorno_dal_nome(): «lunedi alle 9» scritto di
+	 *                                   lunedi sera non e' oggi (DS13).
 	 * @return DateTimeImmutable|null
 	 */
-	public static function data_nel_testo( $testo, DateTimeImmutable $oggi, array $scritte = [] ) {
+	public static function data_nel_testo( $testo, DateTimeImmutable $oggi, array $scritte = [], $ora = '' ) {
+		/* ⚠ (audit di novembre 2026) Nel dubbio nessuna data certa: vedi piu_letture(). Sotto, l'ordine e' quello di sempre. */
+		if ( self::troppo_lungo( $testo ) || self::piu_letture( $testo, $oggi, $scritte, (string) $ora ) ) {
+			return null;
+		}
 		$conteggi = self::conteggi_nel_testo( $testo );
 		if ( ! empty( $conteggi ) ) {
 			return self::applica_conteggio( $conteggi[0], $oggi );
@@ -1768,7 +2007,7 @@ class Sabriel_Date_Scritte {
 		 * calendario dei prossimi giorni. Con le eccezioni di giorno_dal_nome() («sabato 31»,
 		 * «giovedi 30 febbraio», «martedi prossimo» detto di martedi, «Black Friday»).
 		 */
-		$sett = self::giorno_della_settimana( $parole, $oggi );
+		$sett = self::giorno_della_settimana( $parole, $oggi, (string) $ora );
 		if ( null !== $sett ) {
 			return $sett;
 		}
@@ -1777,21 +2016,316 @@ class Sabriel_Date_Scritte {
 		return ( null === $fra ) ? null : $oggi->modify( '+' . $fra . ' day' );
 	}
 
+	/* (DS15) Il messaggio e' troppo lungo per essere letto? Vedi MAX_CARATTERI. mb_strlen() c'e' sempre: senza mbstring la da' WordPress. */
+	private static function troppo_lungo( $testo ) {
+		return mb_strlen( (string) $testo, 'UTF-8' ) > self::MAX_CARATTERI;
+	}
+
+	/*
+	 * I nomi dei giorni della settimana, i piu' lunghi prima e, a pari lunghezza, nell'ordine di NOMI_SETTIMANA. Messi in
+	 * ordine una volta sola per richiesta (prima a ogni parola del messaggio: DS15) e sempre nello stesso ordine: usort()
+	 * di PHP 7.4 non tiene fermi i pari merito, quindi fra «lunedi» e «sabato» il giorno scelto poteva cambiare da PHP 7.4 a
+	 * PHP 8. Con PHP 8 l'ordine e' quello di prima.
+	 */
+	private static function nomi_ordinati() {
+		static $nomi = null;
+		if ( null === $nomi ) {
+			$nomi   = array_keys( self::NOMI_SETTIMANA );
+			$ordine = array_flip( $nomi );
+			usort(
+				$nomi,
+				function ( $a, $b ) use ( $ordine ) {
+					$l = mb_strlen( $b ) - mb_strlen( $a );
+					return 0 !== $l ? $l : $ordine[ $a ] - $ordine[ $b ];
+				}
+			);
+		}
+		return $nomi;
+	}
+
+	/* (DS12) Il giorno della settimana in posizione $i e' detto al passato? «venerdi scorso», «lo scorso sabato», «last
+	   Friday», «na sexta-feira passada»: vedi PASSATO. */
+	private static function detto_al_passato( array $parole, $i ) {
+		$prima = ( $i > 0 ) ? $parole[ $i - 1 ] : '';
+		$dopo  = $parole[ $i + 1 ] ?? '';
+		if ( in_array( $dopo, [ 'feira', 'feiras' ], true ) ) {
+			$dopo = $parole[ $i + 2 ] ?? '';
+		}
+		return in_array( $dopo, self::PASSATO, true ) || ( in_array( $prima, self::PASSATO, true ) && ! in_array( $prima, [ 'passe', 'passee' ], true ) );
+	}
+
+	/*
+	 * Tutti i modi in cui il messaggio (gia' diviso in parole) nomina un giorno senza scriverne la data, in ordine di
+	 * posizione: i conteggi («fra 3 giorni»), oggi/domani/dopodomani e i giorni della settimana. Ogni voce e' [ prima
+	 * parola, ultima parola, Y-m-d oppure '' se giorno_dal_nome() non sa che giorno e', tipo ('conto', 'parola',
+	 * 'settimana'), unita' del conteggio, giorno della settimana 1-7 ]. Le parole di un conteggio non contano come un altro
+	 * giorno («a week from today»). Un conteggio che non si ritrova fra le parole ha posizione -1. I giorni detti al passato
+	 * («venerdi scorso») non ci sono: non sono giorni chiesti.
+	 */
+	private static function menzioni( array $parole, $testo, DateTimeImmutable $oggi, $ora = '' ) {
+		$out   = [];
+		$prese = [];
+		foreach ( self::conteggi_nel_testo( $testo ) as $c ) {
+			$frase = self::parole_di( $c['frase'] );
+			$i     = self::posizione( $parole, $frase );
+			$c_e   = $frase && array_slice( $parole, $i, count( $frase ) ) === $frase;
+			$fine  = $c_e ? $i + count( $frase ) - 1 : -1;
+			$out[] = [ $c_e ? $i : -1, $fine, self::applica_conteggio( $c, $oggi )->format( 'Y-m-d' ), 'conto', $c['u'], 0 ];
+			for ( $k = $c_e ? $i : 0; $k <= $fine; $k++ ) {
+				$prese[ $k ] = true;
+			}
+		}
+		foreach ( self::tutte_nelle_parole( $parole, self::PAROLE_GIORNO, $prese ) as $x ) {
+			$out[] = [ $x[0], $x[0] + $x[2] - 1, $oggi->modify( '+' . $x[1] . ' day' )->format( 'Y-m-d' ), 'parola', '', 0 ];
+		}
+		foreach ( array_keys( $parole ) as $i ) {
+			$dow = isset( $prese[ $i ] ) ? null : self::settimana_in( $parole, $i );
+			if ( null === $dow || self::detto_al_passato( $parole, $i ) ) {
+				continue;
+			}
+			$d     = self::giorno_dal_nome( $parole, $i, $dow, $oggi, $ora );
+			$out[] = [ $i, $i, $d ? $d->format( 'Y-m-d' ) : '', 'settimana', '', (int) $dow ];
+		}
+		usort(
+			$out,
+			function ( $a, $b ) {
+				return $a[0] - $b[0];
+			}
+		);
+		return $out;
+	}
+
+	/*
+	 * Fra la parola in posizione $fine_a e quella in posizione $inizio_b c'e' qualcosa che STACCA i due giorni? No se sono
+	 * attaccati, se in mezzo c'e' una di CONNETTORI_PERIODO («da lunedi a venerdi») o, tolte le parole di FRA_GIORNO_E_DATA,
+	 * le parti del giorno e il numero del giorno, una sola congiunzione («sabato o domenica», «sabato sera o domenica»,
+	 * «sabato 21 o domenica 22»). Con ogni altra cosa in mezzo («domani non riesco, va bene sabato») sono due giorni staccati.
+	 */
+	private static function staccati( array $parole, $fine_a, $inizio_b ) {
+		$da       = max( 0, $fine_a + 1 );
+		$in_mezzo = array_slice( $parole, $da, max( 0, $inizio_b - $da ) );
+		if ( ! $in_mezzo || in_array( implode( ' ', $in_mezzo ), self::CONNETTORI_PERIODO, true ) ) {
+			return false;
+		}
+		$resto = [];
+		foreach ( array_diff( $in_mezzo, self::FRA_GIORNO_E_DATA, self::PARTI_SEMPLICI ) as $w ) {
+			/* il numero del giorno scritto dopo il nome non stacca: «sabato 21 o domenica 22» */
+			if ( ! preg_match( '/^\d{1,2}(?:st|nd|rd|th|er|re|eme|e|º|ª)?$/u', $w ) ) {
+				$resto[] = $w;
+			}
+		}
+		return ! ( ! $resto || ( 1 === count( $resto ) && in_array( $resto[0], self::CONGIUNZIONI, true ) ) );
+	}
+
+	/*
+	 * (DS6) Il giorno scritto dalla parola $inizio alla parola $fine e' spostato da un conto che il file non sa fare? Dopo:
+	 * una di CODE_DOPO («Friday week», «lundi en huit», «oggi a otto»). Prima: numero, unita' e una parola di
+	 * DA_QUEL_GIORNO («a week from tomorrow», «two weeks from Monday», «a week on Friday», «3 giorni da domani»), ma non
+	 * dopo «per», «for», «für», «pour», «para»: «una prenotazione per 3 giorni da domani» comincia domani.
+	 */
+	private static function coda_di_spostamento( array $parole, $inizio, $fine ) {
+		$dopo = implode( ' ', array_slice( $parole, $fine + 1, 2 ) ) . ' ';
+		foreach ( self::CODE_DOPO as $coda ) {
+			if ( 0 === strpos( $dopo, $coda . ' ' ) ) {
+				return true;
+			}
+		}
+		$k = $inizio - 1;
+		$n = 0;
+		while ( $k >= 0 && $n < 3 && in_array( $parole[ $k ], self::DA_QUEL_GIORNO, true ) ) {
+			--$k;
+			++$n;
+		}
+		if ( $n < 1 || $k < 1 || ! isset( self::CONTA_UNITA[ $parole[ $k ] ] ) || ! ( ctype_digit( $parole[ $k - 1 ] ) || isset( self::CONTA_NUMERI[ $parole[ $k - 1 ] ] ) ) ) {
+			return false;
+		}
+		/* «una prenotazione per 3 giorni da domani», «for 3 days from tomorrow»: una durata che comincia quel giorno, non lo sposta */
+		return ! in_array( $parole[ $k - 2 ] ?? '', [ 'per', 'for', 'fur', 'pour', 'para', 'voor', 'для', 'на', 'untuk', 'selama', 'durante', 'during' ], true );
+	}
+
+	/*
+	 * ⚠ NEL DUBBIO NESSUNA DATA CERTA (audit di novembre 2026, DS5, DS6, DS7). Vero se il messaggio ha piu' di una lettura e
+	 * data_nel_testo() non deve scegliere:
+	 * - senza date scritte: due giorni diversi staccati fra loro (staccati()): «domani non riesco, va bene sabato alle 10?»,
+	 *   «mercoledi non posso, facciamo giovedi», «martedi alle 15 ... riuscite a farlo in 10 giorni?», «Morgen! ... am Montag»;
+	 *   un conto in giorni attaccato a un giorno diverso («martedi fra 10 giorni»; con settimane, mesi e anni la chat fa
+	 *   gia' chiedere conferma); un giorno con una coda che lo sposta (coda_di_spostamento()); un giorno nominato che non
+	 *   si sa datare («lunedi 15 alle 10» quando il 15 e' domenica) con accanto un altro giorno;
+	 * - con le date scritte: due date diverse staccate («sono via fino al 20 novembre, posso venire il 22 novembre?»); un
+	 *   conteggio che cade in un altro giorno; un giorno della settimana diverso da quello della data, scritto dopo la data
+	 *   e staccato da lei («il 20 novembre non posso, va bene lunedi?»).
+	 * Restano come prima, perche' sono regole misurate: la data scritta vince sul giorno e su oggi/domani detti PRIMA di lei,
+	 * oggi/domani detti DOPO la data vincono, «sabato o domenica», «da lunedi a venerdi», «domani, sabato 14 novembre».
+	 * Una negazione accanto all'unico giorno («sabato non posso») non cambia niente: la legge il modello.
+	 */
+	private static function piu_letture( $testo, DateTimeImmutable $oggi, array $scritte, $ora ) {
+		$segnaposti = [];
+		$parole     = $scritte ? self::parole_senza_date( $testo, $scritte, $segnaposti ) : self::parole_di( $testo );
+		$menzioni   = self::menzioni( $parole, $testo, $oggi, $ora );
+		if ( $scritte ) {
+			$date = [];
+			$dow  = [];
+			foreach ( $segnaposti as $pos => $d ) {
+				$date[ (int) $pos ]             = $d->format( 'Y-m-d' );
+				$dow[ (int) $d->format( 'N' ) ] = true;
+			}
+			ksort( $date );
+			$ultima = null;
+			foreach ( $date as $pos => $ymd ) {
+				if ( null !== $ultima && $date[ $ultima ] !== $ymd && self::staccati( $parole, $ultima, $pos ) ) {
+					return true;
+				}
+				$ultima = $pos;
+			}
+			foreach ( $menzioni as $x ) {
+				if ( 'conto' === $x[3] && ! in_array( $x[2], $date, true ) ) {
+					return true;
+				}
+				if ( 'settimana' === $x[3] && null !== $ultima && $x[0] > $ultima && ! isset( $dow[ $x[5] ] ) && self::staccati( $parole, $ultima, $x[0] ) ) {
+					return true;
+				}
+			}
+			return false;
+		}
+		$prec       = null;
+		$senza_data = false;
+		foreach ( $menzioni as $x ) {
+			if ( 'conto' !== $x[3] && self::coda_di_spostamento( $parole, $x[0], $x[1] ) ) {
+				return true;
+			}
+			if ( '' === $x[2] ) {
+				$senza_data = true;
+				continue;
+			}
+			if ( null !== $prec && $prec[2] !== $x[2] ) {
+				if ( self::staccati( $parole, $prec[1], $x[0] ) ) {
+					return true;
+				}
+				if ( ( 'conto' === $prec[3] && 'g' === $prec[4] ) || ( 'conto' === $x[3] && 'g' === $x[4] ) ) {
+					return true;
+				}
+			}
+			$prec = $x;
+		}
+		/* un giorno nominato che giorno_dal_nome() non sa datare («lunedi 15 alle 10», «sabato 5 torte») e accanto un altro
+		   giorno o una parte del giorno: non si prende l'altro come se fosse quello chiesto */
+		return $senza_data && ( null !== $prec || null !== self::giorno_nelle_parole( $parole, self::PARTI_DEL_GIORNO ) );
+	}
+
+	/**
+	 * Il messaggio nomina un giorno o una data, anche se data_nel_testo() non restituisce niente perche' la lettura non e'
+	 * sicura? Serve alla chat della PRO: quando l'ultimo messaggio nomina un giorno, il giorno NON va preso da un messaggio
+	 * di prima (richiesta_completata()), se no «Siete aperti sabato?» seguito da «Vorrei un appuntamento lunedi 15 alle 10»
+	 * (il 15 e' domenica: nessuna data certa) diventava sabato alle 10.
+	 *
+	 * @param string            $testo   Il messaggio del cliente.
+	 * @param DateTimeImmutable $oggi    Adesso, nel fuso del sito.
+	 * @param array[]           $scritte Le date scritte gia' trovate da trova() sullo stesso messaggio.
+	 * @return bool
+	 */
+	public static function nomina_un_giorno( $testo, DateTimeImmutable $oggi, array $scritte = [] ) {
+		if ( $scritte || self::troppo_lungo( $testo ) ) {
+			return true;
+		}
+		$parole = self::parole_di( $testo );
+		$prese  = [];
+		if ( self::menzioni( $parole, $testo, $oggi ) || null !== self::giorno_nelle_parole( $parole, self::PARTI_DEL_GIORNO )
+			|| self::tutte_nelle_parole( $parole, self::FINE_SETTIMANA, $prese ) ) {
+			return true;
+		}
+		foreach ( array_keys( $parole ) as $i ) {
+			/* anche un giorno detto al passato («venerdi scorso alle 10 ero li'») nomina un giorno */
+			if ( null !== self::settimana_in( $parole, $i ) ) {
+				return true;
+			}
+		}
+		$frase = ' ' . implode( ' ', $parole ) . ' ';
+		foreach ( self::SETTIMANA_PROSSIMA as $s ) {
+			if ( false !== strpos( $frase, ' ' . $s . ' ' ) ) {
+				return true;
+			}
+		}
+		/* una data che trova() non ha letto (passata, inesistente, troppo lontana): «il 30 febbraio», «il 10/11» di ieri */
+		$t = self::pulisci( $testo );
+		if ( preg_match( '/(?<![\d\/\.\-\p{L}])\d{1,2}(?:\/\d{1,2}|[\.\-]\d{1,2}[\.\-]\d{2,4})(?![\d:])/u', $t ) ) {
+			return true;
+		}
+		$p = self::pezzi( $t );
+		foreach ( $p as $i => $x ) {
+			if ( isset( self::MESI[ $x['w'] ] ) && ! in_array( $x['w'], self::MESI_DUBBI, true ) && ! in_array( $x['w'], self::MESI_NOMI, true )
+				&& ( ( $i > 0 && null !== self::giorno( $p[ $i - 1 ]['w'] ) ) || ( isset( $p[ $i + 1 ] ) && null !== self::giorno( rtrim( $p[ $i + 1 ]['w'], '.' ) ) ) ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/*
+	 * (DS2) «La settimana prossima» rispetto al giorno della settimana in posizione $i: 0 = nel messaggio non c'e'; 1 = e'
+	 * attaccata a quel giorno, prima o dopo, con in mezzo al massimo due parole di LEGA_ALLA_SETTIMANA; 2 = c'e', ma lontana
+	 * da quel giorno. Legata al giorno da una congiunzione («sabato o la settimana prossima?») e' un'altra scelta e vale 0.
+	 * Vedi SETTIMANA_PROSSIMA.
+	 */
+	private static function settimana_prossima( array $parole, $i ) {
+		$frase  = ' ' . implode( ' ', $parole ) . ' ';
+		$c_e    = false;
+		$scelta = false;
+		foreach ( self::SETTIMANA_PROSSIMA as $s ) {
+			if ( false === strpos( $frase, ' ' . $s . ' ' ) ) {
+				continue;
+			}
+			$c_e   = true;
+			$pezzi = explode( ' ', $s );
+			$n     = count( $pezzi );
+			$j     = $i + 1;
+			$salti = 0;
+			while ( $salti < 2 && isset( $parole[ $j ] ) && in_array( $parole[ $j ], self::LEGA_ALLA_SETTIMANA, true ) ) {
+				++$j;
+				++$salti;
+			}
+			if ( array_slice( $parole, $j, $n ) === $pezzi ) {
+				return 1;
+			}
+			$j     = $i - 1;
+			$salti = 0;
+			while ( $salti < 2 && $j >= 0 && in_array( $parole[ $j ], self::LEGA_ALLA_SETTIMANA, true ) ) {
+				--$j;
+				++$salti;
+			}
+			if ( $j - $n + 1 >= 0 && array_slice( $parole, $j - $n + 1, $n ) === $pezzi ) {
+				return 1;
+			}
+			/* «Sabtu atau minggu depan?», «sabato o la settimana prossima?»: un'altra scelta, non sposta il sabato */
+			$j = $i + 1;
+			if ( in_array( $parole[ $j ] ?? '', self::CONGIUNZIONI, true ) ) {
+				++$j;
+				$salti = 0;
+				while ( $salti < 2 && isset( $parole[ $j ] ) && in_array( $parole[ $j ], self::LEGA_ALLA_SETTIMANA, true ) ) {
+					++$j;
+					++$salti;
+				}
+				$scelta = $scelta || array_slice( $parole, $j, $n ) === $pezzi;
+			}
+			$j = $i - 1;
+			if ( $j >= 0 && in_array( $parole[ $j ], self::CONGIUNZIONI, true ) ) {
+				--$j;
+				$scelta = $scelta || ( $j - $n + 1 >= 0 && array_slice( $parole, $j - $n + 1, $n ) === $pezzi );
+			}
+		}
+		return ( $c_e && ! $scelta ) ? 2 : 0;
+	}
+
 	/*
 	 * Il giorno della settimana nominato nel messaggio (gia' normalizzato e diviso in parole), come data
 	 * (giorno_dal_nome()), oppure null. I nomi piu' lunghi prima, a inizio di parola, con le cautele di
 	 * e_un_giorno() («Montage», «la quinta taglia», «Black Friday»); un nome che giorno_dal_nome() lascia al
 	 * modello («giovedi 30 febbraio») non conta e si guarda il prossimo.
 	 */
-	private static function giorno_della_settimana( array $parole, DateTimeImmutable $oggi ) {
-		$nomi = array_keys( self::NOMI_SETTIMANA );
-		usort( $nomi, function ( $a, $b ) {
-			return mb_strlen( $b ) - mb_strlen( $a );
-		} );
-		foreach ( $nomi as $k ) {
+	private static function giorno_della_settimana( array $parole, DateTimeImmutable $oggi, $ora = '' ) {
+		foreach ( self::nomi_ordinati() as $k ) {
 			foreach ( $parole as $pos => $p ) {
 				if ( 0 === strpos( $p, $k ) && self::e_un_giorno( $parole, $pos, $k ) ) {
-					$d = self::giorno_dal_nome( $parole, $pos, self::NOMI_SETTIMANA[ $k ], $oggi );
+					$d = self::giorno_dal_nome( $parole, $pos, self::NOMI_SETTIMANA[ $k ], $oggi, $ora );
 					if ( $d ) {
 						return $d;
 					}
@@ -1846,9 +2380,32 @@ class Sabriel_Date_Scritte {
 	 * @param DateTimeImmutable $oggi   Adesso, nel fuso del sito.
 	 * @return DateTimeImmutable|null
 	 */
-	private static function giorno_dal_nome( array $parole, $i, $dow, DateTimeImmutable $oggi ) {
+	private static function giorno_dal_nome( array $parole, $i, $dow, DateTimeImmutable $oggi, $ora = '' ) {
+		/*
+		 * ⚠ (audit di novembre 2026) NEL DUBBIO NESSUNA DATA CERTA. Alle regole scritte qui sopra si aggiungono:
+		 * - (DS12) il giorno detto al passato («venerdi scorso», «last Friday»: PASSATO) non e' un giorno chiesto: null;
+		 * - (DS1) il numero dopo il nome e' una quantita' se dopo c'e' una cosa che si conta («sabato 5 persone», «sabato 5 o 6
+		 *   persone», «da venerdi 4 notti»: COSE_CONTATE, CONTA_UNITA): resta il giorno piu' vicino. Se dopo il numero c'e' una
+		 *   parola che il file non conosce («venerdi 4 pizze», «sabato 10 di mattina») e il sabato con quel numero esiste ma
+		 *   non e' il piu' vicino, le letture sono due: null. Il numero e' di sicuro il giorno del mese a fine messaggio, con
+		 *   l'articolo o la desinenza, e davanti alle parole di PRIMA_DI_UN_ORARIO, DOPO_IL_GIORNO, PARTI_SEMPLICI e alle
+		 *   congiunzioni («sabato 21 alle 10», «sabato 21 per 4 persone», «sabato 21 sera», «sabato 21 o domenica 22»);
+		 * - (DS10) e' un'ora anche con «heures», «horas», «o'clock», «a.m.», «p.m.», «утра» (ORE_DETTE);
+		 * - (DS4) un altro numero da 1 a 12 subito dopo («sabato 21 11», cioe' «21/11», «21.11.», «21-11» che trova() non ha
+		 *   letto perche' passata, inesistente, troppo lontana o scritta in un modo che non si legge) e' una data: null. Prima
+		 *   quel numero passava per i minuti e restava il sabato piu' vicino. I minuti veri («sabato 10 30») sono 00 o da 13 a 59;
+		 * - (DS3) il numero che non combacia con nessun sabato e ha l'ora scritta a parte subito dopo («lunedi 15 alle 10»
+		 *   quando il 15 e' domenica) non puo' essere l'ora: null;
+		 * - (DS2) con «la settimana prossima» attaccata al giorno, il giorno e' quello della settimana che comincia il lunedi
+		 *   dopo oggi; se nel messaggio c'e' ma lontana dal giorno, null (vedi SETTIMANA_PROSSIMA);
+		 * - (DS13) il giorno di oggi con un'ora gia' passata ($ora, se la chat la passa) non e' oggi: null.
+		 */
 		$quante = count( $parole );
 		$vicino = $oggi->modify( '+' . ( ( (int) $dow - (int) $oggi->format( 'N' ) + 7 ) % 7 ) . ' day' );
+		$prima  = ( $i > 0 ) ? $parole[ $i - 1 ] : '';
+		if ( self::detto_al_passato( $parole, $i ) ) {
+			return null;
+		}
 		$j      = $i + 1;
 		$giorno = false;
 		/* «в среду в 10», «sabato le 10»: «в» e, coi giorni in italiano, «le» davanti al numero sono «alle», il numero e'
@@ -1859,17 +2416,49 @@ class Sabriel_Date_Scritte {
 			$giorno = $giorno || in_array( $parole[ $j ], self::PRIMA_DEL_NUMERO_DEL_GIORNO, true );
 			++$j;
 		}
-		$numero = 0;
+		$numero   = 0;
+		$incerto  = false;
+		$separata = false;
 		if ( $j < $quante && preg_match( '/^(\d{1,2})(st|nd|rd|th|er|re|eme|e|º|ª)?$/u', $parole[ $j ], $m ) ) {
 			$dopo   = $parole[ $j + 1 ] ?? '';
 			$poi    = $parole[ $j + 2 ] ?? '';
 			$giorno = $giorno || '' !== ( $m[2] ?? '' ) || 'го' === $dopo;
-			$orario = ! $giorno && ( in_array( $dopo, self::ORE_DOPO, true ) || preg_match( '/^\d{2}$/', $dopo )
+			/* la parola dopo il numero dice che e' un'ora: «10 Uhr», «10 heures», «10 o'clock», «10 a.m.» */
+			$parola_ora = in_array( $dopo, self::ORE_DOPO, true ) || in_array( $dopo, self::ORE_DETTE, true )
+				|| ( 'o' === $dopo && 'clock' === $poi ) || ( in_array( $dopo, [ 'a', 'p' ], true ) && 'm' === $poi );
+			/* un altro numero subito dopo: i minuti («10 30»), una data («21 11») o una quantita' («14, 2 persone») */
+			$altro      = preg_match( '/^\d{1,2}$/', $dopo ) ? (int) $dopo : -1;
+			$altro_cose = $altro >= 0 && ( in_array( $poi, self::COSE_CONTATE, true ) || isset( self::CONTA_UNITA[ $poi ] ) );
+			$minuti     = $altro >= 0 && ! $altro_cose && ( preg_match( '/^(?:00|1[3-9]|[2-5]\d)$/', $dopo ) || in_array( $poi, self::ORE_DOPO, true ) || in_array( $poi, self::ORE_DETTE, true ) );
+			$orario = ! $giorno && ( $parola_ora || $minuti
 				|| ( in_array( $dopo, [ 'e', 'and', 'und', 'y', 'et', 'en' ], true ) && in_array( $poi, [ 'mezza', 'mezzo', 'quarto', 'half', 'halb', 'media', 'demie', 'meia', '15', '30', '45' ], true ) )
 				|| ( preg_match( '/^\d{1,2}(?::\d{2})?(?:h|am|pm|uhr)?$/u', $poi ) && ( in_array( $dopo, self::FINO_A_UN_ORARIO, true )
 					|| ( $j > $i + 1 && 'de' === $parole[ $j - 1 ] && in_array( $dopo, [ 'a', 'al', 'as', 'ate', 'alle' ], true ) ) ) ) );
-			if ( ! $orario ) {
+			if ( ! $orario && ! $giorno && $altro >= 1 && $altro <= 12 && ! $altro_cose ) {
+				return null;
+			}
+			/* le cose che si contano: «sabato 5 persone», «sabato 5 o 6 persone», «mercoledi 2 ore di lezione», «Sabtu 2 jam» */
+			$quantita = ! $giorno && ( in_array( $dopo, self::COSE_CONTATE, true ) || isset( self::CONTA_UNITA[ $dopo ] )
+				|| ( in_array( $dopo, [ 'ore', 'ora', 'jam' ], true ) && ! preg_match( '/^\d/', $poi ) )
+				|| ( in_array( $dopo, self::CONGIUNZIONI, true ) && preg_match( '/^\d{1,2}$/', $poi )
+					&& ( in_array( $parole[ $j + 3 ] ?? '', self::COSE_CONTATE, true ) || isset( self::CONTA_UNITA[ $parole[ $j + 3 ] ?? '' ] ) ) ) );
+			if ( ! $orario && ! $quantita ) {
 				$numero = (int) $m[1];
+				/* l'ora scritta a parte subito dopo il numero: «15 alle 10», «15 a las 10», «15 10:30» */
+				$k2 = $j + 1;
+				$s  = 0;
+				while ( $s < 2 && isset( $parole[ $k2 ] ) && in_array( $parole[ $k2 ], self::PRIMA_DI_UN_ORARIO, true ) ) {
+					++$k2;
+					++$s;
+				}
+				$separata = ( $s > 0 && isset( $parole[ $k2 ] ) && preg_match( '/^\d{1,2}(?::\d{2})?(?:h|am|pm|uhr)?$/u', $parole[ $k2 ] ) )
+					|| (bool) preg_match( '/^\d{1,2}:\d{2}/', $dopo );
+				$sicuro   = $giorno || '' === $dopo || $altro_cose || $separata || isset( self::MESI[ $dopo ] )
+					|| ( in_array( $dopo, [ 'di', 'del', 'of', 'im', 'in', 'de', 'du', 'des', 'van', 'bulan' ], true ) && isset( self::MESI[ $poi ] ) )
+					|| in_array( $dopo, self::PRIMA_DI_UN_ORARIO, true ) || in_array( $dopo, self::DOPO_IL_GIORNO, true )
+					|| in_array( $dopo, self::FINO_A_UN_ORARIO, true ) || in_array( $dopo, self::CONGIUNZIONI, true )
+					|| ( in_array( $dopo, self::PARTI_SEMPLICI, true ) && ! in_array( $dopo, [ 'pagi', 'siang', 'sore', 'malam', 'vormittags', 'nachmittags', 'abends', 'morgens', 'mittags' ], true ) );
+				$incerto  = ! $sicuro;
 				++$j;
 			}
 		}
@@ -1884,16 +2473,34 @@ class Sabriel_Date_Scritte {
 			$fine = $oggi->modify( '+35 day' )->format( 'Y-m-d' );
 			for ( $c = $vicino; $c->format( 'Y-m-d' ) <= $fine; $c = $c->modify( '+7 day' ) ) {
 				if ( (int) $c->format( 'j' ) === $numero ) {
-					return $c;
+					/* dopo il numero c'e' una parola che il file non conosce e questo non e' il giorno piu' vicino: due letture */
+					return ( $incerto && $c->format( 'Y-m-d' ) !== $vicino->format( 'Y-m-d' ) ) ? null : $c;
 				}
 			}
-			if ( $numero > 24 || $giorno ) {
+			if ( $numero > 24 || $giorno || $separata ) {
 				return null;
 			}
 		}
-		$prima = ( $i > 0 ) ? $parole[ $i - 1 ] : '';
-		if ( $vicino->format( 'Y-m-d' ) === $oggi->format( 'Y-m-d' ) && ( in_array( $prima, self::PROSSIMO, true ) || in_array( $parole[ $i + 1 ] ?? '', self::PROSSIMO, true ) ) ) {
-			return $vicino->modify( '+7 day' );
+		$settimana = self::settimana_prossima( $parole, $i );
+		if ( 2 === $settimana ) {
+			return null;
+		}
+		if ( 1 === $settimana ) {
+			/* in inglese la domenica della «next week» puo' essere fra pochi giorni o una settimana dopo (settimana che comincia
+			   di domenica o di lunedi): non si sceglie */
+			if ( 7 === (int) $dow && in_array( 'next', $parole, true ) ) {
+				return null;
+			}
+			$lunedi = $oggi->modify( '+' . ( 8 - (int) $oggi->format( 'N' ) ) . ' day' );
+			return $lunedi->modify( '+' . ( (int) $dow - 1 ) . ' day' );
+		}
+		if ( $vicino->format( 'Y-m-d' ) === $oggi->format( 'Y-m-d' ) ) {
+			if ( in_array( $prima, self::PROSSIMO, true ) || in_array( $parole[ $i + 1 ] ?? '', self::PROSSIMO, true ) ) {
+				return $vicino->modify( '+7 day' );
+			}
+			if ( '' !== (string) $ora && (string) $ora <= $oggi->format( 'H:i' ) ) {
+				return null;
+			}
 		}
 		return $vicino;
 	}
@@ -1970,11 +2577,7 @@ class Sabriel_Date_Scritte {
 
 	/* La parola in posizione $i e' un giorno della settimana? Il suo numero (1-7) oppure null. */
 	private static function settimana_in( array $w, $i ) {
-		$nomi = array_keys( self::NOMI_SETTIMANA );
-		usort( $nomi, function ( $a, $b ) {
-			return mb_strlen( $b ) - mb_strlen( $a );
-		} );
-		foreach ( $nomi as $k ) {
+		foreach ( self::nomi_ordinati() as $k ) {
 			if ( 0 === strpos( $w[ $i ], $k ) && self::e_un_giorno( $w, $i, $k ) ) {
 				return self::NOMI_SETTIMANA[ $k ];
 			}
@@ -2018,6 +2621,9 @@ class Sabriel_Date_Scritte {
 	 * @return DateTimeImmutable[]
 	 */
 	public static function giorni_nel_testo( $testo, DateTimeImmutable $oggi, array $scritte = [] ) {
+		if ( self::troppo_lungo( $testo ) ) {
+			return [];
+		}
 		return self::giorni_chiesti( $testo, $oggi, $scritte )['giorni'];
 	}
 
@@ -2032,13 +2638,23 @@ class Sabriel_Date_Scritte {
 		foreach ( $segnaposti as $i => $d ) {
 			$pezzi[] = [ $i, $i, $d, 'scritta' ];
 		}
+		$prese = [];
 		foreach ( self::conteggi_nel_testo( $testo ) as $c ) {
 			$frase   = self::parole_di( $c['frase'] );
 			$i       = self::posizione( $parole, $frase );
 			$pezzi[] = [ $i, $i + max( 0, count( $frase ) - 1 ), self::applica_conteggio( $c, $oggi ), 'conto' ];
+			/* (DS6) le parole di un conto non sono un altro giorno: in «a week from today» «today» fa parte del conto */
+			if ( $frase && array_slice( $parole, $i, count( $frase ) ) === $frase ) {
+				for ( $k = $i; $k < $i + count( $frase ); $k++ ) {
+					$prese[ $k ] = true;
+				}
+			}
 		}
-		$prese = [];
 		foreach ( self::tutte_nelle_parole( $parole, self::PAROLE_GIORNO, $prese ) as $x ) {
+			/* (DS6) «a week from tomorrow», «demain en huit»: con un conto che il file non sa fare, quel «domani» non e' il giorno chiesto */
+			if ( self::coda_di_spostamento( $parole, $x[0], $x[0] + $x[2] - 1 ) ) {
+				continue;
+			}
 			$pezzi[] = [ $x[0], $x[0] + $x[2] - 1, $oggi->modify( '+' . $x[1] . ' day' ), 'parola' ];
 		}
 		/* il fine settimana: i due giorni, nella stessa posizione (come i giorni della settimana, non accanto a una data scritta);
@@ -2058,7 +2674,7 @@ class Sabriel_Date_Scritte {
 			}
 			$dow = isset( $prese[ $i ] ) ? null : self::settimana_in( $parole, $i );
 			$d   = ( null === $dow ) ? null : self::giorno_dal_nome( $parole, $i, $dow, $oggi );
-			if ( $d && ! self::descrive_un_altro( $pezzi, $parole, $i, $d ) ) {
+			if ( $d && ! self::coda_di_spostamento( $parole, $i, $i ) && ! self::descrive_un_altro( $pezzi, $parole, $i, $d ) ) {
 				$pezzi[] = [ $i, $i, $d, 'settimana' ];
 			}
 		}
