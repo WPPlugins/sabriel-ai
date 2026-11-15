@@ -4481,8 +4481,8 @@ msgid "Mailchimp synchronization"
 msgstr "Mailchimp-synchronisatie"
 
 #: includes/modules/class-module-prezzi.php:169
-msgid "By default the assistant knows your business details and your price list, not the content of your pages. Here you select the pages that matter and the model reads each one and writes a concise summary into its own instructions. It is bound to the save action, so an edited page is reflected within five minutes, automatically, with nothing to trigger by hand. No embeddings are involved, which means no second provider key and no second invoice: behavior is identical on Gemini, OpenAI and Claude."
-msgstr "Standaard kent de assistent je bedrijfsgegevens en je prijslijst, niet de inhoud van je pagina's. Hier selecteer je de pagina's die ertoe doen en het model leest elk daarvan en schrijft een beknopte samenvatting in zijn eigen instructies. Het hangt aan de opslagactie, dus een gewijzigde pagina is binnen vijf minuten verwerkt, vanzelf, zonder dat er iets handmatig gestart hoeft te worden. Er komen geen embeddings aan te pas, wat betekent: geen tweede sleutel bij een andere aanbieder en geen tweede factuur. Het gedrag is identiek op Gemini, OpenAI en Claude."
+msgid "By default the assistant knows your business details and your price list, not the content of your pages. Here you select the pages that matter and the model reads each one and writes a concise summary into its own instructions. It is bound to the save action, so an edited page is read again a few minutes later, automatically, with nothing to trigger by hand. No embeddings are involved, which means no second provider key and no second invoice: behavior is identical on Gemini, OpenAI and Claude."
+msgstr "Standaard kent de assistent je bedrijfsgegevens en je prijslijst, niet de inhoud van je pagina's. Hier selecteer je de pagina's die ertoe doen en het model leest elk daarvan en schrijft een beknopte samenvatting in zijn eigen instructies. Het hangt aan de opslagactie, dus een gewijzigde pagina wordt een paar minuten later opnieuw gelezen, vanzelf, zonder dat er iets handmatig gestart hoeft te worden. Er komen geen embeddings aan te pas, wat betekent: geen tweede sleutel bij een andere aanbieder en geen tweede factuur. Het gedrag is identiek op Gemini, OpenAI en Claude."
 
 #: includes/modules/class-module-prezzi.php:173
 msgid "The free edition covers the essentials: logo, name and primary colors. The complete edition exposes every value, more than thirty of them, from the window background to the message bubbles, the panels, the input bar and the header icons with their opacity. It adds nine embedded font families, the shape and icon of the launcher, a greeting bubble that opens on its own, and a field for custom CSS where an option does not reach. For agencies delivering a finished site to a client."
@@ -5069,3 +5069,94 @@ msgstr "Op één uitzondering na: als de volledige editie van Sabriel AI ook op 
 #: includes/modules/class-module-documentazione.php:814
 msgid "A day already gone («last Friday»), a street named after a date («via 25 Aprile») or a date of birth does not count as a day asked about: the assistant reads the whole message."
 msgstr "Een dag die al voorbij is («vorige vrijdag»), een straat met een datum in de naam of een geboortedatum tellen niet als gevraagde dag: de assistent leest het hele bericht."
+
+#: includes/modules/class-module-settings.php:2407
+msgid "Chat messages for the whole site, per hour"
+msgstr "Berichten in de chat voor de hele site, per uur"
+
+#: includes/modules/class-module-documentazione.php:932
+msgid "Chat messages for the whole site, per hour:"
+msgstr "Berichten in de chat voor de hele site, per uur:"
+
+#. translators: 1: site domain, 2: number of messages (the hourly ceiling)
+#: includes/modules/class-module-chat.php:243
+#, php-format
+msgid "In the last hour the chat on %1$s received %2$d messages: that is the safety ceiling for the whole site. Until the hour is over, visitors read that the chat has reached this hour's message limit, with your email address to write to, and no more calls are made to the AI engine. If this is real traffic, raise the ceiling in Sabriel AI, Settings, Limits section, field «Chat messages for the whole site, per hour» (0 switches it off). If it is not, the ceiling has just saved you an expense you had not planned. The button that unlocks the chat limits on the Dashboard also resets this count."
+msgstr "In het afgelopen uur heeft de chat van de site %1$s %2$d berichten ontvangen: dat is het veiligheidsplafond voor de hele site. Tot het einde van het uur lezen bezoekers dat de chat de berichtenlimiet van dit uur heeft bereikt, met je e-mailadres om je te schrijven, en gaat er geen enkele oproep meer naar de AI-engine. Is het echt verkeer, verhoog dan het plafond in Sabriel AI, Instellingen, sectie Limieten, veld «Berichten in de chat voor de hele site, per uur» (met 0 zet je het uit). Is het dat niet, dan heeft het plafond je net een uitgave bespaard die je niet had voorzien. De knop «Limieten opheffen» in het Dashboard zet ook deze teller op nul."
+
+#: includes/modules/class-module-documentazione.php:928
+msgid "It also resets the count of PDF attachments and the hourly ceiling for the whole site."
+msgstr "Het zet ook de teller van de pdf-bijlagen en het berichtenplafond van de hele site op nul."
+
+#: includes/modules/class-module-documentazione.php:1022
+msgid "Meanwhile the plugin notices it on its own: when every visitor arrives from an internal network address, the per-connection message limit is ten times higher, so the chat does not stop for everyone after a few messages. The limits per device and per email stay as you set them."
+msgstr "Intussen merkt de plugin het zelf: als alle bezoekers vanaf een intern netwerkadres komen, geldt de berichtenlimiet per verbinding tien keer zo hoog, zodat de chat niet na een paar berichten voor iedereen stopt. De limieten per apparaat en per e-mail blijven zoals je ze hebt gekozen."
+
+#: includes/modules/class-module-settings.php:2402
+msgid "PDF attachments in the chat, every 24 hours"
+msgstr "Pdf-bijlagen in de chat, elke 24 uur"
+
+#: includes/modules/class-module-documentazione.php:930
+msgid "PDF attachments in the chat, every 24 hours:"
+msgstr "Pdf-bijlagen in de chat, elke 24 uur:"
+
+#. translators: %d: value used when the field is left empty
+#: includes/modules/class-module-settings.php:2404
+#, php-format
+msgid "Per visitor. A long PDF costs the AI engine as much as many messages: above this number the bot does not read it and suggests the customer send it by email. Pictures do not count. Empty field = %d."
+msgstr "Per bezoeker. Een lange pdf kost de AI-engine evenveel als veel berichten: boven dit aantal leest de bot hem niet en stelt hij de klant voor hem per e-mail te sturen. Foto's tellen niet mee. Leeg veld = %d."
+
+#: includes/modules/class-module-chat.php:240
+msgid "Sabriel AI: the hourly chat message ceiling was reached"
+msgstr "Sabriel AI: uurplafond voor chatberichten bereikt"
+
+#. translators: %d: value used when the field is left empty
+#: includes/modules/class-module-settings.php:2409
+#, php-format
+msgid "Safety ceiling against abuse from many different connections: above this number, until the hour is over, the chat says it has reached this hour's message limit, with your email, and does not call the AI engine. Raise it if your site has many conversations; 0 switches it off. Empty field = %d."
+msgstr "Veiligheidsplafond tegen misbruik vanaf veel verschillende verbindingen: boven dit aantal meldt de chat tot het einde van het uur dat de berichtenlimiet van dit uur is bereikt, met je e-mailadres, en roept hij de AI-engine niet aan. Heeft je site veel gesprekken, verhoog het dan; 0 zet het uit. Leeg veld = %d."
+
+#. translators: %s: contact email of the business
+#: includes/modules/class-module-widget.php:194
+#, php-format
+msgid "The chat has reached the message limit set for this hour. Please try again later, or write to us at %s and we will get back to you."
+msgstr "De chat heeft de berichtenlimiet bereikt die voor dit uur is ingesteld. Probeer het later opnieuw of mail ons op %s: wij antwoorden je."
+
+#. translators: %d: how many messages per hour for the whole site when the field is left empty (300)
+#: includes/modules/class-module-documentazione.php:932
+#, php-format
+msgid "a safety ceiling for all visitors together, %d messages an hour by default (Settings, Limits tab). It stops abuse coming from many different connections, which the per-visitor limits cannot see, and keeps the spending on your AI key under control. Above the ceiling, until the end of the hour, the chat does not call the AI engine and visitors read a polite message: the chat has reached this hour's message limit, they can try again later or write to your email address. You get an email, at most one a day, telling you where to raise it. If your site really has many conversations, raise it; 0 switches it off."
+msgstr "een veiligheidsplafond voor alle bezoekers samen, standaard %d berichten per uur (Instellingen, tabblad Limieten). Het stopt misbruik vanaf veel verschillende verbindingen, wat de limieten per bezoeker niet zien, en houdt de uitgaven aan je AI-sleutel onder controle. Boven het plafond roept de chat tot het einde van het uur de AI-engine niet aan en lezen bezoekers een beleefd bericht: de chat heeft de berichtenlimiet van dit uur bereikt, ze kunnen het later opnieuw proberen of je mailen op je e-mailadres. Jij krijgt een e-mail, hooguit één per dag, die je vertelt waar je het verhoogt. Heeft je site echt veel gesprekken, verhoog het dan; met 0 zet je het uit."
+
+#. translators: %d: how many PDFs per visitor in 24 hours when the field is left empty (5)
+#: includes/modules/class-module-documentazione.php:930
+#, php-format
+msgid "how many PDFs each visitor can attach in the chat in 24 hours, %d by default (Settings, Limits tab). The AI engine bills a PDF page by page, and a long one costs as much as many messages: above the number you choose the file does not reach the engine and the chat answers the customer by itself that they can send it to your email or try again the next day. This answer costs nothing. Pictures do not count."
+msgstr "hoeveel pdf's elke bezoeker in 24 uur in de chat kan bijvoegen, standaard %d (Instellingen, tabblad Limieten). De AI-engine rekent een pdf per pagina af, en een lange kost evenveel als veel berichten: boven het gekozen aantal bereikt het bestand de engine niet en antwoordt de chat de klant zelf dat hij het naar je e-mailadres kan sturen of het de volgende dag opnieuw kan proberen. Dat antwoord kost niets. Foto's tellen niet mee."
+
+#. translators: %s: contact email of the business
+#: includes/modules/class-module-widget.php:197
+#, php-format
+msgid "Today you have already sent the maximum number of PDFs the chat reads in a day, so this one was not read. You can email it to %s or try again tomorrow."
+msgstr "Je hebt vandaag al het maximale aantal pdf's gestuurd dat de chat op een dag leest, dus deze is niet gelezen. Je kunt hem mailen naar %s of het morgen opnieuw proberen."
+
+#: includes/modules/class-module-documentazione.php:992
+msgid "Every message the visitor writes in the chat, together with the attachments they upload and your business information (price list, opening hours, contact details), is sent to the AI service you have chosen. That is how the bot works: without sending it, there would be no reply. How that data is handled and for how long is decided by the AI service, not by this plugin: its terms are what apply."
+msgstr "Elk bericht dat de bezoeker in de chat schrijft, samen met de bijlagen die hij uploadt en de gegevens van je bedrijf (prijslijst, openingstijden, contactgegevens), wordt verstuurd naar de AI-dienst die je hebt gekozen. Zo werkt de bot nu eenmaal: zonder dat versturen zou er geen antwoord komen. Hoe die gegevens worden verwerkt en hoe lang, bepaalt de AI-dienst en niet deze plugin: zijn voorwaarden zijn doorslaggevend."
+
+#. translators: PHP format of the long date in your language (day, month in words, year), as WordPress writes it: in Italian «j F Y», in German «j. F Y». Used only for the price date next to it: before, the site format was used, and a site installed in English wrote «Novembre 11, 2026» in Italian.
+#: includes/modules/class-module-ai.php:676
+msgid "F j, Y"
+msgstr "j F Y"
+
+#: includes/modules/class-module-documentazione.php:905
+msgid "Files and other real pages of the site:"
+msgstr "Ook bestanden en andere echte pagina's van de site:"
+
+#: includes/modules/class-module-prezzi.php:481
+msgid "Free edition"
+msgstr "Gratis editie"
+
+#: includes/modules/class-module-documentazione.php:905
+msgid "real links of your site that are not pages stay in the reply too: a file uploaded to the Media library, for example the PDF menu or price list you write in the instructions, the archive of a content type and the pages of categories, brands and tags. Only a link to a page that does not exist on the site is removed."
+msgstr "ook echte links van de site die geen pagina's zijn blijven in het antwoord: een bestand dat in de Mediabibliotheek is geüpload, bijvoorbeeld de pdf van het menu of de prijslijst die je in de instructies schrijft, het archief van een inhoudstype en de pagina's van categorieën, merken en tags. Alleen een link naar een pagina die niet op de site bestaat, wordt verwijderd."

@@ -43,7 +43,7 @@ class Sabriel_Module_Contatto extends Sabriel_Module {
 
 	public function rest_send_transcript( WP_REST_Request $req ) {
 
-		$ip_tr    = Sabriel_Helpers::get_client_ip();
+		$ip_tr    = Sabriel_Helpers::ip_del_freno(); /* IPv6 counts as its /64 network */
 		$rl_tr_k  = 'sabriel_ai_tr_rl_' . md5( $ip_tr );
 		$rl_tr_n  = (int) get_transient( $rl_tr_k );
 		if ( $rl_tr_n >= self::TR_MAX_PER_RETE ) {
@@ -360,7 +360,7 @@ class Sabriel_Module_Contatto extends Sabriel_Module {
 			return new WP_REST_Response( [ 'ok' => false, 'error' => __( 'Please use a permanent email address, not a temporary one.', 'sabriel-ai' ) ], 400 );
 		}
 
-		$ip     = Sabriel_Helpers::get_client_ip();
+		$ip     = Sabriel_Helpers::ip_del_freno(); /* IPv6 counts as its /64 network */
 		$rl_key = 'sabriel_ai_qm_rl_' . md5( $ip );
 		$count  = (int) get_transient( $rl_key );
 		if ( $count >= 5 ) {

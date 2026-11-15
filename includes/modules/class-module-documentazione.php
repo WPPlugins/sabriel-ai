@@ -194,7 +194,10 @@ class Sabriel_Module_Documentazione extends Sabriel_Module {
 		$attivo = Sabriel_Module_AI::provider_attivo();
 		$html   = '<div style="display:flex;gap:10px;flex-wrap:wrap">';
 		foreach ( Sabriel_Module_AI::PROVIDERS as $slug => $info ) {
-			$e_attivo = ( $slug === $attivo );
+			/* (DO5) In the exported file (see genera_export_html()) the example is neutral: the file is
+			   published outside the site, so it does not say which engine this site runs on
+			   or which keys are saved. */
+			$e_attivo = ! $this->in_export && ( $slug === $attivo );
 			$grezza   = (string) get_option( $info[1], '' );
 			$leggibile = '' !== $grezza && class_exists( 'Sabriel_Crypto' ) && '' !== (string) Sabriel_Crypto::decrypt( $grezza );
 			if ( $leggibile ) {
@@ -207,7 +210,7 @@ class Sabriel_Module_Documentazione extends Sabriel_Module {
 			$html .= '<div style="flex:1;min-width:150px;border:' . ( $e_attivo ? '2px solid #1461CC;background:#f0f5ff' : '1.5px solid #e0e0e0' ) . ';border-radius:10px;padding:12px;text-align:center">'
 				. '<div style="font-weight:700;font-size:13px;color:' . ( $e_attivo ? '#111' : '#999' ) . '">' . esc_html( $info[0] ) . '</div>'
 				. ( $e_attivo ? '<div style="font-size:11px;color:#1461CC;margin-top:4px">&#10003; ' . esc_html__( 'active', 'sabriel-ai' ) . '</div>' : '' )
-				. '<div style="font-size:10.5px;color:#888;margin-top:4px">' . esc_html( $stato ) . '</div>'
+				. ( $this->in_export ? '' : '<div style="font-size:10.5px;color:#888;margin-top:4px">' . esc_html( $stato ) . '</div>' )
 				. '</div>';
 		}
 		return $html . '</div>';
@@ -899,6 +902,7 @@ class Sabriel_Module_Documentazione extends Sabriel_Module {
 				<p><strong><?php esc_html_e( 'Why the bot doesn\'t find these pages on its own:', 'sabriel-ai' ); ?></strong> <?php esc_html_e( 'The bot doesn\'t "browse" your site like a visitor would: it doesn\'t know a "Who we are" page exists unless you explicitly point it out here. This list is literally its map of pages it can cite.', 'sabriel-ai' ); ?></p>
 				<p><strong><?php esc_html_e( 'How to configure it best:', 'sabriel-ai' ); ?></strong> <?php esc_html_e( 'Add the most important pages a customer might want to explore during a conversation: services, about us, contact, FAQ. If you add a row labeled exactly "privacy", the bot knows it is your privacy notice and offers it when someone asks how you handle data: check that it really points to the right page.', 'sabriel-ai' ); ?></p>
 				<p><strong><?php esc_html_e( 'Safety net:', 'sabriel-ai' ); ?></strong> <?php esc_html_e( 'If the assistant ever writes a link to a page of your site that does not exist, that link is removed before the visitor sees it: the words stay, the broken link goes, so nobody lands on a 404 page. A link stays when it leads to a real page, post, product or category of your site, or to one of the pages listed here. Links to other websites are never touched.', 'sabriel-ai' ); ?></p>
+				<p><strong><?php esc_html_e( 'Files and other real pages of the site:', 'sabriel-ai' ); ?></strong> <?php esc_html_e( 'real links of your site that are not pages stay in the reply too: a file uploaded to the Media library, for example the PDF menu or price list you write in the instructions, the archive of a content type and the pages of categories, brands and tags. Only a link to a page that does not exist on the site is removed.', 'sabriel-ai' ); ?></p>
 				<p><strong><?php esc_html_e( 'Long dashes:', 'sabriel-ai' ); ?></strong> <?php esc_html_e( 'the bot doesn\'t use them, and if a model writes one anyway, the plugin changes it before the reply reaches the customer: between two numbers or two prices it becomes a short hyphen, so a price range stays readable, and in every other case it becomes a comma. The widget\'s internal signals and links are never touched.', 'sabriel-ai' ); ?></p>
 				<p><strong><?php esc_html_e( 'The engine\'s reasoning:', 'sabriel-ai' ); ?></strong> <?php esc_html_e( 'now and then an AI engine also writes its internal reasoning in the reply, for example «The customer is writing in English, so I reply in English.», a note on the language and tone to use, or a piece of technical text between angle brackets. The plugin removes it before the reply reaches the customer, and also removes it from the conversation summary sent by email. The rest of the reply, the widget\'s internal signals and the links stay as they are, and if removing it would leave nothing to read, the reply stays as it was.', 'sabriel-ai' ); ?></p>
 			</div>
@@ -925,8 +929,12 @@ class Sabriel_Module_Documentazione extends Sabriel_Module {
 			<div class="sab-doc-voce">
 				<h2><?php esc_html_e( 'Unlock the limits', 'sabriel-ai' ); ?></h2>
 				<p class="sab-doc-percorso"><?php echo esc_html( 'Sabriel AI' . ' → ' . __( 'Dashboard', 'sabriel-ai' ) . ' → ' . __( 'Tools', 'sabriel-ai' ) ); ?></p>
-				<p><strong><?php esc_html_e( 'What it does:', 'sabriel-ai' ); ?></strong> <?php esc_html_e( 'Removes for everyone the block on the daily message count, on chat summaries (three per hour per address) and on direct messages. Useful when you are the one who hit a limit while testing the bot: real customers, if they are not blocked, will not even notice.', 'sabriel-ai' ); ?> <?php esc_html_e( 'Whoever had hit the limit can write again as soon as they reopen the chat, without reloading the page.', 'sabriel-ai' ); ?></p>
+				<p><strong><?php esc_html_e( 'What it does:', 'sabriel-ai' ); ?></strong> <?php esc_html_e( 'Removes for everyone the block on the daily message count, on chat summaries (three per hour per address) and on direct messages. Useful when you are the one who hit a limit while testing the bot: real customers, if they are not blocked, will not even notice.', 'sabriel-ai' ); ?> <?php esc_html_e( 'It also resets the count of PDF attachments and the hourly ceiling for the whole site.', 'sabriel-ai' ); ?> <?php esc_html_e( 'Whoever had hit the limit can write again as soon as they reopen the chat, without reloading the page.', 'sabriel-ai' ); ?></p>
 				<p><strong><?php esc_html_e( 'Why the summary limit exists:', 'sabriel-ai' ); ?></strong> <?php esc_html_e( 'the address a visitor types in the chat is never verified. Without a cap, someone could have emails sent from your domain to a person over and over. Three per hour per address covers real use with room to spare, and takes the value out of the abuse. If you are testing with your own address and the fourth try in the same hour brings nothing, that is this cap and not a fault: this button clears it straight away.', 'sabriel-ai' ); ?></p>
+				<p><strong><?php esc_html_e( 'PDF attachments in the chat, every 24 hours:', 'sabriel-ai' ); ?></strong> <?php echo esc_html( sprintf( /* translators: %d: how many PDFs per visitor in 24 hours when the field is left empty (5) */ __( 'how many PDFs each visitor can attach in the chat in 24 hours, %d by default (Settings, Limits tab). The AI engine bills a PDF page by page, and a long one costs as much as many messages: above the number you choose the file does not reach the engine and the chat answers the customer by itself that they can send it to your email or try again the next day. This answer costs nothing. Pictures do not count.', 'sabriel-ai' ), (int) Sabriel_Module_Chat::PDF_GIORNO_MAX ) ); ?>
+				</p>
+				<p><strong><?php esc_html_e( 'Chat messages for the whole site, per hour:', 'sabriel-ai' ); ?></strong> <?php echo esc_html( sprintf( /* translators: %d: how many messages per hour for the whole site when the field is left empty (300) */ __( 'a safety ceiling for all visitors together, %d messages an hour by default (Settings, Limits tab). It stops abuse coming from many different connections, which the per-visitor limits cannot see, and keeps the spending on your AI key under control. Above the ceiling, until the end of the hour, the chat does not call the AI engine and visitors read a polite message: the chat has reached this hour\'s message limit, they can try again later or write to your email address. You get an email, at most one a day, telling you where to raise it. If your site really has many conversations, raise it; 0 switches it off.', 'sabriel-ai' ), (int) Sabriel_Module_Chat::TETTO_SITO_ORA ) ); ?>
+				</p>
 			</div>
 		</div>
 		<?php
@@ -979,11 +987,16 @@ class Sabriel_Module_Documentazione extends Sabriel_Module {
 				<h2><?php esc_html_e( 'What leaves your site', 'sabriel-ai' ); ?></h2>
 				<p><strong><?php esc_html_e( 'The AI service.', 'sabriel-ai' ); ?></strong>
 				<?php
-				printf(
-					/* translators: %s: name of the active AI engine, e.g. Google Gemini */
-					esc_html__( 'Every message the visitor writes in the chat, together with the attachments they upload and your business information (price list, opening hours, contact details), is sent to the AI service you have chosen, currently %s. That is how the bot works: without sending it, there would be no reply. How that data is handled and for how long is decided by the AI service, not by this plugin: its terms are what apply.', 'sabriel-ai' ),
-					esc_html( $motore )
-				);
+				if ( $this->in_export ) {
+					/* (DO5) Same sentence without the engine name: the exported file is published outside the site. */
+					esc_html_e( 'Every message the visitor writes in the chat, together with the attachments they upload and your business information (price list, opening hours, contact details), is sent to the AI service you have chosen. That is how the bot works: without sending it, there would be no reply. How that data is handled and for how long is decided by the AI service, not by this plugin: its terms are what apply.', 'sabriel-ai' );
+				} else {
+					printf(
+						/* translators: %s: name of the active AI engine, e.g. Google Gemini */
+						esc_html__( 'Every message the visitor writes in the chat, together with the attachments they upload and your business information (price list, opening hours, contact details), is sent to the AI service you have chosen, currently %s. That is how the bot works: without sending it, there would be no reply. How that data is handled and for how long is decided by the AI service, not by this plugin: its terms are what apply.', 'sabriel-ai' ),
+						esc_html( $motore )
+					);
+				}
 				?>
 				</p>
 				<div class="sab-doc-warn">⚠️ <?php esc_html_e( 'One special case to be aware of: Anthropic\'s Fable 5.2 model requires data to be kept for 30 days and is not available with the no-retention mode. If that is a problem for your clients, pick a different model on the AI Engine page.', 'sabriel-ai' ); ?></div>
@@ -1015,7 +1028,7 @@ class Sabriel_Module_Documentazione extends Sabriel_Module {
 				<h2><?php esc_html_e( 'Limits worth knowing', 'sabriel-ai' ); ?></h2>
 				<p><?php esc_html_e( 'These are three deliberate behaviors, not defects. We write them here because in some businesses they matter.', 'sabriel-ai' ); ?></p>
 				<p><strong>1. <?php esc_html_e( 'The chat summary goes to the address written in the widget.', 'sabriel-ai' ); ?></strong> <?php esc_html_e( 'Anyone chatting can have a copy of the conversation sent to them by email. That address is not verified with a second confirmation message: it works like the "send me a copy" forms found on many sites. It means someone could enter another person\'s address and have that copy delivered to them. To limit this, each address can receive at most three summaries per hour, and at the bottom of the email there is always a line explaining where it comes from and that it can be ignored.', 'sabriel-ai' ); ?> <?php esc_html_e( 'In that copy, the bot\'s replies are only the ones the bot really wrote in that chat. In the summary that reaches you, a line the site cannot recognize as written by the bot (for example in a conversation started before a plugin update) is marked «unverified line», and it is left out of the visitor\'s copy.', 'sabriel-ai' ); ?> <?php esc_html_e( 'Links to the pages of your own site and to your support email stay clickable; links to other sites are shown with their full address, so the reader always sees where they lead.', 'sabriel-ai' ); ?></p>
-				<p><strong>2. <?php esc_html_e( 'Behind certain protection services all visitors look like a single one.', 'sabriel-ai' ); ?></strong> <?php esc_html_e( 'The anti-abuse brakes count requests per connection. The plugin already recognizes Cloudflare and works out who the real visitor is. If your site sits behind a different system instead (nginx, Varnish, AWS or Sucuri, for example), every visitor may look like the same connection: in that case the limits run out far sooner than expected. It is fixed by telling the plugin which system to trust.', 'sabriel-ai' ); ?></p>
+				<p><strong>2. <?php esc_html_e( 'Behind certain protection services all visitors look like a single one.', 'sabriel-ai' ); ?></strong> <?php esc_html_e( 'The anti-abuse brakes count requests per connection. The plugin already recognizes Cloudflare and works out who the real visitor is. If your site sits behind a different system instead (nginx, Varnish, AWS or Sucuri, for example), every visitor may look like the same connection: in that case the limits run out far sooner than expected. It is fixed by telling the plugin which system to trust.', 'sabriel-ai' ); ?> <?php esc_html_e( 'Meanwhile the plugin notices it on its own: when every visitor arrives from an internal network address, the per-connection message limit is ten times higher, so the chat does not stop for everyone after a few messages. The limits per device and per email stay as you set them.', 'sabriel-ai' ); ?></p>
 				<p><strong>3. <?php esc_html_e( 'The daily message cap is counted three ways at once.', 'sabriel-ai' ); ?></strong> <?php esc_html_e( 'A visitor is stopped when any one of three counts is full: their network address, their device, or the email address they gave. That is why on a shared connection (an office, a cafe, a hotel) one heavy user can stop the others for the rest of the day. A message that gets refused is not counted against anyone: only messages that actually reach the assistant do.', 'sabriel-ai' ); ?></p>
 				<div class="sab-doc-tip">💡 <?php esc_html_e( 'For developers: the systems to be treated as trusted are added with the sabriel_ai_range_proxy_attendibili filter.', 'sabriel-ai' ); ?></div>
 			</div>

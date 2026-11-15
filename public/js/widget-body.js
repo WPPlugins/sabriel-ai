@@ -12,6 +12,13 @@ function sabUrl(percorso,query){
   if(SAB_LINGUA_PAGINA){ u+=(u.indexOf('?')>-1?'&':'?')+'sab_lang='+encodeURIComponent(SAB_LINGUA_PAGINA); }
   return u;
 }
+/* GET calls only: a parameter that changes every time, so a cache that also stores the plugin routes
+   (LiteSpeed «Cache REST API», proxies, CDNs) cannot serve an old answer. The server ignores it. POST
+   requests are not stored. */
+function sabUrlGet(percorso,query){
+  var u=sabUrl(percorso,query);
+  return u+(u.indexOf('?')>-1?'&':'?')+'_='+Date.now();
+}
 
 var NOTIFY=(window.SabrielAI&&window.SabrielAI.notifyEmail)||'';
 var BUSINESS_NAME=(window.SabrielAI&&window.SabrielAI.businessName)||'';
@@ -405,7 +412,7 @@ function openChat(){
       try{
         var _fpChk=getSabFingerprint();
         var _emChk=user?user.email:'';
-        fetch(sabUrl('/chat/status','fp='+encodeURIComponent(_fpChk)+'&em='+encodeURIComponent(_emChk)))
+        fetch(sabUrlGet('/chat/status','fp='+encodeURIComponent(_fpChk)+'&em='+encodeURIComponent(_emChk)))
           .then(function(r){return r.json();})
           .then(function(d){
             if(d&&d.ok&&!d.blocked){
@@ -693,6 +700,27 @@ async function doSend(){
       removeTyping();
       setLocalBlock(data.retry_after||86400, data.tomorrow||null);
       showRateLimit(data.tomorrow||null);
+      busy=false;updSnd();
+      return;
+    }
+    /* Safety ceiling of the whole site: it is not a fault and it does not last a few seconds, so it gets its own
+       sentence with the business email instead of «try again in a few seconds». */
+    if(data&&data.tetto_sito){
+      removeTyping();
+      if(sess){sess.hist.pop();saveSess();}
+      addBot(sabT('chatMoltoRichiesta',NOTIFY));
+      if(sess){sess.hist.pop();saveSess();}
+      busy=false;updSnd();
+      return;
+    }
+    /* A PDF above the daily limit: the server did not call the engine. Fixed sentence with the business email, as for
+       the site ceiling: the message with the PDF and the sentence stay out of the history sent to the engine. Do not let
+       the engine write this answer: it can pretend it read the PDF (see pdf_oltre_il_limite() in class-module-chat.php). */
+    if(data&&data.pdf_limite){
+      removeTyping();
+      if(sess){sess.hist.pop();saveSess();}
+      addBot(sabT('pdfLimiteGiorno',NOTIFY));
+      if(sess){sess.hist.pop();saveSess();}
       busy=false;updSnd();
       return;
     }

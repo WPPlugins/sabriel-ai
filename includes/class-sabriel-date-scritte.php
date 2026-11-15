@@ -828,7 +828,7 @@ class Sabriel_Date_Scritte {
 	 * lettere, cifre e i segni che servono alle date («/», «.», «-», «,», «°»...) e alle unita'.
 	 */
 	private static function pulisci( $testo ) {
-		$t = mb_strtolower( (string) $testo, 'UTF-8' );
+		$t = function_exists( 'mb_strtolower' ) ? mb_strtolower( (string) $testo, 'UTF-8' ) : strtolower( (string) $testo ); /* (audit CH4) riserva senza mbstring */
 		$t = strtr(
 			$t,
 			[
@@ -1463,7 +1463,7 @@ class Sabriel_Date_Scritte {
 		if ( self::troppo_lungo( $testo ) ) {
 			return [];
 		}
-		$t = mb_strtolower( (string) $testo, 'UTF-8' );
+		$t = function_exists( 'mb_strtolower' ) ? mb_strtolower( (string) $testo, 'UTF-8' ) : strtolower( (string) $testo ); /* (audit CH4) riserva senza mbstring */
 		$t = strtr( $t, [ 'à'=>'a','è'=>'e','é'=>'e','ì'=>'i','ò'=>'o','ù'=>'u','ü'=>'u','ö'=>'o','ä'=>'a','ß'=>'ss','í'=>'i','ó'=>'o','ú'=>'u','ç'=>'c','ê'=>'e','â'=>'a','î'=>'i','ô'=>'o','û'=>'u' ] );
 		$t = (string) preg_replace( '/[^\p{L}\p{N}]+/u', ' ', $t );
 		/* Solo preposizioni che guardano AVANTI: «da tre mesi» (che guarda indietro) non deve entrare. */
@@ -1834,7 +1834,7 @@ class Sabriel_Date_Scritte {
 	 * le altre lettere accentate di francese e olandese («Noël», «ideeën», «œuvre»).
 	 */
 	public static function normalizza( $testo ) {
-		$t = mb_strtolower( (string) $testo, 'UTF-8' );
+		$t = function_exists( 'mb_strtolower' ) ? mb_strtolower( (string) $testo, 'UTF-8' ) : strtolower( (string) $testo ); /* (audit CH4) riserva senza mbstring */
 		$t = strtr( $t, [ 'à'=>'a','è'=>'e','é'=>'e','ì'=>'i','ò'=>'o','ù'=>'u','ü'=>'u','ö'=>'o','ä'=>'a','ß'=>'ss','í'=>'i','ó'=>'o','ú'=>'u','ç'=>'c','ê'=>'e','â'=>'a','î'=>'i','ô'=>'o','û'=>'u','ã'=>'a','õ'=>'o','ñ'=>'n','á'=>'a','ë'=>'e','ï'=>'i','ÿ'=>'y','œ'=>'oe','æ'=>'ae' ] );
 		return preg_replace( '/[^\p{L}\p{N}:]+/u', ' ', $t );
 	}

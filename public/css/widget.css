@@ -520,6 +520,19 @@ to{opacity:1;transform:none}}
 #sar-ta::-webkit-scrollbar{width:10px!important}
 #sar-ta::-webkit-scrollbar-track{margin:4px 0!important;background:transparent!important}
 #sar-ta::-webkit-scrollbar-thumb{background:rgba(128,128,128,.30)!important;border:3px solid transparent!important;background-clip:padding-box!important;border-radius:10px!important}
+/* (giro 2c) LA FINESTRA «I TUOI DATI» TIENE GLI ANGOLI TONDI ANCHE QUANDO SCORRE.
+   Con la barra nativa (canale grigio e frecce) il lato destro diventava dritto, con gli spigoli in alto e in basso:
+   succedeva appena la finestra doveva scorrere, per esempio con la nota gialla dopo la disiscrizione o su uno
+   schermo basso. Stessa ricetta del campo di scrittura qui sopra: canale trasparente largo 10px, pollice di 4px
+   staccato dal bordo (3px di bordo trasparente e background-clip), niente frecce, e il canale che comincia e finisce
+   12px piu' dentro, dove la curva del raggio 16 e' gia' finita (a 3px dal bordo la curva rientra di 6,7px).
+   ⚠ NON mettere scrollbar-width o scrollbar-color su #sar-profbox fuori dal blocco @supports qui sotto: da Chrome 121
+   farebbero ignorare queste regole e tornerebbe la barra nativa con gli spigoli. */
+#sar-profbox::-webkit-scrollbar{width:10px!important}
+#sar-profbox::-webkit-scrollbar-button{display:none!important;width:0!important;height:0!important}
+#sar-profbox::-webkit-scrollbar-track{margin:12px 0!important;background:transparent!important}
+#sar-profbox::-webkit-scrollbar-thumb{background:rgba(128,128,128,.30)!important;border:3px solid transparent!important;background-clip:padding-box!important;border-radius:10px!important}
+#sar-profbox::-webkit-scrollbar-corner{background:transparent!important}
 
 #sar-hn{line-height:1.25}
 #sar-hs{line-height:1.2}
@@ -549,4 +562,5 @@ to{opacity:1;transform:none}}
 @supports not selector(::-webkit-scrollbar){
   #sar-msgs{scrollbar-width:thin;scrollbar-color:#ddd transparent}
   #sar-ta{scrollbar-width:thin}
+  #sar-profbox{scrollbar-width:thin;scrollbar-color:rgba(128,128,128,.45) transparent}
 }

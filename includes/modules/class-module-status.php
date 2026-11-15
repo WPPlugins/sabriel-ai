@@ -517,6 +517,8 @@ class Sabriel_Module_Status extends Sabriel_Module {
 		return [
 			'Limite messaggi per visitatore / 24h' => Sabriel_Module_Chat::limite_configurato()
 				. ( $scelto > 0 ? ' (scelto dal cliente)' : ' (predefinito)' ),
+			'PDF in chat per visitatore / 24h'     => (string) Sabriel_Module_Chat::limite_pdf_configurato(),
+			'Tetto messaggi di tutto il sito / ora' => ( Sabriel_Module_Chat::tetto_sito_configurato() > 0 ? (string) Sabriel_Module_Chat::tetto_sito_configurato() : 'spento' ),
 			'Statistiche di visita'                => Sabriel_Module_Settings::get( 'statistiche_attive' ) ? 'attive' : 'disattivate',
 			'Visite ultimi 7 giorni'               => $traffico['ha_dati'] ? (string) $traffico['visite_totali'] : 'nessun dato',
 			'Chat aperte ultimi 7 giorni'          => (string) $traffico['chat_aperte'],
@@ -1071,9 +1073,11 @@ class Sabriel_Module_Status extends Sabriel_Module {
 				   came in and the engine answered with an error. */
 				return ( $scalare && preg_match( '/^[A-Za-z0-9._-]+$/', $testo ) ) ? [ 'valore' => $testo ] : $scarta;
 			case 'limite_msg_giornalieri':
+			case 'limite_pdf_giornalieri':
+			case 'tetto_msg_orari_sito':
 				/* Same function as the Settings save. Text without a single digit
 				   («thirty») would become «no limit set» in silence: it is named. */
-				return ( $scalare && ! self::senza_cifre( $testo ) ) ? [ 'valore' => Sabriel_Module_Settings::limite_come_al_salvataggio( $val ) ] : $scarta;
+				return ( $scalare && ! self::senza_cifre( $testo ) ) ? [ 'valore' => Sabriel_Module_Settings::limite_come_al_salvataggio( $val, 'tetto_msg_orari_sito' === $chiave ) ] : $scarta;
 		}
 		return null;
 	}

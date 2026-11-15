@@ -19,9 +19,37 @@ class Sabriel_Module_Core extends Sabriel_Module {
 	public function register_hooks() {
 
 		add_action( 'init', [ $this, 'forza_lingua_bot_rest' ], 1 );
+		/* «Do not store» headers on every route of the plugin: see rotte_mai_in_cache(). */
+		add_filter( 'rest_post_dispatch', [ $this, 'rotte_mai_in_cache' ], 10, 3 );
 
 		add_action( 'admin_init', [ __CLASS__, 'assicura_cron' ] );
 		add_action( self::CLEANUP_HOOK, [ $this, 'cleanup_expired_transients' ] );
+	}
+
+	/**
+	 * THE ANSWERS OF THE PLUGIN ROUTES MUST NEVER BE STORED BY A CACHE.
+	 * WordPress sends «no-cache» in REST answers only to logged-in users: for a visitor a cache that also
+	 * stores REST answers (LiteSpeed «Cache REST API», proxies, CDNs) could serve the first answer to
+	 * everybody. It applies to every /sabriel/v1/ route, so a new route is covered by itself.
+	 * Routes that already send a Cache-Control of their own keep it.
+	 */
+	public function rotte_mai_in_cache( $risposta, $server, $richiesta ) {
+		if ( ! ( $risposta instanceof WP_REST_Response ) || ! ( $richiesta instanceof WP_REST_Request ) ) {
+			return $risposta;
+		}
+		if ( 0 !== strpos( (string) $richiesta->get_route(), '/sabriel/v1/' ) ) {
+			return $risposta;
+		}
+		$sab_testate = $risposta->get_headers();
+		if ( empty( $sab_testate['Cache-Control'] ) ) {
+			$risposta->header( 'Cache-Control', 'no-store, private, max-age=0' );
+		}
+		$risposta->header( 'X-LiteSpeed-Cache-Control', 'no-cache' );
+		if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+			define( 'DONOTCACHEPAGE', true ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- common constant read by caching plugins.
+		}
+		do_action( 'litespeed_control_set_nocache', 'Sabriel AI REST' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- documented hook of LiteSpeed Cache.
+		return $risposta;
 	}
 
 	public static function assicura_cron() {

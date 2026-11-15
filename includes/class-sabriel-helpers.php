@@ -71,7 +71,71 @@ class Sabriel_Helpers {
 			}
 		}
 
+		/*
+		 * Declared proxies other than Cloudflare (nginx, Varnish, load balancers, Sucuri). The documentation tells
+		 * the site owner to add the network of their proxy with the sabriel_ai_range_proxy_attendibili filter, but
+		 * only the Cloudflare header was read here, so the filter did nothing and behind those proxies every
+		 * visitor stayed «one connection». X-Forwarded-For is read ONLY when the request comes from a network
+		 * declared as trusted, and from the RIGHT: the last address was added by the proxy, the first ones can be
+		 * written by the visitor and are never believed. Entries that are declared proxies themselves are skipped;
+		 * the first address that is not a proxy is the visitor. An unreadable entry stops the reading.
+		 * Never read this header (or X-Real-IP) when REMOTE_ADDR is not a declared proxy.
+		 */
+		if ( ! empty( $_SERVER['HTTP_X_FORWARDED_FOR'] ) && is_string( $_SERVER['HTTP_X_FORWARDED_FOR'] ) && self::proxy_attendibile( $remoto ) ) {
+			$sab_catena = array_reverse( explode( ',', sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ) ) );
+			foreach ( array_slice( $sab_catena, 0, 10 ) as $sab_anello ) {
+				$sab_anello = trim( (string) $sab_anello );
+				/* Some proxies also write the port: «1.2.3.4:5678», «[2001:db8::1]:443». */
+				if ( preg_match( '/^\[([0-9a-fA-F:.]+)\](?::\d+)?$/', $sab_anello, $sab_m ) || preg_match( '/^(\d{1,3}(?:\.\d{1,3}){3}):\d+$/', $sab_anello, $sab_m ) ) {
+					$sab_anello = $sab_m[1];
+				}
+				if ( ! filter_var( $sab_anello, FILTER_VALIDATE_IP ) ) {
+					break;
+				}
+				if ( ! self::proxy_attendibile( $sab_anello ) ) {
+					return $sab_anello;
+				}
+			}
+		}
+
 		return filter_var( $remoto, FILTER_VALIDATE_IP ) ? $remoto : '0.0.0.0';
+	}
+
+	/**
+	 * The address used as the KEY OF THE RATE LIMITS. On IPv6 a visitor does not have one address but a whole
+	 * network (the first 64 bits): by changing address at every request they looked like a new visitor each
+	 * time and no limit ever applied. For the limits an IPv6 address counts as its /64 network. IPv4 addresses
+	 * stay identical; an IPv4 written in IPv6 form (::ffff:1.2.3.4) counts as IPv4.
+	 * Only for building limit keys: where the real address is needed, use get_client_ip().
+	 *
+	 * @param string|null $ip An address; null = the address of the caller.
+	 * @return string IPv4 as is; IPv6 as «network::/64».
+	 */
+	public static function ip_del_freno( $ip = null ) {
+		$ip = ( null === $ip ) ? self::get_client_ip() : trim( (string) $ip );
+		if ( false === strpos( $ip, ':' ) || ! filter_var( $ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6 ) ) {
+			return $ip;
+		}
+		$sab_bin = @inet_pton( $ip ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- inet_pton() emits a warning on a malformed address, which is the case handled on the next line; without the silencer that warning would end up inside the chat JSON response.
+		if ( false === $sab_bin || 16 !== strlen( $sab_bin ) ) {
+			return $ip;
+		}
+		if ( 0 === strncmp( $sab_bin, "\0\0\0\0\0\0\0\0\0\0\xff\xff", 12 ) ) {
+			$sab_v4 = inet_ntop( substr( $sab_bin, 12 ) );
+			return ( is_string( $sab_v4 ) && '' !== $sab_v4 ) ? $sab_v4 : $ip;
+		}
+		$sab_rete = inet_ntop( substr( $sab_bin, 0, 8 ) . str_repeat( "\0", 8 ) );
+		return ( is_string( $sab_rete ) && '' !== $sab_rete ) ? $sab_rete . '/64' : $ip;
+	}
+
+	/**
+	 * True when the caller's address is private or reserved (127.0.0.1, 10.x, 172.16-31.x, 192.168.x, ::1, the
+	 * 0.0.0.0 fallback): a proxy in front of the site does not pass the real address, or the site runs locally.
+	 * There ALL visitors share the same address. Pass the real address (get_client_ip()), never ip_del_freno().
+	 */
+	public static function ip_interno( $ip = null ) {
+		$ip = ( null === $ip ) ? self::get_client_ip() : trim( (string) $ip );
+		return false === filter_var( $ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE );
 	}
 
 	private static function proxy_attendibile( $ip ) {
@@ -460,7 +524,14 @@ class Sabriel_Helpers {
 		if ( hash_equals( self::firma_token( $materiale ), $token ) ) {
 			return true;
 		}
-		if ( defined( 'AUTH_KEY' ) && '' !== (string) AUTH_KEY
+		/*
+		 * Second door, only for links signed by older versions (signature made with AUTH_KEY).
+		 * It holds ONLY when AUTH_KEY is a real key: with the WordPress sample phrase («put your unique
+		 * phrase here») or a short key anybody could forge the signature, and wp_salt() itself does not use
+		 * it in that case. Do not widen this check.
+		 */
+		if ( defined( 'AUTH_KEY' ) && is_string( AUTH_KEY ) && strlen( AUTH_KEY ) >= 32
+			&& false === strpos( AUTH_KEY, 'put your unique phrase here' )
 			&& hash_equals( hash_hmac( 'sha256', (string) $materiale, AUTH_KEY ), $token ) ) {
 			return true;
 		}
@@ -711,7 +782,7 @@ class Sabriel_Helpers {
 	 * @return string
 	 */
 	private static function lingua_del_paragrafo( $p, $l, $en, $suo ) {
-		preg_match_all( '/[a-z\x{df}-\x{ff}\x{400}-\x{4ff}\']+/u', mb_strtolower( self::scritto_del_paragrafo( $p ), 'UTF-8' ), $w );
+		preg_match_all( '/[a-z\x{df}-\x{ff}\x{400}-\x{4ff}\']+/u', self::minuscolo( self::scritto_del_paragrafo( $p ) ), $w ); /* fallback without mbstring */
 		$a = 0;
 		$b = 0;
 		foreach ( $w[0] as $x ) {
@@ -821,6 +892,8 @@ class Sabriel_Helpers {
 
 	const FRENO_INDICE      = 'sabriel_ai_freni_attivi';
 	const FRENO_INDICE_MAX  = 5000;
+	/* On an internal address every visitor shares one network address: the address count of the chat is worth this many times the per-person limit. */
+	const FRENO_FATTORE_IP  = 10;
 
 	public static function freno_ricorda_chiave( $chiave, $durata ) {
 		$indice = get_option( self::FRENO_INDICE, [] );
@@ -882,6 +955,89 @@ class Sabriel_Helpers {
 			}
 		}
 		return $tolti + $righe;
+	}
+
+	/**
+	 * A SHORT LOCK FOR THE LIMIT COUNTERS.
+	 * The counters are «read the number, then write it back plus one» in two moments: two requests arriving at
+	 * the same instant read the same number and counted only one. Whoever sent bursts in parallel got more paid
+	 * calls than the limit allows. The lock queues the requests of the same address for the few milliseconds of
+	 * the count.
+	 * SAFETY EXIT: if the lock cannot be taken (a database without GET_LOCK, the wait runs out, an external cache
+	 * that does not answer) it returns null and the count goes on WITHOUT the lock, that is as before this change.
+	 * It must never block or break the chat: do not turn it into an error.
+	 * With an external object cache (Redis, Memcached) the transients are not in the database: there the lock is
+	 * a key added with wp_cache_add(), which succeeds for one caller only. Without it, it is MySQL's GET_LOCK,
+	 * which the database releases by itself when the connection closes (no lock left hanging).
+	 * Database errors are silenced for a moment: printed inside the JSON answer of a public route they would make
+	 * it unreadable for the widget.
+	 *
+	 * @param string $nome Name of what is protected (the key of the address bucket).
+	 * @return array|null The lock, to pass to freno_sblocca(); null if it was not taken.
+	 */
+	public static function freno_lucchetto( $nome ) {
+		global $wpdb;
+		$sab_nome = 'sab_' . md5( ( defined( 'DB_NAME' ) ? DB_NAME : '' ) . '|' . $wpdb->prefix . '|' . (string) $nome );
+		if ( wp_using_ext_object_cache() ) {
+			for ( $sab_giro = 0; $sab_giro < 20; $sab_giro++ ) {
+				if ( wp_cache_add( $sab_nome, 1, 'sabriel_ai_lucchetti', 5 ) ) {
+					return [ 'cache', $sab_nome ];
+				}
+				usleep( 25000 );
+			}
+			return null;
+		}
+		$sab_muto  = $wpdb->suppress_errors( true );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- a named MySQL lock (GET_LOCK) has no WordPress function; it only runs without an external object cache and is released at the end of the count.
+		$sab_preso = $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, %d)', $sab_nome, 1 ) );
+		$wpdb->suppress_errors( $sab_muto );
+		return ( null !== $sab_preso && 1 === (int) $sab_preso ) ? [ 'db', $sab_nome ] : null;
+	}
+
+	/** Releases the lock taken with freno_lucchetto(). With null it does nothing. */
+	public static function freno_sblocca( $lucchetto ) {
+		global $wpdb;
+		if ( ! is_array( $lucchetto ) || 2 !== count( $lucchetto ) ) {
+			return;
+		}
+		if ( 'cache' === $lucchetto[0] ) {
+			wp_cache_delete( $lucchetto[1], 'sabriel_ai_lucchetti' );
+			return;
+		}
+		$sab_muto = $wpdb->suppress_errors( true );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- releases the named MySQL lock taken in freno_lucchetto(); no WordPress function exists for it.
+		$wpdb->query( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lucchetto[1] ) );
+		$wpdb->suppress_errors( $sab_muto );
+	}
+
+	/**
+	 * INSIDE THE LOCK THE COUNT MUST REALLY BE READ.
+	 * WordPress keeps in memory, for the whole request, what it already read with get_transient(). The chat route
+	 * looks at the buckets a first time without the lock and counts them later under the lock: without this
+	 * cleanup the second read returned the in-memory copy of the first one, as old as all the time in between,
+	 * and the lock was useless (bench test: 25 requests at once from the same device, 19 counted).
+	 * Without an external cache only the in-memory copy is forgotten (the two options of the transient and the
+	 * «does not exist» note): the real value is in the database and is not touched. With an external cache
+	 * (Redis, Memcached) a forced read refreshes the in-memory copy.
+	 * NO wp_cache_delete() with the external cache: there the cache IS the count, deleting it would reset the limit.
+	 *
+	 * @param string $chiave Name of the transient.
+	 */
+	public static function freno_rileggi( $chiave ) {
+		$chiave = (string) $chiave;
+		if ( wp_using_ext_object_cache() ) {
+			wp_cache_get( $chiave, 'transient', true );
+			return;
+		}
+		$sab_nomi = [ '_transient_' . $chiave, '_transient_timeout_' . $chiave ];
+		foreach ( $sab_nomi as $sab_nome ) {
+			wp_cache_delete( $sab_nome, 'options' );
+		}
+		$sab_non = wp_cache_get( 'notoptions', 'options' );
+		if ( is_array( $sab_non ) && ( isset( $sab_non[ $sab_nomi[0] ] ) || isset( $sab_non[ $sab_nomi[1] ] ) ) ) {
+			unset( $sab_non[ $sab_nomi[0] ], $sab_non[ $sab_nomi[1] ] );
+			wp_cache_set( 'notoptions', $sab_non, 'options' );
+		}
 	}
 
 	public static function lingua_html() {

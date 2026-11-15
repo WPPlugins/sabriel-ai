@@ -4,7 +4,7 @@ Tags: chatbot, ai assistant, live chat, customer support, virtual assistant
 Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.11
+Stable tag: 1.0.12
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -170,6 +170,16 @@ The plugin never contacts any server belonging to Sabriel Agency on its own, and
 
 == Changelog ==
 
+= 1.0.12 =
+* New: two limits in Settings, Limits tab. "PDF attachments in the chat, every 24 hours" (5 per visitor by default) and "Chat messages for the whole site, per hour" (300 by default, 0 switches it off). When one is reached, the chat answers by itself with your email, without calling the AI engine, and for the hourly ceiling you also get an email, at most one a day.
+* Improved: the chat's anti-abuse limits count more precisely. Messages sent all at once are counted one by one and an IPv6 address counts for its whole network. Behind a proxy or load balancer the chat keeps working for everyone: when every visitor arrives from an internal address, the per-connection limit is ten times higher.
+* Improved: the chat works without the PHP mbstring extension too, and its answers are never stored by caches such as LiteSpeed, proxies or CDNs.
+* Improved: real links of your site stay in the replies: files uploaded to the Media library (for example the PDF menu or price list), archives and categories.
+* Improved: the "Your details" window keeps its rounded corners when it scrolls.
+* Improved: "Unlock the limits" also resets the PDF count and the hourly ceiling. Uninstalling also removes the page texts read by a paid edition, if the site used one before.
+* Updated: AI engine models and prices checked again on 15 November 2026. In the exported Documentation the price table says "Free edition".
+* Updated: the documentation explains the two new limits, what "Unlock the limits" resets, sites behind a proxy and the real links kept in the replies.
+
 = 1.0.11 =
 * Improved: dates written by the customer are read with more care when they ask whether you are open. "Saturday 21/11", "Friday next week" and "a week from today" now lead to the day the customer means, in all nine languages.
 * Improved: a day in the past ("last Friday"), a street named after a date or a date of birth no longer counts as the day the customer asks about: the assistant reads the whole message.
@@ -276,6 +286,9 @@ The plugin never contacts any server belonging to Sabriel Agency on its own, and
 * Documentation built into the plugin, in all nine languages, exportable as a single HTML file.
 
 == Upgrade Notice ==
+
+= 1.0.12 =
+Two new limits keep your AI spending under control: PDF attachments per visitor every 24 hours and chat messages for the whole site per hour. The anti-abuse limits count more precisely and chat answers are never stored by caches.
 
 = 1.0.11 =
 Dates the customer writes are read with more care, the chat reopened after a pause carries on the same conversation, the chat follows the page language with Polylang and WPML, and Fable 5.2 joins the models.

@@ -42,9 +42,25 @@ if ( ! function_exists( 'sabriel_ai_disinstalla_sito' ) ) {
 		delete_option( 'sab_dash_last_viewed_sabriel_preventivo' );
 		delete_option( 'sab_dash_last_viewed_sabriel_audit' );
 
+		/* Site knowledge (a feature of the paid editions): the list of chosen pages and everything the
+		   reading left on the pages. A site that used a paid edition and then moved to this one must not
+		   keep the read texts in the database after uninstalling. Keys are written out in full because
+		   the plugin classes are not loaded during uninstall. */
 		delete_option( 'sab_conoscenza_pagine' );
 		delete_post_meta_by_key( '_sab_riassunto' );
 		delete_post_meta_by_key( '_sab_riassunto_firma' );
+		delete_post_meta_by_key( '_sab_riassunto_esito' );
+		delete_post_meta_by_key( '_sab_riassunto_metodo' );
+		delete_post_meta_by_key( '_sab_riassunto_manuale' );
+		delete_post_meta_by_key( '_sab_riassunto_bot' );
+		delete_post_meta_by_key( '_sab_riassunto_tentativi' );
+		delete_post_meta_by_key( '_sab_riassunto_motivo' );
+		delete_post_meta_by_key( '_sab_testo_letto' );
+		delete_post_meta_by_key( '_sab_testo_intero' );
+		delete_post_meta_by_key( '_sab_testo_cerca' );
+		delete_post_meta_by_key( '_sab_parole_cerca' );
+		delete_post_meta_by_key( '_sab_parole_manuali' );
+		delete_post_meta_by_key( '_sab_parole_bot' );
 		wp_clear_scheduled_hook( 'sab_rinfresca_conoscenza' );
 
 		delete_option( 'sabriel_ai_ultimo_errore_email' );

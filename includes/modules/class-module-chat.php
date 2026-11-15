@@ -11,7 +11,9 @@ class Sabriel_Module_Chat extends Sabriel_Module {
 
 	const MAX_TURNI           = 60;
 	const MAX_CARATTERI_TESTO = 8000;
-	const MAX_ALLEGATI_TURNO  = 3;
+	/* One attachment per message, as the widget sends: before, three got through with a hand-made request, and the
+	   engine charges every PDF page by page. */
+	const MAX_ALLEGATI_TURNO  = 1;
 
 	const MAX_PARTI_TURNO     = 12;
 	const MAX_CARATTERI_TOTALI = 120000;
@@ -89,14 +91,41 @@ class Sabriel_Module_Chat extends Sabriel_Module {
 	 * ⚠ Non si perde nessuna difesa: chi e' bloccato lo e' per il secchiello pieno, che
 	 * resta pieno. Gli altri non servivano a fermarlo.
 	 */
-	private function check_rate_limit( $ip, $fp, $em ) {
-		$adesso   = time();
-		$blocked  = false;
-		$retry_in = self::RATE_LIMIT_WINDOW;
-		$da_scrivere = [];
+	/**
+	 * The ceiling of one bucket. Device and email: the limit chosen by the site owner. Network address: the same,
+	 * except when the site sees ALL visitors from the same internal address (a proxy or load balancer that does not
+	 * pass the real address: Sabriel_Helpers::ip_interno()). There, with the limit of a single person, the chat
+	 * stopped for everyone after 30 messages in total: it is worth FRENO_FATTORE_IP times as much. One function for
+	 * check_rate_limit() and rest_chat_status(): they must say the same thing.
+	 */
+	private static function tetto_del_secchiello( $etichetta ) {
+		$sab_tetto = self::limite_configurato();
+		if ( 'ip' === $etichetta && Sabriel_Helpers::ip_interno() ) {
+			$sab_tetto *= Sabriel_Helpers::FRENO_FATTORE_IP;
+		}
+		return $sab_tetto;
+	}
 
-		foreach ( $this->get_identifiers( $ip, $fp, $em ) as $hash ) {
+	/*
+	 * $solo_guardare: true = first pass only, nothing is written and no lock is taken. It lets the route know whether
+	 * the caller is already blocked BEFORE the body of the request is read.
+	 */
+	private function check_rate_limit( $ip, $fp, $em, $solo_guardare = false ) {
+		$adesso      = time();
+		$blocked     = false;
+		$retry_in    = self::RATE_LIMIT_WINDOW;
+		$da_scrivere = [];
+		$sab_ids     = $this->get_identifiers( $ip, $fp, $em );
+		/* Requests from the same address queue up while the count is read and written: see
+		   Sabriel_Helpers::freno_lucchetto(). If the lock is not taken (null) the count goes on as before. */
+		$sab_lucchetto = $solo_guardare ? null : Sabriel_Helpers::freno_lucchetto( 'sabriel_ai_rl2_' . $sab_ids['ip'] );
+
+		foreach ( $sab_ids as $sab_etichetta => $hash ) {
 			$rk = 'sabriel_ai_rl2_' . $hash;
+			if ( ! $solo_guardare ) {
+				/* Under the lock the real value, not the copy of the first pass: see Sabriel_Helpers::freno_rileggi(). */
+				Sabriel_Helpers::freno_rileggi( $rk );
+			}
 			$d  = get_transient( $rk );
 
 			/* Mai visto, oppure finestra scaduta: va aperto da capo. */
@@ -107,7 +136,7 @@ class Sabriel_Module_Chat extends Sabriel_Module {
 			}
 
 			$elapsed = $adesso - $d['start'];
-			if ( $d['count'] >= self::limite_configurato() ) {
+			if ( $d['count'] >= self::tetto_del_secchiello( $sab_etichetta ) ) {
 				$blocked  = true;
 				$retry_in = min( $retry_in, self::RATE_LIMIT_WINDOW - $elapsed );
 				continue;
@@ -116,7 +145,11 @@ class Sabriel_Module_Chat extends Sabriel_Module {
 		}
 
 		if ( $blocked ) {
+			Sabriel_Helpers::freno_sblocca( $sab_lucchetto );
 			return [ 'blocked' => true, 'retry_in' => $retry_in ];
+		}
+		if ( $solo_guardare ) {
+			return [ 'blocked' => false, 'retry_in' => self::RATE_LIMIT_WINDOW ];
 		}
 
 		foreach ( $da_scrivere as $rk => $d ) {
@@ -129,7 +162,170 @@ class Sabriel_Module_Chat extends Sabriel_Module {
 			set_transient( $rk, $d, max( 1, self::RATE_LIMIT_WINDOW - ( $adesso - $d['start'] ) ) );
 		}
 
+		Sabriel_Helpers::freno_sblocca( $sab_lucchetto );
 		return [ 'blocked' => false, 'retry_in' => self::RATE_LIMIT_WINDOW ];
+	}
+
+	/* The «limit reached» answer, in one place only: the route uses it twice. Same answer as before. */
+	private function risposta_limite_raggiunto( array $rl ) {
+		Sabriel_Module_Traffico::registra_blocco_sicurezza( 'chat_rate_limit' );
+		$unlock = ( new DateTime( 'now', wp_timezone() ) )->modify( '+' . $rl['retry_in'] . ' seconds' );
+		return new WP_REST_Response( [
+			'rate_limited' => true,
+			'retry_after'  => $rl['retry_in'],
+			'retry_hours'  => ceil( $rl['retry_in'] / 3600 ),
+			/* The date goes inside the widget sentence, which is in the bot language.
+			   wp_date() wrote the month in the site language; data_ora_locale() keeps the
+			   same format and only changes the words, and only when the language differs. */
+			'tomorrow'     => Sabriel_Helpers::data_ora_locale( $unlock->getTimestamp(), get_option( 'date_format' ) . ' ' . get_option( 'time_format' ) ),
+		], 429 );
+	}
+
+	/*
+	 * SAFETY CEILING FOR THE WHOLE SITE, in messages per hour.
+	 * The limits per address, device and email stop one person. They cannot stop someone using many different
+	 * addresses (a large IPv6 network, a network of computers): every message is a paid call to the AI engine and
+	 * without a ceiling the owner's cost had no maximum.
+	 * The number is chosen by the site owner on the settings page (Limits, «Chat messages for the whole site, per
+	 * hour»): empty field = TETTO_SITO_ORA, 0 = off. A site with many conversations raises it.
+	 * Above the ceiling the chat does NOT call the engine until the hour is over and the widget shows a polite
+	 * sentence with the business email (chatMoltoRichiesta); the owner gets an email, at most one a day, telling
+	 * where to raise it. The keys start with sabriel_ai_rl2_ on purpose: the button that unlocks the chat limits
+	 * also clears these. The count is not under the lock: it is a wide safety net, a few units off do not matter.
+	 */
+	const TETTO_SITO_ORA = 300;
+
+	/** The hourly ceiling of the whole site chosen on the settings page (empty = TETTO_SITO_ORA, 0 = off); developers can also use the sabriel_ai_tetto_messaggi_ora_sito filter. */
+	public static function tetto_sito_configurato() {
+		$sab_scelto = (string) Sabriel_Base::get( 'tetto_msg_orari_sito' );
+		$sab_tetto  = ( '' === $sab_scelto ) ? self::TETTO_SITO_ORA : (int) $sab_scelto;
+		return max( 0, (int) apply_filters( 'sabriel_ai_tetto_messaggi_ora_sito', $sab_tetto ) );
+	}
+
+	private function tetto_sito_superato() {
+		$sab_tetto = self::tetto_sito_configurato();
+		if ( $sab_tetto <= 0 ) {
+			return false;
+		}
+		$adesso = time();
+		$rk     = 'sabriel_ai_rl2_sito';
+		$d      = get_transient( $rk );
+		if ( ! is_array( $d ) || ! isset( $d['start'], $d['count'] ) || ( $adesso - $d['start'] ) >= HOUR_IN_SECONDS ) {
+			set_transient( $rk, [ 'count' => 1, 'start' => $adesso ], HOUR_IN_SECONDS );
+			Sabriel_Helpers::freno_ricorda_chiave( $rk, HOUR_IN_SECONDS );
+			return false;
+		}
+		if ( $d['count'] >= $sab_tetto ) {
+			$this->avvisa_tetto_sito( $sab_tetto );
+			return true;
+		}
+		$d['count']++;
+		set_transient( $rk, $d, max( 1, HOUR_IN_SECONDS - ( $adesso - $d['start'] ) ) );
+		return false;
+	}
+
+	/* Email to the owner, at most one every 24 hours: the hourly ceiling of the whole site was reached. */
+	private function avvisa_tetto_sito( $tetto ) {
+		if ( get_transient( 'sabriel_ai_rl2_sito_avviso' ) ) {
+			return;
+		}
+		set_transient( 'sabriel_ai_rl2_sito_avviso', 1, DAY_IN_SECONDS );
+		Sabriel_Helpers::freno_ricorda_chiave( 'sabriel_ai_rl2_sito_avviso', DAY_IN_SECONDS );
+		$sab_a = ( Sabriel_Module_Settings::get( 'support_email' ) ?: get_option( 'admin_email' ) );
+		if ( ! $sab_a || ! is_email( $sab_a ) ) {
+			return;
+		}
+		wp_mail(
+			$sab_a,
+			__( 'Sabriel AI: the hourly chat message ceiling was reached', 'sabriel-ai' ),
+			sprintf(
+				/* translators: 1: site domain, 2: number of messages (the hourly ceiling) */
+				__( 'In the last hour the chat on %1$s received %2$d messages: that is the safety ceiling for the whole site. Until the hour is over, visitors read that the chat has reached this hour\'s message limit, with your email address to write to, and no more calls are made to the AI engine. If this is real traffic, raise the ceiling in Sabriel AI, Settings, Limits section, field «Chat messages for the whole site, per hour» (0 switches it off). If it is not, the ceiling has just saved you an expense you had not planned. The button that unlocks the chat limits on the Dashboard also resets this count.', 'sabriel-ai' ),
+				(string) wp_parse_url( home_url(), PHP_URL_HOST ),
+				(int) $tetto
+			)
+		);
+	}
+
+	/*
+	 * PDF ATTACHMENTS HAVE A DAILY CEILING PER VISITOR.
+	 * A PDF goes whole to the AI engine, which charges it page by page: with the expensive models a long PDF costs
+	 * as much as dozens of messages, and for the message limit it counted as one. PDFs are counted separately, in the
+	 * same three ways as messages (address, device, email): above the number chosen on the settings page (Limits,
+	 * «PDF attachments in the chat, every 24 hours»; empty field = PDF_GIORNO_MAX) the AI engine is NOT called: the route
+	 * answers «pdf_limite» and the widget writes a fixed sentence to the customer (pdfLimiteGiorno) with the business email.
+	 * Do NOT go back to a note for the engine. Before, the bot received a note in place of the PDF telling it to explain
+	 * that the file had not arrived: the result depended on the model, which can ignore it and answer as if it had read
+	 * the file (manual test of 14 November 2026 on a real site, limit 1: the second PDF «described», the third refused).
+	 * The customer read a summary of a document of theirs that the bot had never seen. The fixed sentence is always
+	 * right, and a stopped PDF does not even cost a call to the engine.
+	 * Pictures do not count: they cost little and the widget shrinks them. Only the PDFs that would really be sent are
+	 * counted (after limita_contenuti(), last message only). The keys start with sabriel_ai_rl2_ on purpose: the button
+	 * that unlocks the chat limits also clears these.
+	 */
+	const PDF_GIORNO_MAX = 5;
+
+	/** How many PDFs a visitor can attach per day: the field of the settings page, empty = PDF_GIORNO_MAX. */
+	public static function limite_pdf_configurato() {
+		$sab_scelto = (int) Sabriel_Base::get( 'limite_pdf_giornalieri' );
+		return $sab_scelto > 0 ? $sab_scelto : self::PDF_GIORNO_MAX;
+	}
+
+	/**
+	 * True if the last message has a PDF and the visitor has already used up the PDFs of the day: then the engine must
+	 * not be called (see rest_chat_proxy()). If the PDF goes through, it is counted here.
+	 *
+	 * @param array  $contents The turns already cleaned by limita_contenuti().
+	 * @param string $ip       The address for the limits (ip_del_freno()).
+	 * @param string $fp       The device.
+	 * @param string $em       The email of the profile.
+	 * @return bool
+	 */
+	private function pdf_oltre_il_limite( array $contents, $ip, $fp, $em ) {
+		$sab_ultimo = count( $contents ) - 1;
+		if ( $sab_ultimo < 0 || ! isset( $contents[ $sab_ultimo ]['parts'] ) || ! is_array( $contents[ $sab_ultimo ]['parts'] ) ) {
+			return false;
+		}
+		$sab_ha_pdf = false;
+		foreach ( $contents[ $sab_ultimo ]['parts'] as $sab_parte ) {
+			if ( isset( $sab_parte['inlineData']['mimeType'] ) && 'application/pdf' === $sab_parte['inlineData']['mimeType'] ) {
+				$sab_ha_pdf = true;
+				break;
+			}
+		}
+		if ( ! $sab_ha_pdf ) {
+			return false;
+		}
+		$adesso      = time();
+		$sab_tetto   = self::limite_pdf_configurato();
+		$da_scrivere = [];
+		$sab_ids     = $this->get_identifiers( $ip, $fp, $em );
+		/* This count is also «read, then write plus one»: a lock as for the messages, with a name of its own. */
+		$sab_lucchetto = Sabriel_Helpers::freno_lucchetto( 'sabriel_ai_rl2_pdf_' . $sab_ids['ip'] );
+		foreach ( $sab_ids as $hash ) {
+			$rk = 'sabriel_ai_rl2_pdf_' . $hash;
+			$d  = get_transient( $rk );
+			if ( ! is_array( $d ) || ! isset( $d['start'], $d['count'] ) || ( $adesso - $d['start'] ) >= self::RATE_LIMIT_WINDOW ) {
+				$da_scrivere[ $rk ] = null;
+				continue;
+			}
+			if ( $d['count'] >= $sab_tetto ) {
+				Sabriel_Helpers::freno_sblocca( $sab_lucchetto );
+				return true;
+			}
+			$da_scrivere[ $rk ] = $d;
+		}
+		foreach ( $da_scrivere as $rk => $d ) {
+			if ( null === $d ) {
+				set_transient( $rk, [ 'count' => 1, 'start' => $adesso ], self::RATE_LIMIT_WINDOW );
+				Sabriel_Helpers::freno_ricorda_chiave( $rk, self::RATE_LIMIT_WINDOW );
+				continue;
+			}
+			$d['count']++;
+			set_transient( $rk, $d, max( 1, self::RATE_LIMIT_WINDOW - ( $adesso - $d['start'] ) ) );
+		}
+		Sabriel_Helpers::freno_sblocca( $sab_lucchetto );
+		return false;
 	}
 
 	/*
@@ -146,7 +342,8 @@ class Sabriel_Module_Chat extends Sabriel_Module {
 	const STATUS_MAX_ORA_IP = 60;
 
 	public function rest_chat_status( WP_REST_Request $req ) {
-		$ip = Sabriel_Helpers::get_client_ip();
+		/* for the limits an IPv6 address counts as its /64 network */
+		$ip = Sabriel_Helpers::ip_del_freno();
 
 		$sab_freno_k = 'sabriel_ai_st_rl_' . md5( $ip );
 		$sab_visite  = (int) get_transient( $sab_freno_k );
@@ -162,7 +359,7 @@ class Sabriel_Module_Chat extends Sabriel_Module {
 
 		$blocked  = false;
 		$retry_in = self::RATE_LIMIT_WINDOW;
-		foreach ( $this->get_identifiers( $ip, $fp, $em ) as $hash ) {
+		foreach ( $this->get_identifiers( $ip, $fp, $em ) as $sab_etichetta => $hash ) {
 			$d = get_transient( 'sabriel_ai_rl2_' . $hash );
 			if ( ! is_array( $d ) || ! isset( $d['start'], $d['count'] ) ) {
 				continue;
@@ -171,7 +368,8 @@ class Sabriel_Module_Chat extends Sabriel_Module {
 			if ( $elapsed >= self::RATE_LIMIT_WINDOW ) {
 				continue;
 			}
-			if ( $d['count'] >= self::limite_configurato() ) {
+			/* same ceiling as check_rate_limit(), otherwise this route and the chat say two different things */
+			if ( $d['count'] >= self::tetto_del_secchiello( $sab_etichetta ) ) {
 				$blocked  = true;
 				$retry_in = min( $retry_in, self::RATE_LIMIT_WINDOW - $elapsed );
 			}
@@ -236,7 +434,15 @@ class Sabriel_Module_Chat extends Sabriel_Module {
 		$sab_mem = trim( (string) $memoria_device );
 		if ( '' !== $sab_mem ) {
 
-			$sab_mem = str_replace( [ '[[RIEPILOGO', 'RIEPILOGO]]' ], '', $sab_mem );
+			/* Repeated until nothing changes: with a single pass «[[RIEP[[RIEPILOGOILOGO» turned back into the marker and
+			   the visitor's text left the fence. */
+			do {
+				$sab_mem_prima = $sab_mem;
+				$sab_mem       = str_ireplace( [ '[[RIEPILOGO', 'RIEPILOGO]]' ], '', $sab_mem );
+			} while ( $sab_mem !== $sab_mem_prima );
+			/* And no double bracket stays in the visitor's text (not even in a row, «[[[»): the markers of the prompt can no
+			   longer be written from outside. */
+			$sab_mem = (string) preg_replace( [ '/\[(?=\[)/', '/\](?=\])/' ], [ '[ ', '] ' ], $sab_mem );
 			$sab_mem = trim( (string) preg_replace( '/\s*[\r\n]+\s*/u', ' | ', $sab_mem ) );
 		}
 		if ( '' !== $sab_mem ) {
@@ -766,10 +972,40 @@ class Sabriel_Module_Chat extends Sabriel_Module {
 			}
 		}
 		if ( ! $esiste ) {
+			/*
+			 * (CH10) These are real links of the site too, not links made up by the bot: a file uploaded to the
+			 * Media library (the PDF menu or price list the owner writes in the instructions), the archive of a
+			 * public post type and a term of ANY public taxonomy (brands, portfolio categories), not only the four
+			 * checked before. Without this the link was removed and the answer was left cut short. The plugin's
+			 * private folder stays out.
+			 */
+			$sab_caricati = wp_get_upload_dir();
+			$sab_radice   = trim( (string) wp_parse_url( (string) ( $sab_caricati['baseurl'] ?? '' ), PHP_URL_PATH ), '/' );
+			if ( '' !== $sab_radice && 0 === strpos( $strada . '/', $sab_radice . '/' ) ) {
+				$sab_relativo = rawurldecode( ltrim( substr( $strada, strlen( $sab_radice ) ), '/' ) );
+				if ( '' !== $sab_relativo && false === strpos( $sab_relativo, '..' ) && false === strpos( $sab_relativo, 'sabriel-ai-privati' )
+					&& is_file( trailingslashit( (string) $sab_caricati['basedir'] ) . $sab_relativo ) ) {
+					$esiste = true;
+				}
+			}
+		}
+		if ( ! $esiste ) {
+			foreach ( get_post_types( [ 'public' => true ], 'objects' ) as $sab_tipo ) {
+				if ( empty( $sab_tipo->has_archive ) ) {
+					continue;
+				}
+				$sab_archivio = get_post_type_archive_link( $sab_tipo->name );
+				if ( $sab_archivio && trim( (string) wp_parse_url( $sab_archivio, PHP_URL_PATH ), '/' ) === $strada ) {
+					$esiste = true;
+					break;
+				}
+			}
+		}
+		if ( ! $esiste ) {
 			$pezzi  = explode( '/', $strada );
 			$ultimo = (string) end( $pezzi );
-			foreach ( [ 'product_cat', 'category', 'product_tag', 'post_tag' ] as $tipo ) {
-				if ( taxonomy_exists( $tipo ) && get_term_by( 'slug', $ultimo, $tipo ) ) {
+			foreach ( get_taxonomies( [ 'public' => true ] ) as $tipo ) {
+				if ( '' !== $ultimo && get_term_by( 'slug', $ultimo, $tipo ) ) {
 					$esiste = true;
 					break;
 				}
@@ -888,27 +1124,28 @@ class Sabriel_Module_Chat extends Sabriel_Module {
 	}
 
 	public function rest_chat_proxy( WP_REST_Request $req ) {
-		$ip = Sabriel_Helpers::get_client_ip();
+		/* For the limits an IPv6 address counts as its /64 network: see Sabriel_Helpers::ip_del_freno(). */
+		$ip = Sabriel_Helpers::ip_del_freno();
 		$fp = sanitize_text_field( $req->get_header( 'X-Sab-Fp' ) ?? '' );
 		$em = Sabriel_Helpers::email_pulita(  $req->get_header( 'X-Sab-User' ) ?? '' );
 
-		$rl = $this->check_rate_limit( $ip, $fp, $em );
+		/*
+		 * HERE WE ONLY LOOK, WE DO NOT COUNT YET.
+		 * Before, the count went up here, BEFORE knowing whether the request was a real message: with 30 empty
+		 * requests (which cost nothing) and the X-Sab-User header set to another person's email, anyone filled that
+		 * email's bucket and the real person stayed blocked for 24 hours.
+		 * Now: 1) we look whether one of the buckets is already full (whoever is blocked leaves at once, as before,
+		 * without the body being read); 2) the body is checked: a request that is not a message counts ONLY on the
+		 * network address of whoever sends it; 3) a real message counts on all the buckets.
+		 */
+		$rl = $this->check_rate_limit( $ip, $fp, $em, true );
 		if ( $rl['blocked'] ) {
-			Sabriel_Module_Traffico::registra_blocco_sicurezza( 'chat_rate_limit' );
-			$unlock = ( new DateTime( 'now', wp_timezone() ) )->modify( '+' . $rl['retry_in'] . ' seconds' );
-			return new WP_REST_Response( [
-				'rate_limited' => true,
-				'retry_after'  => $rl['retry_in'],
-				'retry_hours'  => ceil( $rl['retry_in'] / 3600 ),
-				/* The date goes inside the widget sentence, which is in the bot language.
-				   wp_date() wrote the month in the site language; data_ora_locale() keeps the
-				   same format and only changes the words, and only when the language differs. */
-				'tomorrow'     => Sabriel_Helpers::data_ora_locale( $unlock->getTimestamp(), get_option( 'date_format' ) . ' ' . get_option( 'time_format' ) ),
-			], 429 );
+			return $this->risposta_limite_raggiunto( $rl );
 		}
 
 		$body = json_decode( (string) $req->get_body(), true ) ?? [];
 		if ( ! $body ) {
+			$this->check_rate_limit( $ip, '', '' ); /* counts only on the address of whoever sends it */
 			return new WP_REST_Response( [ 'error' => 'Invalid body' ], 400 );
 		}
 		$contents = $body['contents'] ?? [];
@@ -933,7 +1170,27 @@ class Sabriel_Module_Chat extends Sabriel_Module {
 			}
 		}
 		if ( ! $sab_ha_contenuto ) {
+			$this->check_rate_limit( $ip, '', '' ); /* counts only on the address of whoever sends it */
 			return new WP_REST_Response( [ 'error' => 'Invalid body' ], 400 );
+		}
+
+		/* Safety ceiling for the whole site: see tetto_sito_superato(). It comes before the visitor's count: a message
+		   stopped by the site ceiling is not counted for them. «tetto_sito» makes the widget show the polite sentence
+		   with the business email; «ai_overload» stays for widgets already cached from before. */
+		if ( $this->tetto_sito_superato() ) {
+			Sabriel_Module_Traffico::registra_blocco_sicurezza( 'chat_tetto_sito' );
+			return new WP_REST_Response( [
+				'error'       => __( 'The AI service is very busy right now.', 'sabriel-ai' ),
+				'ai_overload' => true,
+				'tetto_sito'  => true,
+			], 503 );
+		}
+
+		/* The message is real: now it is counted, on all the buckets and under the lock. We look again too: between the
+		   first look and now another request may have filled a bucket. */
+		$rl = $this->check_rate_limit( $ip, $fp, $em );
+		if ( $rl['blocked'] ) {
+			return $this->risposta_limite_raggiunto( $rl );
 		}
 
 		$sab_modo = ( isset( $body['modo'] ) && 'briefing' === $body['modo'] ) ? 'briefing' : 'chat';
@@ -944,6 +1201,12 @@ class Sabriel_Module_Chat extends Sabriel_Module {
 		$sab_ripresa     = isset( $body['ripresa'] ) && true === $body['ripresa'];
 
 		$contents    = $this->limita_contenuti( is_array( $contents ) ? $contents : [] );
+		/* The PDFs of the day per visitor: see pdf_oltre_il_limite(). Above the limit the engine is not called: «pdf_limite»
+		   makes the widget write the fixed sentence with the business email. «error» stays for the widgets of before still
+		   in a cache, which write their own error sentence. */
+		if ( $this->pdf_oltre_il_limite( $contents, $ip, $fp, $em ) ) {
+			return new WP_REST_Response( [ 'error' => 'pdf_limite', 'pdf_limite' => true ], 200 );
+		}
 		/* One clock for the whole prompt (see adesso_chat()): set here, cleared as soon as the prompt is written. */
 		self::$adesso_chat = new DateTimeImmutable( 'now', wp_timezone() );
 		$system_text       = $this->get_system_prompt() . $this->build_dynamic_context( $sab_memoria_dev, $sab_ripresa )

@@ -1639,8 +1639,18 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 	 * @param mixed $grezzo The value as the form sent it or the file holds it.
 	 * @return int|string The limit, or '' for the default.
 	 */
-	public static function limite_come_al_salvataggio( $grezzo ) {
-		$valore_limite = is_scalar( $grezzo ) ? (int) preg_replace( '/[^0-9]/', '', (string) $grezzo ) : 0;
+	/**
+	 * @param mixed $grezzo     What was typed in the field.
+	 * @param bool  $tieni_zero True for the hourly ceiling of the whole site, where a zero typed by hand means «switched
+	 *                         off» and an empty field means the default: two different things that must stay apart.
+	 * @return int|string
+	 */
+	public static function limite_come_al_salvataggio( $grezzo, $tieni_zero = false ) {
+		$sab_cifre     = is_scalar( $grezzo ) ? (string) preg_replace( '/[^0-9]/', '', (string) $grezzo ) : '';
+		$valore_limite = (int) $sab_cifre;
+		if ( $tieni_zero && '' !== $sab_cifre && 0 === $valore_limite ) {
+			return '0';
+		}
 		return $valore_limite > 0 ? $valore_limite : '';
 	}
 
@@ -1805,9 +1815,9 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 			Sabriel_Base::update( 'elimina_dati_alla_disinstallazione', isset( $_POST['elimina_dati_alla_disinstallazione'] ) );
 			Sabriel_Base::update( 'statistiche_attive', isset( $_POST['statistiche_attive'] ) );
 
-			foreach ( [ 'limite_msg_giornalieri' ] as $chiave_limite ) {
+			foreach ( [ 'limite_msg_giornalieri', 'limite_pdf_giornalieri', 'tetto_msg_orari_sito' ] as $chiave_limite ) {
 				$sab_limite_grezzo = wp_unslash( $_POST[ $chiave_limite ] ?? '' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- reduced to digits only by limite_come_al_salvataggio() on the very next line.
-				Sabriel_Base::update( $chiave_limite, self::limite_come_al_salvataggio( $sab_limite_grezzo ) );
+				Sabriel_Base::update( $chiave_limite, self::limite_come_al_salvataggio( $sab_limite_grezzo, 'tetto_msg_orari_sito' === $chiave_limite ) );
 			}
 
 			$msg = __( 'Settings saved.', 'sabriel-ai' );
@@ -2387,6 +2397,16 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 					<div>
 						<label style="font-weight:600;font-size:13px;display:block;margin-bottom:5px"><?php esc_html_e( 'Chat messages, every 24 hours', 'sabriel-ai' ); ?></label>
 						<input type="text" inputmode="numeric" name="limite_msg_giornalieri" value="<?php echo esc_attr( self::get( 'limite_msg_giornalieri' ) ); ?>" placeholder="<?php echo (int) Sabriel_Module_Chat::RATE_LIMIT_MAX; ?>" style="width:100%;padding:8px 10px;border:1px solid #ccc;border-radius:6px;box-sizing:border-box">
+					</div>
+					<div>
+						<label style="font-weight:600;font-size:13px;display:block;margin-bottom:5px"><?php esc_html_e( 'PDF attachments in the chat, every 24 hours', 'sabriel-ai' ); ?></label>
+						<input type="text" inputmode="numeric" name="limite_pdf_giornalieri" value="<?php echo esc_attr( self::get( 'limite_pdf_giornalieri' ) ); ?>" placeholder="<?php echo (int) Sabriel_Module_Chat::PDF_GIORNO_MAX; ?>" style="width:100%;padding:8px 10px;border:1px solid #ccc;border-radius:6px;box-sizing:border-box">
+						<p style="color:#888;font-size:12px;margin:6px 0 0;line-height:1.5"><?php echo esc_html( sprintf( /* translators: %d: value used when the field is left empty */ __( 'Per visitor. A long PDF costs the AI engine as much as many messages: above this number the bot does not read it and suggests the customer send it by email. Pictures do not count. Empty field = %d.', 'sabriel-ai' ), (int) Sabriel_Module_Chat::PDF_GIORNO_MAX ) ); ?></p>
+					</div>
+					<div>
+						<label style="font-weight:600;font-size:13px;display:block;margin-bottom:5px"><?php esc_html_e( 'Chat messages for the whole site, per hour', 'sabriel-ai' ); ?></label>
+						<input type="text" inputmode="numeric" name="tetto_msg_orari_sito" value="<?php echo esc_attr( self::get( 'tetto_msg_orari_sito' ) ); ?>" placeholder="<?php echo (int) Sabriel_Module_Chat::TETTO_SITO_ORA; ?>" style="width:100%;padding:8px 10px;border:1px solid #ccc;border-radius:6px;box-sizing:border-box">
+						<p style="color:#888;font-size:12px;margin:6px 0 0;line-height:1.5"><?php echo esc_html( sprintf( /* translators: %d: value used when the field is left empty */ __( 'Safety ceiling against abuse from many different connections: above this number, until the hour is over, the chat says it has reached this hour\'s message limit, with your email, and does not call the AI engine. Raise it if your site has many conversations; 0 switches it off. Empty field = %d.', 'sabriel-ai' ), (int) Sabriel_Module_Chat::TETTO_SITO_ORA ) ); ?></p>
 					</div>
 					<div>
 						<label style="font-weight:600;font-size:13px;display:flex;align-items:flex-start;gap:8px">

@@ -107,7 +107,7 @@ class Sabriel_Module_Traffico extends Sabriel_Module {
 			return new WP_REST_Response( [ 'ok' => false ], 200 );
 		}
 
-		$sab_chiave_freno = self::PREFISSO_FRENO . md5( Sabriel_Helpers::get_client_ip() );
+		$sab_chiave_freno = self::PREFISSO_FRENO . md5( Sabriel_Helpers::ip_del_freno() ); /* IPv6 counts as its /64 network */
 		/*
 		 * A FIXED ONE-HOUR WINDOW, starting at the first event and never stretched.
 		 * Every visit used to rewrite the counter with a full hour of expiry, so the hour

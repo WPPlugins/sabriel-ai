@@ -3,7 +3,7 @@
  * Plugin Name:       Sabriel AI - AI Agent & Chatbot for Customer Support
  * Plugin URI:        https://sabrielagency.com/sabriel-ai-en/
  * Description:       AI chat assistant for your site: answers customers using your own price list, opening hours and tone of voice. Bring your own key for Gemini, OpenAI or Claude.
- * Version:           1.0.11
+ * Version:           1.0.12
  * Requires at least: 6.8
  * Tested up to:      7.1
  * Requires PHP:      7.4
@@ -19,7 +19,21 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'SABRIEL_AI_VERSION', '1.0.11' );
+/*
+ * Two copies of Sabriel AI on the same site.
+ * The complete edition can be installed in a folder of its own and declares the
+ * same classes and functions as this one. If it is already running, this copy
+ * declares nothing and does nothing: loading both would end in a fatal «Cannot
+ * redeclare» error. The two editions share the same settings, so nothing is lost.
+ * The rest of this file stays inside the «else» branch on purpose: a function
+ * declared at the top level of a PHP file is registered when the file is compiled,
+ * before any check runs, so a plain return here would not prevent the clash.
+ */
+if ( defined( 'SABRIEL_AI_VERSION' ) ) {
+	return;
+} else {
+
+define( 'SABRIEL_AI_VERSION', '1.0.12' );
 
 define( 'SABRIEL_AI_FILE', __FILE__ );
 define( 'SABRIEL_AI_DIR', plugin_dir_path( __FILE__ ) );
@@ -208,3 +222,5 @@ add_filter( 'plugin_action_links_' . SABRIEL_AI_BASENAME, function ( $links ) {
 } );
 
 Sabriel_Dettagli::init();
+
+} // End of the «else» branch opened at the top of this file (see «Two copies of Sabriel AI on the same site»).

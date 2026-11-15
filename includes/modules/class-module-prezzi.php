@@ -166,7 +166,7 @@ class Sabriel_Module_Prezzi extends Sabriel_Module {
 			],
 			[
 				__( 'Site knowledge', 'sabriel-ai' ),
-				__( 'By default the assistant knows your business details and your price list, not the content of your pages. Here you select the pages that matter and the model reads each one and writes a concise summary into its own instructions. It is bound to the save action, so an edited page is reflected within five minutes, automatically, with nothing to trigger by hand. No embeddings are involved, which means no second provider key and no second invoice: behavior is identical on Gemini, OpenAI and Claude.', 'sabriel-ai' ),
+				__( 'By default the assistant knows your business details and your price list, not the content of your pages. Here you select the pages that matter and the model reads each one and writes a concise summary into its own instructions. It is bound to the save action, so an edited page is read again a few minutes later, automatically, with nothing to trigger by hand. No embeddings are involved, which means no second provider key and no second invoice: behavior is identical on Gemini, OpenAI and Claude.', 'sabriel-ai' ),
 			],
 			[
 				__( 'Full customization', 'sabriel-ai' ),
@@ -475,7 +475,11 @@ class Sabriel_Module_Prezzi extends Sabriel_Module {
 						self::render_lista_funzioni( $sab_righe_free, $p . '-free' );
 						?>
 					</div>
-					<div style="margin-top:22px;padding:12px;text-align:center;border-radius:10px;background:#fafafa;color:#999;font-weight:700;font-size:13px;border:1.5px solid #ebebeb"><?php esc_html_e( 'Your current edition', 'sabriel-ai' ); ?></div>
+					<div style="margin-top:22px;padding:12px;text-align:center;border-radius:10px;background:#fafafa;color:#999;font-weight:700;font-size:13px;border:1.5px solid #ebebeb"><?php
+					/* (PZ1) In the exported file (published on a public site) the visitor is not using any edition: there the
+					   column says «Free edition». In the admin page it stays «Your current edition». */
+					echo $sab_file_autonomo ? esc_html__( 'Free edition', 'sabriel-ai' ) : esc_html__( 'Your current edition', 'sabriel-ai' );
+					?></div>
 				</div>
 
 				<?php foreach ( $sab_piani as $sab_k => $sab_pi ) :

@@ -122,9 +122,10 @@ class Sabriel_Module_AI extends Sabriel_Module {
 	 * Il pannello lo scrive sotto la scelta del modello di ogni motore.
 	 */
 	const MODELLI_VERIFICATI_IL = [
-		'gemini' => '2026-10-14',
-		'openai' => '2026-10-14',
-		'claude' => '2026-11-11',
+		/* Checked again on the official price lists on 15 November 2026: models and prices are right. */
+		'gemini' => '2026-11-15',
+		'openai' => '2026-11-15',
+		'claude' => '2026-11-15',
 	];
 
 	public static function icona_provider( $slug ) {
@@ -672,7 +673,7 @@ class Sabriel_Module_AI extends Sabriel_Module {
 						</select>
 						<input type="text" name="ai_model_<?php echo esc_attr( $chiave ); ?>_custom" class="sab-model-custom" data-provider="<?php echo esc_attr( $chiave ); ?>" value="<?php echo $is_custom ? esc_attr( $modello_corr ) : ''; ?>" placeholder="<?php echo esc_attr( sprintf( /* translators: %s: example of a model identifier. */ __( 'Exact model ID (e.g. %s)', 'sabriel-ai' ), $ids_mod[0] ) ); ?>" style="width:100%;margin-top:8px;padding:8px 10px;border:1px solid #ccc;border-radius:6px;box-sizing:border-box;font-family:monospace;font-size:12.5px;display:<?php echo esc_attr( $is_custom ? 'block' : 'none' ); ?>" autocomplete="off">
 						<p style="color:#888;font-size:11px;margin:8px 0 0;line-height:1.5">
-							<?php echo esc_html( sprintf( /* translators: %s: date the prices were checked */ __( 'Prices in USD per 1M tokens (input / output), billed to your API key. Verified on %s. Some models cost more once a request goes past a certain length, and the threshold differs from model to model (you will find it in the official price list): the figure here is the standard rate, and with a very long prompt the bill on those models can be higher.', 'sabriel-ai' ), Sabriel_Helpers::data_locale( self::MODELLI_VERIFICATI_IL[ $chiave ], null, true ) ) ); ?>
+							<?php echo esc_html( sprintf( /* translators: %s: date the prices were checked */ __( 'Prices in USD per 1M tokens (input / output), billed to your API key. Verified on %s. Some models cost more once a request goes past a certain length, and the threshold differs from model to model (you will find it in the official price list): the figure here is the standard rate, and with a very long prompt the bill on those models can be higher.', 'sabriel-ai' ), Sabriel_Helpers::data_locale( self::MODELLI_VERIFICATI_IL[ $chiave ], /* translators: PHP format of the long date in your language (day, month in words, year), as WordPress writes it: in Italian «j F Y», in German «j. F Y». Used only for the price date next to it: before, the site format was used, and a site installed in English wrote «Novembre 11, 2026» in Italian. */ __( 'F j, Y', 'sabriel-ai' ), true ) ) ); ?>
 							<?php esc_html_e( 'These are full list prices: temporary discounts from the providers are not shown.', 'sabriel-ai' ); ?>
 							<a href="<?php echo esc_url( self::LISTINI[ $chiave ] ); ?>" target="_blank" rel="noopener" style="color:#1461CC"><?php esc_html_e( 'Official pricing', 'sabriel-ai' ); ?></a>
 						</p>

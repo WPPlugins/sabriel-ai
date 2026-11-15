@@ -189,6 +189,12 @@ class Sabriel_Module_Widget extends Sabriel_Module {
 			'emailNonValida'     => __( 'Invalid email address.', 'sabriel-ai' ),
 			'emailTemporanea'    => __( 'We don\'t accept temporary or disposable email addresses. Please use an address you check regularly.', 'sabriel-ai' ),
 			'servizioOccupato'   => __( 'The service is very busy right now. Please try again in a few seconds.', 'sabriel-ai' ),
+			/* The hourly ceiling of the whole site (see tetto_sito_superato() in class-module-chat.php). */
+			/* translators: %s: contact email of the business */
+			'chatMoltoRichiesta' => __( 'The chat has reached the message limit set for this hour. Please try again later, or write to us at %s and we will get back to you.', 'sabriel-ai' ),
+			/* A PDF above the daily limit: fixed sentence, the engine is not called (see pdf_oltre_il_limite() in class-module-chat.php). */
+			/* translators: %s: contact email of the business */
+			'pdfLimiteGiorno'    => __( 'Today you have already sent the maximum number of PDFs the chat reads in a day, so this one was not read. You can email it to %s or try again tomorrow.', 'sabriel-ai' ),
 			/* translators: %s: business contact email */
 			'servizioErrore'     => __( 'The service isn\'t responding correctly right now (technical error on the server side). Try again shortly or write to us at %s', 'sabriel-ai' ),
 			'chatInattiva'       => __( 'There\'s been no reply for a while. The chat will close automatically. Just reopen it whenever you want to continue.', 'sabriel-ai' ),

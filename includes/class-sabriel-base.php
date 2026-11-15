@@ -232,6 +232,10 @@ class Sabriel_Base {
 			'ai_model_claude'                      => class_exists( 'Sabriel_AI_Provider_Claude' ) ? Sabriel_AI_Provider_Claude::DEFAULT_MODEL : 'claude-haiku-5-5',
 			'elimina_dati_alla_disinstallazione'    => false,
 			'limite_msg_giornalieri'                => '',
+			/* PDF per visitor per day and hourly ceiling of the whole site: empty = Sabriel_Module_Chat::PDF_GIORNO_MAX and
+			   TETTO_SITO_ORA. In the ceiling zero means switched off. */
+			'limite_pdf_giornalieri'                => '',
+			'tetto_msg_orari_sito'                  => '',
 
 			'orari_apertura'                        => [],
 
