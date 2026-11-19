@@ -248,6 +248,23 @@ class Sabriel_Module_AI extends Sabriel_Module {
 	];
 
 	/**
+	 * The key has the shape of an API key: at least 20 characters, only the ones the providers really use
+	 * (no spaces, quotes or line breaks).
+	 *
+	 * @param string $chiave Key to check.
+	 * @return bool
+	 */
+	public static function forma_chiave_valida( $chiave ) {
+		$chiave = trim( (string) $chiave );
+
+		if ( strlen( $chiave ) < 20 ) {
+			return false;
+		}
+
+		return 1 === preg_match( '#^[A-Za-z0-9._~+/=:-]+$#', $chiave );
+	}
+
+	/**
 	 * Recognises which service a key belongs to from its prefix.
 	 * Returns '' when the shape is unknown: an unrecognised key is
 	 * accepted rather than blocked.
@@ -391,7 +408,10 @@ class Sabriel_Module_AI extends Sabriel_Module {
 
 			$fallback = $provider;
 			foreach ( self::PROVIDERS as $sab_codice => $sab_info ) {
-				if ( $sab_codice !== $provider && get_option( $sab_info[1] ) ) {
+				/* (audit November 2026, AD5) Only a key that can really be read counts: one left unreadable after moving
+				   the site or a change of the WordPress security keys is «something» in the database, but the bot does not
+				   answer with it (and the widget disappears: motore_configurato() is false). */
+				if ( $sab_codice !== $provider && '' !== Sabriel_Crypto::decrypt( (string) get_option( $sab_info[1], '' ) ) ) {
 					$fallback = $sab_codice;
 					break;
 				}
@@ -441,6 +461,23 @@ class Sabriel_Module_AI extends Sabriel_Module {
 		} finally {
 			Sabriel_AI_Provider::segna_prova_chiave( false );
 		}
+		/* (audit November 2026, AD8) «✓ Works» only when some text came back. A good answer with no text (empty or
+		   stopped by the provider's filters) means the key is there and works, but the bot would not answer like this:
+		   it is said in amber next to the button, and the open error is not closed (see annota_esito()). */
+		if ( ! empty( $sab_prova['ok'] ) && '' === trim( Sabriel_AI_Provider::extract_text( isset( $sab_prova['data'] ) ? $sab_prova['data'] : null ) ) ) {
+			return new WP_REST_Response(
+				[
+					'ok'     => false,
+					'avviso' => true,
+					'error'  => sprintf(
+						/* translators: %s: name of the AI engine, e.g. Google Gemini */
+						__( 'The key works, but %s answered with no text (an empty answer or one stopped by its filters). Try again in a moment; if it happens again, choose another model.', 'sabriel-ai' ),
+						Sabriel_AI_Provider::nome_motore( $provider )
+					),
+				],
+				200
+			);
+		}
 		if ( ! empty( $sab_prova['ok'] ) ) {
 			/* «chiuso»: this test closed the last error. The page then reloads by itself
 			   (see the button script), so the box at the top and the red dot of the menu
@@ -460,7 +497,8 @@ class Sabriel_Module_AI extends Sabriel_Module {
 				$sab_errore = (string) $sab_prova[ $sab_campo ];
 			}
 		}
-		if ( '' !== $sab_errore && 502 === ( $sab_prova['http_status'] ?? 0 ) ) {
+		/* (audit November 2026, AD8) The invalid response has code 502 too, but the connection worked. */
+		if ( '' !== $sab_errore && 502 === ( $sab_prova['http_status'] ?? 0 ) && empty( $sab_prova['risposta_non_valida'] ) ) {
 			$sab_errore = sprintf(
 				/* translators: %s: connection error message */
 				__( 'Connection failed: %s', 'sabriel-ai' ),
@@ -500,6 +538,15 @@ class Sabriel_Module_AI extends Sabriel_Module {
 			foreach ( self::PROVIDERS as $sab_prov_campo => $info ) {
 				$valore_nuovo = $sab_inviate[ $sab_prov_campo ];
 				if ( '' === $valore_nuovo ) {
+					continue;
+				}
+
+				if ( ! self::forma_chiave_valida( $valore_nuovo ) ) {
+					$sab_chiavi_scartate[] = sprintf(
+						/* translators: %s: name of the engine whose field the key was pasted into */
+						__( 'The key in the %s field does not look like an API key: it is too short or contains characters that keys never use, so it was not saved. Check that you copied it in full, with no spaces or line breaks.', 'sabriel-ai' ),
+						$info[0]
+					);
 					continue;
 				}
 
@@ -706,23 +753,64 @@ class Sabriel_Module_AI extends Sabriel_Module {
 			svuota();
 			[80, 300, 900].forEach(function(ms){ setTimeout(svuota, ms); });
 		})();
+		/* (Giro 6c, N1 family) The path is attached to the route, not at the end of the address: with a multilingual
+		   plugin the REST address can end with «?lang=en» and the engine ended up inside that value (testing and
+		   removing the key failed). Same rule as sabUrl in widget-body.js; with normal addresses and with plain
+		   permalinks the result is identical to before. */
+		var SAB_AI_REST = <?php echo wp_json_encode( esc_url_raw( rest_url( 'sabriel/v1' ) ) ); ?>;
+		function sabRotta(percorso){
+			if (/[?&]rest_route=/.test(SAB_AI_REST)) { return SAB_AI_REST.replace(/([?&]rest_route=[^&#]*)/, function(m){ return m + percorso; }); }
+			var iq = SAB_AI_REST.indexOf('?');
+			return (iq > -1) ? SAB_AI_REST.slice(0, iq) + percorso + SAB_AI_REST.slice(iq) : SAB_AI_REST + percorso;
+		}
+		/* (audit November 2026, AD7) The response is read together with its code. With the page open for many hours,
+		   or the login expired, WordPress refuses the request before the test even starts: «✗ Doesn't work» came out,
+		   as if the key were broken, and with «Remove key» people retried for nothing. */
+		function sabLeggi(r){
+			return r.json().then(function(d){ return { stato: r.status, d: (d && typeof d === 'object') ? d : {} }; }, function(){ return { stato: r.status, d: null }; });
+		}
+		function sabSessioneScaduta(x){
+			var c = (x.d && typeof x.d.code === 'string') ? x.d.code : '';
+			return x.stato === 401 || x.stato === 403 || c === 'rest_cookie_invalid_nonce' || c === 'rest_forbidden' || c === 'rest_not_logged_in';
+		}
+		var SAB_SESSIONE = <?php echo wp_json_encode( __( 'Session expired: reload the page and try again.', 'sabriel-ai' ) ); ?>;
+		/* (audit November 2026, AD1) «Test this key» tests the key ALREADY SAVED. With a new key typed in the field and
+		   not saved yet, the old one would have been tested: it asks to save first. And the page does not reload by
+		   itself while a key field has something typed by hand and not saved: it would be lost. */
+		function sabChiaveNonSalvata(campo){
+			return !!(campo && campo.dataset.scritto && campo.value.trim() !== '');
+		}
+		function sabQualcheChiaveNonSalvata(){
+			var s = false;
+			document.querySelectorAll('.sab-api-key').forEach(function(c){ if (sabChiaveNonSalvata(c)) s = true; });
+			return s;
+		}
 		document.querySelectorAll('.sab-test-key-btn').forEach(function(btn){
 			btn.addEventListener('click', function(){
 				var provider = this.dataset.provider;
 				var out = document.querySelector('[data-provider-result="'+provider+'"]');
 				var b = this;
+				if (sabChiaveNonSalvata(document.getElementById('sab-key-' + provider))) {
+					out.textContent = <?php echo wp_json_encode( sprintf( /* translators: %s: label of the button that saves the AI Engine page, e.g. Save AI engine */ __( 'Save the new key first with «%s», then test it: this button tests the key already saved.', 'sabriel-ai' ), __( 'Save AI engine', 'sabriel-ai' ) ) ); ?>; out.style.color = '#b45309';
+					return;
+				}
 				b.disabled = true; out.textContent = '<?php echo esc_js( __( 'Checking...', 'sabriel-ai' ) ); ?>'; out.style.color = '#888';
-				fetch('<?php echo esc_js( esc_url_raw( rest_url( 'sabriel/v1/ai/test-key/' ) ) ); ?>' + provider, {
+				fetch(sabRotta('/ai/test-key/' + provider), {
 					method: 'POST',
 					headers: { 'X-WP-Nonce': '<?php echo esc_js( wp_create_nonce( 'wp_rest' ) ); ?>' }
-				}).then(function(r){ return r.json(); }).then(function(data){
+				}).then(sabLeggi).then(function(x){
 					b.disabled = false;
+					if (sabSessioneScaduta(x)) { out.textContent = '✗ ' + SAB_SESSIONE; out.style.color = '#b91c1c'; return; }
+					if (x.d === null) { throw new Error('json'); }
+					var data = x.d;
 					if (data.ok) {
 						out.textContent = '<?php echo esc_js( __( '✓ Works', 'sabriel-ai' ) ); ?>'; out.style.color = '#1a7d3a';
 						/* The test closed the last error: after a moment, to let the result be read,
 						   the page reloads and the box and the menu dot are updated. */
-						if (data.chiuso) { setTimeout(function(){ location.reload(); }, 1200); }
+						if (data.chiuso && !sabQualcheChiaveNonSalvata()) { setTimeout(function(){ location.reload(); }, 1200); }
 					}
+					/* (audit November 2026, AD8) The key works but the answer arrived with no text: in amber. */
+					else if (data.avviso && data.error) { out.textContent = '⚠ ' + data.error; out.style.color = '#b45309'; }
 					else { out.textContent = '✗ ' + (data.error || '<?php echo esc_js( __( 'Doesn\'t work', 'sabriel-ai' ) ); ?>'); out.style.color = '#b91c1c'; }
 				}).catch(function(){ b.disabled = false; out.textContent = '<?php echo esc_js( __( '✗ Connection error', 'sabriel-ai' ) ); ?>'; out.style.color = '#b91c1c'; });
 			});
@@ -733,11 +821,13 @@ class Sabriel_Module_AI extends Sabriel_Module {
 				if (!confirm(<?php echo wp_json_encode( __( 'Remove this key? If this is the active engine, the bot may stop replying until you choose another one.', 'sabriel-ai' ) ); ?>)) return;
 				var b = this;
 				b.disabled = true;
-				fetch('<?php echo esc_js( esc_url_raw( rest_url( 'sabriel/v1/ai/remove-key/' ) ) ); ?>' + provider, {
+				fetch(sabRotta('/ai/remove-key/' + provider), {
 					method: 'POST',
 					headers: { 'X-WP-Nonce': '<?php echo esc_js( wp_create_nonce( 'wp_rest' ) ); ?>' }
-				}).then(function(r){ return r.json(); }).then(function(data){
-					if (data.ok) { location.reload(); }
+				}).then(sabLeggi).then(function(x){
+					if (sabSessioneScaduta(x)) { b.disabled = false; alert(SAB_SESSIONE); return; }
+					if (x.d === null) { throw new Error('json'); }
+					if (x.d.ok) { location.reload(); }
 					else { b.disabled = false; alert('<?php echo esc_js( __( 'I couldn\'t remove it, please try again.', 'sabriel-ai' ) ); ?>'); }
 				}).catch(function(){ b.disabled = false; alert('<?php echo esc_js( __( 'Connection error, please try again.', 'sabriel-ai' ) ); ?>'); });
 			});

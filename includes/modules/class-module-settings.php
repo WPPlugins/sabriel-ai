@@ -405,7 +405,9 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 			$pagine_trovate[] = [
 				'etichetta'     => $etichetta_nota,
 				'url'           => get_permalink( $id_nota ),
-				'titolo_pagina' => get_the_title( $id_nota ),
+				/* The title as it is saved, like the pages found below: get_the_title() returns it already
+				   encoded for HTML and the page escapes it again («Privacy &#038; Cookie»). */
+				'titolo_pagina' => (string) get_post_field( 'post_title', $id_nota, 'raw' ),
 			];
 		}
 		$pagine_wp = get_pages( [ 'post_status' => 'publish', 'number' => 1000 ] );
@@ -448,6 +450,46 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 		}
 		check_ajax_referer( 'sab_wizard_ai', 'nonce' );
 
+		/*
+		 * The wizard saves everything only with «Finish», so at this step the engine, the key and the bot
+		 * language just chosen are not in the database yet. The button sends them and they are used for
+		 * this one call only: nothing is saved here.
+		 */
+		$sab_motore = sanitize_key( wp_unslash( $_POST['ai_provider'] ?? '' ) );
+		if ( ! array_key_exists( $sab_motore, Sabriel_Module_AI::PROVIDERS ) ) {
+			$sab_motore = Sabriel_Module_AI::provider_attivo();
+		}
+		$sab_opzione_chiave = Sabriel_Module_AI::PROVIDERS[ $sab_motore ][1];
+		$sab_chiave_grezza  = wp_unslash( $_POST['chiave'] ?? '' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized on the very next line.
+		$sab_chiave_scritta = is_scalar( $sab_chiave_grezza ) ? trim( sanitize_text_field( (string) $sab_chiave_grezza ) ) : '';
+		$sab_chiave_salvata = (string) Sabriel_Crypto::decrypt( (string) get_option( $sab_opzione_chiave, '' ) );
+		if ( '' === $sab_chiave_scritta && '' === $sab_chiave_salvata ) {
+			wp_send_json_error( [ 'messaggio' => __( 'There is no API key yet: go back to the previous step, paste the key of the engine you chose, then come back here and press the button again.', 'sabriel-ai' ) ] );
+		}
+		if ( '' !== $sab_chiave_scritta ) {
+			/* Same check as the save at «Finish» (maybe_process_wizard()). */
+			if ( ! Sabriel_Module_AI::forma_chiave_valida( $sab_chiave_scritta ) ) {
+				wp_send_json_error( [ 'messaggio' => sprintf(
+					/* translators: %s: name of the engine whose field the key was pasted into */
+					__( 'The key in the %s field does not look like an API key: it is too short or contains characters that keys never use, so it was not saved. Check that you copied it in full, with no spaces or line breaks.', 'sabriel-ai' ),
+					Sabriel_Module_AI::PROVIDERS[ $sab_motore ][0]
+				) ] );
+			}
+			$sab_altro_motore = Sabriel_Module_AI::chiave_di_un_altro( $sab_chiave_scritta, $sab_motore, [ $sab_motore => $sab_chiave_scritta ], $sab_motore );
+			if ( '' !== $sab_altro_motore ) {
+				wp_send_json_error( [ 'messaggio' => sprintf(
+					/* translators: 1: name of the engine chosen in the wizard; 2: name of the engine the key actually belongs to */
+					__( 'The key you pasted for %1$s belongs to %2$s: go back to the previous step and paste it into the right box.', 'sabriel-ai' ),
+					Sabriel_Module_AI::PROVIDERS[ $sab_motore ][0],
+					Sabriel_Module_AI::PROVIDERS[ $sab_altro_motore ][0]
+				) ] );
+			}
+		}
+		$sab_lingua_scelta = sanitize_key( wp_unslash( $_POST['bot_lingua'] ?? '' ) );
+		if ( ! in_array( $sab_lingua_scelta, self::lingue_codici(), true ) ) {
+			$sab_lingua_scelta = '';
+		}
+
 		$risposta_http = wp_remote_get( home_url( '/' ), [ 'timeout' => 10 ] );
 		if ( is_wp_error( $risposta_http ) ) {
 			wp_send_json_error( [ 'messaggio' => __( 'I couldn\'t reach your site right now.', 'sabriel-ai' ) ] );
@@ -459,20 +501,46 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 		}
 		$testo = mb_substr( $testo, 0, 3000 );
 
-		$sab_lingua_lettura = Sabriel_Helpers::nome_lingua_bot();
+		$sab_lingua_lettura = Sabriel_Helpers::nome_lingua_bot( $sab_lingua_scelta );
 		$sys_lettura = "Read this text taken from the homepage of a real business website. Reply ONLY with a valid JSON object, nothing before or after it, with exactly this structure: {\"tagline\":\"...\",\"tono_suggerito\":\"...\"}. tagline: a short motto or slogan (10 words maximum) that suits this business, written in {$sab_lingua_lettura}, inferred from the text: if you cannot infer a sensible one, leave it empty. tono_suggerito: 2-3 sentences written in {$sab_lingua_lettura} explaining to a virtual assistant of this business HOW to talk to customers (how formal to be, what to highlight, what to avoid), written as direct instructions such as 'Reply in a...': if the text is not enough to understand the kind of business, leave it empty. ⚠ Even if the homepage text is written in another language, tagline and tono_suggerito must be written in {$sab_lingua_lettura}: translate them.";
 		$contents    = [ [ 'role' => 'user', 'parts' => [ [ 'text' => $testo ] ] ] ];
 
-		$chat_module = new Sabriel_Module_Chat();
-		$provider    = $chat_module->get_provider();
+		$sab_classi_motore = [
+			'gemini' => 'Sabriel_AI_Provider_Gemini',
+			'openai' => 'Sabriel_AI_Provider_OpenAI',
+			'claude' => 'Sabriel_AI_Provider_Claude',
+		];
+		$sab_classe_motore = $sab_classi_motore[ $sab_motore ];
+		$provider          = new $sab_classe_motore();
 
-		$result      = $provider->generate( $sys_lettura, $contents, [
-			'temperature'                    => 0.4,
-			'maxOutputTokens'                => 300,
-			Sabriel_AI_Provider::CHIAVE_JSON => true,
-		] );
+		/*
+		 * The key just typed is lent to this single call: generate() reads the key with get_option(), and
+		 * Sabriel_Crypto::decrypt() hands back unchanged a value without the «sabc1:» mark. While it is lent
+		 * the call counts as a key test, so a refused key is not written in the last engine error.
+		 * «finally»: the filter and the mark are removed whatever happens.
+		 */
+		$sab_presta_chiave = null;
+		if ( '' !== $sab_chiave_scritta ) {
+			$sab_presta_chiave = static function () use ( $sab_chiave_scritta ) {
+				return $sab_chiave_scritta;
+			};
+			add_filter( 'pre_option_' . $sab_opzione_chiave, $sab_presta_chiave );
+			Sabriel_AI_Provider::segna_prova_chiave( true );
+		}
+		try {
+			$result = $provider->generate( $sys_lettura, $contents, [
+				'temperature'                    => 0.4,
+				'maxOutputTokens'                => 300,
+				Sabriel_AI_Provider::CHIAVE_JSON => true,
+			] );
+		} finally {
+			if ( null !== $sab_presta_chiave ) {
+				remove_filter( 'pre_option_' . $sab_opzione_chiave, $sab_presta_chiave );
+				Sabriel_AI_Provider::segna_prova_chiave( false );
+			}
+		}
 
-		if ( ! $result['ok'] ) {
+		if ( empty( $result['ok'] ) ) {
 			wp_send_json_error( [ 'messaggio' => __( 'I couldn\'t read the site with AI right now: check that you\'ve set up a key in AI Engine.', 'sabriel-ai' ) ] );
 		}
 
@@ -629,6 +697,15 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 				continue;
 			}
 
+			if ( ! Sabriel_Module_AI::forma_chiave_valida( $chiave_nuova ) ) {
+				$sab_scartate_wz[] = sprintf(
+					/* translators: %s: name of the engine whose field the key was pasted into */
+					__( 'The key in the %s field does not look like an API key: it is too short or contains characters that keys never use, so it was not saved. Check that you copied it in full, with no spaces or line breaks.', 'sabriel-ai' ),
+					$info_provider[0]
+				);
+				continue;
+			}
+
 			$sab_altro_wz = Sabriel_Module_AI::chiave_di_un_altro( $chiave_nuova, $sab_codice_wz, $sab_inviate_wz, $provider_scelto );
 			if ( '' !== $sab_altro_wz ) {
 				$sab_scartate_wz[] = sprintf(
@@ -694,7 +771,6 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'Access denied', 'sabriel-ai' ) );
 		}
-		wp_enqueue_media();
 
 		$lingue = self::lingue_con_bandiera();
 		$lingua_attuale = self::bot_lingua_con_rilevamento();
@@ -1055,6 +1131,14 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 					var fd = new FormData();
 					fd.append('action','sabriel_ai_leggi_homepage');
 					fd.append('nonce', document.getElementById('sab-wiz-nonce-ai').value);
+					/* Nothing of the wizard is saved before «Finish»: the engine, the key typed at the previous step and
+					   the bot language chosen at step 1 travel with this request and are used for this call only. */
+					var sabMotore = document.querySelector('.sab-wiz-provider-radio:checked');
+					var sabCasella = sabMotore ? document.querySelector('.sab-wiz-provider-key[data-provider-key="' + sabMotore.value + '"] .sab-api-key') : null;
+					var sabLingua = document.querySelector('input[name="bot_lingua"]:checked');
+					fd.append('ai_provider', sabMotore ? sabMotore.value : '');
+					fd.append('chiave', sabCasella ? sabCasella.value : '');
+					fd.append('bot_lingua', sabLingua ? sabLingua.value : '');
 					fetch(ajaxurl, { method:'POST', body:fd, credentials:'same-origin' })
 						.then(function(r){ return r.json(); })
 						.then(function(res){
@@ -1136,6 +1220,38 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 	}
 
 	/**
+	 * True when the site (Polylang or WPML) has a language matching one of the plugin's 9 short codes, read
+	 * the way lingua_della_pagina() reads the page language: the first two letters.
+	 *
+	 * @param string $codice One of the plugin's 9 short codes.
+	 * @return bool
+	 */
+	private static function sito_ha_la_lingua( $codice ) {
+		if ( function_exists( 'pll_languages_list' ) ) {
+			foreach ( (array) pll_languages_list( [ 'fields' => 'locale' ] ) as $sab_locale ) {
+				if ( strtolower( substr( (string) $sab_locale, 0, 2 ) ) === $codice ) {
+					return true;
+				}
+			}
+			return false;
+		}
+		if ( defined( 'ICL_SITEPRESS_VERSION' ) ) {
+			$sab_attive = apply_filters( 'wpml_active_languages', null, [ 'skip_missing' => 0 ] ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WPML filter.
+			/* Before init WPML may not answer yet: then the code is accepted, as before. */
+			if ( ! is_array( $sab_attive ) ) {
+				return true;
+			}
+			foreach ( array_keys( $sab_attive ) as $sab_wpml ) {
+				if ( strtolower( substr( (string) $sab_wpml, 0, 2 ) ) === $codice ) {
+					return true;
+				}
+			}
+			return false;
+		}
+		return false;
+	}
+
+	/**
 	 * The language of the page the visitor writes from, on sites in more than one language: one of the plugin's 9
 	 * short codes ('en', 'de'...), or '' (single-language site, panel, scheduled jobs, WP-CLI, a page in a language the
 	 * plugin does not have).
@@ -1153,7 +1269,8 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 		$sab_uri = isset( $_SERVER['REQUEST_URI'] ) ? rawurldecode( (string) wp_unslash( $_SERVER['REQUEST_URI'] ) ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- only checked for /sabriel/v1, never printed or stored.
 		if ( false !== strpos( $sab_uri, '/sabriel/v1' ) ) {
 			$sab_codice = isset( $_GET['sab_lang'] ) ? sanitize_key( wp_unslash( $_GET['sab_lang'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- see above: only a language among the 9.
-			return isset( self::LINGUE[ $sab_codice ] ) ? $sab_codice : '';
+			/* Only a language this site really has: the widget never sends another one. */
+			return ( isset( self::LINGUE[ $sab_codice ] ) && self::sito_ha_la_lingua( $sab_codice ) ) ? $sab_codice : '';
 		}
 		$sab_corrente = '';
 		if ( function_exists( 'pll_current_language' ) ) {
@@ -1266,7 +1383,7 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 		?>
 		<div style="margin-top:14px;margin-bottom:6px">
 			<label style="font-weight:700;font-size:13px;display:block;margin-bottom:6px"><?php esc_html_e( 'Language of this panel', 'sabriel-ai' ); ?></label>
-			<p style="color:#888;font-size:11.5px;margin:0 0 8px;max-width:480px;line-height:1.5"><?php esc_html_e( 'Just for you and just here: change the language of this plugin\'s pages. It does not touch the rest of WordPress, it does not touch the other users and it does not touch what your customers see.', 'sabriel-ai' ); ?></p>
+			<p style="color:#888;font-size:11.5px;margin:0 0 8px;max-width:480px;line-height:1.5"><?php esc_html_e( 'Just for you and just here: change the language of this plugin\'s pages. It does not touch the other users and it does not touch what your customers see. While you are on these pages the WordPress menus around them may show in English; as soon as you leave, WordPress is back in your language.', 'sabriel-ai' ); ?></p>
 			<div style="display:flex;align-items:center;gap:8px;max-width:280px">
 				<span id="<?php echo esc_attr( $id_bandiera ); ?>" style="flex-shrink:0;line-height:0"><?php Sabriel_Base::stampa( Sabriel_Base::bandiera_svg( $bandiera_attuale ) ); ?></span>
 				<select id="<?php echo esc_attr( $id_select ); ?>" style="flex:1;width:100%;padding:8px 10px;border:1px solid #ccc;border-radius:6px;box-sizing:border-box">
@@ -1282,9 +1399,9 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 				<?php elseif ( $segue_il_sito ) : ?>
 					<?php esc_html_e( 'It currently follows the language set in WordPress Settings → General.', 'sabriel-ai' ); ?>
 				<?php elseif ( $sab_dal_profilo ) : ?>
-					<?php esc_html_e( 'You see this plugin\'s pages in this language. The rest of WordPress keeps following the language of your profile (Users → Profile). Set it back to «Same as the site» to align these pages too.', 'sabriel-ai' ); ?>
+					<?php esc_html_e( 'You see this plugin\'s pages in this language; while you are here the WordPress menus around them may show in English. Outside these pages WordPress keeps following the language of your profile (Users → Profile). Set it back to «Same as the site» to align these pages too.', 'sabriel-ai' ); ?>
 				<?php else : ?>
-					<?php esc_html_e( 'You see this plugin\'s pages in this language. The rest of WordPress keeps following Settings → General. Set it back to «Same as the site» to align these pages too.', 'sabriel-ai' ); ?>
+					<?php esc_html_e( 'You see this plugin\'s pages in this language; while you are here the WordPress menus around them may show in English. Outside these pages WordPress keeps following Settings → General. Set it back to «Same as the site» to align these pages too.', 'sabriel-ai' ); ?>
 				<?php endif; ?>
 			</p>
 			<span id="<?php echo esc_attr( $id_stato ); ?>" style="font-size:11.5px;color:#888;margin-left:8px"></span>
@@ -1455,11 +1572,39 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 	 * @return array [ cleaned hours, warnings, notes, how many parts were thrown away, notes about time ranges
 	 *               starting at midnight left on their own ]
 	 */
+	/**
+	 * A label for a page link saved without one: the title of the page when the address is a page of this
+	 * site, otherwise the last part of the address, otherwise the host of the address.
+	 * «=» and «|» are removed: they separate labels and addresses in pagine_come_testo().
+	 * Public because the configuration import (System status) applies the same rule.
+	 *
+	 * @param string $url The address, already cleaned by esc_url_raw().
+	 * @return string
+	 */
+	public static function etichetta_dal_link( $url ) {
+		$sab_etichetta = '';
+		$sab_id        = url_to_postid( (string) $url );
+		if ( $sab_id ) {
+			$sab_etichetta = (string) get_post_field( 'post_title', $sab_id, 'raw' );
+		}
+		if ( '' === trim( $sab_etichetta ) ) {
+			$sab_strada    = trim( (string) wp_parse_url( (string) $url, PHP_URL_PATH ), '/' );
+			$sab_pezzi     = '' !== $sab_strada ? explode( '/', $sab_strada ) : [];
+			$sab_etichetta = $sab_pezzi ? str_replace( [ '-', '_' ], ' ', rawurldecode( (string) end( $sab_pezzi ) ) ) : '';
+		}
+		if ( '' === trim( $sab_etichetta ) ) {
+			$sab_etichetta = (string) wp_parse_url( (string) $url, PHP_URL_HOST );
+		}
+		$sab_etichetta = trim( str_replace( [ '=', '|' ], ' ', sanitize_text_field( $sab_etichetta ) ) );
+		return self::taglia( $sab_etichetta, self::MAX_LUNGHEZZA_CAMPO );
+	}
+
 	public static function orari_come_al_salvataggio( $sab_orari_inviati ) {
 		$sab_scarti        = 0;
 		$sab_orari_puliti  = [];
 		$sab_orari_errori  = [];
 		$sab_orari_note    = [];
+		$sab_fasce_a_meta  = []; // days left closed because of a half written time range => warning of the range
 		$sab_giorni_label  = self::giorni_settimana();
 		if ( is_array( $sab_orari_inviati ) ) {
 			/* For the import: keys other than the days 1 to 7, and a day or a list of
@@ -1473,8 +1618,9 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 			foreach ( range( 1, 7 ) as $sab_dow ) {
 				$sab_riga     = $sab_orari_inviati[ $sab_dow ] ?? [];
 				$sab_aperto   = ! empty( $sab_riga['aperto'] );
-				$sab_fasce_in = ( isset( $sab_riga['fasce'] ) && is_array( $sab_riga['fasce'] ) ) ? $sab_riga['fasce'] : [];
-				$sab_fasce_ok = [];
+				$sab_fasce_in       = ( isset( $sab_riga['fasce'] ) && is_array( $sab_riga['fasce'] ) ) ? $sab_riga['fasce'] : [];
+				$sab_fasce_ok       = [];
+				$sab_fascia_buttata = false;
 				foreach ( $sab_fasce_in as $sab_f ) {
 					if ( ! is_array( $sab_f ) ) {
 						++$sab_scarti;
@@ -1486,21 +1632,46 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 					if ( ! $sab_ok || $sab_dalle === $sab_alle ) {
 						if ( '' !== $sab_dalle || '' !== $sab_alle ) {
 							++$sab_scarti;
+							$sab_fascia_buttata = true;
 						}
 						continue;
 					}
 					$sab_fasce_ok[] = [ 'dalle' => $sab_dalle, 'alle' => $sab_alle ];
+				}
+				/* A time range with one time only, or with the same time twice, is not saved: now it is SAID.
+				   Not for an open day left without any valid range: the warning «left closed» below says it, and in
+				   that case it also says why. */
+				$sab_avviso_fascia = $sab_fascia_buttata ? sprintf(
+					/* translators: %s: name of the weekday */
+					__( '%s: a time range was not saved because one of its two times is missing or both are the same. Write it again with opening and closing time.', 'sabriel-ai' ),
+					$sab_giorni_label[ $sab_dow ]
+				) : '';
+				if ( $sab_fascia_buttata && ! ( $sab_aperto && empty( $sab_fasce_ok ) ) ) {
+					$sab_orari_errori[ 'fascia_' . $sab_dow ] = $sab_avviso_fascia;
 				}
 				if ( $sab_aperto && ! empty( $sab_fasce_ok ) ) {
 					$sab_orari_puliti[ $sab_dow ] = [ 'aperto' => true, 'fasce' => $sab_fasce_ok ];
 				} else {
 					if ( $sab_aperto && empty( $sab_fasce_ok ) ) {
 						++$sab_scarti;
-						$sab_orari_errori[] = sprintf(
-							/* translators: %s: name of the weekday */
-							__( '%s: no valid time range, the day has been left closed.', 'sabriel-ai' ),
-							$sab_giorni_label[ $sab_dow ]
-						);
+						/* Keyed by day: the tail of a night shift can still open this day further down. */
+						if ( $sab_fascia_buttata ) {
+							/* The day stays closed because its time range is half written: the warning says why and what
+							   to do. If the tail of a night shift opens the day, the warning of the time range comes back
+							   instead (see $sab_fasce_a_meta below): the half written range was not saved anyway. */
+							$sab_fasce_a_meta[ $sab_dow ]             = $sab_avviso_fascia;
+							$sab_orari_errori[ 'chiuso_' . $sab_dow ] = sprintf(
+								/* translators: %s: name of the weekday */
+								__( '%s: the day has been left closed because no time range is complete: one of the two times is missing or both are the same. Write the opening and the closing time, then save again.', 'sabriel-ai' ),
+								$sab_giorni_label[ $sab_dow ]
+							);
+						} else {
+							$sab_orari_errori[ 'chiuso_' . $sab_dow ] = sprintf(
+								/* translators: %s: name of the weekday */
+								__( '%s: no valid time range, the day has been left closed.', 'sabriel-ai' ),
+								$sab_giorni_label[ $sab_dow ]
+							);
+						}
 					}
 
 					$sab_orari_puliti[ $sab_dow ] = [ 'aperto' => false, 'fasce' => $sab_fasce_ok ];
@@ -1555,6 +1726,12 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 				if ( empty( $sab_orari_puliti[ $sab_dow_dopo ]['aperto'] ) ) {
 					$sab_orari_puliti[ $sab_dow_dopo ]['aperto'] = true;
 					$sab_orari_puliti[ $sab_dow_dopo ]['fasce']  = [];
+					/* The day is open after all, with the tail only: «left closed» would contradict the note below. */
+					unset( $sab_orari_errori[ 'chiuso_' . $sab_dow_dopo ] );
+					/* But if it was closed because of a half written time range, that range was not saved: say it still. */
+					if ( isset( $sab_fasce_a_meta[ $sab_dow_dopo ] ) ) {
+						$sab_orari_errori[ 'fascia_' . $sab_dow_dopo ] = $sab_fasce_a_meta[ $sab_dow_dopo ];
+					}
 					/* ⚠ Il giorno di partenza si ricava DA QUI, non da `$sab_dow`: quella
 					   e' la variabile del ciclo di sopra, che a questo punto vale sempre
 					   l'ultimo giorno (domenica) e nel messaggio avrebbe scritto il giorno
@@ -1628,7 +1805,7 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 				}
 			}
 		}
-		return [ $sab_orari_puliti, $sab_orari_errori, $sab_orari_note, $sab_scarti, $sab_note_mezzanotte ];
+		return [ $sab_orari_puliti, array_values( $sab_orari_errori ), $sab_orari_note, $sab_scarti, $sab_note_mezzanotte ];
 	}
 
 	/**
@@ -1645,6 +1822,64 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 	 *                         off» and an empty field means the default: two different things that must stay apart.
 	 * @return int|string
 	 */
+	/**
+	 * A whole amount as the Settings save keeps it. «850», «850,00», «850.00», «1.500», «1,500», «1.500,00»,
+	 * «1 500» and «€ 850» all give the whole number; cents are rounded. Zero, empty or no digit: ''.
+	 * The Settings save and the configuration import use this same function.
+	 *
+	 * @param mixed $grezzo The value as the form sent it or the file holds it.
+	 * @return string The whole number as text, or ''.
+	 */
+	public static function importo_intero_come_al_salvataggio( $grezzo ) {
+		if ( ! is_scalar( $grezzo ) ) {
+			return '';
+		}
+		$sab_testo = (string) preg_replace( '/[^0-9.,]/', '', (string) $grezzo );
+		if ( ! preg_match( '/[0-9]/', $sab_testo ) ) {
+			return '';
+		}
+		$sab_punto    = strrpos( $sab_testo, '.' );
+		$sab_virgola  = strrpos( $sab_testo, ',' );
+		$sab_decimale = '';
+		if ( false !== $sab_punto && false !== $sab_virgola ) {
+			/* Both marks: the last one is the decimal mark («1.500,00», «1,500.00»). */
+			$sab_decimale = $sab_punto > $sab_virgola ? '.' : ',';
+		} elseif ( false !== $sab_punto || false !== $sab_virgola ) {
+			$sab_segno = false !== $sab_punto ? '.' : ',';
+			$sab_dopo  = substr( $sab_testo, (int) strrpos( $sab_testo, $sab_segno ) + 1 );
+			/* One kind of mark: it separates thousands when it comes more than once or has exactly three
+			   digits after it («1.500», «1.000.000»); otherwise it is the decimal mark («850,00»). */
+			if ( 1 === substr_count( $sab_testo, $sab_segno ) && 3 !== strlen( $sab_dopo ) ) {
+				$sab_decimale = $sab_segno;
+			}
+		}
+		if ( '' !== $sab_decimale ) {
+			$sab_pos    = (int) strrpos( $sab_testo, $sab_decimale );
+			$sab_intera = (string) preg_replace( '/[^0-9]/', '', substr( $sab_testo, 0, $sab_pos ) );
+			$sab_fraz   = (string) preg_replace( '/[^0-9]/', '', substr( $sab_testo, $sab_pos + 1 ) );
+			$sab_numero = (float) ( ( '' === $sab_intera ? '0' : $sab_intera ) . '.' . ( '' === $sab_fraz ? '0' : $sab_fraz ) );
+		} else {
+			$sab_numero = (float) preg_replace( '/[^0-9]/', '', $sab_testo );
+		}
+		$sab_numero = (int) round( $sab_numero );
+		return $sab_numero > 0 ? (string) $sab_numero : '';
+	}
+
+	/**
+	 * A percentage as the Settings save keeps it: comma or dot is the decimal mark («12,5»), the number is
+	 * rounded and kept between 0 and 100. The Settings save and the configuration import use this same function.
+	 *
+	 * @param mixed $grezzo The value as the form sent it or the file holds it.
+	 * @return int From 0 to 100.
+	 */
+	public static function percentuale_come_al_salvataggio( $grezzo ) {
+		if ( ! is_scalar( $grezzo ) ) {
+			return 0;
+		}
+		$sab_testo = str_replace( ',', '.', (string) preg_replace( '/[^0-9.,]/', '', (string) $grezzo ) );
+		return (int) max( 0, min( 100, round( (float) $sab_testo ) ) );
+	}
+
 	public static function limite_come_al_salvataggio( $grezzo, $tieni_zero = false ) {
 		$sab_cifre     = is_scalar( $grezzo ) ? (string) preg_replace( '/[^0-9]/', '', (string) $grezzo ) : '';
 		$valore_limite = (int) $sab_cifre;
@@ -1726,8 +1961,7 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 			Sabriel_Base::update( 'rate_abilitate', isset( $_POST['rate_abilitate'] ) );
 			Sabriel_Base::update( 'permetti_fuori_tema', isset( $_POST['permetti_fuori_tema'] ) );
 			$soglia_grezza = sanitize_text_field( wp_unslash( $_POST['rate_soglia'] ?? '' ) );
-			$soglia_numero = (int) preg_replace( '/[^0-9]/', '', $soglia_grezza );
-			Sabriel_Base::update( 'rate_soglia', $soglia_numero > 0 ? (string) $soglia_numero : '' );
+			Sabriel_Base::update( 'rate_soglia', self::importo_intero_come_al_salvataggio( $soglia_grezza ) );
 
 			$iva_paese = sanitize_text_field( wp_unslash( $_POST['aliquota_iva_paese'] ?? '' ) );
 			$iva_valida = array_key_exists( $iva_paese, self::IVA_PAESI ) || in_array( $iva_paese, [ '', 'nessuna', 'altro' ], true );
@@ -1778,10 +2012,10 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 			if ( in_array( $struttura_scelta, [ 'non_applicabile', 'consegna', '50_50', '25_25_50', 'personalizzato' ], true ) ) {
 				Sabriel_Base::update( 'pagamento_struttura', $struttura_scelta );
 			}
-			$sab_acconto_grezzo = wp_unslash( $_POST['pagamento_acconto_pct'] ?? '' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- reduced to digits only on the very next line.
-			$sab_meta_grezzo    = wp_unslash( $_POST['pagamento_meta_pct'] ?? '' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- reduced to digits only on the very next line.
-			$acconto_pct        = is_scalar( $sab_acconto_grezzo ) ? max( 0, min( 100, (int) preg_replace( '/[^0-9]/', '', (string) $sab_acconto_grezzo ) ) ) : 0;
-			$meta_pct           = is_scalar( $sab_meta_grezzo ) ? max( 0, min( 100, (int) preg_replace( '/[^0-9]/', '', (string) $sab_meta_grezzo ) ) ) : 0;
+			$sab_acconto_grezzo = wp_unslash( $_POST['pagamento_acconto_pct'] ?? '' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- reduced to a whole number from 0 to 100 by percentuale_come_al_salvataggio() on the very next line.
+			$sab_meta_grezzo    = wp_unslash( $_POST['pagamento_meta_pct'] ?? '' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- reduced to a whole number from 0 to 100 by percentuale_come_al_salvataggio() on the very next line.
+			$acconto_pct        = self::percentuale_come_al_salvataggio( $sab_acconto_grezzo );
+			$meta_pct           = self::percentuale_come_al_salvataggio( $sab_meta_grezzo );
 			if ( $acconto_pct + $meta_pct > 100 ) {
 				$meta_pct = 100 - $acconto_pct;
 			}
@@ -1803,10 +2037,17 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 			$pagine_pulite = [];
 			foreach ( (array) wp_unslash( $_POST['pagine'] ?? [] ) as $riga ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- the raw row is never used as is: every field is sanitized one by one below.
 				$etichetta = sanitize_text_field( $riga['etichetta'] ?? '' );
-				$url       = esc_url_raw( $riga['url'] ?? '' );
+				/* A list in place of the address would make esc_url_raw() fail on PHP 8: it counts as empty
+				   (the configuration import already does the same). */
+				$url       = ( is_array( $riga ) && isset( $riga['url'] ) && is_scalar( $riga['url'] ) ) ? esc_url_raw( (string) $riga['url'] ) : '';
 
 				if ( '' === $url ) {
 					continue;
+				}
+				/* A row without a label never reaches the bot (see pagine_come_testo()): the label is taken
+				   from the page itself, so a row the owner sees saved is a row the bot can use. */
+				if ( '' === trim( $etichetta ) ) {
+					$etichetta = self::etichetta_dal_link( $url );
 				}
 				$pagine_pulite[] = [ 'etichetta' => $etichetta, 'url' => $url ];
 			}
@@ -1820,7 +2061,7 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 				Sabriel_Base::update( $chiave_limite, self::limite_come_al_salvataggio( $sab_limite_grezzo, 'tetto_msg_orari_sito' === $chiave_limite ) );
 			}
 
-			$msg = __( 'Settings saved.', 'sabriel-ai' );
+			$msg = __( 'Settings saved.', 'sabriel-ai' ) . Sabriel_Helpers::frase_cache_svuotata( Sabriel_Helpers::svuota_cache_pagine() );
 		}
 
 		$sab_schede_valide = [ 'generali', 'listino', 'pagine', 'comportamento', 'moduli' ];
@@ -2013,7 +2254,7 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 
 				<div data-stab-panel="pagine" style="<?php echo esc_attr( 'pagine' === $tab_attivo ? '' : 'display:none' ); ?>">
 				<h2 style="font-size:14px;margin:0 0 6px"><?php esc_html_e( 'Links to site pages', 'sabriel-ai' ); ?></h2>
-				<p style="color:#888;font-size:12px;margin:0 0 12px"><?php esc_html_e( 'The pages the bot can share in chat when it\'s useful. The label is only to recognize them here (e.g. "faq", "portfolio"), the customer in chat always sees a normal clickable link.', 'sabriel-ai' ); ?></p>
+				<p style="color:#888;font-size:12px;margin:0 0 12px"><?php esc_html_e( 'The pages the bot can share in chat when it\'s useful. The label says what the page is about (e.g. "faq", "portfolio"): you recognize the row by it and the bot reads it to pick the right link, so keep it short and clear. The customer in chat always sees a normal clickable link.', 'sabriel-ai' ); ?></p>
 				<div id="sab-pagine-righe">
 					<?php foreach ( $pagine_righe as $i => $r ) : ?>
 					<div class="sab-pagine-riga" style="display:grid;grid-template-columns:0.7fr 2fr auto;gap:8px;margin-bottom:8px;align-items:start">
@@ -2224,8 +2465,15 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 					var acconto = document.getElementById('sab-pagamento-acconto');
 					var meta = document.getElementById('sab-pagamento-meta');
 					var calc = document.getElementById('sab-pagamento-consegna-calc');
+					/* Same rule as percentuale_come_al_salvataggio() on the server: comma or dot is the decimal
+					   mark, the number is rounded and kept between 0 and 100. */
+					function sabPercentuale(v){
+						var n = parseFloat(String(v).replace(/[^0-9.,]/g,'').replace(/,/g,'.'));
+						return isNaN(n) ? 0 : Math.max(0, Math.min(100, Math.round(n)));
+					}
 					function aggiornaConsegna(){
-						var a = parseInt(acconto.value,10)||0, m = parseInt(meta.value,10)||0;
+						var a = sabPercentuale(acconto.value), m = sabPercentuale(meta.value);
+						if (a + m > 100) { m = 100 - a; }
 						var c = 100 - a - m;
 						calc.textContent = (c<0 ? 0 : c) + '%';
 					}

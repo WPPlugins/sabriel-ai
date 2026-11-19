@@ -331,8 +331,8 @@ msgid "If you don't choose one, the bot's initial is shown on a colored circle i
 msgstr "Als je er geen kiest, wordt de initiaal van de botnaam op een gekleurde cirkel getoond (hieronder)."
 
 #: includes/modules/class-module-branding.php:254
-msgid "Important: use a square image (e.g. 512×512 pixels), PNG format with a transparent background, not a rectangle, and not a solid white or colored background. The logo is shown whole inside a circle: if the file isn't square or isn't transparent, that background/edge will show around the artwork."
-msgstr "Belangrijk: gebruik een vierkante afbeelding (bijv. 512×512 pixels), PNG-formaat met transparante achtergrond, geen rechthoek en geen witte of effen gekleurde achtergrond. Het logo wordt in zijn geheel binnen een cirkel getoond: als het bestand niet vierkant of niet transparant is, is die achtergrond/rand rond de afbeelding zichtbaar."
+msgid "Important: use a square image (e.g. 512×512 pixels). The logo is shown inside a circle, with a small margin around it in the «Background behind the logo/initial» color. A PNG with a transparent background works perfectly. If your logo has a solid background (white or colored), pick the same color below: this way the circle and the logo blend with no visible edge."
+msgstr "Belangrijk: gebruik een vierkante afbeelding (bijv. 512×512 pixels). Het logo wordt binnen een cirkel getoond, met een kleine marge eromheen in de kleur «Achtergrond achter logo/initiaal». Een PNG met een transparante achtergrond werkt perfect. Heeft je logo een volle achtergrond (wit of gekleurd), kies dan hieronder dezelfde kleur: zo lopen cirkel en logo zonder zichtbare rand in elkaar over."
 
 #: includes/modules/class-module-branding.php:256
 msgid "Background behind the logo/initial"
@@ -1124,8 +1124,8 @@ msgid "Links to site pages"
 msgstr "Links naar de pagina's van de site"
 
 #: includes/modules/class-module-documentazione.php:898
-msgid "A label + link list the bot can share in chat when useful to the conversation. The customer always sees a normal clickable link, never the label: that's only for you to recognize them here in the panel."
-msgstr "Een lijst met label + link die de bot in de chat kan delen wanneer het nuttig is voor het gesprek. De klant ziet altijd een normale klikbare link, nooit het label: dat dient alleen voor jou om ze hier in het paneel te herkennen."
+msgid "A label + link list the bot can share in chat when useful to the conversation. The customer always sees a normal clickable link, never the label: the label says what the page is about, you recognize the row by it and the bot reads it to pick the right link. If you leave it empty, when you save the plugin takes the page title (for an address on another site, the last part of the address)."
+msgstr "Een lijst met label + link die de bot in de chat kan delen wanneer het nuttig is voor het gesprek. De klant ziet altijd een normale klikbare link, nooit het label: het label zegt waar de pagina over gaat, jij herkent er de rij aan en de bot leest het om de juiste link te kiezen. Laat je het leeg, dan neemt de plugin bij het opslaan de titel van de pagina (bij een adres van een andere site het laatste deel van het adres)."
 
 #: includes/modules/class-module-documentazione.php:899
 msgid "Why the bot doesn't find these pages on its own:"
@@ -2233,8 +2233,8 @@ msgid "Language of this panel"
 msgstr "Taal van dit paneel"
 
 #: includes/modules/class-module-settings.php:1269
-msgid "Just for you and just here: change the language of this plugin's pages. It does not touch the rest of WordPress, it does not touch the other users and it does not touch what your customers see."
-msgstr "Alleen voor jou en alleen hier: verander de taal van de pagina's van deze plugin. Het raakt de rest van WordPress niet, de andere gebruikers niet en wat je klanten zien ook niet."
+msgid "Just for you and just here: change the language of this plugin's pages. It does not touch the other users and it does not touch what your customers see. While you are on these pages the WordPress menus around them may show in English; as soon as you leave, WordPress is back in your language."
+msgstr "Alleen voor jou en alleen hier: verander de taal van de pagina's van deze plugin. Het raakt de andere gebruikers niet en wat je klanten zien ook niet. Zolang je op deze pagina's bent, kunnen de omliggende WordPress-menu's in het Engels verschijnen; zodra je ze verlaat, is WordPress weer in jouw taal."
 
 #: includes/modules/class-module-settings.php:1273
 msgid "Same as the site (default)"
@@ -2245,8 +2245,8 @@ msgid "It currently follows the language set in WordPress Settings → General."
 msgstr "Volgt nu de taal die is ingesteld in Instellingen → Algemeen van WordPress."
 
 #: includes/modules/class-module-settings.php:1287
-msgid "You see this plugin's pages in this language. The rest of WordPress keeps following Settings → General. Set it back to «Same as the site» to align these pages too."
-msgstr "Je ziet de pagina's van deze plugin in deze taal. De rest van WordPress volgt nog steeds Instellingen → Algemeen. Zet het terug op «Zoals de site» om ook deze pagina's gelijk te trekken."
+msgid "You see this plugin's pages in this language; while you are here the WordPress menus around them may show in English. Outside these pages WordPress keeps following Settings → General. Set it back to «Same as the site» to align these pages too."
+msgstr "Je ziet de pagina's van deze plugin in deze taal; zolang je hier bent, kunnen de WordPress-menu's eromheen in het Engels verschijnen. Buiten deze pagina's volgt WordPress nog steeds Instellingen → Algemeen. Zet het terug op «Zoals de site» om ook deze pagina's gelijk te trekken."
 
 #: includes/modules/class-module-settings.php:1325
 msgid "Updating…"
@@ -2423,8 +2423,8 @@ msgid "Add service"
 msgstr "Dienst toevoegen"
 
 #: includes/modules/class-module-settings.php:2006
-msgid "The pages the bot can share in chat when it's useful. The label is only to recognize them here (e.g. \"faq\", \"portfolio\"), the customer in chat always sees a normal clickable link."
-msgstr "De pagina's die de bot in de chat kan delen wanneer dat nuttig is. Het label dient alleen om ze hier te herkennen (bijv. \"faq\", \"portfolio\"), de klant ziet in de chat altijd een normale klikbare link."
+msgid "The pages the bot can share in chat when it's useful. The label says what the page is about (e.g. \"faq\", \"portfolio\"): you recognize the row by it and the bot reads it to pick the right link, so keep it short and clear. The customer in chat always sees a normal clickable link."
+msgstr "De pagina's die de bot in de chat kan delen wanneer dat nuttig is. Het label zegt waar de pagina over gaat (bijv. \"faq\", \"portfolio\"): jij herkent er de rij aan en de bot leest het om de juiste link te kiezen, dus houd het kort en duidelijk. De klant ziet in de chat altijd een normale klikbare link."
 
 #: includes/modules/class-module-settings.php:2010 includes/modules/class-module-settings.php:2019
 msgid "Label"
@@ -3852,8 +3852,8 @@ msgid "Long dashes:"
 msgstr "Lange gedachtestreepjes:"
 
 #: includes/modules/class-module-documentazione.php:902
-msgid "the bot doesn't use them, and if a model writes one anyway, the plugin changes it before the reply reaches the customer: between two numbers or two prices it becomes a short hyphen, so a price range stays readable, and in every other case it becomes a comma. The widget's internal signals and links are never touched."
-msgstr "de bot gebruikt ze niet, en als een model er toch een schrijft, verandert de plugin het voordat het antwoord bij de klant aankomt: tussen twee getallen of twee prijzen wordt het een kort koppelteken, zodat een prijsbereik leesbaar blijft, en in alle andere gevallen een komma. De interne signalen van de widget en de links worden nooit aangeraakt."
+msgid "the bot doesn't use them, and if a model writes one anyway, the plugin changes it before the reply reaches the customer: between two numbers or two prices, and between two days, two months or two sizes («Monday - Friday», «S-XL»), it becomes a short hyphen, so a price range or an interval stays readable; when it is attached to two words with no spaces, as in «Milan-Rome», it usually becomes a short hyphen too; in every other case it becomes a comma, and the commas the bot already wrote stay where they are. The widget's internal signals and links are never touched."
+msgstr "de bot gebruikt ze niet, en als een model er toch een schrijft, verandert de plugin het voordat het antwoord bij de klant aankomt: tussen twee getallen of twee prijzen, en tussen twee dagen, twee maanden of twee maten («maandag - vrijdag», «S-XL»), wordt het een kort koppelteken, zodat een prijsbereik of een periode leesbaar blijft; staat het zonder spaties tussen twee woorden, zoals in «Milaan-Rome», dan wordt het meestal ook een kort koppelteken; in alle andere gevallen wordt het een komma, en de komma's die de bot al schreef blijven staan. De interne signalen van de widget en de links worden nooit aangeraakt."
 
 #: includes/modules/class-module-ai.php:676
 msgid "These are full list prices: temporary discounts from the providers are not shown."
@@ -3943,8 +3943,8 @@ msgid "Photos the customer attaches in the chat:"
 msgstr "Foto's die de klant in de chat bijvoegt:"
 
 #: includes/modules/class-module-documentazione.php:579
-msgid "the three engines do not accept the same images: Gemini does not read GIFs, ChatGPT only still ones, and Claude refuses photos larger than 8000 pixels per side. So before sending it, the widget turns a GIF into a still image (its first frame) and shrinks photos larger than 2560 pixels on the long side, which is already more than the engines actually look at: this way the same photo works with any engine, and it is also sent faster. Smaller photos and PDFs are sent as they are."
-msgstr "de drie engines accepteren niet dezelfde afbeeldingen: Gemini leest geen GIF's, ChatGPT alleen stilstaande, en Claude weigert foto's die groter zijn dan 8000 pixels per zijde. Daarom maakt de widget van een GIF vóór het versturen een stilstaande afbeelding (het eerste beeld) en verkleint hij foto's van meer dan 2560 pixels aan de lange zijde, wat al meer is dan de engines echt bekijken: zo werkt dezelfde foto met elke engine en wordt hij ook sneller verstuurd. Kleinere foto's en pdf's gaan zoals ze zijn."
+msgid "the three engines do not accept the same images: Gemini does not read GIFs, ChatGPT only still ones, and Claude refuses photos larger than 8000 pixels per side. So before sending it, the widget turns a GIF into a still image (its first frame) and shrinks photos larger than 2560 pixels on the long side, which is already more than the engines actually look at: this way the same photo works with any engine, and it is also sent faster. Smaller photos are sent as they are, except those heavier than 3.5 MB: they become JPEG, with a white background instead of transparency, and are shrunk if needed, because Claude refuses images heavier than about 3.7 MB. PDFs are sent as they are."
+msgstr "de drie engines accepteren niet dezelfde afbeeldingen: Gemini leest geen GIF's, ChatGPT alleen stilstaande, en Claude weigert foto's die groter zijn dan 8000 pixels per zijde. Daarom maakt de widget van een GIF vóór het versturen een stilstaande afbeelding (het eerste beeld) en verkleint hij foto's van meer dan 2560 pixels aan de lange zijde, wat al meer is dan de engines echt bekijken: zo werkt dezelfde foto met elke engine en wordt hij ook sneller verstuurd. Kleinere foto's gaan zoals ze zijn, behalve foto's van meer dan 3,5 MB: die worden JPEG, met een witte achtergrond in plaats van transparantie, en worden zo nodig verkleind, omdat Claude afbeeldingen van meer dan ongeveer 3,7 MB weigert. Pdf's gaan zoals ze zijn."
 
 #: includes/modules/class-module-documentazione.php:602
 msgid "Copy the generated key and paste it into the panel field. New keys begin with \"AQ.\"; older ones begin with \"AIza\" and Google is phasing them out, so if yours is an old one, create a new key now."
@@ -4537,8 +4537,8 @@ msgid "It currently follows the language chosen in your WordPress profile (Users
 msgstr "Volgt nu de taal die je in je WordPress-profiel hebt gekozen (Gebruikers → Profiel), die voor jou voorgaat op die van Instellingen → Algemeen."
 
 #: includes/modules/class-module-settings.php:1285
-msgid "You see this plugin's pages in this language. The rest of WordPress keeps following the language of your profile (Users → Profile). Set it back to «Same as the site» to align these pages too."
-msgstr "Je ziet de pagina's van deze plugin in deze taal. De rest van WordPress volgt nog steeds de taal van je profiel (Gebruikers → Profiel). Zet het terug op «Zoals de site» om ook deze pagina's gelijk te trekken."
+msgid "You see this plugin's pages in this language; while you are here the WordPress menus around them may show in English. Outside these pages WordPress keeps following the language of your profile (Users → Profile). Set it back to «Same as the site» to align these pages too."
+msgstr "Je ziet de pagina's van deze plugin in deze taal; zolang je hier bent, kunnen de WordPress-menu's eromheen in het Engels verschijnen. Buiten deze pagina's volgt WordPress nog steeds de taal van je profiel (Gebruikers → Profiel). Zet het terug op «Zoals de site» om ook deze pagina's gelijk te trekken."
 
 #: includes/modules/class-module-settings.php:1677
 msgid "Settings not saved: the form did not arrive whole, and saving it like that would have emptied the settings further down, so everything has been left as it was. If you have just updated the plugin, the page you saved from was still the one of the previous version: this page is already the new one, so make your changes again here and save. If it happens again, your hosting accepts only a limited number of fields at a time (the PHP setting max_input_vars) and this page, for example with a very long price list, sends more: ask your hosting provider to raise max_input_vars (for example to 5000), then save again."
@@ -5160,3 +5160,197 @@ msgstr "Gratis editie"
 #: includes/modules/class-module-documentazione.php:905
 msgid "real links of your site that are not pages stay in the reply too: a file uploaded to the Media library, for example the PDF menu or price list you write in the instructions, the archive of a content type and the pages of categories, brands and tags. Only a link to a page that does not exist on the site is removed."
 msgstr "ook echte links van de site die geen pagina's zijn blijven in het antwoord: een bestand dat in de Mediabibliotheek is geüpload, bijvoorbeeld de pdf van het menu of de prijslijst die je in de instructies schrijft, het archief van een inhoudstype en de pagina's van categorieën, merken en tags. Alleen een link naar een pagina die niet op de site bestaat, wordt verwijderd."
+
+#. translators: %s: names of the page cache plugins that were cleared, for example «LiteSpeed Cache»
+#: includes/class-sabriel-helpers.php:1157
+#, php-format
+msgid "Page cache cleared too (%s): visitors see the changes right away."
+msgstr "Ook de paginacache is geleegd (%s): bezoekers zien de wijzigingen meteen."
+
+#: includes/modules/class-module-documentazione.php:689
+msgid "Page cache:"
+msgstr "Paginacache:"
+
+#: includes/modules/class-module-documentazione.php:689
+msgid "colors, logo and the widget texts are written inside your site's pages. When you save Customization or Settings, the plugin clears the page cache of LiteSpeed Cache, WP Rocket, W3 Total Cache, WP Super Cache, SiteGround Optimizer, WP-Optimize, WP Fastest Cache, Breeze, Hummingbird, Nginx Helper and Cache Enabler, and the saved message says so. A server cache or a CDN without its own plugin (for example Cloudflare on its own) must be cleared by hand after a change."
+msgstr "kleuren, logo en de teksten van de widget staan in de pagina's van je site. Als je Personalisatie of Instellingen opslaat, leegt de plugin de paginacache van LiteSpeed Cache, WP Rocket, W3 Total Cache, WP Super Cache, SiteGround Optimizer, WP-Optimize, WP Fastest Cache, Breeze, Hummingbird, Nginx Helper en Cache Enabler, en de opslagmelding zegt dat. Een servercache of een CDN zonder eigen plugin (bijvoorbeeld alleen Cloudflare) moet je na een wijziging met de hand legen."
+
+#: includes/modules/class-module-widget.php:243
+msgid "Preparing your message…"
+msgstr "Bericht wordt voorbereid…"
+
+#: includes/modules/class-module-documentazione.php:640
+msgid "The logo in the circle:"
+msgstr "Het logo in de cirkel:"
+
+#: includes/modules/class-module-documentazione.php:640
+msgid "the logo is shown inside a circle, with a small margin around it in the «Background behind the logo/initial» color: the circle does not cut the artwork, as long as it does not reach right into the corners of the image. A PNG with a transparent background works perfectly. If your logo has a solid background, white or colored, pick the same color as the background: this way the circle and the logo blend with no visible edge."
+msgstr "het logo wordt binnen een cirkel getoond, met een kleine marge eromheen in de kleur «Achtergrond achter logo/initiaal»: de cirkel snijdt de afbeelding niet af, zolang die niet tot helemaal in de hoeken van het beeld komt. Een PNG met een transparante achtergrond werkt perfect. Heeft je logo een volle achtergrond, wit of gekleurd, kies dan dezelfde kleur als achtergrond: zo lopen cirkel en logo zonder zichtbare rand in elkaar over."
+
+#: includes/modules/class-module-documentazione.php:690
+msgid "Saved conversations and screen readers:"
+msgstr "Opgeslagen gesprekken en schermlezers:"
+
+#: includes/modules/class-module-documentazione.php:690
+msgid "the Tab key also reaches «Start a new conversation» and the saved conversations in the history: a ring shows where you are, and Enter or Space opens them like a click. Whoever uses a screen reader hears every new reply of the bot read out as soon as it arrives, as well as the chat notices and the errors of the details form, for example an email typed wrong."
+msgstr "met de Tab-toets bereik je ook «Nieuw gesprek starten» en de opgeslagen gesprekken in de geschiedenis: een ring laat zien waar je bent, en Enter of Spatie openen ze zoals een klik. Wie een schermlezer gebruikt, hoort elk nieuw antwoord van de bot voorgelezen zodra het binnenkomt, en ook de meldingen van de chat en de fouten in het gegevensformulier, bijvoorbeeld een verkeerd getypt e-mailadres."
+
+#: includes/modules/class-module-documentazione.php:692
+msgid "Where the widget does not show:"
+msgstr "Waar de widget niet verschijnt:"
+
+#: includes/modules/class-module-documentazione.php:692
+msgid "on AMP pages, where the chat could not open, and inside the editor of page builders (Elementor, Divi, Beaver Builder, Bricks, Oxygen, WPBakery, Avada Live, Thrive, Breakdance, Brizy, SiteOrigin): this way it does not cover your work area and does not count fake visits. In the Appearance → Customize preview it does show, so you can see how it looks. When a visitor prints a page of your site, the chat and its button are not printed. Developers can remove the widget from other pages with the sabriel_ai_pagina_senza_widget filter."
+msgstr "op AMP-pagina's, waar de chat niet zou kunnen openen, en in de editor van paginabouwers (Elementor, Divi, Beaver Builder, Bricks, Oxygen, WPBakery, Avada Live, Thrive, Breakdance, Brizy, SiteOrigin): zo bedekt hij je werkruimte niet en telt hij geen nepbezoeken. In de voorvertoning van Weergave → Customizer is hij er juist wel, zodat je ziet hoe hij eruitziet. Als een bezoeker een pagina van je site afdrukt, worden de chat en de knop ervan niet afgedrukt. Ontwikkelaars kunnen de widget met het filter sabriel_ai_pagina_senza_widget van andere pagina's weghalen."
+
+#: includes/modules/class-module-documentazione.php:802
+msgid "A customer who writes in another language can ask for your contacts again with words of their own language, for example «show me your contacts again» on a site in Italian: the card with WhatsApp, email and phone comes back."
+msgstr "Een klant die in een andere taal schrijft, kan je contactgegevens opnieuw opvragen met woorden uit zijn eigen taal, bijvoorbeeld «show me your contacts again» op een site in het Italiaans: de kaart met WhatsApp, e-mail en telefoon komt terug."
+
+#: includes/modules/class-module-documentazione.php:803
+msgid "Dates and amounts are written the way they are in your site's country. When the WordPress language, or the page language with Polylang and WPML, is the same language as the bot, the widget also takes its country: on a site in British English the short date of November 12 reads 12/11/2026 and not 11/12/2026, on a site in Mexican Spanish an amount reads 12,345.50. When the site language is another one, for example a site in Italian and the bot in English, dates and amounts follow the bot language."
+msgstr "Datums en bedragen worden geschreven zoals in het land van de site gebruikelijk is. Als de taal van WordPress, of die van de pagina met Polylang en WPML, dezelfde taal is als die van de bot, neemt de widget ook het land over: op een site in Brits Engels verschijnt de korte datum van 12 november als 12/11/2026 en niet als 11/12/2026, op een site in Mexicaans Spaans verschijnt een bedrag als 12,345.50. Is de taal van de site een andere, bijvoorbeeld een site in het Italiaans en de bot in het Engels, dan volgen datums en bedragen de taal van de bot."
+
+#: includes/modules/class-module-documentazione.php:805
+msgid "The widget also works when WPML writes the language into the address as a parameter, for example ?lang=en, even with plain permalinks."
+msgstr "De widget werkt ook als WPML de taal als parameter in het adres zet, bijvoorbeeld ?lang=en, ook met eenvoudige permalinks."
+
+#: includes/modules/class-module-documentazione.php:709
+msgid "The WhatsApp button:"
+msgstr "De WhatsApp-knop:"
+
+#: includes/modules/class-module-documentazione.php:709
+msgid "when your contact details appear, the AI engine prepares a summary of the conversation for whoever will answer on WhatsApp. For a moment, four seconds at most, the button says «Preparing your message…» and cannot be pressed; as soon as the summary is ready it goes back to normal, and a tap opens WhatsApp with the message already written, summary included. If the summary does not arrive in time, or if the contact details show again after a page change, the button works right away and the message carries the customer's last messages instead of the summary."
+msgstr "wanneer je contactgegevens verschijnen, maakt de AI-engine een samenvatting van het gesprek voor wie op WhatsApp antwoordt. Even, hooguit vier seconden, staat er op de knop «Bericht wordt voorbereid…» en kun je er niet op drukken; zodra de samenvatting klaar is, wordt hij weer normaal, en een tik opent WhatsApp met het bericht al geschreven, samenvatting inbegrepen. Komt de samenvatting niet op tijd, of verschijnen de contactgegevens opnieuw na het wisselen van pagina, dan werkt de knop meteen en bevat het bericht de laatste berichten van de klant in plaats van de samenvatting."
+
+#: includes/modules/class-module-documentazione.php:764
+msgid "If the browser does not let anything be saved:"
+msgstr "Als de browser niets laat opslaan:"
+
+#: includes/modules/class-module-documentazione.php:764
+msgid "this happens when all cookies and site data are blocked in the browser settings, with some old browsers in private mode (for example Safari from before 2017) or when the browser storage is completely full. The normal incognito mode of today's browsers does save, until the window is closed. As long as the visitor stays on the same page, reopening the chat does not ask for name and email again and the conversation carries on where it was; on another page the browser remembers nothing, and the chat starts again from the details form."
+msgstr "dit gebeurt als in de instellingen van de browser alle cookies en sitegegevens geblokkeerd zijn, bij sommige oude browsers in een privévenster (bijvoorbeeld Safari van vóór 2017) of als het geheugen van de browser helemaal vol is. Het gewone incognitovenster van de browsers van nu slaat wel op, tot het venster wordt gesloten. Zolang de bezoeker op dezelfde pagina blijft, hoeft hij bij het opnieuw openen van de chat naam en e-mail niet opnieuw in te vullen en gaat het gesprek verder waar het was; op een andere pagina onthoudt de browser niets, en begint de chat weer bij het gegevensformulier."
+
+#: includes/modules/class-module-documentazione.php:915
+msgid "Addresses written out in full:"
+msgstr "Voluit geschreven adressen:"
+
+#: includes/modules/class-module-documentazione.php:915
+msgid "when the bot writes a full address at the end of a sentence, the full stop or the comma that closes the sentence stays out of the link, so the link takes the customer to the right page."
+msgstr "als de bot een adres voluit schrijft aan het eind van een zin, blijven de punt of de komma die de zin afsluiten buiten de link, zodat de link naar de juiste pagina leidt."
+
+#: includes/ai-providers/class-sabriel-ai-provider-claude.php:90
+msgid "The attached image is too heavy for Claude: the limit is about 3.7 MB. Try again with a lighter image."
+msgstr "De bijgevoegde afbeelding is te zwaar voor Claude: de limiet is ongeveer 3,7 MB. Probeer het opnieuw met een lichtere afbeelding."
+
+#. translators: %s: name of the AI engine, e.g. Google Gemini
+#: includes/ai-providers/class-sabriel-ai-provider.php:585
+#, php-format
+msgid "%s sent an invalid response (empty, cut off or unreadable). It usually clears up by itself: try again in a few minutes. If it keeps happening, ask your hosting provider whether a filter or a proxy changes the responses that reach the site."
+msgstr "%s heeft een ongeldig antwoord gestuurd (leeg, afgebroken of onleesbaar). Meestal gaat dat vanzelf over: probeer het over een paar minuten opnieuw. Blijft het gebeuren, vraag dan je hostingprovider of een filter of een proxy de antwoorden wijzigt die bij de site aankomen."
+
+#: includes/ai-providers/class-sabriel-ai-provider.php:671
+msgid "Answer stopped by the provider's filters"
+msgstr "Antwoord tegengehouden door de filters van de aanbieder"
+
+#. translators: %s: name of the AI engine, e.g. Google Gemini
+#: includes/ai-providers/class-sabriel-ai-provider.php:710
+#, php-format
+msgid "%s stopped an answer with its safety filters, so no text arrived (in the chat the customer is asked to rephrase). It happens with topics the filters consider sensitive: if it happens often, read the bot instructions and the business information again, or try another engine."
+msgstr "%s heeft een antwoord tegengehouden met zijn veiligheidsfilters, dus er is geen tekst aangekomen (in de chat wordt de klant gevraagd het anders te formuleren). Het gebeurt bij onderwerpen die de filters gevoelig vinden: gebeurt het vaak, lees dan de instructies van de bot en de bedrijfsinformatie nog eens door, of probeer een andere engine."
+
+#. translators: %s: name of the AI engine, e.g. Google Gemini
+#: includes/modules/class-module-ai.php:474
+#, php-format
+msgid "The key works, but %s answered with no text (an empty answer or one stopped by its filters). Try again in a moment; if it happens again, choose another model."
+msgstr "De sleutel werkt, maar %s antwoordde zonder tekst (een leeg antwoord of een antwoord dat door de eigen filters is tegengehouden). Probeer het zo meteen opnieuw; gebeurt het weer, kies dan een ander model."
+
+#: includes/modules/class-module-ai.php:776
+msgid "Session expired: reload the page and try again."
+msgstr "Sessie verlopen: laad de pagina opnieuw en probeer het nog eens."
+
+#. translators: %s: label of the button that saves the AI Engine page, e.g. Save AI engine
+#: includes/modules/class-module-ai.php:794
+#, php-format
+msgid "Save the new key first with «%s», then test it: this button tests the key already saved."
+msgstr "Sla eerst de nieuwe sleutel op met «%s» en test hem daarna: deze knop test de sleutel die al is opgeslagen."
+
+#: includes/modules/class-module-documentazione.php:551
+msgid "It works on a fresh install too, before saving: for this reading it uses the key you pasted in the previous step, without saving it. If the key is missing, does not look like a key or belongs to another engine, it tells you."
+msgstr "Het werkt ook bij de eerste installatie, nog voor het opslaan: voor dit lezen gebruikt het de sleutel die je in de vorige stap hebt geplakt, zonder hem op te slaan. Ontbreekt de sleutel, lijkt hij niet op een sleutel of hoort hij bij een andere engine, dan zegt het je dat."
+
+#: includes/modules/class-module-documentazione.php:582
+msgid "That number also takes the server's PHP memory into account: with 128 MB it is about 6.8 MB, because with a bigger file the request could stop for lack of memory; with 256 MB it stays 10 MB."
+msgstr "Dat getal houdt ook rekening met het PHP-geheugen van de server: bij 128 MB is het ongeveer 6,8 MB, omdat het verzoek bij een groter bestand zou kunnen stoppen door gebrek aan geheugen; bij 256 MB blijft het 10 MB."
+
+#: includes/modules/class-module-documentazione.php:591
+msgid "The button tests the key already saved: if you have just pasted a new key, save it first with «Save AI engine» and then test it. If the field holds a key you typed and have not saved yet, the button does not start and reminds you."
+msgstr "De knop test de sleutel die al is opgeslagen: heb je net een nieuwe sleutel geplakt, sla hem dan eerst op met «AI-engine opslaan» en test hem daarna. Staat er in het veld een ingetypte sleutel die nog niet is opgeslagen, dan start de knop niet en herinnert hij je eraan."
+
+#: includes/modules/class-module-documentazione.php:591
+msgid "«✓ Works» appears only when the engine answers with some text. If it answers with no text, empty or stopped by its filters, next to the button you read in yellow that the key works but the answer arrived empty."
+msgstr "«✓ Werkt» verschijnt alleen als de engine met tekst antwoordt. Antwoordt hij zonder tekst, leeg of tegengehouden door zijn filters, dan lees je naast de knop in het geel dat de sleutel werkt maar het antwoord leeg is aangekomen."
+
+#: includes/modules/class-module-documentazione.php:591
+msgid "If the page stayed open for many hours and your WordPress login has expired, the button says «Session expired: reload the page and try again» instead of a key error. The same goes for «Remove key»."
+msgstr "Als de pagina vele uren open heeft gestaan en je aanmelding bij WordPress is verlopen, schrijft de knop «Sessie verlopen: laad de pagina opnieuw en probeer het nog eens» in plaats van een sleutelfout. Hetzelfde geldt voor «Sleutel verwijderen»."
+
+#: includes/modules/class-module-documentazione.php:591
+msgid "If you remove the key of the active engine with «Remove key», the bot moves by itself to another engine that has a saved, readable key: a key left unreadable, for example after moving the site, does not count."
+msgstr "Als je de sleutel van de actieve engine weghaalt met «Sleutel verwijderen», schakelt de bot vanzelf over naar een andere engine met een opgeslagen, leesbare sleutel: een sleutel die onleesbaar is gebleven, bijvoorbeeld na een verhuizing van de site, telt niet mee."
+
+#: includes/modules/class-module-documentazione.php:596
+msgid "If something that is not an engine answer arrives instead of the answer, for example a page from a filter or a proxy of your hosting, the customer reads the chat error message instead of «I didn't understand», and in the box you find that the engine sent an invalid response. If the provider stops an answer with its safety filters, the customer is asked to rephrase and in the box you find the reason."
+msgstr "Als er in plaats van het antwoord iets aankomt dat geen antwoord van de engine is, bijvoorbeeld een pagina van een filter of een proxy van je hosting, leest de klant de foutmelding van de chat in plaats van «ik heb het niet begrepen», en in het vak zie je dat de engine een ongeldig antwoord heeft gestuurd. Houdt de aanbieder een antwoord tegen met zijn veiligheidsfilters, dan wordt de klant gevraagd het anders te formuleren en vind je in het vak de reden."
+
+#: includes/modules/class-module-documentazione.php:597
+msgid "Yellow also for an answer stopped by the provider's filters and for an invalid response."
+msgstr "Geel ook voor een antwoord dat door de filters van de aanbieder is tegengehouden en voor een ongeldig antwoord."
+
+#: includes/modules/class-module-documentazione.php:598
+msgid "An answer that arrives with no text does not close the notice: only a real answer closes it."
+msgstr "Een antwoord dat zonder tekst aankomt, sluit de melding niet: alleen een echt antwoord sluit hem."
+
+#: includes/modules/class-module-documentazione.php:825
+msgid "A time range with only one time written, or with the same time twice, is not saved: when you save, a notice tells you which day to write again. If it was the only time range of an open day, that day stays closed until you write it again."
+msgstr "Een tijdvak met maar één ingevulde tijd, of met twee keer dezelfde tijd, wordt niet opgeslagen: bij het opslaan vertelt een melding je welke dag je opnieuw moet invullen. Was het het enige tijdvak van een open dag, dan blijft die dag gesloten tot je het opnieuw invult."
+
+#: includes/modules/class-module-documentazione.php:890
+msgid "You can write the percentages and the installment threshold with a comma or a point too, the way you usually write numbers: «30,5» becomes 31 and «1.500,00» becomes 1500. The page, System status and the bot use the same number."
+msgstr "De percentages en de drempel voor termijnen kun je ook met een komma of een punt schrijven, zoals je getallen gewoonlijk schrijft: «30,5» wordt 31 en «1.500,00» wordt 1500. De pagina, Systeemstatus en de bot gebruiken hetzelfde getal."
+
+#: includes/modules/class-module-settings.php:467
+msgid "There is no API key yet: go back to the previous step, paste the key of the engine you chose, then come back here and press the button again."
+msgstr "Er is nog geen API-sleutel: ga terug naar de vorige stap, plak de sleutel van de engine die je hebt gekozen, kom dan hier terug en klik opnieuw op de knop."
+
+#. translators: 1: name of the engine chosen in the wizard; 2: name of the engine the key actually belongs to
+#: includes/modules/class-module-settings.php:482
+#, php-format
+msgid "The key you pasted for %1$s belongs to %2$s: go back to the previous step and paste it into the right box."
+msgstr "De sleutel die je voor %1$s hebt geplakt, hoort bij %2$s: ga terug naar de vorige stap en plak hem in het juiste vak."
+
+#. translators: %s: name of the weekday
+#: includes/modules/class-module-settings.php:1645
+#, php-format
+msgid "%s: a time range was not saved because one of its two times is missing or both are the same. Write it again with opening and closing time."
+msgstr "%s: een tijdvak is niet opgeslagen omdat een van de twee tijden ontbreekt of ze gelijk zijn. Vul het opnieuw in met openings- en sluitingstijd."
+
+#. translators: %s: name of the engine whose field the key was pasted into
+#: includes/modules/class-module-ai.php:547 includes/modules/class-module-settings.php:474 includes/modules/class-module-settings.php:703
+#, php-format
+msgid "The key in the %s field does not look like an API key: it is too short or contains characters that keys never use, so it was not saved. Check that you copied it in full, with no spaces or line breaks."
+msgstr "De sleutel in het veld %s lijkt geen API-sleutel: hij is te kort of bevat tekens die sleutels niet gebruiken, daarom is hij niet opgeslagen. Controleer of je hem volledig hebt gekopieerd, zonder spaties of regeleinden."
+
+#: includes/modules/class-module-documentazione.php:555
+msgid "While you are on this plugin's pages, the WordPress menus around them switch to the language you chose only if WordPress has that language installed; otherwise they show in English. As soon as you leave, WordPress is back in your language."
+msgstr "Terwijl je op de pagina's van deze plugin bent, schakelen de omliggende WordPress-menu's alleen over naar de taal die je hebt gekozen als WordPress die taal geïnstalleerd heeft; anders verschijnen ze in het Engels. Zodra je de pagina's verlaat, is WordPress weer in jouw taal."
+
+#: includes/modules/class-module-documentazione.php:591
+msgid "A key that does not look like an API key (too short, or with spaces, line breaks or characters that keys never use) is not saved: a notice tells you, so a badly copied key does not end up in the engine."
+msgstr "Een sleutel die niet op een API-sleutel lijkt (te kort, of met spaties, regeleinden of tekens die sleutels niet gebruiken) wordt niet opgeslagen: een melding vertelt het je, zodat een verkeerd gekopieerde sleutel niet in de engine terechtkomt."
+
+#. translators: %s: name of the weekday
+#: includes/modules/class-module-settings.php:1665
+#, php-format
+msgid "%s: the day has been left closed because no time range is complete: one of the two times is missing or both are the same. Write the opening and the closing time, then save again."
+msgstr "%s: de dag is gesloten gelaten omdat geen enkel tijdvak volledig is: een van de twee tijden ontbreekt of ze zijn gelijk. Vul de openings- en de sluitingstijd in en sla daarna opnieuw op."

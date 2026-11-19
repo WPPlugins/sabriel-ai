@@ -335,7 +335,7 @@ msgid "If you don't choose one, the bot's initial is shown on a colored circle i
 msgstr ""
 
 #: includes/modules/class-module-branding.php:254
-msgid "Important: use a square image (e.g. 512×512 pixels), PNG format with a transparent background, not a rectangle, and not a solid white or colored background. The logo is shown whole inside a circle: if the file isn't square or isn't transparent, that background/edge will show around the artwork."
+msgid "Important: use a square image (e.g. 512×512 pixels). The logo is shown inside a circle, with a small margin around it in the «Background behind the logo/initial» color. A PNG with a transparent background works perfectly. If your logo has a solid background (white or colored), pick the same color below: this way the circle and the logo blend with no visible edge."
 msgstr ""
 
 #: includes/modules/class-module-branding.php:256
@@ -1128,7 +1128,7 @@ msgid "Links to site pages"
 msgstr ""
 
 #: includes/modules/class-module-documentazione.php:898
-msgid "A label + link list the bot can share in chat when useful to the conversation. The customer always sees a normal clickable link, never the label: that's only for you to recognize them here in the panel."
+msgid "A label + link list the bot can share in chat when useful to the conversation. The customer always sees a normal clickable link, never the label: the label says what the page is about, you recognize the row by it and the bot reads it to pick the right link. If you leave it empty, when you save the plugin takes the page title (for an address on another site, the last part of the address)."
 msgstr ""
 
 #: includes/modules/class-module-documentazione.php:899
@@ -2237,7 +2237,7 @@ msgid "Language of this panel"
 msgstr ""
 
 #: includes/modules/class-module-settings.php:1269
-msgid "Just for you and just here: change the language of this plugin's pages. It does not touch the rest of WordPress, it does not touch the other users and it does not touch what your customers see."
+msgid "Just for you and just here: change the language of this plugin's pages. It does not touch the other users and it does not touch what your customers see. While you are on these pages the WordPress menus around them may show in English; as soon as you leave, WordPress is back in your language."
 msgstr ""
 
 #: includes/modules/class-module-settings.php:1273
@@ -2249,7 +2249,7 @@ msgid "It currently follows the language set in WordPress Settings → General."
 msgstr ""
 
 #: includes/modules/class-module-settings.php:1287
-msgid "You see this plugin's pages in this language. The rest of WordPress keeps following Settings → General. Set it back to «Same as the site» to align these pages too."
+msgid "You see this plugin's pages in this language; while you are here the WordPress menus around them may show in English. Outside these pages WordPress keeps following Settings → General. Set it back to «Same as the site» to align these pages too."
 msgstr ""
 
 #: includes/modules/class-module-settings.php:1325
@@ -2427,7 +2427,7 @@ msgid "Add service"
 msgstr ""
 
 #: includes/modules/class-module-settings.php:2006
-msgid "The pages the bot can share in chat when it's useful. The label is only to recognize them here (e.g. \"faq\", \"portfolio\"), the customer in chat always sees a normal clickable link."
+msgid "The pages the bot can share in chat when it's useful. The label says what the page is about (e.g. \"faq\", \"portfolio\"): you recognize the row by it and the bot reads it to pick the right link, so keep it short and clear. The customer in chat always sees a normal clickable link."
 msgstr ""
 
 #: includes/modules/class-module-settings.php:2010 includes/modules/class-module-settings.php:2019
@@ -3831,7 +3831,7 @@ msgid "Long dashes:"
 msgstr ""
 
 #: includes/modules/class-module-documentazione.php:902
-msgid "the bot doesn't use them, and if a model writes one anyway, the plugin changes it before the reply reaches the customer: between two numbers or two prices it becomes a short hyphen, so a price range stays readable, and in every other case it becomes a comma. The widget's internal signals and links are never touched."
+msgid "the bot doesn't use them, and if a model writes one anyway, the plugin changes it before the reply reaches the customer: between two numbers or two prices, and between two days, two months or two sizes («Monday - Friday», «S-XL»), it becomes a short hyphen, so a price range or an interval stays readable; when it is attached to two words with no spaces, as in «Milan-Rome», it usually becomes a short hyphen too; in every other case it becomes a comma, and the commas the bot already wrote stay where they are. The widget's internal signals and links are never touched."
 msgstr ""
 
 #: includes/modules/class-module-ai.php:676
@@ -3922,7 +3922,7 @@ msgid "Photos the customer attaches in the chat:"
 msgstr ""
 
 #: includes/modules/class-module-documentazione.php:579
-msgid "the three engines do not accept the same images: Gemini does not read GIFs, ChatGPT only still ones, and Claude refuses photos larger than 8000 pixels per side. So before sending it, the widget turns a GIF into a still image (its first frame) and shrinks photos larger than 2560 pixels on the long side, which is already more than the engines actually look at: this way the same photo works with any engine, and it is also sent faster. Smaller photos and PDFs are sent as they are."
+msgid "the three engines do not accept the same images: Gemini does not read GIFs, ChatGPT only still ones, and Claude refuses photos larger than 8000 pixels per side. So before sending it, the widget turns a GIF into a still image (its first frame) and shrinks photos larger than 2560 pixels on the long side, which is already more than the engines actually look at: this way the same photo works with any engine, and it is also sent faster. Smaller photos are sent as they are, except those heavier than 3.5 MB: they become JPEG, with a white background instead of transparency, and are shrunk if needed, because Claude refuses images heavier than about 3.7 MB. PDFs are sent as they are."
 msgstr ""
 
 #: includes/modules/class-module-documentazione.php:602
@@ -4502,7 +4502,7 @@ msgid "It currently follows the language chosen in your WordPress profile (Users
 msgstr ""
 
 #: includes/modules/class-module-settings.php:1285
-msgid "You see this plugin's pages in this language. The rest of WordPress keeps following the language of your profile (Users → Profile). Set it back to «Same as the site» to align these pages too."
+msgid "You see this plugin's pages in this language; while you are here the WordPress menus around them may show in English. Outside these pages WordPress keeps following the language of your profile (Users → Profile). Set it back to «Same as the site» to align these pages too."
 msgstr ""
 
 #: includes/modules/class-module-settings.php:1677
@@ -5124,4 +5124,198 @@ msgstr ""
 
 #: includes/modules/class-module-documentazione.php:905
 msgid "real links of your site that are not pages stay in the reply too: a file uploaded to the Media library, for example the PDF menu or price list you write in the instructions, the archive of a content type and the pages of categories, brands and tags. Only a link to a page that does not exist on the site is removed."
+msgstr ""
+
+#. translators: %s: names of the page cache plugins that were cleared, for example «LiteSpeed Cache»
+#: includes/class-sabriel-helpers.php:1157
+#, php-format
+msgid "Page cache cleared too (%s): visitors see the changes right away."
+msgstr ""
+
+#: includes/modules/class-module-documentazione.php:689
+msgid "Page cache:"
+msgstr ""
+
+#: includes/modules/class-module-documentazione.php:689
+msgid "colors, logo and the widget texts are written inside your site's pages. When you save Customization or Settings, the plugin clears the page cache of LiteSpeed Cache, WP Rocket, W3 Total Cache, WP Super Cache, SiteGround Optimizer, WP-Optimize, WP Fastest Cache, Breeze, Hummingbird, Nginx Helper and Cache Enabler, and the saved message says so. A server cache or a CDN without its own plugin (for example Cloudflare on its own) must be cleared by hand after a change."
+msgstr ""
+
+#: includes/modules/class-module-widget.php:243
+msgid "Preparing your message…"
+msgstr ""
+
+#: includes/modules/class-module-documentazione.php:640
+msgid "The logo in the circle:"
+msgstr ""
+
+#: includes/modules/class-module-documentazione.php:640
+msgid "the logo is shown inside a circle, with a small margin around it in the «Background behind the logo/initial» color: the circle does not cut the artwork, as long as it does not reach right into the corners of the image. A PNG with a transparent background works perfectly. If your logo has a solid background, white or colored, pick the same color as the background: this way the circle and the logo blend with no visible edge."
+msgstr ""
+
+#: includes/modules/class-module-documentazione.php:690
+msgid "Saved conversations and screen readers:"
+msgstr ""
+
+#: includes/modules/class-module-documentazione.php:690
+msgid "the Tab key also reaches «Start a new conversation» and the saved conversations in the history: a ring shows where you are, and Enter or Space opens them like a click. Whoever uses a screen reader hears every new reply of the bot read out as soon as it arrives, as well as the chat notices and the errors of the details form, for example an email typed wrong."
+msgstr ""
+
+#: includes/modules/class-module-documentazione.php:692
+msgid "Where the widget does not show:"
+msgstr ""
+
+#: includes/modules/class-module-documentazione.php:692
+msgid "on AMP pages, where the chat could not open, and inside the editor of page builders (Elementor, Divi, Beaver Builder, Bricks, Oxygen, WPBakery, Avada Live, Thrive, Breakdance, Brizy, SiteOrigin): this way it does not cover your work area and does not count fake visits. In the Appearance → Customize preview it does show, so you can see how it looks. When a visitor prints a page of your site, the chat and its button are not printed. Developers can remove the widget from other pages with the sabriel_ai_pagina_senza_widget filter."
+msgstr ""
+
+#: includes/modules/class-module-documentazione.php:802
+msgid "A customer who writes in another language can ask for your contacts again with words of their own language, for example «show me your contacts again» on a site in Italian: the card with WhatsApp, email and phone comes back."
+msgstr ""
+
+#: includes/modules/class-module-documentazione.php:803
+msgid "Dates and amounts are written the way they are in your site's country. When the WordPress language, or the page language with Polylang and WPML, is the same language as the bot, the widget also takes its country: on a site in British English the short date of November 12 reads 12/11/2026 and not 11/12/2026, on a site in Mexican Spanish an amount reads 12,345.50. When the site language is another one, for example a site in Italian and the bot in English, dates and amounts follow the bot language."
+msgstr ""
+
+#: includes/modules/class-module-documentazione.php:805
+msgid "The widget also works when WPML writes the language into the address as a parameter, for example ?lang=en, even with plain permalinks."
+msgstr ""
+
+#: includes/modules/class-module-documentazione.php:709
+msgid "The WhatsApp button:"
+msgstr ""
+
+#: includes/modules/class-module-documentazione.php:709
+msgid "when your contact details appear, the AI engine prepares a summary of the conversation for whoever will answer on WhatsApp. For a moment, four seconds at most, the button says «Preparing your message…» and cannot be pressed; as soon as the summary is ready it goes back to normal, and a tap opens WhatsApp with the message already written, summary included. If the summary does not arrive in time, or if the contact details show again after a page change, the button works right away and the message carries the customer's last messages instead of the summary."
+msgstr ""
+
+#: includes/modules/class-module-documentazione.php:764
+msgid "If the browser does not let anything be saved:"
+msgstr ""
+
+#: includes/modules/class-module-documentazione.php:764
+msgid "this happens when all cookies and site data are blocked in the browser settings, with some old browsers in private mode (for example Safari from before 2017) or when the browser storage is completely full. The normal incognito mode of today's browsers does save, until the window is closed. As long as the visitor stays on the same page, reopening the chat does not ask for name and email again and the conversation carries on where it was; on another page the browser remembers nothing, and the chat starts again from the details form."
+msgstr ""
+
+#: includes/modules/class-module-documentazione.php:915
+msgid "Addresses written out in full:"
+msgstr ""
+
+#: includes/modules/class-module-documentazione.php:915
+msgid "when the bot writes a full address at the end of a sentence, the full stop or the comma that closes the sentence stays out of the link, so the link takes the customer to the right page."
+msgstr ""
+
+#: includes/ai-providers/class-sabriel-ai-provider-claude.php:90
+msgid "The attached image is too heavy for Claude: the limit is about 3.7 MB. Try again with a lighter image."
+msgstr ""
+
+#. translators: %s: name of the AI engine, e.g. Google Gemini
+#: includes/ai-providers/class-sabriel-ai-provider.php:585
+#, php-format
+msgid "%s sent an invalid response (empty, cut off or unreadable). It usually clears up by itself: try again in a few minutes. If it keeps happening, ask your hosting provider whether a filter or a proxy changes the responses that reach the site."
+msgstr ""
+
+#: includes/ai-providers/class-sabriel-ai-provider.php:671
+msgid "Answer stopped by the provider's filters"
+msgstr ""
+
+#. translators: %s: name of the AI engine, e.g. Google Gemini
+#: includes/ai-providers/class-sabriel-ai-provider.php:710
+#, php-format
+msgid "%s stopped an answer with its safety filters, so no text arrived (in the chat the customer is asked to rephrase). It happens with topics the filters consider sensitive: if it happens often, read the bot instructions and the business information again, or try another engine."
+msgstr ""
+
+#. translators: %s: name of the AI engine, e.g. Google Gemini
+#: includes/modules/class-module-ai.php:474
+#, php-format
+msgid "The key works, but %s answered with no text (an empty answer or one stopped by its filters). Try again in a moment; if it happens again, choose another model."
+msgstr ""
+
+#: includes/modules/class-module-ai.php:776
+msgid "Session expired: reload the page and try again."
+msgstr ""
+
+#. translators: %s: label of the button that saves the AI Engine page, e.g. Save AI engine
+#: includes/modules/class-module-ai.php:794
+#, php-format
+msgid "Save the new key first with «%s», then test it: this button tests the key already saved."
+msgstr ""
+
+#: includes/modules/class-module-documentazione.php:551
+msgid "It works on a fresh install too, before saving: for this reading it uses the key you pasted in the previous step, without saving it. If the key is missing, does not look like a key or belongs to another engine, it tells you."
+msgstr ""
+
+#: includes/modules/class-module-documentazione.php:582
+msgid "That number also takes the server's PHP memory into account: with 128 MB it is about 6.8 MB, because with a bigger file the request could stop for lack of memory; with 256 MB it stays 10 MB."
+msgstr ""
+
+#: includes/modules/class-module-documentazione.php:591
+msgid "The button tests the key already saved: if you have just pasted a new key, save it first with «Save AI engine» and then test it. If the field holds a key you typed and have not saved yet, the button does not start and reminds you."
+msgstr ""
+
+#: includes/modules/class-module-documentazione.php:591
+msgid "«✓ Works» appears only when the engine answers with some text. If it answers with no text, empty or stopped by its filters, next to the button you read in yellow that the key works but the answer arrived empty."
+msgstr ""
+
+#: includes/modules/class-module-documentazione.php:591
+msgid "If the page stayed open for many hours and your WordPress login has expired, the button says «Session expired: reload the page and try again» instead of a key error. The same goes for «Remove key»."
+msgstr ""
+
+#: includes/modules/class-module-documentazione.php:591
+msgid "If you remove the key of the active engine with «Remove key», the bot moves by itself to another engine that has a saved, readable key: a key left unreadable, for example after moving the site, does not count."
+msgstr ""
+
+#: includes/modules/class-module-documentazione.php:596
+msgid "If something that is not an engine answer arrives instead of the answer, for example a page from a filter or a proxy of your hosting, the customer reads the chat error message instead of «I didn't understand», and in the box you find that the engine sent an invalid response. If the provider stops an answer with its safety filters, the customer is asked to rephrase and in the box you find the reason."
+msgstr ""
+
+#: includes/modules/class-module-documentazione.php:597
+msgid "Yellow also for an answer stopped by the provider's filters and for an invalid response."
+msgstr ""
+
+#: includes/modules/class-module-documentazione.php:598
+msgid "An answer that arrives with no text does not close the notice: only a real answer closes it."
+msgstr ""
+
+#: includes/modules/class-module-documentazione.php:825
+msgid "A time range with only one time written, or with the same time twice, is not saved: when you save, a notice tells you which day to write again. If it was the only time range of an open day, that day stays closed until you write it again."
+msgstr ""
+
+#: includes/modules/class-module-documentazione.php:890
+msgid "You can write the percentages and the installment threshold with a comma or a point too, the way you usually write numbers: «30,5» becomes 31 and «1.500,00» becomes 1500. The page, System status and the bot use the same number."
+msgstr ""
+
+#: includes/modules/class-module-settings.php:467
+msgid "There is no API key yet: go back to the previous step, paste the key of the engine you chose, then come back here and press the button again."
+msgstr ""
+
+#. translators: 1: name of the engine chosen in the wizard; 2: name of the engine the key actually belongs to
+#: includes/modules/class-module-settings.php:482
+#, php-format
+msgid "The key you pasted for %1$s belongs to %2$s: go back to the previous step and paste it into the right box."
+msgstr ""
+
+#. translators: %s: name of the weekday
+#: includes/modules/class-module-settings.php:1645
+#, php-format
+msgid "%s: a time range was not saved because one of its two times is missing or both are the same. Write it again with opening and closing time."
+msgstr ""
+
+#. translators: %s: name of the engine whose field the key was pasted into
+#: includes/modules/class-module-ai.php:547 includes/modules/class-module-settings.php:474 includes/modules/class-module-settings.php:703
+#, php-format
+msgid "The key in the %s field does not look like an API key: it is too short or contains characters that keys never use, so it was not saved. Check that you copied it in full, with no spaces or line breaks."
+msgstr ""
+
+#: includes/modules/class-module-documentazione.php:555
+msgid "While you are on this plugin's pages, the WordPress menus around them switch to the language you chose only if WordPress has that language installed; otherwise they show in English. As soon as you leave, WordPress is back in your language."
+msgstr ""
+
+#: includes/modules/class-module-documentazione.php:591
+msgid "A key that does not look like an API key (too short, or with spaces, line breaks or characters that keys never use) is not saved: a notice tells you, so a badly copied key does not end up in the engine."
+msgstr ""
+
+#. translators: %s: name of the weekday
+#: includes/modules/class-module-settings.php:1665
+#, php-format
+msgid "%s: the day has been left closed because no time range is complete: one of the two times is missing or both are the same. Write the opening and the closing time, then save again."
 msgstr ""

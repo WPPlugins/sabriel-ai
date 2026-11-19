@@ -7,7 +7,17 @@ var SAB_REST=(window.SabrielAI&&window.SabrielAI.restUrl)||'/wp-json/sabriel/v1'
    Sabriel_Module_Settings::lingua_della_pagina(). Empty on single-language sites: there the addresses stay the same. */
 var SAB_LINGUA_PAGINA=(window.SabrielAI&&typeof window.SabrielAI.linguaPagina==='string')?window.SabrielAI.linguaPagina.replace(/[^a-z]/g,'').slice(0,5):'';
 function sabUrl(percorso,query){
-  var u=SAB_REST+(percorso||'');
+  /* The path goes onto the route, not at the end of the address: when the REST address already has parameters (plain
+     permalinks: ?rest_route=/sabriel/v1; a multilingual plugin: .../sabriel/v1?lang=en) the path goes BEFORE them,
+     otherwise it ends up inside their value and the call fails. With normal addresses and plain permalinks the result
+     is the same as before. */
+  var u;
+  if(/[?&]rest_route=/.test(SAB_REST)){
+    u=SAB_REST.replace(/([?&]rest_route=[^&#]*)/,function(m){return m+(percorso||'');});
+  }else{
+    var iq=SAB_REST.indexOf('?');
+    u=(iq>-1)?SAB_REST.slice(0,iq)+(percorso||'')+SAB_REST.slice(iq):SAB_REST+(percorso||'');
+  }
   if(query){ u+=(u.indexOf('?')>-1?'&':'?')+query; }
   if(SAB_LINGUA_PAGINA){ u+=(u.indexOf('?')>-1?'&':'?')+'sab_lang='+encodeURIComponent(SAB_LINGUA_PAGINA); }
   return u;
@@ -88,6 +98,11 @@ function sabT(chiave){
   return s.replace(/\u0000PCT\u0000/g,'%');
 }
 var _sabKwCache={};
+/* The contact card shows again only when the message asks for it (kwLive). Those words are in the site language: a visitor
+   writing in another language («Can you give me your contacts again?» on an Italian site) never got the card again, and
+   read «here they are» with nothing under it. This edition has no labels in the conversation language, so for kwLive a
+   short list of unmistakable contact words in the nine languages counts too. */
+var SAB_RE_CONTATTI=/whatsapp|contatt|contact|contato|kontakt|kontak|\u043a\u043e\u043d\u0442\u0430\u043a\u0442|operator|op\u00e9rateur|operateur|operador|\u043e\u043f\u0435\u0440\u0430\u0442\u043e\u0440|mitarbeiter|medewerker|telefon|t\u00e9l\u00e9phone|telephone|tel\u00e9fono|telepon|telefoon|\u0442\u0435\u043b\u0435\u0444\u043e\u043d|e-?mail|correo|courriel|\u043f\u043e\u0447\u0442/i;
 function sabParoleChiave(chiave){
   if(_sabKwCache[chiave]) return _sabKwCache[chiave];
   var grezzo=(typeof SAB_I18N[chiave]==='string'&&SAB_I18N[chiave].trim())?SAB_I18N[chiave]:'';
@@ -157,7 +172,7 @@ function setSess(a){
 function getUser(){return lg(KU)}
 function setUser(u){ls(KU,u)}
 
-var isOpen=false,sc='',user=null,sess=null,imgQ=null,busy=false,emaild=0,viewHist=false,scrollY=0,liveShown=false,liveResume=null,liveResumePromise=null,inactTimer=null,INACT_MS=5*60*1000,attInfoShown=false;
+var isOpen=false,sc='',user=null,sess=null,imgQ=null,busy=false,emaild=0,viewHist=false,scrollY=0,liveShown=false,liveResume=null,inactTimer=null,INACT_MS=5*60*1000,attInfoShown=false;
 
 function q(id){return document.getElementById(id)}
 var root=q('sar'),win=q('sar-win'),tog=q('sar-tog'),ndot=q('sar-ndot');
@@ -394,7 +409,9 @@ function openChat(){
   tog.setAttribute('aria-expanded','true');ndot.style.opacity='0';
   lockBody();
   if(isMobile()){tog.classList.add('mob-gone');setTimeout(applyVVP,50);}
-  user=getUser();
+  /* When the browser forbids or fills its storage the profile is not saved: the one already in hand is kept, instead of
+     asking for the form again and restarting the conversation at every reopening. */
+  user=getUser()||user;
   if(!user){show('welcome');}
   else{
     if(!sess){resumeOrStartSess();}
@@ -481,6 +498,17 @@ q('sar-profov').addEventListener('click',function(e){
   }
 });
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&isOpen){closeChat();sendEmail();}});
+/* «New conversation» and the saved conversations are divs with role="button" and tabindex="0": the Tab key reaches them,
+   and here Enter and Space do what the click does. Real buttons, links and fields do not go through here, and neither does
+   a key that an element's own listener has already handled (defaultPrevented): it would run twice. */
+root.addEventListener('keydown',function(e){
+  if(e.key!=='Enter'&&e.key!==' '&&e.key!=='Spacebar') return;
+  if(e.defaultPrevented) return;
+  var el=e.target;
+  if(!el||!el.getAttribute||el.getAttribute('role')!=='button'||/^(BUTTON|A|INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return;
+  e.preventDefault();
+  el.click();
+});
 var mdInsideWidget=false;
 document.addEventListener('mousedown',function(e){mdInsideWidget=root.contains(e.target);});
 document.addEventListener('click',function(e){
@@ -545,6 +573,7 @@ function resumeOrStartSess(){
 function startSess(){
   sess={id:Date.now().toString(),ts:Date.now(),msgs:[],hist:[]};
   emaild=0;liveShown=false;liveResume=null;attInfoShown=false;clearMsgs();
+  sabWaGiro++;sabWaInCorso=false; /* a summary of the previous conversation, arriving now, no longer counts */
   setTimeout(function(){addBot(sabT('benvenuto',user.name,BUSINESS_NAME))},300);
 }
 function sabCostruisciMemoria(email){
@@ -620,11 +649,21 @@ function sabVociRiepilogo(lista,nome){
     return v;
   });
 }
+/* For screen readers: the bot's new reply is also written into the hidden box #sar-live (aria-live). It is emptied
+   first and then filled, so a reply equal to the one before is read too. Conversations loaded again (history, page
+   change) do not go through addBot() and are not read out again. */
+function sabAnnuncia(testo){
+  var live=q('sar-live');
+  if(!live)return;
+  live.textContent='';
+  setTimeout(function(){live.textContent=String(testo||'').replace(/\s+/g,' ').trim().slice(0,800);},80);
+}
 function addBot(text){
   removeTyping();
   var row=mkRow('bot');row.appendChild(mkAvBot());
   var d=document.createElement('div');d.className='sar-b bot';d.innerHTML=parseMsg(text);
   row.appendChild(d);msgs.appendChild(row);scroll();
+  sabAnnuncia(d.textContent);
   if(sess){
     var voce={from:'bot',text:text};
     var firmata=sabFirmaDelTesto(text);
@@ -756,9 +795,9 @@ async function doSend(){
     var hasLive=rep.indexOf('[LIVE]')>-1;
 
     if(hasLive){
-      var userAsksLive=sabParoleChiave('kwLive').test(txt);
+      var userAsksLive=sabParoleChiave('kwLive').test(txt)||SAB_RE_CONTATTI.test(txt);
       if(!liveShown||userAsksLive){
-        liveShown=true;liveResumePromise=generateLiveResume();
+        liveShown=true;generateLiveResume();
       }else{
         rep=rep.replace(/\[LIVE\]\s*[.,;:!?]?/g,'').trim();
         hasLive=false;
@@ -915,26 +954,37 @@ fi.addEventListener('change',function(e){
    first frame). Claude refuses images over 8000 pixels per side or too heavy: over
    2560 pixels on the long side the photo is scaled down. The original is kept when
    the copy is not needed and not lighter, when it exceeds the widget limit or when
-   the browser cannot make it. */
+   the browser cannot make it.
+   (audit November 2026, AD3) The WEIGHT too: Claude refuses an image over 5 MB counted on the base64 text (about
+   3.7 MB of file), and a PNG within 2560 pixels was sent as it was up to the widget limit (5.8-10 MB). Every image
+   heavier than 3.5 MB becomes a JPEG of quality 0.85 on a white background (a transparent PNG gets the white
+   background), and if it is still too heavy it is scaled down once. Images under 3.5 MB and within 2560 pixels stay
+   as before. */
 function sabImmagineAdatta(im,tipo,peso){
-  var LATO=2560,w=im.naturalWidth||im.width,h=im.naturalHeight||im.height;
+  var LATO=2560,PESO_MAX=3670016,w=im.naturalWidth||im.width,h=im.naturalHeight||im.height;
   if(!w||!h)return null;
   var gif=(tipo==='image/gif'),lungo=Math.max(w,h);
-  if(!gif&&lungo<=LATO)return null;
-  var k=(lungo>LATO)?LATO/lungo:1,cw=Math.max(1,Math.round(w*k)),ch=Math.max(1,Math.round(h*k));
-  var jpg=(tipo==='image/jpeg'),mime=jpg?'image/jpeg':'image/png',out='';
-  try{
+  if(!gif&&lungo<=LATO&&peso<=PESO_MAX)return null;
+  var k=(lungo>LATO)?LATO/lungo:1,jpg=(tipo==='image/jpeg'),r=null;
+  function disegna(scala,comeJpg,qualita){
+    var cw=Math.max(1,Math.round(w*scala)),ch=Math.max(1,Math.round(h*scala)),mime=comeJpg?'image/jpeg':'image/png';
     var cv=document.createElement('canvas');cv.width=cw;cv.height=ch;
     var cx=cv.getContext('2d');if(!cx)return null;
-    if(jpg){cx.fillStyle='#fff';cx.fillRect(0,0,cw,ch);}
+    if(comeJpg){cx.fillStyle='#fff';cx.fillRect(0,0,cw,ch);}
     cx.drawImage(im,0,0,cw,ch);
-    out=jpg?cv.toDataURL(mime,0.9):cv.toDataURL(mime);
+    var out=comeJpg?cv.toDataURL(mime,qualita):cv.toDataURL(mime);
+    if(!out||out.indexOf('data:'+mime+';base64,')!==0)return null;
+    return {url:out,mime:mime,peso:Math.ceil((out.length-out.indexOf(',')-1)*3/4)};
+  }
+  try{
+    if(gif||lungo>LATO)r=disegna(k,jpg,0.9);
+    if(!r||r.peso>PESO_MAX)r=disegna(k,true,0.85);
+    if(r&&r.peso>PESO_MAX)r=disegna(k*Math.sqrt(PESO_MAX/r.peso)*0.9,true,0.85);
   }catch(e){return null;}
-  if(!out||out.indexOf('data:'+mime+';base64,')!==0)return null;
-  var nuovo=Math.ceil((out.length-out.indexOf(',')-1)*3/4);
-  if(nuovo>MAX_IMG)return null;
-  if(!gif&&lungo<=8000&&nuovo>=peso)return null;
-  return {url:out,mime:mime};
+  if(!r)return null;
+  if(r.peso>MAX_IMG)return null;
+  if(!gif&&lungo<=8000&&r.peso>=peso)return null;
+  return {url:r.url,mime:r.mime};
 }
 aprm.addEventListener('click',clearAP);
 function clearAP(){imgQ=null;ap.innerHTML='';ap.appendChild(aprm);ap.classList.remove('on');updSnd();}
@@ -944,7 +994,7 @@ hbback.addEventListener('click',function(){if(viewHist)exitViewHist();else show(
 roback.addEventListener('click',exitViewHist);
 function renderHist(){
   var all=getSess();hl.innerHTML='';
-  var nuova=document.createElement('div');nuova.id='sar-newchat';
+  var nuova=document.createElement('div');nuova.id='sar-newchat';nuova.setAttribute('role','button');nuova.tabIndex=0;
   nuova.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span>'+sabEsc(sabT('cronNuovaConv'))+'</span>';
   nuova.addEventListener('click',function(){saveSess();sendEmail();startSess();show('chat');});
   hl.appendChild(nuova);
@@ -954,7 +1004,7 @@ function renderHist(){
     hl.appendChild(vuoto);return;
   }
   all.forEach(function(s){
-    var d=document.createElement('div');d.className='sar-hi';
+    var d=document.createElement('div');d.className='sar-hi';d.setAttribute('role','button');d.tabIndex=0;
     var dt=new Date(s.ts).toLocaleDateString(SAB_LOCALE,{day:'2-digit',month:'2-digit',year:'numeric'});
     var tm=new Date(s.ts).toLocaleTimeString(SAB_LOCALE,{hour:'2-digit',minute:'2-digit'});
     var full=(s.user?((s.user.name||'')+' '+(s.user.surname||'')).trim():sabT('utenteAnonimo'));
@@ -1024,8 +1074,34 @@ async function sendEmail(){
   }catch(e){emaild=_emaildPrima;console.warn('[Sabriel] transcript:',e);}
 }
 
+/* THE WHATSAPP BUTTON WAITS FOR THE SUMMARY WITHOUT BLOCKING THE OPENING. The wait was there so that the message to the
+   team carries the summary of the conversation (the engine prepares it while the contact card shows up). Before, the click
+   was stopped and the window opened AFTER the wait: on iPhone and Firefox a window opened that late is blocked as a popup
+   and WhatsApp never opened; after a page change, with no summary on its way, four seconds were lost for nothing; and every
+   tap prepared its own window. Now, while the summary is being prepared (four seconds at most), the button says «Preparing
+   your message…» and cannot be pressed; as soon as it is ready the button is normal again, with the summary already in its
+   address, and a tap opens WhatsApp right away like any link. No empty window opened first and filled later: on iPhone the
+   page behind stops and the window stayed blank. sabWaGiro counts the summaries: one from a conversation closed in the
+   meantime, or overtaken by a newer one, is thrown away. */
+var sabWaGiro=0,sabWaInCorso=false;
+function sabWaPronto(giro){
+  if(giro!==sabWaGiro) return;
+  sabWaInCorso=false;
+  document.querySelectorAll('.sar-lbtn-wa').forEach(function(a){
+    a.href=buildWaLink();
+    if(a.classList.contains('sar-wa-attesa')){
+      a.classList.remove('sar-wa-attesa');
+      a.removeAttribute('aria-disabled');
+      var t=a.querySelector('.sar-wa-txt');
+      if(t) t.textContent=sabT('liveWhatsapp');
+    }
+  });
+}
 async function generateLiveResume(){
   if(!sess||sess.msgs.length<2){liveResume=null;return;}
+  var sabGiro=++sabWaGiro;
+  sabWaInCorso=true;
+  var sabTetto=setTimeout(function(){sabWaPronto(sabGiro);},4000);
   try{
     var nome=user?((user.name+' '+(user.surname||'')).trim()):sabT('utenteAnonimo');
     var tuttiMsgs=sess.msgs.map(function(m){return(m.from==='user'?nome:'Bot')+': '+(m.text||sabT('imgBreve'));}).join('\n');
@@ -1040,11 +1116,10 @@ async function generateLiveResume(){
     });
     var d=await r.json();
     var raw=d&&d.candidates&&d.candidates[0]&&d.candidates[0].content&&d.candidates[0].content.parts&&d.candidates[0].content.parts[0]?d.candidates[0].content.parts[0].text:'';
-    liveResume=raw.trim()||null;
-    document.querySelectorAll('.sar-lbtn-wa').forEach(function(a){
-      a.href=buildWaLink();
-    });
-  }catch(e){liveResume=null;}
+    if(sabGiro===sabWaGiro) liveResume=raw.trim()||null;
+  }catch(e){if(sabGiro===sabWaGiro) liveResume=null;}
+  clearTimeout(sabTetto);
+  sabWaPronto(sabGiro);
 }
 
 function buildWaLink(){
@@ -1062,18 +1137,13 @@ function buildWaLink(){
   var txt='\uD83D\uDD14 '+sabT('waChatDa')+' '+info+body+sabT('rispondiQui');
   return 'https://wa.me/'+WA_NUM.replace(/[^0-9]/g,'')+'?text='+encodeURIComponent(sabTagliaTesto(txt,950));
 }
+/* While the summary is being prepared a tap does nothing (the button says so); then it is a normal link, opened by the
+   browser inside the visitor's gesture, with the address rebuilt now (the summary, or the last messages if there is none). */
 document.addEventListener('click', function(e){
   var waBtn = e.target.closest && e.target.closest('.sar-lbtn-wa');
   if(!waBtn) return;
-  if(liveResume !== null) return;
-  e.preventDefault();
-  var done = false;
-  var finish = function(){
-    if(done) return; done = true;
-    window.open(buildWaLink(), '_blank', 'noopener');
-  };
-  if(liveResumePromise) liveResumePromise.then(finish).catch(finish);
-  setTimeout(finish, 4000);
+  if(waBtn.classList.contains('sar-wa-attesa')){ e.preventDefault(); return; }
+  try{ waBtn.href=buildWaLink(); }catch(_){}
 });
 
 document.addEventListener('click',function(e){
@@ -1091,7 +1161,7 @@ function buildMailLink(){
 function buildLiveHTML(){
   var waIcon='<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>';
   return '<p class="sar-live-txt">'+sabEsc(sabT('liveContattaci'))+'</p>'
-    +(WA_NUM?'<a href="'+sabEscAttr(buildWaLink())+'" target="_blank" rel="noopener" class="sar-lbtn sar-lbtn-wa">'+waIcon+' '+sabEsc(sabT('liveWhatsapp'))+'</a>':'')
+    +(WA_NUM?'<a href="'+sabEscAttr(buildWaLink())+'" target="_blank" rel="noopener" class="sar-lbtn sar-lbtn-wa'+(sabWaInCorso?' sar-wa-attesa" aria-disabled="true':'')+'">'+waIcon+' <span class="sar-wa-txt">'+sabEsc(sabT((sabWaInCorso&&typeof SAB_I18N.livePreparo==='string')?'livePreparo':'liveWhatsapp'))+'</span></a>':'')
     +(NOTIFY?'<a href="'+sabEscAttr(buildMailLink())+'" class="sar-lbtn sar-lbtn-em">'+sabEsc(sabT('scriviViaEmail'))+'</a>':'')
     +(PHONE_DISPLAY?'<a href="tel:'+sabEscAttr(PHONE_DISPLAY.replace(/[^0-9+]/g,''))+'" class="sar-lbtn sar-lbtn-em">\uD83D\uDCDE '+sabEsc(PHONE_DISPLAY)+'</a>':'')
     +'<div class="sar-msg-box">'
@@ -1450,7 +1520,9 @@ function parseMsg(text){
   });
   s=s.replace(/([a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,})/g,function(m,_,o,str){var b=str.substring(Math.max(0,o-12),o);if(b.indexOf('mailto:')>-1||b.indexOf('"')>-1)return m;return sabDaParte('<a href="mailto:'+m+'" class="sar-lk">\uD83D\uDCE7 '+m+'</a>');});
   s=s.replace(/(\+\d[\d\s]{6,16}\d)/g,function(m,_,o,str){var b=str.substring(Math.max(0,o-8),o);if(b.indexOf('tel:')>-1||b.indexOf('"')>-1)return m;return sabDaParte('<a href="tel:'+m.replace(/\s/g,'')+'" class="sar-lk">\uD83D\uDCDE '+m.trim()+'</a>');});
-  s=s.replace(/(https?:\/\/[^\s<>"'\n)]+)/g,function(m,_,o,str){var b=str.substring(Math.max(0,o-8),o);if(b.indexOf('"')>-1)return m;return sabDaParte('<a href="'+m+'" target="_blank" rel="noopener" class="sar-lk">'+m+' ↗</a>');});
+  /* The punctuation that ends a sentence stays out of the link: «...menu.pdf.» became a link ending with the dot, that is a
+     file that does not exist. . , ; : ! ? at the end are left out, but not the semicolon of an entity (&amp;). */
+  s=s.replace(/(https?:\/\/[^\s<>"'\n)]+)/g,function(m,_,o,str){var b=str.substring(Math.max(0,o-8),o);if(b.indexOf('"')>-1)return m;var coda='';while(/[.,;:!?]$/.test(m)&&!/&(?:amp|lt|gt|quot|#0?39);$/.test(m)){coda=m.slice(-1)+coda;m=m.slice(0,-1);}if(/^https?:\/\/$/.test(m))return m+coda;return sabDaParte('<a href="'+m+'" target="_blank" rel="noopener" class="sar-lk">'+m+' ↗</a>')+coda;});
   /* ⚠ I link si rimettono QUI, PRIMA del grassetto: mettendoli dopo si perdeva
      il grassetto scritto DENTRO il testo di un link. */
   s=s.replace(/\u0001(\d+)\u0001/g,function(m,i){return sabLinkFatti[Number(i)]||'';});

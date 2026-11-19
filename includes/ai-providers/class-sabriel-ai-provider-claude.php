@@ -24,6 +24,12 @@ class Sabriel_AI_Provider_Claude extends Sabriel_AI_Provider {
 	 */
 	const TETTO_TOKEN = 20000;
 
+	/**
+	 * (audit November 2026, AD3) The Anthropic limit for an image, counted on the base64 text (5 MB): above it the
+	 * API answers 400 «image exceeds 5 MB maximum». It is about 3.7 MB of file.
+	 */
+	const MAX_IMMAGINE_BASE64 = 5242880;
+
 	public static function modello() {
 		return self::modello_sicuro( Sabriel_Base::get( 'ai_model_claude', '' ), self::DEFAULT_MODEL );
 	}
@@ -70,6 +76,18 @@ class Sabriel_AI_Provider_Claude extends Sabriel_AI_Provider {
 			return [
 				'ok'          => false,
 				'error'       => __( 'No customer message to send to the AI engine.', 'sabriel-ai' ),
+				'http_status' => 400,
+			];
+		}
+
+		/* (audit November 2026, AD3) An image over the Anthropic limit (5 MB counted on the base64 text, that is about
+		   3.7 MB of file) always comes back as error 400: it stops here, without calling, with a clear sentence. The
+		   widget already recompresses them over 3.5 MB (sabImmagineAdatta() in widget-body.js): only a request made by
+		   hand or a browser that could not recompress it gets here. */
+		if ( self::immagine_troppo_pesante( $messages ) ) {
+			return [
+				'ok'          => false,
+				'error'       => __( 'The attached image is too heavy for Claude: the limit is about 3.7 MB. Try again with a lighter image.', 'sabriel-ai' ),
 				'http_status' => 400,
 			];
 		}
@@ -158,6 +176,13 @@ class Sabriel_AI_Provider_Claude extends Sabriel_AI_Provider {
 			return self::con_registro( 'claude', [ 'ok' => false, 'error' => $msg, 'http_status' => $code ], self::modello(), $code, $data );
 		}
 
+		/* (audit November 2026, AD8) 2xx code but without the shape of an Anthropic answer (the content list is
+		   missing): see risposta_non_valida() in the abstract class. With the right shape and no text (stop_reason
+		   «refusal») it stays an answer. */
+		if ( ! is_array( $data ) || ! isset( $data['content'] ) || ! is_array( $data['content'] ) ) {
+			return self::con_registro( 'claude', self::risposta_non_valida( 'Claude (Anthropic)' ), self::modello(), $code, $data );
+		}
+
 		$testo = '';
 		/* ⚠ `is_array()` e non solo `?? []`: il ripiego copre il campo ASSENTE, non il
 		   campo di TIPO SBAGLIATO. Se `content` arriva come testo o numero: un proxy
@@ -168,11 +193,11 @@ class Sabriel_AI_Provider_Claude extends Sabriel_AI_Provider {
 		   Gemini e OpenAI questo controllo ce l'hanno gia': qui mancava. */
 		$sab_blocchi = ( isset( $data['content'] ) && is_array( $data['content'] ) ) ? $data['content'] : [];
 		foreach ( $sab_blocchi as $blocco ) {
-			if ( 'text' === ( $blocco['type'] ?? '' ) && isset( $blocco['text'] ) && is_scalar( $blocco['text'] ) ) {
+			if ( is_array( $blocco ) && 'text' === ( $blocco['type'] ?? '' ) && isset( $blocco['text'] ) && is_scalar( $blocco['text'] ) ) {
 				$testo .= (string) $blocco['text'];
 			}
 		}
-		return self::con_registro( 'claude', [ 'ok' => true, 'data' => [ 'candidates' => [ [ 'content' => [ 'parts' => [ [ 'text' => $testo ] ] ] ] ] ], 'http_status' => $code ], self::modello() );
+		return self::con_registro( 'claude', [ 'ok' => true, 'data' => [ 'candidates' => [ [ 'content' => [ 'parts' => [ [ 'text' => $testo ] ] ] ] ] ], 'http_status' => $code ], self::modello(), $code, $data );
 	}
 
 	/**
@@ -341,6 +366,23 @@ class Sabriel_AI_Provider_Claude extends Sabriel_AI_Provider {
 			}
 		}
 		return true;
+	}
+
+	/**
+	 * (audit November 2026, AD3) Is there an image heavier than what Anthropic accepts (MAX_IMMAGINE_BASE64)?
+	 *
+	 * @param array $messages The messages ready for Anthropic.
+	 * @return bool
+	 */
+	private static function immagine_troppo_pesante( $messages ) {
+		foreach ( $messages as $sab_m ) {
+			foreach ( ( is_array( $sab_m ) && isset( $sab_m['content'] ) && is_array( $sab_m['content'] ) ) ? $sab_m['content'] : [] as $sab_b ) {
+				if ( is_array( $sab_b ) && 'image' === ( $sab_b['type'] ?? '' ) && isset( $sab_b['source']['data'] ) && is_string( $sab_b['source']['data'] ) && strlen( $sab_b['source']['data'] ) > self::MAX_IMMAGINE_BASE64 ) {
+					return true;
+				}
+			}
+		}
+		return false;
 	}
 
 	private static function converti_parti( $parti ) {

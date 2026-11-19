@@ -359,8 +359,12 @@ abstract class Sabriel_AI_Provider {
 	/** The engines that can end up in the record. */
 	const MOTORI = [ 'gemini', 'openai', 'claude' ];
 
-	/** Every kind of error: the only list of words that can end up in the record. */
-	const TIPI_ERRORE = [ 'chiave', 'modello', 'credito', 'permesso', 'gratuito', 'limite', 'sovraccarico', 'altro', 'tempo', 'rete' ];
+	/**
+	 * Every kind of error: the only list of words that can end up in the record.
+	 * (audit November 2026, AD8) «filtri»: the provider answered but stopped the answer with its safety filters (see
+	 * fermata_dai_filtri()). It is not one of TIPI_ERRORE_FERMI: it usually concerns a single message and the key works.
+	 */
+	const TIPI_ERRORE = [ 'chiave', 'modello', 'credito', 'permesso', 'gratuito', 'limite', 'sovraccarico', 'altro', 'tempo', 'rete', 'filtri' ];
 
 	/** The ones that do not clear up by themselves: with the selected engine they light the System status red dot. */
 	const TIPI_ERRORE_FERMI = [ 'chiave', 'credito', 'permesso', 'modello', 'gratuito' ];
@@ -396,6 +400,8 @@ abstract class Sabriel_AI_Provider {
 	 * to talk to the provider. A missing or unreadable key and Claude's empty
 	 * conversation do not go through it: nothing was sent there, and the panel
 	 * already shows those cases by itself.
+	 * The good answer passes $code and $data too (audit November 2026, AD8): they are
+	 * needed to recognise one that arrived with no text, see annota_esito().
 	 *
 	 * @param string        $motore  gemini, openai or claude.
 	 * @param mixed         $esito   What generate() is about to return.
@@ -428,8 +434,19 @@ abstract class Sabriel_AI_Provider {
 		$ora      = time();
 		$registro = self::ultimo_errore();
 		$aperto   = ( null !== $registro && 0 === $registro['risolto'] );
+		$filtri   = false;
 
-		if ( ! empty( $esito['ok'] ) ) {
+		if ( ! empty( $esito['ok'] ) && '' === trim( self::extract_text( isset( $esito['data'] ) ? $esito['data'] : null ) ) ) {
+			/* (audit November 2026, AD8) A GOOD ANSWER ONLY WHEN THERE IS TEXT. An answer with no text does not say the
+			   engine works: the customer only reads a request to rephrase. Before, this closed the open error («the bot
+			   answered again») and the System status red dot went off. Now it closes nothing: when the provider's filters
+			   stopped it, it is recorded as an error of kind «filtri», below, with the usual rules (brake, nothing during
+			   the key test); otherwise nothing is written. The result stays identical. */
+			if ( ! self::fermata_dai_filtri( $motore, $data ) ) {
+				return;
+			}
+			$filtri = true;
+		} elseif ( ! empty( $esito['ok'] ) ) {
 			/* The engine answered: the open error is closed right away, with no brake.
 			   A key test closes it only when it concerns the engine of the error or the
 			   one selected now: a successful test of a third engine says nothing about the bot. */
@@ -469,6 +486,10 @@ abstract class Sabriel_AI_Provider {
 			/* No response and no network error: time ran out before a retry. */
 			$tipo = 'tempo';
 		}
+		if ( $filtri ) {
+			/* (audit November 2026, AD8) The answer arrived (2xx code) but the provider's filters stopped it. */
+			$tipo = 'filtri';
+		}
 
 		$nuovo = [
 			'v'       => 1,
@@ -490,6 +511,80 @@ abstract class Sabriel_AI_Provider {
 		$nuovo['quando']  = $ora;
 		$nuovo['risolto'] = 0;
 		update_option( self::OPZIONE_ULTIMO_ERRORE, $nuovo, false );
+	}
+
+	/**
+	 * (audit November 2026, AD8) The answer arrived (2xx code) but the provider stopped it with its safety filters. It
+	 * is read from the STRUCTURED FIELDS of the finish reason, never from sentences (like tipo_errore()): Gemini
+	 * promptFeedback.blockReason (the question itself stopped: no candidates) or the finishReason of the candidate;
+	 * OpenAI finish_reason «content_filter» or the refusal field of the message; Claude stop_reason «refusal».
+	 * The other finish reasons with no text (for example the limit used up while reasoning, which already has its own
+	 * retry inside the engines) are not filters.
+	 *
+	 * @param string $motore gemini, openai or claude.
+	 * @param mixed  $data   Body of the response, already decoded.
+	 * @return bool
+	 */
+	private static function fermata_dai_filtri( $motore, $data ) {
+		if ( ! is_array( $data ) ) {
+			return false;
+		}
+		if ( 'gemini' === $motore ) {
+			$sab_blocco = $data['promptFeedback']['blockReason'] ?? '';
+			if ( is_string( $sab_blocco ) && '' !== $sab_blocco && 'BLOCK_REASON_UNSPECIFIED' !== $sab_blocco ) {
+				return true;
+			}
+			$sab_fine = $data['candidates'][0]['finishReason'] ?? '';
+			return is_string( $sab_fine ) && in_array( $sab_fine, [ 'SAFETY', 'RECITATION', 'BLOCKLIST', 'PROHIBITED_CONTENT', 'SPII', 'IMAGE_SAFETY', 'IMAGE_PROHIBITED_CONTENT', 'IMAGE_RECITATION' ], true );
+		}
+		if ( 'openai' === $motore ) {
+			$sab_scelta = $data['choices'][0] ?? null;
+			if ( ! is_array( $sab_scelta ) ) {
+				return false;
+			}
+			if ( 'content_filter' === ( $sab_scelta['finish_reason'] ?? '' ) ) {
+				return true;
+			}
+			$sab_rifiuto = $sab_scelta['message']['refusal'] ?? '';
+			return is_string( $sab_rifiuto ) && '' !== trim( $sab_rifiuto );
+		}
+		return 'claude' === $motore && 'refusal' === ( $data['stop_reason'] ?? '' );
+	}
+
+	/**
+	 * (audit November 2026, AD8) The provider answered «all fine» (2xx code) but the body does not have the shape of
+	 * one of its answers: an HTML page of a proxy or of a hosting filter, a cut off JSON, «{}». Before, it counted as
+	 * a good empty answer: the customer read «I didn't understand», the panel closed the open error and nobody knew
+	 * why. Now it is an error: kind «altro» with the real code in the record, the widget error message for the
+	 * customer. The engines use it AFTER their retries: the one for the answer emptied by reasoning comes first.
+	 * An answer with the right shape but no text (stopped by the filters, limit used up) does NOT go through here: it
+	 * stays good for the caller, see annota_esito(). Code 502 like network errors, but with the «risposta_non_valida»
+	 * mark: the key test does not write «Connection failed» in front of it.
+	 *
+	 * @param string $nome_motore Name of the engine shown to the user, e.g. Google Gemini.
+	 * @return array
+	 */
+	protected static function risposta_non_valida( $nome_motore ) {
+		return [
+			'ok'                  => false,
+			'error'               => self::frase_risposta_non_valida( $nome_motore ),
+			'http_status'         => 502,
+			'risposta_non_valida' => true,
+		];
+	}
+
+	/**
+	 * The sentence of the invalid response: the same in the key test and in the last error box.
+	 *
+	 * @param string $nome_motore Name of the engine shown to the user.
+	 * @return string
+	 */
+	private static function frase_risposta_non_valida( $nome_motore ) {
+		return sprintf(
+			/* translators: %s: name of the AI engine, e.g. Google Gemini */
+			__( '%s sent an invalid response (empty, cut off or unreadable). It usually clears up by itself: try again in a few minutes. If it keeps happening, ask your hosting provider whether a filter or a proxy changes the responses that reach the site.', 'sabriel-ai' ),
+			$nome_motore
+		);
 	}
 
 	/**
@@ -573,13 +668,14 @@ abstract class Sabriel_AI_Provider {
 			'altro'        => __( 'Provider error', 'sabriel-ai' ),
 			'tempo'        => __( 'No answer in time', 'sabriel-ai' ),
 			'rete'         => __( 'Connection failed', 'sabriel-ai' ),
+			'filtri'       => __( 'Answer stopped by the provider\'s filters', 'sabriel-ai' ),
 		];
 		return isset( $etichette[ $tipo ] ) ? $etichette[ $tipo ] : $etichette['altro'];
 	}
 
 	/**
 	 * The explanation for the owner: for the recognised kinds it is the same
-	 * sentence as the key test, for tempo, rete and «altro» a sentence of its own.
+	 * sentence as the key test, for tempo, rete, filtri and «altro» a sentence of its own.
 	 * Nothing from the provider, because the record keeps nothing from the provider.
 	 *
 	 * @param array $registro Result of ultimo_errore().
@@ -607,6 +703,17 @@ abstract class Sabriel_AI_Provider {
 				__( 'The chosen model is not included in the free plan of %s: choose another one from the list or turn on billing in your provider account.', 'sabriel-ai' ),
 				$nome
 			);
+		}
+		if ( 'filtri' === $registro['tipo'] ) {
+			return sprintf(
+				/* translators: %s: name of the AI engine, e.g. Google Gemini */
+				__( '%s stopped an answer with its safety filters, so no text arrived (in the chat the customer is asked to rephrase). It happens with topics the filters consider sensitive: if it happens often, read the bot instructions and the business information again, or try another engine.', 'sabriel-ai' ),
+				$nome
+			);
+		}
+		if ( 'altro' === $registro['tipo'] && $registro['codice'] >= 200 && $registro['codice'] < 300 ) {
+			/* (audit November 2026, AD8) An error with a 2xx code is the invalid response: see risposta_non_valida(). */
+			return self::frase_risposta_non_valida( $nome );
 		}
 		$frase = self::frase_errore( $registro['tipo'], $nome, $registro['modello'] );
 		if ( '' !== $frase ) {

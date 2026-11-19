@@ -134,7 +134,14 @@ class Sabriel_AI_Provider_Gemini extends Sabriel_AI_Provider {
 			return self::con_registro( 'gemini', [ 'ok' => false, 'error' => $msg, 'http_status' => $code ], $sab_modello, $code, $data );
 		}
 
-		return self::con_registro( 'gemini', [ 'ok' => true, 'data' => self::normalizza_risposta( $data ), 'http_status' => $code ?: 200 ], $sab_modello );
+		/* (audit November 2026, AD8) 2xx code but without the shape of a Google answer (HTML page of a proxy, cut off
+		   JSON, «{}»): it is an error, not an empty answer. With the right shape and no text (filters, question stopped)
+		   it stays an answer. See risposta_non_valida() and annota_esito() in the abstract class. */
+		if ( ! is_array( $data ) || ( ! ( isset( $data['candidates'][0] ) && is_array( $data['candidates'][0] ) ) && ! ( isset( $data['promptFeedback'] ) && is_array( $data['promptFeedback'] ) ) ) ) {
+			return self::con_registro( 'gemini', self::risposta_non_valida( 'Google Gemini' ), $sab_modello, $code, $data );
+		}
+
+		return self::con_registro( 'gemini', [ 'ok' => true, 'data' => self::normalizza_risposta( $data ), 'http_status' => $code ?: 200 ], $sab_modello, $code, $data );
 	}
 
 	private static function chiave_profilo() {

@@ -143,6 +143,14 @@ esc_html_e( 'Visit statistics are turned off (Settings → Limits): visits, visi
 
 <?php Sabriel_Base::script_inline_da( function () { ?>
 var SABBASE = <?php echo wp_json_encode( esc_url_raw( rest_url( 'sabriel/v1' ) ) ); ?>;
+/* (Giro 6c, N1 family) The path is attached to the route, not at the end of the address: with a multilingual plugin
+   the REST address can end with «?lang=en» and the path ended up inside that value. Same rule as sabUrl in
+   widget-body.js; with normal addresses and with plain permalinks the result is identical to before. */
+function sabRotta(percorso){
+  if(/[?&]rest_route=/.test(SABBASE)){ return SABBASE.replace(/([?&]rest_route=[^&#]*)/,function(m){return m+percorso;}); }
+  var iq=SABBASE.indexOf('?');
+  return (iq>-1)?SABBASE.slice(0,iq)+percorso+SABBASE.slice(iq):SABBASE+percorso;
+}
 var SABNONCE = <?php echo wp_json_encode( wp_create_nonce( 'wp_rest' ) ); ?>;
 var SAB_DEC = <?php echo wp_json_encode( $GLOBALS['wp_locale']->number_format['decimal_point'] ); ?>;
 var SAB_ERRORE = <?php echo wp_json_encode( __( 'Error: ', 'sabriel-ai' ) ); ?>;
@@ -168,7 +176,7 @@ var SAB_ERRORE = <?php echo wp_json_encode( __( 'Error: ', 'sabriel-ai' ) ); ?>;
 
 function sabUnlockLimits(){
   if(!confirm(<?php echo wp_json_encode( __( 'Unlock every anti-abuse limit for everyone: chat messages, chat summaries and direct messages? Only useful for testing, real customers aren\'t affected unless they\'re blocked.', 'sabriel-ai' ) ); ?>))return;
-  fetch(SABBASE+'/chat/unlock',{method:'POST',credentials:'same-origin',headers:{'X-WP-Nonce':SABNONCE}})
+  fetch(sabRotta('/chat/unlock'),{method:'POST',credentials:'same-origin',headers:{'X-WP-Nonce':SABNONCE}})
     .then(function(r){return r.json();})
     .then(function(d){
       /* ⚠ Non basta che il server abbia risposto: se la rotta non esiste piu' o il

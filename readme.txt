@@ -4,7 +4,7 @@ Tags: chatbot, ai assistant, live chat, customer support, virtual assistant
 Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.12
+Stable tag: 1.0.13
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -170,6 +170,20 @@ The plugin never contacts any server belonging to Sabriel Agency on its own, and
 
 == Changelog ==
 
+= 1.0.13 =
+* Improved: the chat can be used with the keyboard too, and screen readers read out the bot replies, the chat notices and the errors of the details form.
+* Improved: the widget does not show inside page builder editors or on AMP pages, and it is not printed with the page.
+* Improved: the WhatsApp button says "Preparing your message…" while the summary for your team is being prepared, then opens at the first tap on every phone, iPhone included.
+* Improved: dates and amounts follow the site's country, for example British English. On multilingual sites the translated welcome bubble also shows on the variants of a language, and the widget, the Dashboard and the AI Engine page also work when WPML puts the language in the address.
+* Improved: replies keep codes in square brackets such as [SUMMER10] and the text of links, the full stop at the end of a sentence stays out of addresses, and "Monday - Friday" or sizes such as "S-XL" stay ranges. A customer writing in another language can ask for your contacts again in their own words.
+* Improved: when you save Customization or Settings, the plugin clears the page cache of the most used cache plugins (LiteSpeed Cache, WP Rocket, W3 Total Cache and others), so visitors see the changes right away.
+* Improved: in AI Engine, "Test this key" reminds you to save a new key first, says "Works" only when the engine answers with some text and recognizes an expired session. The last error box also shows invalid answers and answers stopped by the provider's filters, and "Remove key" switches only to an engine with a readable key.
+* Improved: the Setup wizard reads your site with AI right from the first install, with the key just pasted, and checks the shape of the key like the AI Engine page.
+* Improved: heavy photos attached in the chat are sent lighter, so they work with all three engines, and the largest file accepted also takes the server memory into account.
+* Improved: in Settings, percentages and the installment threshold can also be written with a comma, a time range written halfway is pointed out instead of disappearing, a link without a label takes the page title and the page titles synced from the site keep their symbols.
+* Improved: the chat icons, "Minimize" included, look the same with any theme. If the browser does not let anything be saved, reopening the chat on the same page does not ask for the details again.
+* Updated: the documentation explains keyboard and screen readers, where the widget does not show, dates and amounts, the WhatsApp button, the page cache, the key test and the last engine error, attached photos and files, and time ranges written halfway.
+
 = 1.0.12 =
 * New: two limits in Settings, Limits tab. "PDF attachments in the chat, every 24 hours" (5 per visitor by default) and "Chat messages for the whole site, per hour" (300 by default, 0 switches it off). When one is reached, the chat answers by itself with your email, without calling the AI engine, and for the hourly ceiling you also get an email, at most one a day.
 * Improved: the chat's anti-abuse limits count more precisely. Messages sent all at once are counted one by one and an IPv6 address counts for its whole network. Behind a proxy or load balancer the chat keeps working for everyone: when every visitor arrives from an internal address, the per-connection limit is ten times higher.
@@ -286,6 +300,9 @@ The plugin never contacts any server belonging to Sabriel Agency on its own, and
 * Documentation built into the plugin, in all nine languages, exportable as a single HTML file.
 
 == Upgrade Notice ==
+
+= 1.0.13 =
+The chat works with the keyboard and screen readers and stays out of page builders, AMP pages and print. Dates and amounts follow your site's country, the AI engine key test and errors are clearer, photos are lighter and settings are sturdier.
 
 = 1.0.12 =
 Two new limits keep your AI spending under control: PDF attachments per visitor every 24 hours and chat messages for the whole site per hour. The anti-abuse limits count more precisely and chat answers are never stored by caches.

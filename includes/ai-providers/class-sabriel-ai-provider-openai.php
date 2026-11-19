@@ -141,8 +141,14 @@ class Sabriel_AI_Provider_OpenAI extends Sabriel_AI_Provider {
 			return self::con_registro( 'openai', [ 'ok' => false, 'error' => $msg, 'http_status' => $code ], self::modello(), $code, $data );
 		}
 
+		/* (audit November 2026, AD8) 2xx code but without the shape of an OpenAI answer: see risposta_non_valida() in
+		   the abstract class. With the right shape and no text (content_filter, refusal) it stays an answer. */
+		if ( ! is_array( $data ) || ! isset( $data['choices'][0] ) || ! is_array( $data['choices'][0] ) ) {
+			return self::con_registro( 'openai', self::risposta_non_valida( 'OpenAI (ChatGPT)' ), self::modello(), $code, $data );
+		}
+
 		$testo = $data['choices'][0]['message']['content'] ?? '';
-		return self::con_registro( 'openai', [ 'ok' => true, 'data' => [ 'candidates' => [ [ 'content' => [ 'parts' => [ [ 'text' => $testo ] ] ] ] ] ], 'http_status' => $code ], self::modello() );
+		return self::con_registro( 'openai', [ 'ok' => true, 'data' => [ 'candidates' => [ [ 'content' => [ 'parts' => [ [ 'text' => $testo ] ] ] ] ] ], 'http_status' => $code ], self::modello(), $code, $data );
 	}
 
 	private static function chiave_profilo() {

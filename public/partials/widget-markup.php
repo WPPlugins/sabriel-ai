@@ -8,7 +8,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 $sabriel_ai_nome_chat = '' !== trim( (string) $business_name ) ? $business_name : $bot_name;
 ?>
-<div id="sar-toast"></div>
+<div id="sar-toast" role="status" aria-live="polite"></div>
 <div id="sar">
   <div id="sar-win" role="dialog" aria-modal="true" aria-label="<?php echo esc_attr( sprintf( /* translators: %s: business name */ __( 'Chat %s', 'sabriel-ai' ), $sabriel_ai_nome_chat ) ); ?>">
     <div id="sar-hdr" style="position:relative">
@@ -24,7 +24,7 @@ $sabriel_ai_nome_chat = '' !== trim( (string) $business_name ) ? $business_name 
       <button class="sar-hb" id="sar-hbprofile" title="<?php esc_attr_e( 'Your profile', 'sabriel-ai' ); ?>"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></button>
       <button class="sar-hb" id="sar-hbhist" title="<?php esc_attr_e( 'History', 'sabriel-ai' ); ?>"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></button>
       <button class="sar-hb" id="sar-hbback" title="<?php esc_attr_e( 'Back', 'sabriel-ai' ); ?>" style="display:none"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg></button>
-      <button class="sar-hb" id="sar-hbmin" title="<?php esc_attr_e( 'Minimize', 'sabriel-ai' ); ?>" aria-label="<?php esc_attr_e( 'Minimize', 'sabriel-ai' ); ?>" style="font-size:18px;font-weight:300;line-height:1;padding-bottom:3px">&#8212;</button>
+      <button class="sar-hb" id="sar-hbmin" title="<?php esc_attr_e( 'Minimize', 'sabriel-ai' ); ?>" aria-label="<?php esc_attr_e( 'Minimize', 'sabriel-ai' ); /* (1.0.36) Prima era il carattere &#8212; scritto col font del tema: misura e spessore cambiavano da un tema all'altro. Ora e' un disegno come le altre icone dell'intestazione, protetto dall'armatura di widget.css. */ ?>"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
       <button class="sar-hb" id="sar-hbclose" aria-label="<?php esc_attr_e( 'Close', 'sabriel-ai' ); ?>"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
       <div id="sar-confirm">
         <span><?php esc_html_e( 'Close permanently?', 'sabriel-ai' ); ?></span>
@@ -64,18 +64,18 @@ $sabriel_ai_nome_chat = '' !== trim( (string) $business_name ) ? $business_name 
           <div class="sar-f">
             <label for="sar-fname"><?php esc_html_e( 'First name *', 'sabriel-ai' ); ?></label>
                         <input type="text" id="sar-fname" placeholder="<?php esc_attr_e( 'John', 'sabriel-ai' ); ?>" autocomplete="given-name" inputmode="text">
-            <div class="sar-ferr" id="sar-ferr-name"><?php esc_html_e( 'First name is required', 'sabriel-ai' ); ?></div>
+            <div class="sar-ferr" id="sar-ferr-name" role="alert"><?php esc_html_e( 'First name is required', 'sabriel-ai' ); ?></div>
           </div>
           <div class="sar-f">
             <label for="sar-fsurn"><?php esc_html_e( 'Last name *', 'sabriel-ai' ); ?></label>
                         <input type="text" id="sar-fsurn" placeholder="<?php esc_attr_e( 'Smith', 'sabriel-ai' ); ?>" autocomplete="family-name" inputmode="text">
-            <div class="sar-ferr" id="sar-ferr-surn"><?php esc_html_e( 'Last name is required', 'sabriel-ai' ); ?></div>
+            <div class="sar-ferr" id="sar-ferr-surn" role="alert"><?php esc_html_e( 'Last name is required', 'sabriel-ai' ); ?></div>
           </div>
         </div>
         <div class="sar-f" style="margin-top:12px">
           <label for="sar-femail"><?php esc_html_e( 'Email *', 'sabriel-ai' ); ?></label>
                     <input type="email" id="sar-femail" placeholder="<?php esc_attr_e( 'john@example.com', 'sabriel-ai' ); ?>" autocomplete="email" inputmode="email">
-          <div class="sar-ferr" id="sar-ferr-email"><?php esc_html_e( 'Invalid email. E.g.: name@domain.com', 'sabriel-ai' ); ?></div>
+          <div class="sar-ferr" id="sar-ferr-email" role="alert"><?php esc_html_e( 'Invalid email. E.g.: name@domain.com', 'sabriel-ai' ); ?></div>
         </div>
         <div class="sar-f" style="margin-top:12px">
           <label for="sar-ftel"><?php esc_html_e( 'Phone (optional)', 'sabriel-ai' ); ?></label>
@@ -121,6 +121,7 @@ $sabriel_ai_nome_chat = '' !== trim( (string) $business_name ) ? $business_name 
       <div id="sar-msgs">
         <div id="sar-robanner"><span id="sar-rotext"></span><button id="sar-roback">&#8592; <?php esc_html_e( 'Back to chat', 'sabriel-ai' ); ?></button></div>
       </div>
+      <div id="sar-live" class="sar-sr" role="status" aria-live="polite"></div>
       <div id="sar-ia">
         <div id="sar-ap"><button id="sar-aprm" title="<?php esc_attr_e( 'Remove', 'sabriel-ai' ); ?>">x</button></div>
         <div id="sar-ir">

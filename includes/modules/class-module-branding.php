@@ -114,6 +114,13 @@ class Sabriel_Module_Branding extends Sabriel_Module {
 	public static function get( $key ) {
 		$default = self::FIELDS[ $key ] ?? '';
 		$valore  = Sabriel_Base::get( $key, $default );
+		/* (Giro 6c) A value that is neither text nor a number (a list or an object left in the database by an import
+		   or by another plugin): before, trim( (string) $valore ) below raised the «Array to string conversion»
+		   warning on every page, and the broken value reached the widget and the panel. It counts as missing: the
+		   default value of the field, with the usual fallbacks. */
+		if ( null !== $valore && ! is_scalar( $valore ) ) {
+			$valore = $default;
+		}
 
 		if ( '' === trim( (string) $valore ) ) {
 			if ( 'bot_name' === $key ) {
@@ -307,7 +314,7 @@ class Sabriel_Module_Branding extends Sabriel_Module {
 					}
 					Sabriel_Base::update( $key, $default );
 				}
-				$msg = __( 'Appearance reset to the starting values.', 'sabriel-ai' );
+				$msg = __( 'Appearance reset to the starting values.', 'sabriel-ai' ) . Sabriel_Helpers::frase_cache_svuotata( Sabriel_Helpers::svuota_cache_pagine() );
 			} else {
 				$bot_name = sanitize_text_field( wp_unslash( $_POST['bot_name'] ?? '' ) );
 				Sabriel_Base::update( 'bot_name', $bot_name ?: self::FIELDS['bot_name'] );
@@ -331,7 +338,7 @@ class Sabriel_Module_Branding extends Sabriel_Module {
 						Sabriel_Base::update( $key, $val );
 					}
 				}
-				$msg = __( 'Appearance saved: this is how your visitors will see it.', 'sabriel-ai' );
+				$msg = __( 'Appearance saved: this is how your visitors will see it.', 'sabriel-ai' ) . Sabriel_Helpers::frase_cache_svuotata( Sabriel_Helpers::svuota_cache_pagine() );
 			}
 		}
 
@@ -391,7 +398,7 @@ class Sabriel_Module_Branding extends Sabriel_Module {
 						<input type="hidden" id="sab-sync-nonce-branding" value="<?php echo esc_attr( wp_create_nonce( 'sab_sync_sito' ) ); ?>">
 						<div id="sab-logo-sito-risultato" style="font-size:12px;margin-top:6px"></div>
 						<p style="color:#888;font-size:12px;margin-top:6px"><?php esc_html_e( 'If you don\'t choose one, the bot\'s initial is shown on a colored circle instead (below).', 'sabriel-ai' ); ?></p>
-						<p style="background:#fef2f2;border:1.5px solid #ef4444;color:#991b1b;font-size:12px;font-weight:600;padding:9px 12px;border-radius:6px;margin-top:8px"><?php esc_html_e( 'Important: use a square image (e.g. 512×512 pixels), PNG format with a transparent background, not a rectangle, and not a solid white or colored background. The logo is shown whole inside a circle: if the file isn\'t square or isn\'t transparent, that background/edge will show around the artwork.', 'sabriel-ai' ); ?></p>
+						<p style="background:#fef2f2;border:1.5px solid #ef4444;color:#991b1b;font-size:12px;font-weight:600;padding:9px 12px;border-radius:6px;margin-top:8px"><?php esc_html_e( 'Important: use a square image (e.g. 512×512 pixels). The logo is shown inside a circle, with a small margin around it in the «Background behind the logo/initial» color. A PNG with a transparent background works perfectly. If your logo has a solid background (white or colored), pick the same color below: this way the circle and the logo blend with no visible edge.', 'sabriel-ai' ); ?></p>
 					</div>
 					<?php $this->field_color( 'avatar_bg_color', __( 'Background behind the logo/initial', 'sabriel-ai' ), $v['avatar_bg_color'], '--sab-avatar-bg' ); ?>
 					<?php Sabriel_Module_Settings::stile_interruttori(); ?>

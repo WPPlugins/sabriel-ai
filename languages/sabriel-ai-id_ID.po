@@ -331,8 +331,8 @@ msgid "If you don't choose one, the bot's initial is shown on a colored circle i
 msgstr "Jika kamu tidak memilih satu, huruf awal nama bot akan ditampilkan pada lingkaran berwarna (di bawah)."
 
 #: includes/modules/class-module-branding.php:254
-msgid "Important: use a square image (e.g. 512×512 pixels), PNG format with a transparent background, not a rectangle, and not a solid white or colored background. The logo is shown whole inside a circle: if the file isn't square or isn't transparent, that background/edge will show around the artwork."
-msgstr "Penting: gunakan gambar persegi (mis. 512×512 piksel), format PNG dengan latar belakang transparan, bukan persegi panjang, dan bukan latar belakang putih atau berwarna solid. Logo ditampilkan utuh di dalam lingkaran: jika berkas tidak persegi atau tidak transparan, latar belakang/tepi tersebut akan terlihat di sekitar gambar."
+msgid "Important: use a square image (e.g. 512×512 pixels). The logo is shown inside a circle, with a small margin around it in the «Background behind the logo/initial» color. A PNG with a transparent background works perfectly. If your logo has a solid background (white or colored), pick the same color below: this way the circle and the logo blend with no visible edge."
+msgstr "Penting: gunakan gambar persegi (mis. 512×512 piksel). Logo ditampilkan di dalam lingkaran, dengan sedikit margin di sekelilingnya berwarna «Latar di belakang logo/inisial». PNG dengan latar transparan sangat cocok. Jika logomu punya latar penuh (putih atau berwarna), pilih warna yang sama di bawah: dengan begitu lingkaran dan logo menyatu tanpa batas yang terlihat."
 
 #: includes/modules/class-module-branding.php:256
 msgid "Background behind the logo/initial"
@@ -1124,8 +1124,8 @@ msgid "Links to site pages"
 msgstr "Tautan ke halaman situs"
 
 #: includes/modules/class-module-documentazione.php:898
-msgid "A label + link list the bot can share in chat when useful to the conversation. The customer always sees a normal clickable link, never the label: that's only for you to recognize them here in the panel."
-msgstr "Daftar label + tautan yang bisa dibagikan bot di chat saat berguna bagi percakapan. Pelanggan selalu melihat tautan yang bisa diklik biasa, tidak pernah labelnya: itu hanya untuk kamu mengenalinya di sini dalam panel."
+msgid "A label + link list the bot can share in chat when useful to the conversation. The customer always sees a normal clickable link, never the label: the label says what the page is about, you recognize the row by it and the bot reads it to pick the right link. If you leave it empty, when you save the plugin takes the page title (for an address on another site, the last part of the address)."
+msgstr "Daftar label + tautan yang bisa dibagikan bot di chat saat berguna bagi percakapan. Pelanggan selalu melihat tautan yang bisa diklik biasa, tidak pernah labelnya: label menyebutkan isi halaman, kamu mengenali barisnya dari label itu, dan bot membacanya untuk memilih tautan yang tepat. Jika kamu membiarkannya kosong, saat menyimpan plugin memakai judul halaman (untuk alamat situs lain, bagian terakhir alamatnya)."
 
 #: includes/modules/class-module-documentazione.php:899
 msgid "Why the bot doesn't find these pages on its own:"
@@ -2229,8 +2229,8 @@ msgid "Language of this panel"
 msgstr "Bahasa panel ini"
 
 #: includes/modules/class-module-settings.php:1269
-msgid "Just for you and just here: change the language of this plugin's pages. It does not touch the rest of WordPress, it does not touch the other users and it does not touch what your customers see."
-msgstr "Hanya untukmu dan hanya di sini: ubah bahasa halaman plugin ini. Tidak mengubah bagian lain WordPress, tidak mengubah pengguna lain, dan tidak mengubah apa yang dilihat pelangganmu."
+msgid "Just for you and just here: change the language of this plugin's pages. It does not touch the other users and it does not touch what your customers see. While you are on these pages the WordPress menus around them may show in English; as soon as you leave, WordPress is back in your language."
+msgstr "Hanya untukmu dan hanya di sini: ubah bahasa halaman plugin ini. Tidak mengubah pengguna lain dan tidak mengubah apa yang dilihat pelangganmu. Selama kamu berada di halaman ini, menu WordPress di sekitarnya bisa tampil dalam bahasa Inggris; begitu kamu keluar, WordPress kembali ke bahasamu."
 
 #: includes/modules/class-module-settings.php:1273
 msgid "Same as the site (default)"
@@ -2241,8 +2241,8 @@ msgid "It currently follows the language set in WordPress Settings → General."
 msgstr "Saat ini mengikuti bahasa yang diatur di Pengaturan → Umum WordPress."
 
 #: includes/modules/class-module-settings.php:1287
-msgid "You see this plugin's pages in this language. The rest of WordPress keeps following Settings → General. Set it back to «Same as the site» to align these pages too."
-msgstr "Kamu melihat halaman plugin ini dalam bahasa tersebut. Bagian lain WordPress tetap mengikuti Pengaturan → Umum. Kembalikan ke «Sama seperti situs» agar halaman ini juga ikut selaras."
+msgid "You see this plugin's pages in this language; while you are here the WordPress menus around them may show in English. Outside these pages WordPress keeps following Settings → General. Set it back to «Same as the site» to align these pages too."
+msgstr "Kamu melihat halaman plugin ini dalam bahasa tersebut; selama kamu di sini, menu WordPress di sekitarnya bisa tampil dalam bahasa Inggris. Di luar halaman ini WordPress tetap mengikuti Pengaturan → Umum. Kembalikan ke «Sama seperti situs» agar halaman ini juga ikut selaras."
 
 #: includes/modules/class-module-settings.php:1325
 msgid "Updating…"
@@ -2419,8 +2419,8 @@ msgid "Add service"
 msgstr "Tambah layanan"
 
 #: includes/modules/class-module-settings.php:2006
-msgid "The pages the bot can share in chat when it's useful. The label is only to recognize them here (e.g. \"faq\", \"portfolio\"), the customer in chat always sees a normal clickable link."
-msgstr "Halaman yang dapat dibagikan bot di obrolan saat berguna. Label hanya untuk mengenalinya di sini (mis. \"faq\", \"portfolio\"), klien di obrolan selalu melihat tautan yang dapat diklik biasa."
+msgid "The pages the bot can share in chat when it's useful. The label says what the page is about (e.g. \"faq\", \"portfolio\"): you recognize the row by it and the bot reads it to pick the right link, so keep it short and clear. The customer in chat always sees a normal clickable link."
+msgstr "Halaman yang dapat dibagikan bot di obrolan saat berguna. Label menyebutkan isi halaman (mis. \"faq\", \"portfolio\"): kamu mengenali barisnya dari label itu dan bot membacanya untuk memilih tautan yang tepat, jadi buat singkat dan jelas. Klien di obrolan selalu melihat tautan yang dapat diklik biasa."
 
 #: includes/modules/class-module-settings.php:2010 includes/modules/class-module-settings.php:2019
 msgid "Label"
@@ -3847,8 +3847,8 @@ msgid "Long dashes:"
 msgstr "Tanda pisah panjang:"
 
 #: includes/modules/class-module-documentazione.php:902
-msgid "the bot doesn't use them, and if a model writes one anyway, the plugin changes it before the reply reaches the customer: between two numbers or two prices it becomes a short hyphen, so a price range stays readable, and in every other case it becomes a comma. The widget's internal signals and links are never touched."
-msgstr "bot tidak menggunakannya, dan jika sebuah model tetap menulisnya, plugin menggantinya sebelum jawaban sampai ke pelanggan: di antara dua angka atau dua harga menjadi tanda hubung pendek, agar rentang harga tetap mudah dibaca, dan dalam semua kasus lain menjadi koma. Sinyal internal widget dan tautan tidak pernah diubah."
+msgid "the bot doesn't use them, and if a model writes one anyway, the plugin changes it before the reply reaches the customer: between two numbers or two prices, and between two days, two months or two sizes («Monday - Friday», «S-XL»), it becomes a short hyphen, so a price range or an interval stays readable; when it is attached to two words with no spaces, as in «Milan-Rome», it usually becomes a short hyphen too; in every other case it becomes a comma, and the commas the bot already wrote stay where they are. The widget's internal signals and links are never touched."
+msgstr "bot tidak menggunakannya, dan jika sebuah model tetap menulisnya, plugin menggantinya sebelum jawaban sampai ke pelanggan: di antara dua angka atau dua harga, dan di antara dua hari, dua bulan, atau dua ukuran («Senin - Jumat», «S-XL»), menjadi tanda hubung pendek, agar rentang harga atau jangka waktu tetap mudah dibaca; jika menempel pada dua kata tanpa spasi, seperti pada «Milan-Roma», biasanya juga menjadi tanda hubung pendek; dalam semua kasus lain menjadi koma, dan koma yang sudah ditulis bot tetap di tempatnya. Sinyal internal widget dan tautan tidak pernah diubah."
 
 #: includes/modules/class-module-ai.php:676
 msgid "These are full list prices: temporary discounts from the providers are not shown."
@@ -3938,8 +3938,8 @@ msgid "Photos the customer attaches in the chat:"
 msgstr "Foto yang dilampirkan pelanggan di chat:"
 
 #: includes/modules/class-module-documentazione.php:579
-msgid "the three engines do not accept the same images: Gemini does not read GIFs, ChatGPT only still ones, and Claude refuses photos larger than 8000 pixels per side. So before sending it, the widget turns a GIF into a still image (its first frame) and shrinks photos larger than 2560 pixels on the long side, which is already more than the engines actually look at: this way the same photo works with any engine, and it is also sent faster. Smaller photos and PDFs are sent as they are."
-msgstr "ketiga mesin tidak menerima gambar yang sama: Gemini tidak membaca GIF, ChatGPT hanya GIF yang diam, dan Claude menolak foto yang lebih besar dari 8000 piksel per sisi. Karena itu, sebelum mengirimnya, widget mengubah GIF menjadi gambar diam (bingkai pertamanya) dan mengecilkan foto yang sisi panjangnya lebih dari 2560 piksel, yang sudah lebih dari yang benar-benar dilihat mesin: dengan begitu foto yang sama berfungsi dengan mesin apa pun dan juga terkirim lebih cepat. Foto yang lebih kecil dan PDF dikirim apa adanya."
+msgid "the three engines do not accept the same images: Gemini does not read GIFs, ChatGPT only still ones, and Claude refuses photos larger than 8000 pixels per side. So before sending it, the widget turns a GIF into a still image (its first frame) and shrinks photos larger than 2560 pixels on the long side, which is already more than the engines actually look at: this way the same photo works with any engine, and it is also sent faster. Smaller photos are sent as they are, except those heavier than 3.5 MB: they become JPEG, with a white background instead of transparency, and are shrunk if needed, because Claude refuses images heavier than about 3.7 MB. PDFs are sent as they are."
+msgstr "ketiga mesin tidak menerima gambar yang sama: Gemini tidak membaca GIF, ChatGPT hanya GIF yang diam, dan Claude menolak foto yang lebih besar dari 8000 piksel per sisi. Karena itu, sebelum mengirimnya, widget mengubah GIF menjadi gambar diam (bingkai pertamanya) dan mengecilkan foto yang sisi panjangnya lebih dari 2560 piksel, yang sudah lebih dari yang benar-benar dilihat mesin: dengan begitu foto yang sama berfungsi dengan mesin apa pun dan juga terkirim lebih cepat. Foto yang lebih kecil dikirim apa adanya, kecuali yang beratnya lebih dari 3,5 MB: foto itu diubah menjadi JPEG, dengan latar putih sebagai pengganti transparansi, dan bila perlu diperkecil, karena Claude menolak gambar yang lebih berat dari sekitar 3,7 MB. PDF dikirim apa adanya."
 
 #: includes/modules/class-module-documentazione.php:602
 msgid "Copy the generated key and paste it into the panel field. New keys begin with \"AQ.\"; older ones begin with \"AIza\" and Google is phasing them out, so if yours is an old one, create a new key now."
@@ -4530,8 +4530,8 @@ msgid "It currently follows the language chosen in your WordPress profile (Users
 msgstr "Saat ini mengikuti bahasa yang dipilih di profil WordPress-mu (Pengguna → Profil), yang bagimu lebih diutamakan daripada bahasa di Pengaturan → Umum."
 
 #: includes/modules/class-module-settings.php:1285
-msgid "You see this plugin's pages in this language. The rest of WordPress keeps following the language of your profile (Users → Profile). Set it back to «Same as the site» to align these pages too."
-msgstr "Kamu melihat halaman plugin ini dalam bahasa tersebut. Bagian lain WordPress tetap mengikuti bahasa profilmu (Pengguna → Profil). Kembalikan ke «Sama seperti situs» agar halaman ini juga ikut selaras."
+msgid "You see this plugin's pages in this language; while you are here the WordPress menus around them may show in English. Outside these pages WordPress keeps following the language of your profile (Users → Profile). Set it back to «Same as the site» to align these pages too."
+msgstr "Kamu melihat halaman plugin ini dalam bahasa tersebut; selama kamu di sini, menu WordPress di sekitarnya bisa tampil dalam bahasa Inggris. Di luar halaman ini WordPress tetap mengikuti bahasa profilmu (Pengguna → Profil). Kembalikan ke «Sama seperti situs» agar halaman ini juga ikut selaras."
 
 #: includes/modules/class-module-settings.php:1677
 msgid "Settings not saved: the form did not arrive whole, and saving it like that would have emptied the settings further down, so everything has been left as it was. If you have just updated the plugin, the page you saved from was still the one of the previous version: this page is already the new one, so make your changes again here and save. If it happens again, your hosting accepts only a limited number of fields at a time (the PHP setting max_input_vars) and this page, for example with a very long price list, sends more: ask your hosting provider to raise max_input_vars (for example to 5000), then save again."
@@ -5149,3 +5149,197 @@ msgstr "Edisi gratis"
 #: includes/modules/class-module-documentazione.php:905
 msgid "real links of your site that are not pages stay in the reply too: a file uploaded to the Media library, for example the PDF menu or price list you write in the instructions, the archive of a content type and the pages of categories, brands and tags. Only a link to a page that does not exist on the site is removed."
 msgstr "tautan asli situs yang bukan halaman juga tetap ada di jawaban: berkas yang diunggah ke Pustaka Media, misalnya PDF menu atau daftar harga yang kamu tulis di instruksi, arsip sebuah jenis konten, dan halaman kategori, merek, dan tag. Hanya tautan ke halaman yang tidak ada di situs yang dihapus."
+
+#. translators: %s: names of the page cache plugins that were cleared, for example «LiteSpeed Cache»
+#: includes/class-sabriel-helpers.php:1157
+#, php-format
+msgid "Page cache cleared too (%s): visitors see the changes right away."
+msgstr "Cache halaman juga sudah dikosongkan (%s): pengunjung langsung melihat perubahannya."
+
+#: includes/modules/class-module-documentazione.php:689
+msgid "Page cache:"
+msgstr "Cache halaman:"
+
+#: includes/modules/class-module-documentazione.php:689
+msgid "colors, logo and the widget texts are written inside your site's pages. When you save Customization or Settings, the plugin clears the page cache of LiteSpeed Cache, WP Rocket, W3 Total Cache, WP Super Cache, SiteGround Optimizer, WP-Optimize, WP Fastest Cache, Breeze, Hummingbird, Nginx Helper and Cache Enabler, and the saved message says so. A server cache or a CDN without its own plugin (for example Cloudflare on its own) must be cleared by hand after a change."
+msgstr "warna, logo, dan teks widget tertulis di dalam halaman situsmu. Saat kamu menyimpan Personalisasi atau Pengaturan, plugin mengosongkan cache halaman dari LiteSpeed Cache, WP Rocket, W3 Total Cache, WP Super Cache, SiteGround Optimizer, WP-Optimize, WP Fastest Cache, Breeze, Hummingbird, Nginx Helper dan Cache Enabler, dan pesan penyimpanan memberitahukannya. Cache server atau CDN tanpa plugin sendiri (misalnya Cloudflare saja) harus dikosongkan secara manual setelah ada perubahan."
+
+#: includes/modules/class-module-widget.php:243
+msgid "Preparing your message…"
+msgstr "Menyiapkan pesan…"
+
+#: includes/modules/class-module-documentazione.php:640
+msgid "The logo in the circle:"
+msgstr "Logo di dalam lingkaran:"
+
+#: includes/modules/class-module-documentazione.php:640
+msgid "the logo is shown inside a circle, with a small margin around it in the «Background behind the logo/initial» color: the circle does not cut the artwork, as long as it does not reach right into the corners of the image. A PNG with a transparent background works perfectly. If your logo has a solid background, white or colored, pick the same color as the background: this way the circle and the logo blend with no visible edge."
+msgstr "logo ditampilkan di dalam lingkaran, dengan sedikit margin di sekelilingnya berwarna «Latar di belakang logo/inisial»: lingkaran tidak memotong gambarnya, asalkan isinya tidak sampai ke sudut-sudut gambar. PNG dengan latar transparan sangat cocok. Jika logomu punya latar penuh, putih atau berwarna, pilih warna yang sama sebagai latar: dengan begitu lingkaran dan logo menyatu tanpa batas yang terlihat."
+
+#: includes/modules/class-module-documentazione.php:690
+msgid "Saved conversations and screen readers:"
+msgstr "Percakapan tersimpan dan pembaca layar:"
+
+#: includes/modules/class-module-documentazione.php:690
+msgid "the Tab key also reaches «Start a new conversation» and the saved conversations in the history: a ring shows where you are, and Enter or Space opens them like a click. Whoever uses a screen reader hears every new reply of the bot read out as soon as it arrives, as well as the chat notices and the errors of the details form, for example an email typed wrong."
+msgstr "dengan tombol Tab juga bisa dicapai «Mulai percakapan baru» dan percakapan yang tersimpan di riwayat: sebuah garis lingkar menunjukkan posisimu, dan Enter atau Spasi membukanya seperti klik. Siapa pun yang memakai pembaca layar mendengar setiap jawaban baru bot dibacakan begitu tiba, juga pemberitahuan chat dan kesalahan pada formulir data, misalnya email yang salah ketik."
+
+#: includes/modules/class-module-documentazione.php:692
+msgid "Where the widget does not show:"
+msgstr "Di mana widget tidak muncul:"
+
+#: includes/modules/class-module-documentazione.php:692
+msgid "on AMP pages, where the chat could not open, and inside the editor of page builders (Elementor, Divi, Beaver Builder, Bricks, Oxygen, WPBakery, Avada Live, Thrive, Breakdance, Brizy, SiteOrigin): this way it does not cover your work area and does not count fake visits. In the Appearance → Customize preview it does show, so you can see how it looks. When a visitor prints a page of your site, the chat and its button are not printed. Developers can remove the widget from other pages with the sabriel_ai_pagina_senza_widget filter."
+msgstr "di halaman AMP, tempat chat tidak bisa terbuka, dan di dalam editor page builder (Elementor, Divi, Beaver Builder, Bricks, Oxygen, WPBakery, Avada Live, Thrive, Breakdance, Brizy, SiteOrigin): dengan begitu widget tidak menutupi area kerjamu dan tidak menghitung kunjungan palsu. Di pratinjau Tampilan → Sesuaikan widget justru tetap ada, supaya kamu bisa melihat tampilannya. Saat pengunjung mencetak halaman situsmu, chat dan tombolnya tidak ikut tercetak. Pengembang bisa menghapus widget dari halaman lain dengan filter sabriel_ai_pagina_senza_widget."
+
+#: includes/modules/class-module-documentazione.php:802
+msgid "A customer who writes in another language can ask for your contacts again with words of their own language, for example «show me your contacts again» on a site in Italian: the card with WhatsApp, email and phone comes back."
+msgstr "Pelanggan yang menulis dalam bahasa lain bisa meminta lagi kontakmu dengan kata-kata dari bahasanya sendiri, misalnya «show me your contacts again» di situs berbahasa Italia: kartu dengan WhatsApp, email, dan telepon muncul kembali."
+
+#: includes/modules/class-module-documentazione.php:803
+msgid "Dates and amounts are written the way they are in your site's country. When the WordPress language, or the page language with Polylang and WPML, is the same language as the bot, the widget also takes its country: on a site in British English the short date of November 12 reads 12/11/2026 and not 11/12/2026, on a site in Mexican Spanish an amount reads 12,345.50. When the site language is another one, for example a site in Italian and the bot in English, dates and amounts follow the bot language."
+msgstr "Tanggal dan nominal ditulis sesuai kebiasaan di negara situs. Saat bahasa WordPress, atau bahasa halaman dengan Polylang dan WPML, sama dengan bahasa bot, widget juga mengikuti negaranya: di situs berbahasa Inggris Britania tanggal pendek 12 November tampil 12/11/2026, bukan 11/12/2026, dan di situs berbahasa Spanyol Meksiko sebuah nominal tampil 12,345.50. Jika bahasa situsnya lain, misalnya situs berbahasa Italia dan bot berbahasa Inggris, tanggal dan nominal mengikuti bahasa bot."
+
+#: includes/modules/class-module-documentazione.php:805
+msgid "The widget also works when WPML writes the language into the address as a parameter, for example ?lang=en, even with plain permalinks."
+msgstr "Widget juga berfungsi saat WPML menulis bahasa di alamat sebagai parameter, misalnya ?lang=en, bahkan dengan permalink sederhana."
+
+#: includes/modules/class-module-documentazione.php:709
+msgid "The WhatsApp button:"
+msgstr "Tombol WhatsApp:"
+
+#: includes/modules/class-module-documentazione.php:709
+msgid "when your contact details appear, the AI engine prepares a summary of the conversation for whoever will answer on WhatsApp. For a moment, four seconds at most, the button says «Preparing your message…» and cannot be pressed; as soon as the summary is ready it goes back to normal, and a tap opens WhatsApp with the message already written, summary included. If the summary does not arrive in time, or if the contact details show again after a page change, the button works right away and the message carries the customer's last messages instead of the summary."
+msgstr "saat kontakmu muncul, mesin AI menyiapkan ringkasan percakapan untuk orang yang akan membalas di WhatsApp. Sebentar saja, paling lama empat detik, tombol bertuliskan «Menyiapkan pesan…» dan tidak bisa ditekan; begitu ringkasannya siap, tombol kembali normal, dan satu ketukan membuka WhatsApp dengan pesan yang sudah tertulis, termasuk ringkasannya. Jika ringkasan tidak datang tepat waktu, atau jika kontak muncul lagi setelah pindah halaman, tombol langsung berfungsi dan pesannya berisi pesan-pesan terakhir pelanggan sebagai ganti ringkasan."
+
+#: includes/modules/class-module-documentazione.php:764
+msgid "If the browser does not let anything be saved:"
+msgstr "Jika browser tidak mengizinkan apa pun disimpan:"
+
+#: includes/modules/class-module-documentazione.php:764
+msgid "this happens when all cookies and site data are blocked in the browser settings, with some old browsers in private mode (for example Safari from before 2017) or when the browser storage is completely full. The normal incognito mode of today's browsers does save, until the window is closed. As long as the visitor stays on the same page, reopening the chat does not ask for name and email again and the conversation carries on where it was; on another page the browser remembers nothing, and the chat starts again from the details form."
+msgstr "ini terjadi jika semua cookie dan data situs diblokir di pengaturan browser, di beberapa browser lama dalam mode penjelajahan pribadi (misalnya Safari sebelum 2017) atau saat memori browser benar-benar penuh. Mode penyamaran biasa di browser masa kini justru tetap menyimpan, sampai jendelanya ditutup. Selama pengunjung tetap di halaman yang sama, saat chat dibuka lagi ia tidak perlu menulis ulang nama dan email, dan percakapan berlanjut dari tempat terakhir; di halaman lain browser tidak mengingat apa pun, dan chat mulai lagi dari formulir data."
+
+#: includes/modules/class-module-documentazione.php:915
+msgid "Addresses written out in full:"
+msgstr "Alamat yang ditulis lengkap:"
+
+#: includes/modules/class-module-documentazione.php:915
+msgid "when the bot writes a full address at the end of a sentence, the full stop or the comma that closes the sentence stays out of the link, so the link takes the customer to the right page."
+msgstr "saat bot menulis alamat lengkap di akhir kalimat, titik atau koma yang menutup kalimat tetap berada di luar tautan, jadi tautannya membawa ke halaman yang benar."
+
+#: includes/ai-providers/class-sabriel-ai-provider-claude.php:90
+msgid "The attached image is too heavy for Claude: the limit is about 3.7 MB. Try again with a lighter image."
+msgstr "Gambar yang dilampirkan terlalu berat untuk Claude: batasnya sekitar 3,7 MB. Coba lagi dengan gambar yang lebih ringan."
+
+#. translators: %s: name of the AI engine, e.g. Google Gemini
+#: includes/ai-providers/class-sabriel-ai-provider.php:585
+#, php-format
+msgid "%s sent an invalid response (empty, cut off or unreadable). It usually clears up by itself: try again in a few minutes. If it keeps happening, ask your hosting provider whether a filter or a proxy changes the responses that reach the site."
+msgstr "%s mengirim jawaban yang tidak valid (kosong, terpotong, atau tidak terbaca). Biasanya ini hilang sendiri: coba lagi beberapa menit lagi. Jika terus terjadi, tanyakan ke penyedia hostingmu apakah ada filter atau proxy yang mengubah jawaban yang sampai ke situs."
+
+#: includes/ai-providers/class-sabriel-ai-provider.php:671
+msgid "Answer stopped by the provider's filters"
+msgstr "Jawaban dihentikan oleh filter penyedia"
+
+#. translators: %s: name of the AI engine, e.g. Google Gemini
+#: includes/ai-providers/class-sabriel-ai-provider.php:710
+#, php-format
+msgid "%s stopped an answer with its safety filters, so no text arrived (in the chat the customer is asked to rephrase). It happens with topics the filters consider sensitive: if it happens often, read the bot instructions and the business information again, or try another engine."
+msgstr "%s menghentikan jawaban dengan filter keamanannya, jadi tidak ada teks yang sampai (di chat pelanggan diminta merumuskan ulang). Ini terjadi pada topik yang dianggap sensitif oleh filter: jika sering terjadi, baca lagi instruksi bot dan informasi usaha, atau coba mesin lain."
+
+#. translators: %s: name of the AI engine, e.g. Google Gemini
+#: includes/modules/class-module-ai.php:474
+#, php-format
+msgid "The key works, but %s answered with no text (an empty answer or one stopped by its filters). Try again in a moment; if it happens again, choose another model."
+msgstr "Kuncinya berfungsi, tetapi %s menjawab tanpa teks (jawaban kosong atau dihentikan oleh filternya). Coba lagi sebentar lagi; jika terjadi lagi, pilih model lain."
+
+#: includes/modules/class-module-ai.php:776
+msgid "Session expired: reload the page and try again."
+msgstr "Sesi berakhir: muat ulang halaman lalu coba lagi."
+
+#. translators: %s: label of the button that saves the AI Engine page, e.g. Save AI engine
+#: includes/modules/class-module-ai.php:794
+#, php-format
+msgid "Save the new key first with «%s», then test it: this button tests the key already saved."
+msgstr "Simpan dulu kunci baru dengan «%s», lalu uji: tombol ini menguji kunci yang sudah tersimpan."
+
+#: includes/modules/class-module-documentazione.php:551
+msgid "It works on a fresh install too, before saving: for this reading it uses the key you pasted in the previous step, without saving it. If the key is missing, does not look like a key or belongs to another engine, it tells you."
+msgstr "Ini juga berfungsi saat instalasi pertama, sebelum menyimpan: untuk pembacaan ini dipakai kunci yang kamu tempel di langkah sebelumnya, tanpa menyimpannya. Jika kuncinya tidak ada, tidak tampak seperti kunci, atau milik mesin lain, kamu akan diberi tahu."
+
+#: includes/modules/class-module-documentazione.php:582
+msgid "That number also takes the server's PHP memory into account: with 128 MB it is about 6.8 MB, because with a bigger file the request could stop for lack of memory; with 256 MB it stays 10 MB."
+msgstr "Angka itu juga memperhitungkan memori PHP server: dengan 128 MB batasnya sekitar 6,8 MB, karena dengan file yang lebih besar permintaan bisa berhenti karena memori habis; dengan 256 MB tetap 10 MB."
+
+#: includes/modules/class-module-documentazione.php:591
+msgid "The button tests the key already saved: if you have just pasted a new key, save it first with «Save AI engine» and then test it. If the field holds a key you typed and have not saved yet, the button does not start and reminds you."
+msgstr "Tombol ini menguji kunci yang sudah tersimpan: jika kamu baru saja menempel kunci baru, simpan dulu dengan «Simpan mesin AI» lalu uji. Jika di kolom ada kunci yang sudah diketik tetapi belum disimpan, tombol tidak berjalan dan mengingatkanmu."
+
+#: includes/modules/class-module-documentazione.php:591
+msgid "«✓ Works» appears only when the engine answers with some text. If it answers with no text, empty or stopped by its filters, next to the button you read in yellow that the key works but the answer arrived empty."
+msgstr "«✓ Berfungsi» hanya muncul saat mesin menjawab dengan teks. Jika menjawab tanpa teks, kosong atau dihentikan oleh filternya, di samping tombol kamu membaca dengan warna kuning bahwa kuncinya berfungsi tetapi jawabannya kosong."
+
+#: includes/modules/class-module-documentazione.php:591
+msgid "If the page stayed open for many hours and your WordPress login has expired, the button says «Session expired: reload the page and try again» instead of a key error. The same goes for «Remove key»."
+msgstr "Jika halaman terbuka selama berjam-jam dan login WordPress-mu sudah berakhir, tombol menulis «Sesi berakhir: muat ulang halaman lalu coba lagi» alih-alih kesalahan kunci. Hal yang sama berlaku untuk «Hapus kunci»."
+
+#: includes/modules/class-module-documentazione.php:591
+msgid "If you remove the key of the active engine with «Remove key», the bot moves by itself to another engine that has a saved, readable key: a key left unreadable, for example after moving the site, does not count."
+msgstr "Jika kamu menghapus kunci mesin yang aktif dengan «Hapus kunci», bot otomatis pindah ke mesin lain yang punya kunci tersimpan dan terbaca: kunci yang tetap tidak terbaca, misalnya setelah situs dipindahkan, tidak dihitung."
+
+#: includes/modules/class-module-documentazione.php:596
+msgid "If something that is not an engine answer arrives instead of the answer, for example a page from a filter or a proxy of your hosting, the customer reads the chat error message instead of «I didn't understand», and in the box you find that the engine sent an invalid response. If the provider stops an answer with its safety filters, the customer is asked to rephrase and in the box you find the reason."
+msgstr "Jika yang datang bukan jawaban mesin, misalnya halaman dari filter atau proxy hosting, pelanggan membaca pesan kesalahan chat alih-alih «aku tidak mengerti», dan di kotak kamu melihat bahwa mesin mengirim jawaban yang tidak valid. Jika penyedia yang menghentikan jawaban dengan filter keamanannya, pelanggan diminta merumuskan ulang dan di kotak kamu menemukan alasannya."
+
+#: includes/modules/class-module-documentazione.php:597
+msgid "Yellow also for an answer stopped by the provider's filters and for an invalid response."
+msgstr "Kuning juga untuk jawaban yang dihentikan oleh filter penyedia dan untuk jawaban yang tidak valid."
+
+#: includes/modules/class-module-documentazione.php:598
+msgid "An answer that arrives with no text does not close the notice: only a real answer closes it."
+msgstr "Jawaban yang datang tanpa teks tidak menutup pemberitahuan: hanya jawaban sungguhan yang menutupnya."
+
+#: includes/modules/class-module-documentazione.php:825
+msgid "A time range with only one time written, or with the same time twice, is not saved: when you save, a notice tells you which day to write again. If it was the only time range of an open day, that day stays closed until you write it again."
+msgstr "Rentang waktu yang hanya berisi satu jam, atau berisi jam yang sama dua kali, tidak disimpan: saat kamu menyimpan, sebuah pemberitahuan memberi tahu hari mana yang harus ditulis ulang. Jika itu satu-satunya rentang di hari yang buka, hari itu tetap tutup sampai kamu menulisnya ulang."
+
+#: includes/modules/class-module-documentazione.php:890
+msgid "You can write the percentages and the installment threshold with a comma or a point too, the way you usually write numbers: «30,5» becomes 31 and «1.500,00» becomes 1500. The page, System status and the bot use the same number."
+msgstr "Persentase dan ambang cicilan juga bisa kamu tulis dengan koma atau titik, seperti biasanya kamu menulis angka: «30,5» menjadi 31 dan «1.500,00» menjadi 1500. Halaman, Status sistem, dan bot memakai angka yang sama."
+
+#: includes/modules/class-module-settings.php:467
+msgid "There is no API key yet: go back to the previous step, paste the key of the engine you chose, then come back here and press the button again."
+msgstr "Belum ada kunci API: kembali ke langkah sebelumnya, tempel kunci mesin yang kamu pilih, lalu kembali ke sini dan tekan tombolnya lagi."
+
+#. translators: 1: name of the engine chosen in the wizard; 2: name of the engine the key actually belongs to
+#: includes/modules/class-module-settings.php:482
+#, php-format
+msgid "The key you pasted for %1$s belongs to %2$s: go back to the previous step and paste it into the right box."
+msgstr "Kunci yang kamu tempel untuk %1$s milik %2$s: kembali ke langkah sebelumnya dan tempel di kotak yang benar."
+
+#. translators: %s: name of the weekday
+#: includes/modules/class-module-settings.php:1645
+#, php-format
+msgid "%s: a time range was not saved because one of its two times is missing or both are the same. Write it again with opening and closing time."
+msgstr "%s: sebuah rentang waktu tidak disimpan karena salah satu dari dua jamnya tidak ada atau keduanya sama. Tulis ulang dengan jam buka dan jam tutup."
+
+#. translators: %s: name of the engine whose field the key was pasted into
+#: includes/modules/class-module-ai.php:547 includes/modules/class-module-settings.php:474 includes/modules/class-module-settings.php:703
+#, php-format
+msgid "The key in the %s field does not look like an API key: it is too short or contains characters that keys never use, so it was not saved. Check that you copied it in full, with no spaces or line breaks."
+msgstr "Kunci di kolom %s tidak tampak seperti kunci API: terlalu pendek atau berisi karakter yang tidak pernah dipakai kunci, jadi tidak disimpan. Periksa apakah kamu menyalinnya secara utuh, tanpa spasi atau baris baru."
+
+#: includes/modules/class-module-documentazione.php:555
+msgid "While you are on this plugin's pages, the WordPress menus around them switch to the language you chose only if WordPress has that language installed; otherwise they show in English. As soon as you leave, WordPress is back in your language."
+msgstr "Selama kamu berada di halaman plugin ini, menu WordPress di sekitarnya hanya beralih ke bahasa yang kamu pilih jika bahasa itu terpasang di WordPress; jika tidak, menu tampil dalam bahasa Inggris. Begitu kamu keluar, WordPress kembali ke bahasamu."
+
+#: includes/modules/class-module-documentazione.php:591
+msgid "A key that does not look like an API key (too short, or with spaces, line breaks or characters that keys never use) is not saved: a notice tells you, so a badly copied key does not end up in the engine."
+msgstr "Kunci yang tidak tampak seperti kunci API (terlalu pendek, atau berisi spasi, baris baru, atau karakter yang tidak pernah dipakai kunci) tidak disimpan: sebuah pemberitahuan memberitahumu, sehingga kunci yang salah salin tidak masuk ke mesin."
+
+#. translators: %s: name of the weekday
+#: includes/modules/class-module-settings.php:1665
+#, php-format
+msgid "%s: the day has been left closed because no time range is complete: one of the two times is missing or both are the same. Write the opening and the closing time, then save again."
+msgstr "%s: hari itu dibiarkan tutup karena tidak ada rentang waktu yang lengkap: salah satu dari dua jamnya tidak ada atau keduanya sama. Tulis jam buka dan jam tutup, lalu simpan lagi."

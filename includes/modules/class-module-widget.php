@@ -36,7 +36,41 @@ class Sabriel_Module_Widget extends Sabriel_Module {
 	}
 
 	private static function widget_da_mostrare() {
+		if ( self::pagina_senza_widget() ) {
+			return false;
+		}
 		return self::motore_configurato() || current_user_can( 'manage_options' );
+	}
+
+	/**
+	 * True on the pages where the widget must not load at all.
+	 *
+	 * - AMP pages: the widget JavaScript is removed there while markup and CSS stay, so the round chat button showed
+	 *   and did not open.
+	 * - A page loaded INSIDE the editor of a page builder (Elementor, Avada Live, Divi, Beaver Builder, Bricks, Oxygen,
+	 *   WPBakery, Thrive, Breakdance, Brizy, SiteOrigin): the widget covered the work area and every load counted as
+	 *   a visit.
+	 * The Customizer preview is left out on purpose: the owner wants to see the widget there.
+	 * Call it from wp_enqueue_scripts onwards only (amp_is_request() cannot answer earlier).
+	 * The filter is for special cases: return true to remove the widget from a page.
+	 */
+	private static function pagina_senza_widget() {
+		$sab_senza = false;
+		if ( ( function_exists( 'amp_is_request' ) && amp_is_request() )
+			|| ( function_exists( 'ampforwp_is_amp_endpoint' ) && ampforwp_is_amp_endpoint() ) ) {
+			$sab_senza = true;
+		}
+		foreach ( [ 'elementor-preview', 'fb-edit', 'et_fb', 'fl_builder', 'bricks', 'ct_builder', 'vc_editable', 'tve', 'breakdance', 'breakdance_iframe', 'brizy-edit-iframe', 'siteorigin_panels_live_editor' ] as $sab_parametro ) {
+			if ( isset( $_GET[ $sab_parametro ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only checks IF the parameter is there, the value is not used.
+				$sab_senza = true;
+				break;
+			}
+		}
+		/* Avada Live: the page inside the editor comes with builder and builder_id together. */
+		if ( isset( $_GET['builder'], $_GET['builder_id'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- as above.
+			$sab_senza = true;
+		}
+		return (bool) apply_filters( 'sabriel_ai_pagina_senza_widget', $sab_senza );
 	}
 
 	/**
@@ -205,6 +239,8 @@ class Sabriel_Module_Widget extends Sabriel_Module {
 			/* translators: %1$s: business name; %2$s: customer name; %3$s: label of the advice line; %4$s: conversation text */
 			'waBriefingPrompt'   => __( "Analyze this conversation and write a briefing in the THIRD PERSON for the team at %1\$s who will reply on WhatsApp. Readable at a glance.\n\nReply ONLY in this format:\n\nThe customer %2\$s got in touch via chat.\n\nWHAT THEY WANT: [what they are looking for]\nWHAT THEY ASKED: [main questions]\nSITUATION: [the customer's sector or type of business, budget, urgency, other relevant details]\nMAIN CONCERN: [their uncertainty or objection]\n%3\$s [tone advice in 1 sentence]\n\nCONVERSATION:\n%4\$s", 'sabriel-ai' ),
 			'liveWhatsapp'       => __( 'WhatsApp - quick reply', 'sabriel-ai' ),
+			/* The WhatsApp button while the summary for the team is being prepared (four seconds at most). */
+			'livePreparo'        => __( 'Preparing your message…', 'sabriel-ai' ),
 			'limiteContattaci'   => __( 'Contact us now', 'sabriel-ai' ),
 			'statoOnline'        => __( 'Online', 'sabriel-ai' ),
 			'rispondiQui'        => __( "\n\n→ Reply here to continue.", 'sabriel-ai' ),
@@ -274,6 +310,17 @@ class Sabriel_Module_Widget extends Sabriel_Module {
 	public static function max_allegato_byte() {
 		$post_max = wp_convert_hr_to_bytes( ini_get( 'post_max_size' ) );
 		$tetto    = 10 * 1024 * 1024;
+		/* (audit November 2026, AD4) The PHP memory counts too. For an attachment the request keeps in memory at the
+		   same time the body that arrived, the JSON readings of WordPress and of the route and the body prepared for the
+		   engine: about 7 times the file (measured: 67 MB more for a 10 MB file with OpenAI). With memory_limit at 128M
+		   and a heavy site, an 8-10 MB attachment could end in «Allowed memory size exhausted». 80 MB are left to
+		   WordPress, theme and plugins and the rest divided by 7 is the limit, never below 1 MB: with 128M the limit is
+		   about 6.8 MB. With no memory limit (-1) or from about 150M up nothing changes. It stays a single function: the
+		   button, the widget notices and the server-side check read this number. */
+		$memoria = wp_convert_hr_to_bytes( ini_get( 'memory_limit' ) );
+		if ( $memoria > 0 ) {
+			$tetto = min( $tetto, max( 1024 * 1024, (int) floor( max( 0, $memoria - 80 * 1024 * 1024 ) / 7 ) ) );
+		}
 		if ( $post_max <= 0 ) {
 			return $tetto;
 		}
@@ -397,8 +444,30 @@ class Sabriel_Module_Widget extends Sabriel_Module {
 		return $mappa[ $lingua_bot ] ?? 'en_US';
 	}
 
+	/**
+	 * The language the browser writes dates and numbers in, in WordPress form (e.g. en_GB).
+	 *
+	 * The plugin has ONE dictionary per language (en_US, es_ES, de_DE, pt_PT...), and locale_widget() returns that
+	 * one. Dates and amounts depend on the COUNTRY though: on an en_GB site the short date of November 12 must read
+	 * 12/11/2026, not 11/12/2026. So when the WordPress language (or the page language, with Polylang and WPML) is the
+	 * SAME language as the bot, it wins with its country; when it is another language the dictionary one stays.
+	 * Call locale_js() outside apri_lingua_bot()/chiudi_lingua_bot(): inside, get_locale() may already be the
+	 * dictionary language.
+	 *
+	 * @return string
+	 */
+	private static function locale_formati() {
+		$sab_bot  = self::locale_widget();
+		$sab_sito = (string) get_locale();
+		if ( 1 === preg_match( '/^([a-z]{2})_([A-Z]{2})(?:_|$)/', $sab_sito, $sab_pezzi )
+			&& strtolower( substr( $sab_bot, 0, 2 ) ) === $sab_pezzi[1] ) {
+			return $sab_pezzi[1] . '_' . $sab_pezzi[2];
+		}
+		return $sab_bot;
+	}
+
 	public static function locale_js() {
-		return str_replace( '_', '-', self::locale_widget() );
+		return str_replace( '_', '-', self::locale_formati() );
 	}
 
 	/* The widget sentences in the bot language, the same ones the page hands to the widget:

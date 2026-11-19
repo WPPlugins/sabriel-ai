@@ -376,8 +376,11 @@ to{opacity:1;transform:none}}
    posto va `flex-shrink:0`, che vieta la compressione.
 
    I valori sono presi con selettori ad attributo (`[fill="none"]`,
-   `[stroke-width="1.8"]`): il CSS non puo' dire niente di diverso da quello che
-   dice il tag dell'icona, quindi non possono rompere un'icona.
+   `[stroke-width="1.8"]`) e vanno applicati SOLO all'elemento che quell'attributo
+   lo dichiara, oppure ai figli che NON ne dichiarano uno proprio (`*:not([fill])`).
+   ⚠ MAI la forma `svg[attributo] *`: impone il valore della cornice a TUTTI i figli,
+   anche a quelli che hanno un colore loro, e rompe le icone a colori (Giro 6b, D1:
+   come nella PRO).
 
    ⚠ ECCEZIONE VOLUTA: `opacity` NON e' forzata su .ic e .ix, le due icone del
    pulsante tondo, che si scambiano in dissolvenza (righe 9-12).
@@ -391,13 +394,35 @@ to{opacity:1;transform:none}}
 #sar svg:not(.ic):not(.ix){opacity:1!important}
 #sar svg *{display:inline!important;visibility:visible!important;opacity:1!important}
 #sar svg[stroke="currentColor"]{stroke:currentColor!important}
-#sar svg[stroke="currentColor"] *{stroke:inherit!important}
-#sar svg[fill="none"],#sar svg[fill="none"] *{fill:none!important}
-#sar svg[stroke-width="1.8"],#sar svg[stroke-width="1.8"] *{stroke-width:1.8!important}
-#sar svg[stroke-width="1.9"],#sar svg[stroke-width="1.9"] *{stroke-width:1.9!important}
-#sar svg[stroke-width="2"],#sar svg[stroke-width="2"] *{stroke-width:2!important}
-#sar svg[stroke-width="2.2"],#sar svg[stroke-width="2.2"] *{stroke-width:2.2!important}
-#sar svg[stroke-width="2.5"],#sar svg[stroke-width="2.5"] *{stroke-width:2.5!important}
+#sar svg[stroke="currentColor"] *:not([stroke]){stroke:inherit!important}
+#sar svg[fill="none"]{fill:none!important}
+#sar svg[fill="none"] *:not([fill]){fill:none!important}
+#sar svg [fill="none"]{fill:none!important}
+#sar svg [fill="currentColor"]{fill:currentColor!important}
+#sar svg[stroke-width="1.8"]{stroke-width:1.8!important}
+#sar svg[stroke-width="1.8"] *:not([stroke-width]){stroke-width:1.8!important}
+#sar svg[stroke-width="1.9"]{stroke-width:1.9!important}
+#sar svg[stroke-width="1.9"] *:not([stroke-width]){stroke-width:1.9!important}
+#sar svg[stroke-width="2"]{stroke-width:2!important}
+#sar svg[stroke-width="2"] *:not([stroke-width]){stroke-width:2!important}
+#sar svg[stroke-width="2.2"]{stroke-width:2.2!important}
+#sar svg[stroke-width="2.2"] *:not([stroke-width]){stroke-width:2.2!important}
+#sar svg[stroke-width="2.5"]{stroke-width:2.5!important}
+#sar svg[stroke-width="2.5"] *:not([stroke-width]){stroke-width:2.5!important}
+/* (Giro 6c) The line ENDS and CORNERS: the widget icons want them round (stroke-linecap and stroke-linejoin
+   «round», on the frame or on the child). They were not re-asserted: a theme squaring the lines with !important
+   changed the drawing of every stroke icon. Same safe form as above: the frame, the children that declare nothing,
+   the children that declare it themselves. */
+#sar svg[stroke-linecap="round"]{stroke-linecap:round!important}
+#sar svg[stroke-linecap="round"] *:not([stroke-linecap]){stroke-linecap:round!important}
+#sar svg [stroke-linecap="round"]{stroke-linecap:round!important}
+#sar svg[stroke-linejoin="round"]{stroke-linejoin:round!important}
+#sar svg[stroke-linejoin="round"] *:not([stroke-linejoin]){stroke-linejoin:round!important}
+#sar svg [stroke-linejoin="round"]{stroke-linejoin:round!important}
+/* (Giro 6c) The frame with a stroke colour of its own (the icon of the attached PDF): the colour stays the one of
+   the tag and the children with no colour inherit it, as for currentColor above. */
+#sar svg[stroke="#d92b2b"]{stroke:#d92b2b!important}
+#sar svg[stroke="#d92b2b"] *:not([stroke]){stroke:inherit!important}
 /* Il colore arriva dal bottone (currentColor): riaffermati gli stessi valori
    che il widget imposta gia' nelle proprie regole, non valori nuovi. */
 #sar-tog{color:var(--sab-bubble-icon)!important}
@@ -564,3 +589,16 @@ to{opacity:1;transform:none}}
   #sar-ta{scrollbar-width:thin}
   #sar-profbox{scrollbar-width:thin;scrollbar-color:rgba(128,128,128,.45) transparent}
 }
+
+/* The WhatsApp button while the message for the team is being prepared: it shows it is waiting and cannot be pressed
+   (see sabWaPronto() in widget-body.js). */
+#sar .sar-lbtn.sar-wa-attesa,#sar .sar-lbtn.sar-wa-attesa:hover{opacity:.6;cursor:progress}
+/* «New conversation» and the saved conversations are reached with the Tab key: a ring shows where you are. */
+#sar-newchat:focus-visible,.sar-hi:focus-visible{outline:2px solid var(--sab-secondary);outline-offset:2px}
+
+/* A box that is heard and not seen: the bot's new reply goes here for screen readers (#sar-live). */
+.sar-sr{position:absolute!important;top:0;left:0;width:1px;height:1px;margin:0;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0;pointer-events:none}
+
+/* THE WIDGET MUST NOT BE PRINTED. It is fixed on the screen, and browsers repeat a fixed box on EVERY sheet: the open
+   chat covered a third of each printed page. Tested with Chrome's print to PDF. Do not remove this rule. */
+@media print{#sar,#sar-toast{display:none!important}}

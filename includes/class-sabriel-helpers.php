@@ -500,12 +500,16 @@ class Sabriel_Helpers {
 		return '' !== $a && self::minuscolo( $a ) === self::minuscolo( $b );
 	}
 
-	public static function nome_lingua_bot() {
+	public static function nome_lingua_bot( $codice_scelto = '' ) {
 		$nomi = [
 			'it' => 'Italian', 'en' => 'English', 'es' => 'Spanish', 'fr' => 'French',
 			'de' => 'German', 'pt' => 'Portuguese', 'nl' => 'Dutch', 'ru' => 'Russian',
 			'id' => 'Indonesian',
 		];
+		/* A code handed in by the caller (the setup wizard, before anything is saved) wins. */
+		if ( is_string( $codice_scelto ) && isset( $nomi[ $codice_scelto ] ) ) {
+			return $nomi[ $codice_scelto ];
+		}
 		$codice = 'it';
 		if ( class_exists( 'Sabriel_Module_Settings' ) && method_exists( 'Sabriel_Module_Settings', 'bot_lingua_con_rilevamento' ) ) {
 			$codice = (string) Sabriel_Module_Settings::bot_lingua_con_rilevamento();
@@ -1074,5 +1078,86 @@ class Sabriel_Helpers {
 		$testo = str_replace( [ "\r", "\n", "\t" ], ' ', $testo );
 		$testo = trim( (string) preg_replace( '/\s+/u', ' ', $testo ) );
 		return function_exists( 'mb_substr' ) ? mb_substr( $testo, 0, 200 ) : substr( $testo, 0, 200 );
+	}
+
+	/**
+	 * (Round 6, Sara's test of 15 November 2026) THE PAGE CACHE AFTER A SAVE THAT VISITORS SEE.
+	 * Colours, logo, texts and the widget switches are written inside the site's pages: with a page cache plugin
+	 * (LiteSpeed Cache, WP Rocket...) whoever looked at the site as a visitor kept seeing the old widget until the cache
+	 * expired, sometimes for days, and the owner thought the save had not worked. After saving Appearance and Settings
+	 * the plugin asks the most used page cache plugins to clear it, only with the functions and hooks those plugins offer
+	 * for this, and only if they are there: it is the same as pressing their own button. No remote request from this
+	 * plugin. A server cache or a CDN that has no plugin must still be cleared by hand (the documentation says so).
+	 *
+	 * @return string[] Names of the cache plugins that were asked to clear, for the saved message.
+	 */
+	public static function svuota_cache_pagine() {
+		$fatti = [];
+		/* LiteSpeed Cache: the tag «*» = all pages (like its own «Purge All - LSCache»). It purges through a response
+		   header: when this page has already sent its headers, its public filter litespeed_delay_purge makes it keep the
+		   purge in its queue and send it with the next request, instead of losing it. */
+		if ( has_action( 'litespeed_purge' ) ) {
+			$rimanda = static function () {
+				return true;
+			};
+			if ( headers_sent() ) {
+				add_filter( 'litespeed_delay_purge', $rimanda, 99 );
+			}
+			do_action( 'litespeed_purge', '*' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- hook of LiteSpeed Cache
+			remove_filter( 'litespeed_delay_purge', $rimanda, 99 );
+			$fatti[] = 'LiteSpeed Cache';
+		}
+		if ( function_exists( 'rocket_clean_domain' ) ) {
+			rocket_clean_domain();
+			$fatti[] = 'WP Rocket';
+		}
+		if ( function_exists( 'w3tc_flush_posts' ) ) {
+			w3tc_flush_posts();
+			$fatti[] = 'W3 Total Cache';
+		}
+		if ( function_exists( 'wp_cache_clear_cache' ) ) {
+			wp_cache_clear_cache( is_multisite() ? get_current_blog_id() : 0 );
+			$fatti[] = 'WP Super Cache';
+		}
+		if ( function_exists( 'sg_cachepress_purge_cache' ) ) {
+			sg_cachepress_purge_cache();
+			$fatti[] = 'SiteGround Optimizer';
+		}
+		if ( function_exists( 'wpo_cache_flush' ) ) {
+			wpo_cache_flush();
+			$fatti[] = 'WP-Optimize';
+		}
+		$azioni = [
+			'wpfc_clear_all_cache'      => 'WP Fastest Cache',
+			'breeze_clear_all_cache'    => 'Breeze',
+			'wphb_clear_page_cache'     => 'Hummingbird',
+			'rt_nginx_helper_purge_all' => 'Nginx Helper',
+		];
+		if ( has_action( 'cache_enabler_clear_site_cache' ) ) {
+			$azioni['cache_enabler_clear_site_cache'] = 'Cache Enabler';
+		} elseif ( has_action( 'cache_enabler_clear_complete_cache' ) ) {
+			$azioni['cache_enabler_clear_complete_cache'] = 'Cache Enabler';
+		}
+		foreach ( $azioni as $azione => $nome ) {
+			if ( has_action( $azione ) ) {
+				do_action( $azione ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- hooks of other cache plugins
+				$fatti[] = $nome;
+			}
+		}
+		return array_values( array_unique( $fatti ) );
+	}
+
+	/**
+	 * The sentence for the saved message, or '' when no page cache plugin was found.
+	 *
+	 * @param string[] $nomi Names returned by svuota_cache_pagine().
+	 * @return string
+	 */
+	public static function frase_cache_svuotata( $nomi ) {
+		if ( empty( $nomi ) ) {
+			return '';
+		}
+		/* translators: %s: names of the page cache plugins that were cleared, for example «LiteSpeed Cache» */
+		return ' ' . sprintf( __( 'Page cache cleared too (%s): visitors see the changes right away.', 'sabriel-ai' ), implode( ', ', array_map( 'sanitize_text_field', (array) $nomi ) ) );
 	}
 }

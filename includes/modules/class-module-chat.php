@@ -1046,6 +1046,41 @@ class Sabriel_Module_Chat extends Sabriel_Module {
 	}
 
 	/**
+	 * (audit CH11) Le parole che, con un trattino lungo in mezzo, fanno un intervallo e non un inciso: i giorni della
+	 * settimana (anche abbreviati), i mesi e le taglie, nelle nove lingue, in minuscolo e senza accenti. Contano due
+	 * parole dello stesso elenco (due giorni, due mesi o due taglie). Vedi
+	 * togli_trattini_lunghi(): «lunedì – venerdì» deve restare dal lunedì al venerdì, non diventare «lunedì, venerdì».
+	 */
+	const PAROLE_DEGLI_INTERVALLI = [
+		'giorni' => [
+			'lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica', 'lun', 'mar', 'mer', 'gio', 'ven', 'sab', 'dom',
+			'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday', 'mon', 'tue', 'tues', 'wed', 'thu', 'thur', 'thurs', 'fri', 'sat', 'sun',
+			'montag', 'dienstag', 'mittwoch', 'donnerstag', 'freitag', 'samstag', 'sonntag', 'mo', 'di', 'mi', 'do', 'fr', 'sa', 'so',
+			'lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'domingo', 'mie', 'jue', 'vie',
+			'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche', 'jeu', 'sam', 'dim',
+			'segunda', 'terca', 'quarta', 'quinta', 'sexta', 'feira', 'seg', 'ter', 'qua', 'qui', 'sex',
+			'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag', 'zondag', 'ma', 'wo', 'vr', 'za', 'zo',
+			'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота', 'воскресенье', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс',
+			'senin', 'selasa', 'rabu', 'kamis', 'jumat', 'sabtu', 'minggu',
+		],
+		'mesi'   => [
+			'gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre',
+			'gen', 'feb', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic',
+			'january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'december',
+			'jan', 'jun', 'jul', 'aug', 'sep', 'sept', 'oct', 'dec',
+			'januar', 'februar', 'marz', 'mai', 'juni', 'juli', 'oktober', 'dezember', 'okt', 'dez',
+			'enero', 'febrero', 'abril', 'mayo', 'junio', 'julio', 'septiembre', 'octubre', 'noviembre', 'diciembre',
+			'janvier', 'fevrier', 'mars', 'avril', 'juin', 'juillet', 'aout', 'septembre', 'octobre', 'novembre', 'decembre',
+			'janeiro', 'fevereiro', 'marco', 'maio', 'junho', 'julho', 'setembro', 'outubro', 'dezembro',
+			'januari', 'februari', 'maart', 'mei', 'augustus',
+			'январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь',
+			'января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря',
+			'maret', 'agustus', 'desember',
+		],
+		'taglie' => [ 'xxs', 'xs', 's', 'm', 'l', 'xl', 'xxl', 'xxxl', '2xl', '3xl', '4xl', '5xl', '6xl' ],
+	];
+
+	/**
 	 * ⚠ I TRATTINI LUNGHI NON ARRIVANO AL CLIENTE.
 	 * Nel prompt il divieto c'e' gia', ma resta una regola scritta: misurato col banco
 	 * del 27 settembre 2026, Haiku li ha scritti lo stesso in almeno 7 risposte su 109.
@@ -1053,7 +1088,17 @@ class Sabriel_Module_Chat extends Sabriel_Module {
 	 *  - fra due numeri o prezzi diventano un trattino corto («17,00 € - 20,00 €»),
 	 *    cosi una forbice resta una forbice;
 	 *  - a inizio riga, usati come elenco, diventano un trattino corto;
+	 *  - (audit CH11) fra due giorni, due mesi o due taglie diventano un trattino corto
+	 *    («lunedì - venerdì», «S-XL»): prima diventavano una virgola e il cliente leggeva
+	 *    «aperti lunedì, venerdì», cioe' solo quei due giorni;
+	 *  - (audit CH11) quello corto (U+2013) attaccato a due parole, senza spazi, diventa
+	 *    un trattino corto, come fa gia' il widget («Milano-Roma», «Sala A-B»); quello
+	 *    lungo (U+2014) attaccato resta una virgola: in inglese e' l'inciso («models—gas»);
 	 *  - in tutti gli altri casi diventano una virgola.
+	 * (audit CH11) La virgola messa al posto del trattino passa da un segno provvisorio
+	 * (U+E000, un carattere che nel testo non c'e'): le pulizie qui sotto (virgola prima di
+	 * un punto, a fine riga, dopo una parentesi) toccano solo quelle. Prima toglievano anche
+	 * le virgole scritte dal bot: «Gentile cliente,» a capo perdeva la virgola.
 	 * Non si toccano mai i segnali per il widget ([PORTFOLIO:...], [AUTOBOOK:...] e
 	 * simili) ne' i link: si ripulisce solo il testo che sta fra l'uno e l'altro.
 	 *
@@ -1069,10 +1114,20 @@ class Sabriel_Module_Chat extends Sabriel_Module {
 		if ( ! is_array( $pezzi ) ) {
 			return $testo;
 		}
+		$intervalli = [];
+		foreach ( self::PAROLE_DEGLI_INTERVALLI as $tipo => $parole ) {
+			$intervalli[ $tipo ] = array_flip( $parole );
+		}
+		$normale    = function ( $parola ) {
+			$parola = function_exists( 'mb_strtolower' ) ? mb_strtolower( $parola, 'UTF-8' ) : strtolower( $parola );
+			return function_exists( 'remove_accents' ) ? remove_accents( $parola ) : $parola;
+		};
 		foreach ( $pezzi as $i => $pezzo ) {
 			if ( 1 === $i % 2 ) {
 				continue;
 			}
+			/* Il segno provvisorio non deve esserci gia' nel testo: se c'e' (non succede), via. */
+			$pezzo  = str_replace( "\u{E000}", '', $pezzo );
 			$regole = [
 				[
 					'/([0-9€$£%])[^\S\n]*[\x{2013}\x{2014}][^\S\n]*(?=[0-9€$£])/u',
@@ -1087,15 +1142,53 @@ class Sabriel_Module_Chat extends Sabriel_Module {
 					},
 				],
 				[
-					'/[^\S\n]*[\x{2013}\x{2014}]+[^\S\n]*/u',
-					function () {
-						return ', ';
+					'/([\p{L}\p{N}]+)([^\S\n]*)[\x{2013}\x{2014}]([^\S\n]*)([\p{L}\p{N}]+)/u',
+					function ( $m ) use ( $intervalli, $normale ) {
+						$prima = $normale( $m[1] );
+						$dopo  = $normale( $m[4] );
+						$spazi = '' !== $m[2] || '' !== $m[3];
+						foreach ( $intervalli as $tipo => $parole ) {
+							if ( ! isset( $parole[ $prima ], $parole[ $dopo ] ) ) {
+								continue;
+							}
+							/* Due parole dello STESSO tipo. Con gli spazi intorno, giorni e mesi contano solo da tre lettere in
+							   su: «non so – ma» (so e ma sono anche giorni abbreviati in tedesco e olandese) resta un inciso. */
+							if ( $spazi && 'taglie' !== $tipo && ( mb_strlen( $prima, 'UTF-8' ) < 3 || mb_strlen( $dopo, 'UTF-8' ) < 3 ) ) {
+								continue;
+							}
+							return $m[1] . ( $spazi ? ' - ' : '-' ) . $m[4];
+						}
+						return $m[0];
 					},
 				],
 				[
-					'/,[^\S\n]*(?=[,.;:!?)])|,[^\S\n]*$|(?<=\()[^\S\n]*,[^\S\n]*/mu',
+					'/(?<=[\p{L}\p{N}])\x{2013}(?=[\p{L}\p{N}])/u',
 					function () {
-						return '';
+						return '-';
+					},
+				],
+				[
+					'/[^\S\n]*[\x{2013}\x{2014}]+[^\S\n]*/u',
+					function () {
+						return "\u{E000}";
+					},
+				],
+				[
+					'/\x{E000}+(?=[,.;:!?)])|\x{E000}+[^\S\n]*$|^([^\S\n]*)\x{E000}+|(?<=\()\x{E000}+/mu',
+					function ( $m ) {
+						return isset( $m[1] ) ? $m[1] : '';
+					},
+				],
+				[
+					'/(?<=[,;:])\x{E000}+/u',
+					function () {
+						return ' ';
+					},
+				],
+				[
+					'/\x{E000}+/u',
+					function () {
+						return ', ';
 					},
 				],
 			];
@@ -1105,7 +1198,7 @@ class Sabriel_Module_Chat extends Sabriel_Module {
 					$pezzo = $nuovo;
 				}
 			}
-			$pezzi[ $i ] = $pezzo;
+			$pezzi[ $i ] = str_replace( "\u{E000}", ', ', $pezzo );
 		}
 		return implode( '', $pezzi );
 	}

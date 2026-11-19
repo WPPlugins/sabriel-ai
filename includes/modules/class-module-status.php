@@ -1033,8 +1033,8 @@ class Sabriel_Module_Status extends Sabriel_Module {
 			case 'bot_lingua':
 				return ( $scalare && in_array( $testo, Sabriel_Module_Settings::lingue_codici(), true ) ) ? [ 'valore' => $testo ] : $scarta;
 			case 'rate_soglia':
-				$numero = (int) preg_replace( '/[^0-9]/', '', $testo );
-				return ( $scalare && ! self::senza_cifre( $testo ) ) ? [ 'valore' => $numero > 0 ? (string) $numero : '' ] : $scarta;
+				/* Same function as the Settings save. */
+				return ( $scalare && ! self::senza_cifre( $testo ) ) ? [ 'valore' => Sabriel_Module_Settings::importo_intero_come_al_salvataggio( $testo ) ] : $scarta;
 			/*
 			 * ⚠ HERE THE SAVE REPLACES A VALUE IT DOES NOT KNOW WITH ITS OWN. For the
 			 * import that is a value that cannot be used: it is not applied, its default
@@ -1125,7 +1125,8 @@ class Sabriel_Module_Status extends Sabriel_Module {
 				if ( '' === $indirizzo ) {
 					continue;
 				}
-				$fuori[] = [ 'etichetta' => sanitize_text_field( $riga['etichetta'] ?? '' ), 'url' => $indirizzo ];
+				$sab_etichetta_riga = sanitize_text_field( $riga['etichetta'] ?? '' );
+				$fuori[]            = [ 'etichetta' => '' !== trim( $sab_etichetta_riga ) ? $sab_etichetta_riga : Sabriel_Module_Settings::etichetta_dal_link( $indirizzo ), 'url' => $indirizzo ];
 			}
 		}
 		return $fuori;
@@ -1170,12 +1171,13 @@ class Sabriel_Module_Status extends Sabriel_Module {
 		return [ $codice, $simbolo ];
 	}
 
-	/* Deposit and midpoint payment as the Settings save keeps them: digits only,
-	   between 0 and 100, together no more than 100 (the second one is shortened).
-	   Zero means empty. */
+	/* Deposit and midpoint payment as the Settings save keeps them: a whole number
+	   between 0 and 100 (decimal comma or point understood, then rounded), together
+	   no more than 100 (the second one is shortened). Zero means empty. */
 	private static function pagamento_come_al_salvataggio( $in ) {
 		$cifre   = static function ( $v ) {
-			return is_scalar( $v ) ? max( 0, min( 100, (int) preg_replace( '/[^0-9]/', '', (string) $v ) ) ) : 0;
+			/* Same function as the Settings save. */
+			return Sabriel_Module_Settings::percentuale_come_al_salvataggio( $v );
 		};
 		$acconto = $cifre( $in['pagamento_acconto_pct'] ?? '' );
 		$meta    = $cifre( $in['pagamento_meta_pct'] ?? '' );
