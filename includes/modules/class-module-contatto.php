@@ -11,6 +11,11 @@ class Sabriel_Module_Contatto extends Sabriel_Module {
 
 	const TR_MAX_PER_DESTINATARIO = 3;
 
+	/* How many summaries the same address can receive in a day: with the hourly cap alone a stranger could send
+	   72 a day to the same person. Six cover real use (several chats in a day, the automatic copies sent when the
+	   page is left) and take the value out of the abuse. */
+	const TR_MAX_AL_GIORNO = 6;
+
 	/* The longest signed reply that gets checked, in bytes. A real reply is far below it. */
 	const TR_MAX_GREZZO = 20000;
 
@@ -18,11 +23,12 @@ class Sabriel_Module_Contatto extends Sabriel_Module {
 	   gia' un nome. Quello senza nome e' quello che una modifica futura si dimentica. */
 	const TR_MAX_PER_RETE = 30;
 
-	/* ⚠ Prefissi dei freni, TUTTI E TRE dichiarati qui: sono le chiavi che il pulsante
+	/* ⚠ Prefissi dei freni, TUTTI dichiarati qui: sono le chiavi che il pulsante
 	   «Sblocca i limiti» passa a Sabriel_Helpers::freno_azzera(). Se se ne aggiunge uno
 	   nuovo e non finisce in questo elenco, quel freno diventa impossibile da togliere
-	   e chi prova il bot resta bloccato un'ora senza nessun modo di sbloccarsi. */
-	const PREFISSI_FRENI = [ 'sabriel_ai_tr_rl_', 'sabriel_ai_tr_dest_', 'sabriel_ai_qm_rl_' ];
+	   e chi prova il bot resta bloccato un'ora senza nessun modo di sbloccarsi.
+	   'sabriel_ai_tr_dg_' is the one-day cap per recipient. */
+	const PREFISSI_FRENI = [ 'sabriel_ai_tr_rl_', 'sabriel_ai_tr_dest_', 'sabriel_ai_qm_rl_', 'sabriel_ai_tr_dg_' ];
 
 	public function get_id() {
 		return 'contatto';
@@ -45,12 +51,13 @@ class Sabriel_Module_Contatto extends Sabriel_Module {
 
 		$ip_tr    = Sabriel_Helpers::ip_del_freno(); /* IPv6 counts as its /64 network */
 		$rl_tr_k  = 'sabriel_ai_tr_rl_' . md5( $ip_tr );
-		$rl_tr_n  = (int) get_transient( $rl_tr_k );
+		/* (fix 4, November 2026) these counters live in the plugin's own memory, not in transients: see Sabriel_Memoria */
+		$rl_tr_n  = (int) Sabriel_Memoria::leggi( $rl_tr_k );
 		if ( $rl_tr_n >= self::TR_MAX_PER_RETE ) {
 			Sabriel_Module_Traffico::registra_blocco_sicurezza( 'transcript_rate_limit' );
 			return new WP_REST_Response( [ 'ok' => false, 'error' => __( 'Too many requests, please try again shortly.', 'sabriel-ai' ) ], 429 );
 		}
-		set_transient( $rl_tr_k, $rl_tr_n + 1, HOUR_IN_SECONDS );
+		Sabriel_Memoria::scrivi( $rl_tr_k, $rl_tr_n + 1, HOUR_IN_SECONDS );
 		Sabriel_Helpers::freno_ricorda_chiave( $rl_tr_k, HOUR_IN_SECONDS );
 
 		$body     = json_decode( (string) $req->get_body(), true );
@@ -62,7 +69,15 @@ class Sabriel_Module_Contatto extends Sabriel_Module {
 
 		if ( $email ) {
 			$em_tr     = strtolower( trim( $email ) );
-			$prova_ok  = (bool) get_transient( Sabriel_Module_Chat::TRASCRIZIONE_PROVA . md5( $em_tr ) );
+			/*
+			 * The proof counts for the summary only if the bot answered that address in the last 24 hours (the
+			 * value is the time of the answer, see class-module-chat.php). Before, one message was enough for 30
+			 * days of summaries to any address. A real visitor does not notice: every bot answer renews the proof,
+			 * and the summary is sent only after new messages. 1 is the value written by earlier versions: it
+			 * stays valid until it expires, so chats running during the update do not lose their summary.
+			 */
+			$prova     = Sabriel_Memoria::leggi( Sabriel_Module_Chat::TRASCRIZIONE_PROVA . md5( $em_tr ) );
+			$prova_ok  = false !== $prova && ( 1 === (int) $prova || (int) $prova >= time() - DAY_IN_SECONDS );
 			$gettone_ok = $token_tr && Sabriel_Helpers::firma_token_valida( 'transcript|' . $em_tr, $token_tr );
 
 			if ( ! $prova_ok || ! $gettone_ok ) {
@@ -71,13 +86,22 @@ class Sabriel_Module_Contatto extends Sabriel_Module {
 			}
 
 			$rl_dest_k = 'sabriel_ai_tr_dest_' . md5( $em_tr );
-			$rl_dest_n = (int) get_transient( $rl_dest_k );
-			if ( $rl_dest_n >= self::TR_MAX_PER_DESTINATARIO ) {
+			$rl_dest_n = (int) Sabriel_Memoria::leggi( $rl_dest_k );
+			/* The day cap counts 24 hours from the first summary, not from the last one: a visitor who comes back
+			   every day is never locked out. */
+			$rl_dg_k = 'sabriel_ai_tr_dg_' . md5( $em_tr );
+			$rl_dg   = Sabriel_Memoria::leggi( $rl_dg_k );
+			$rl_dg   = ( is_array( $rl_dg ) && isset( $rl_dg['n'], $rl_dg['da'] ) && time() - (int) $rl_dg['da'] < DAY_IN_SECONDS ) ? $rl_dg : [ 'n' => 0, 'da' => time() ];
+			if ( $rl_dest_n >= self::TR_MAX_PER_DESTINATARIO || (int) $rl_dg['n'] >= self::TR_MAX_AL_GIORNO ) {
 				Sabriel_Module_Traffico::registra_blocco_sicurezza( 'transcript_troppe_al_destinatario' );
 				return new WP_REST_Response( [ 'ok' => false, 'error' => __( 'Too many requests, please try again shortly.', 'sabriel-ai' ) ], 429 );
 			}
-			set_transient( $rl_dest_k, $rl_dest_n + 1, HOUR_IN_SECONDS );
+			Sabriel_Memoria::scrivi( $rl_dest_k, $rl_dest_n + 1, HOUR_IN_SECONDS );
 			Sabriel_Helpers::freno_ricorda_chiave( $rl_dest_k, HOUR_IN_SECONDS );
+			$rl_dg['n']  = (int) $rl_dg['n'] + 1;
+			$rl_dg_resta = max( 1, (int) $rl_dg['da'] + DAY_IN_SECONDS - time() );
+			Sabriel_Memoria::scrivi( $rl_dg_k, $rl_dg, $rl_dg_resta );
+			Sabriel_Helpers::freno_ricorda_chiave( $rl_dg_k, $rl_dg_resta );
 		}
 
 		if ( count( $messages ) > self::TR_MAX_MESSAGGI ) {
@@ -131,7 +155,7 @@ class Sabriel_Module_Contatto extends Sabriel_Module {
 			);
 			$team_subj = $team_subj_registro . ' - ' . $name . ' <' . $email . '>';
 			$team_html = '<pre style="font-family:monospace;font-size:13px;line-height:1.6">' . esc_html( implode( "\n", $righe_trascrizione ) ) . '</pre>';
-			$team_head = [ 'Content-Type: text/html; charset=UTF-8', Sabriel_Helpers::intestazione_mittente( $business_name, $support_email ) ];
+			$team_head = array_merge( [ 'Content-Type: text/html; charset=UTF-8' ], Sabriel_Helpers::intestazioni_mittente( $business_name, $support_email ) );
 			/* Same email as always; if it fails, System status records «Chat <business>»
 			   without the visitor's name and address (see invia_email_riservata()). */
 			Sabriel_Module_Status::invia_email_riservata( $team_subj_registro, $support_email, $team_subj, $team_html, $team_head );
@@ -159,9 +183,18 @@ class Sabriel_Module_Contatto extends Sabriel_Module {
 			)
 			. '</p></td></tr>';
 
-		$html = '<!DOCTYPE html><html lang="' . esc_attr( Sabriel_Helpers::lingua_html() ) . '"><head><meta charset="UTF-8"></head><body style="margin:0;padding:0;background:#f0f0f0;font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif"><table width="100%" cellpadding="0" cellspacing="0" style="background:#f0f0f0;padding:30px 0"><tr><td align="center"><table width="600" cellpadding="0" cellspacing="0" style="background:#fff;border-radius:12px;overflow:hidden;max-width:600px"><tr><td style="background:' . esc_attr( Sabriel_Module_Branding::colore_email_sfondo() ) . ';padding:24px 30px;text-align:center"><div style="color:' . esc_attr( Sabriel_Module_Branding::colore_email_testo_intestazione() ) . ';font-size:20px;font-weight:700">' . esc_html( $business_name ) . '</div>' . ( $tagline ? '<div style="color:' . esc_attr( Sabriel_Module_Branding::colore_email_testo_intestazione() ) . ';opacity:0.65;font-size:12px;margin-top:4px">' . esc_html( $tagline ) . '</div>' : '' ) . '</td></tr><tr><td style="padding:30px 30px 10px"><p style="margin:0 0 6px;font-size:16px;font-weight:600;color:#111">' . sprintf( /* translators: %s: person's name */ esc_html__( 'Hi %s,', 'sabriel-ai' ), esc_html( $name ) ) . '</p><p style="margin:0 0 24px;font-size:14px;color:#555;line-height:1.6">' . esc_html__( 'here\'s the summary of your conversation with our digital assistant.', 'sabriel-ai' ) . '<br><span style="color:#999;font-size:12px">' . esc_html( $date ) . '</span></p></td></tr><tr><td style="padding:0 30px 10px"><div style="background:#f8f8f8;border-radius:10px;padding:20px">' . $bubbles . '</div></td></tr>' . $contatti_html . $nota_html . '</table></td></tr></table></body></html>';
+		/* The name in the greeting is written by the visitor and nobody checks it: with a phone number or an
+		   address in it, the email sent by the site became a message of the business written by a stranger.
+		   In that case the greeting goes without the name. */
+		/* translators: greeting at the top of the chat summary when the name written by the visitor cannot be shown */
+		$sab_saluto = esc_html__( 'Hi,', 'sabriel-ai' );
+		if ( self::nome_da_mostrare( $name ) ) {
+			/* translators: %s: person's name */
+			$sab_saluto = sprintf( esc_html__( 'Hi %s,', 'sabriel-ai' ), esc_html( $name ) );
+		}
+		$html = '<!DOCTYPE html><html lang="' . esc_attr( Sabriel_Helpers::lingua_html() ) . '"><head><meta charset="UTF-8"></head><body style="margin:0;padding:0;background:#f0f0f0;font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif"><table width="100%" cellpadding="0" cellspacing="0" style="background:#f0f0f0;padding:30px 0"><tr><td align="center"><table width="600" cellpadding="0" cellspacing="0" style="background:#fff;border-radius:12px;overflow:hidden;max-width:600px"><tr><td style="background:' . esc_attr( Sabriel_Module_Branding::colore_email_sfondo() ) . ';padding:24px 30px;text-align:center"><div style="color:' . esc_attr( Sabriel_Module_Branding::colore_email_testo_intestazione() ) . ';font-size:20px;font-weight:700">' . esc_html( $business_name ) . '</div>' . ( $tagline ? '<div style="color:' . esc_attr( Sabriel_Module_Branding::colore_email_testo_intestazione() ) . ';opacity:0.65;font-size:12px;margin-top:4px">' . esc_html( $tagline ) . '</div>' : '' ) . '</td></tr><tr><td style="padding:30px 30px 10px"><p style="margin:0 0 6px;font-size:16px;font-weight:600;color:#111">' . $sab_saluto . '</p><p style="margin:0 0 24px;font-size:14px;color:#555;line-height:1.6">' . esc_html__( 'here\'s the summary of your conversation with our digital assistant.', 'sabriel-ai' ) . '<br><span style="color:#999;font-size:12px">' . esc_html( $date ) . '</span></p></td></tr><tr><td style="padding:0 30px 10px"><div style="background:#f8f8f8;border-radius:10px;padding:20px">' . $bubbles . '</div></td></tr>' . $contatti_html . $nota_html . '</table></td></tr></table></body></html>';
 
-		$headers = [ 'Content-Type: text/html; charset=UTF-8', Sabriel_Helpers::intestazione_mittente( $business_name, $support_email ) ];
+		$headers = array_merge( [ 'Content-Type: text/html; charset=UTF-8' ], Sabriel_Helpers::intestazioni_mittente( $business_name, $support_email ) );
 		$oggetto_v = sprintf( /* translators: %s: business name */ __( 'The summary of your chat with %s', 'sabriel-ai' ), $business_name );
 
 		$sent = wp_mail( $email, $oggetto_v, $html, $headers );
@@ -336,6 +369,11 @@ class Sabriel_Module_Contatto extends Sabriel_Module {
 		if ( 'nome' !== $tipo ) {
 			return false;
 		}
+		/* The name sent with the summary (noti) is written by the visitor too: neither an address nor a long number
+		   may reach the visitor's copy as written by the business. */
+		if ( ! self::nome_da_mostrare( $valore ) ) {
+			return false;
+		}
 		if ( in_array( $valore, $noti['nome'], true ) ) {
 			return true;
 		}
@@ -343,6 +381,18 @@ class Sabriel_Module_Contatto extends Sabriel_Module {
 			return false;
 		}
 		return 1 === preg_match( '/^[\p{L}\p{M}\p{N}][\p{L}\p{M}\p{N}\s.,:;\'\x{2019}\/()+\-]*$/u', $valore );
+	}
+
+	/**
+	 * True when a name written by the visitor can go into the business's own lines (the greeting of the summary,
+	 * the name slot of the widget's sentences): no web or email address and fewer than four digits. A phone
+	 * number, a website or an email in the name slot reached the visitor's copy as written by the business.
+	 */
+	private static function nome_da_mostrare( $nome ) {
+		$nome = trim( (string) $nome );
+		return '' !== $nome
+			&& ! preg_match( '/@|:\/\/|www\.|[\p{L}\p{N}-]\.[a-z]{2,}\b/iu', $nome )
+			&& preg_match_all( '/\p{N}/u', $nome ) < 4;
 	}
 
 	public function rest_quick_message( WP_REST_Request $req ) {
@@ -362,16 +412,22 @@ class Sabriel_Module_Contatto extends Sabriel_Module {
 
 		$ip     = Sabriel_Helpers::ip_del_freno(); /* IPv6 counts as its /64 network */
 		$rl_key = 'sabriel_ai_qm_rl_' . md5( $ip );
-		$count  = (int) get_transient( $rl_key );
+		/* (fix 4, November 2026) Read and count under a short lock per address (Sabriel_Helpers::freno_lucchetto()), as
+		   in the other editions: without it a burst of messages sent together read the same number and all went
+		   through, and every message is an email to the owner. If the lock is not taken the count goes on as before. */
+		$sab_lucchetto = Sabriel_Helpers::freno_lucchetto( $rl_key );
+		Sabriel_Helpers::freno_rileggi( $rl_key );
+		$count  = (int) Sabriel_Memoria::leggi( $rl_key );
 		if ( $count >= 5 ) {
-			/* ⚠ Anche questo blocco va contato: senza, sotto un'ondata di spam il
-			   proprietario in Analitica non vede NIENTE e crede che non arrivi
-			   nessuno, mentre le richieste vengono respinte a raffica. Lo fa gia'
-			   /transcript: qui mancava. */
+			Sabriel_Helpers::freno_sblocca( $sab_lucchetto );
+			/* This block must be counted too: without it, under a wave of spam the owner
+			   sees NOTHING in Analytics and thinks nobody writes, while the requests are
+			   turned away one after the other. /transcript already did it: it was missing here. */
 			Sabriel_Module_Traffico::registra_blocco_sicurezza( 'quick_message_rate_limit' );
 			return new WP_REST_Response( [ 'ok' => false, 'error' => __( 'Too many messages, please try again later', 'sabriel-ai' ) ], 429 );
 		}
-		set_transient( $rl_key, $count + 1, HOUR_IN_SECONDS );
+		Sabriel_Memoria::scrivi( $rl_key, $count + 1, HOUR_IN_SECONDS );
+		Sabriel_Helpers::freno_sblocca( $sab_lucchetto );
 		Sabriel_Helpers::freno_ricorda_chiave( $rl_key, HOUR_IN_SECONDS );
 
 		$support_email = ( Sabriel_Module_Settings::get( 'support_email' ) ?: get_option( 'admin_email' ) );
@@ -383,7 +439,8 @@ class Sabriel_Module_Contatto extends Sabriel_Module {
 			. '<p><strong>' . esc_html__( 'Email', 'sabriel-ai' ) . ':</strong> ' . esc_html( $email ?: '-' ) . '</p>'
 			. '<p><strong>' . esc_html__( 'Phone', 'sabriel-ai' ) . ':</strong> ' . esc_html( $tel ?: '-' ) . '</p>'
 			. '<p><strong>' . esc_html__( 'Message', 'sabriel-ai' ) . ':</strong><br>' . nl2br( esc_html( $testo ) ) . '</p>';
-		$headers = [ 'Content-Type: text/html; charset=UTF-8', Sabriel_Helpers::intestazione_mittente( $business_name, $support_email ) ];
+		/* false: this email for the owner has its own Reply-To (the visitor), added right below. */
+		$headers = array_merge( [ 'Content-Type: text/html; charset=UTF-8' ], Sabriel_Helpers::intestazioni_mittente( $business_name, $support_email, false ) );
 		if ( $email && is_email( $email ) ) {
 			$headers[] = 'Reply-To: ' . $email;
 		}

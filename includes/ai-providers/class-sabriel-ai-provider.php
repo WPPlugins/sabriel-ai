@@ -382,6 +382,9 @@ abstract class Sabriel_AI_Provider {
 	/** True while «Test this key» runs: its call is not recorded. */
 	private static $prova_chiave = false;
 
+	/** (fix 4, November 2026) True while the Setup wizard uses a key just typed and not saved: see segna_chiave_prestata(). */
+	private static $chiave_prestata = false;
+
 	/**
 	 * To call around the «Test this key» call (true before, false after): its result
 	 * is already shown next to the button. A successful test still closes the open
@@ -392,6 +395,19 @@ abstract class Sabriel_AI_Provider {
 	 */
 	public static function segna_prova_chiave( $attiva ) {
 		self::$prova_chiave = (bool) $attiva;
+	}
+
+	/**
+	 * (fix 4, November 2026) To call around the Setup wizard call («Read my site with AI») made with the key just typed
+	 * and not saved yet (true before, false after). That call says nothing about the key the bot answers with: nothing
+	 * is recorded, not even the success. Before, when the saved key had an open error, a successful reading with the new
+	 * key closed it and the red dot of AI Engine went off while the bot still did not answer.
+	 *
+	 * @param bool $attiva True while the call runs.
+	 * @return void
+	 */
+	public static function segna_chiave_prestata( $attiva ) {
+		self::$chiave_prestata = (bool) $attiva;
 	}
 
 	/**
@@ -428,7 +444,8 @@ abstract class Sabriel_AI_Provider {
 	 * @return void
 	 */
 	private static function annota_esito( $motore, $esito, $modello, $code, $data, $rete ) {
-		if ( ! in_array( $motore, self::MOTORI, true ) || ! is_array( $esito ) ) {
+		/* (fix 4) the key lent by the Setup wizard is not the bot's key: see segna_chiave_prestata() */
+		if ( self::$chiave_prestata || ! in_array( $motore, self::MOTORI, true ) || ! is_array( $esito ) ) {
 			return;
 		}
 		$ora      = time();

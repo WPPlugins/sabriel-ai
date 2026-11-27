@@ -65,6 +65,27 @@ function sabOggiSito(){
 function sabOggiSitoIso(){var o=sabOggiSito();return o.y+'-'+String(o.m+1).padStart(2,'0')+'-'+String(o.d).padStart(2,'0');}
 
 var SAB_STAT_ON=!(window.SabrielAI&&('statistiche' in window.SabrielAI)&&!Number(window.SabrielAI.statistiche));
+/* (fix 4, November 2026) «STATISTICS» CONSENT. With a cookie banner that uses the WP Consent API, or with Complianz (SabrielAI.consenso_stat, see Sabriel_Module_Traffico::gestore_consenso()) the visit counts start only after the statistics consent: until then they wait here (at most 10) and go if the visitor accepts, also on the same page. If they refuse or withdraw the consent nothing goes. Without a banner everything is as before. The rest of the chat (conversation, abuse limits) does not depend on this consent: it is the service the visitor asks for. */
+var SAB_CONSENSO=(window.SabrielAI&&window.SabrielAI.consenso_stat)||'';
+var sabTrafficoInAttesa=[];
+function sabCookieConsenso(n){var m=document.cookie.match(new RegExp('(?:^|; )'+n+'=([^;]*)'));return m?decodeURIComponent(m[1]):'';}
+function sabConsensoStatistiche(){
+  if(!SAB_CONSENSO) return true;
+  try{
+    if(typeof window.wp_has_consent==='function') return !!window.wp_has_consent('statistics');
+    if(typeof window.cmplz_has_consent==='function') return !!window.cmplz_has_consent('statistics');
+  }catch(e){}
+  /* The banner function is not there yet (its script comes after this one): its cookie is read. Without it, wait. */
+  if('complianz'===SAB_CONSENSO) return sabCookieConsenso('cmplz_statistics')==='allow';
+  return sabCookieConsenso('wp_consent_statistics')==='allow';
+}
+function sabMandaTraffico(payload){
+  fetch(sabUrl('/traffico/log'),{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify(payload)
+  }).catch(function(){});
+}
 function sabTracciaTraffico(datiExtra){
   if(!SAB_STAT_ON) return;
   try{
@@ -75,12 +96,21 @@ function sabTracciaTraffico(datiExtra){
     var visitanteOggi=Math.abs(h).toString(36);
     var payload={v:visitanteOggi};
     for(var k in datiExtra){payload[k]=datiExtra[k];}
-    fetch(sabUrl('/traffico/log'),{
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body: JSON.stringify(payload)
-    }).catch(function(){});
+    if(sabConsensoStatistiche()){sabMandaTraffico(payload);}
+    else if(sabTrafficoInAttesa.length<10){sabTrafficoInAttesa.push(payload);}
   }catch(e){}
+}
+function sabConsensoCambiato(){
+  if(!sabTrafficoInAttesa.length||!sabConsensoStatistiche()) return;
+  var lista=sabTrafficoInAttesa;sabTrafficoInAttesa=[];
+  for(var i=0;i<lista.length;i++){sabMandaTraffico(lista[i]);}
+}
+if(SAB_CONSENSO){
+  /* Checked again when the banner says the consent changed, and once the page is loaded (for visitors who already accepted on an earlier page when the banner comes after this script). */
+  ['wp_listen_for_consent_change','cmplz_status_change','cmplz_enable_category'].forEach(function(ev){
+    document.addEventListener(ev,function(){setTimeout(sabConsensoCambiato,50);});
+  });
+  window.addEventListener('load',function(){[0,1000,3000].forEach(function(ms){setTimeout(sabConsensoCambiato,ms);});});
 }
 sabTracciaTraffico({percorso:location.pathname});
 var sabChatApertaTracciata=false;
@@ -178,6 +208,21 @@ function q(id){return document.getElementById(id)}
 var root=q('sar'),win=q('sar-win'),tog=q('sar-tog'),ndot=q('sar-ndot');
 
 if(root&&document.body&&root.parentNode!==document.body){document.body.appendChild(root);}
+/* The logo in the header and on the welcome screen is a CSS background: if the file does not load
+   (image deleted from the Media Library, settings imported from another site, domain changed) a
+   background cannot tell, and an empty circle was left. It is tried once: if it does not arrive,
+   the initial comes back, as the message bubbles already do (mkAvBot), and it is not asked for again. */
+(function sabControllaLogo(){
+  if(!LOGO_URL_LIVE) return;
+  var prova=new Image();
+  prova.onerror=function(){
+    LOGO_URL_LIVE='';
+    var lettera=sabIniziale(BOT_NAME_LIVE);
+    var pezzi=[q('sar-av')].concat(Array.prototype.slice.call(document.querySelectorAll('#sar .sar-wlogo')));
+    pezzi.forEach(function(el){ if(!el) return; el.style.backgroundImage='none'; el.textContent=lettera; });
+  };
+  prova.src=LOGO_URL_LIVE;
+})();
 var hbhist=q('sar-hbhist'),hbback=q('sar-hbback');
 var scw=q('sar-sc-w'),scc=q('sar-sc-c'),sch=q('sar-sc-h');
 var msgs=q('sar-msgs'),robanner=q('sar-robanner'),rotext=q('sar-rotext'),roback=q('sar-roback');
@@ -1313,10 +1358,12 @@ function mkAvBot(){
   if(LOGO_URL_LIVE){
     var img=document.createElement('img');img.src=LOGO_URL_LIVE;img.alt='';
     img.style.width='100%';img.style.height='100%';img.style.objectFit='contain';
-    img.onerror=function(){av.innerHTML='<span style="font-size:10px;font-weight:800;color:var(--sab-name-color)">'+sabEsc(sabIniziale(BOT_NAME_LIVE))+'</span>';};
+    img.onerror=function(){av.innerHTML='<span style="font-size:10px;font-weight:800;color:var(--sab-on-avatar)">'+sabEsc(sabIniziale(BOT_NAME_LIVE))+'</span>';};
     av.appendChild(img);
   } else {
-    av.innerHTML='<span style="font-size:10px;font-weight:800;color:var(--sab-name-color)">'+sabEsc(sabIniziale(BOT_NAME_LIVE))+'</span>';
+    /* One colour for the bot initial, worked out from the avatar background (--sab-on-avatar), as in the
+       header and on the welcome screen: before, it took the bot name colour, dark on dark with a light header. */
+    av.innerHTML='<span style="font-size:10px;font-weight:800;color:var(--sab-on-avatar)">'+sabEsc(sabIniziale(BOT_NAME_LIVE))+'</span>';
   }
   return av;
 }

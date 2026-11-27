@@ -99,14 +99,24 @@ class Sabriel_Module_Widget extends Sabriel_Module {
 			return;
 		}
 
-		wp_enqueue_style(
+		/*
+		 * (Mega test, 25 November 2026, PageSpeed) The widget stylesheet is only REGISTERED here: render_markup() prints
+		 * it in the footer, right before the widget markup. In the <head> it blocked the rendering of the whole page
+		 * (PageSpeed: "render-blocking requests") for a widget that sits at the bottom. Printed there, the page renders
+		 * without waiting for it and the widget, which comes after it, appears already styled. The inline styles below
+		 * (colors) stay attached to the stylesheet and go with it. No media="print" with onload: that is inline
+		 * JavaScript, and with plugins that combine CSS the stylesheet could stay "print only".
+		 */
+		wp_register_style(
 			'sabriel-ai-widget',
 			SABRIEL_AI_URL . 'public/css/widget.css',
 			[],
 			$this->versione_asset( 'public/css/widget.css' )
 		);
 
-		wp_add_inline_style( 'sabriel-ai-widget', '#sar{' . Sabriel_Module_Branding::css_variables() . '}' );
+		/* (fix 5, November 2026) Same selector as the starting variables in widget.css (#sar and #sar-toast, no longer
+		   :root): with equal selectors the later rule wins, so the colours chosen in the settings still win. */
+		wp_add_inline_style( 'sabriel-ai-widget', '#sar,#sar-toast{' . Sabriel_Module_Branding::css_variables() . '}' );
 
 
 		wp_enqueue_script(
@@ -147,6 +157,8 @@ class Sabriel_Module_Widget extends Sabriel_Module {
 			'emailTemporanee' => Sabriel_Helpers::domini_usa_e_getta(),
 			'restUrl'         => esc_url_raw( rest_url( 'sabriel/v1' ) ),
 			'statistiche'     => Sabriel_Module_Settings::get( 'statistiche_attive' ) ? 1 : 0,
+			/* (fix 4, November 2026) the cookie banner, if there is one: the counts wait for the «statistics» consent (widget-body.js) */
+			'consenso_stat'   => class_exists( 'Sabriel_Module_Traffico' ) ? Sabriel_Module_Traffico::gestore_consenso() : '',
 			'botName'         => Sabriel_Module_Branding::get( 'bot_name' ),
 			'logoUrl'         => esc_url_raw( Sabriel_Module_Branding::get( 'logo_url' ) ),
 		] );
@@ -168,6 +180,9 @@ class Sabriel_Module_Widget extends Sabriel_Module {
 		if ( ! file_exists( $partial ) ) {
 			return;
 		}
+		/* (Mega test, 25 November 2026, PageSpeed) The widget stylesheet, with its inline styles, here and not in the
+		   <head>: see enqueue_assets(). Before the markup, so the widget appears already styled. */
+		wp_print_styles( [ 'sabriel-ai-widget' ] );
 
 		$sab_lingua_cambiata = self::apri_lingua_bot();
 
@@ -238,7 +253,7 @@ class Sabriel_Module_Widget extends Sabriel_Module {
 			'waBriefingEtichettaRisposta' => __( 'HOW TO REPLY:', 'sabriel-ai' ),
 			/* translators: %1$s: business name; %2$s: customer name; %3$s: label of the advice line; %4$s: conversation text */
 			'waBriefingPrompt'   => __( "Analyze this conversation and write a briefing in the THIRD PERSON for the team at %1\$s who will reply on WhatsApp. Readable at a glance.\n\nReply ONLY in this format:\n\nThe customer %2\$s got in touch via chat.\n\nWHAT THEY WANT: [what they are looking for]\nWHAT THEY ASKED: [main questions]\nSITUATION: [the customer's sector or type of business, budget, urgency, other relevant details]\nMAIN CONCERN: [their uncertainty or objection]\n%3\$s [tone advice in 1 sentence]\n\nCONVERSATION:\n%4\$s", 'sabriel-ai' ),
-			'liveWhatsapp'       => __( 'WhatsApp - quick reply', 'sabriel-ai' ),
+			'liveWhatsapp'       => __( 'WhatsApp', 'sabriel-ai' ),
 			/* The WhatsApp button while the summary for the team is being prepared (four seconds at most). */
 			'livePreparo'        => __( 'Preparing your message…', 'sabriel-ai' ),
 			'limiteContattaci'   => __( 'Contact us now', 'sabriel-ai' ),
@@ -421,6 +436,18 @@ class Sabriel_Module_Widget extends Sabriel_Module {
 		$locale = self::locale_widget();
 		if ( $locale === get_locale() ) {
 			return '';
+		}
+		/*
+		 * (Fix 4, November 2026) NO switch_to_locale() ON SITES WITH MORE LANGUAGES. There Polylang or WPML decide the page
+		 * language, sometimes after setup_theme (Polylang «language from the content»), while restore_previous_locale()
+		 * always goes back to the language WordPress had at setup_theme: on an en_GB page with an en_US bot the page went
+		 * back to the site language, Polylang reloaded its translations in that language, and the greeting bubble and the
+		 * rest of the page came out in the wrong language. The widget texts are all the plugin's own: its dictionary is
+		 * enough («solo-plugin», as when the WordPress language pack is missing), WordPress keeps the page language.
+		 */
+		if ( class_exists( 'Sabriel_Module_Settings' ) && Sabriel_Module_Settings::sito_multilingue() ) {
+			self::carica_traduzioni( $locale );
+			return 'solo-plugin';
 		}
 		$cambio_wp = switch_to_locale( $locale );
 		self::carica_traduzioni( $locale );

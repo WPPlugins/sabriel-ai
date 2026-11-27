@@ -146,7 +146,7 @@ class Sabriel_Dettagli {
 			'author'       => $autore,
 			'homepage'     => $intestazione['PluginURI'],
 			'requires'     => self::campo( $readme, 'requires at least' ),
-			'tested'       => self::campo( $readme, 'tested up to' ),
+			'tested'       => self::testato_fino_a( self::campo( $readme, 'tested up to' ) ),
 			'requires_php' => self::campo( $readme, 'requires php' ),
 			'sections'     => $sezioni,
 		];
@@ -154,6 +154,28 @@ class Sabriel_Dettagli {
 
 	private static function campo( $readme, $nome ) {
 		return isset( $readme['campi'][ $nome ] ) ? $readme['campi'][ $nome ] : '';
+	}
+
+	/**
+	 * «Tested up to» counts for the whole major version, as on wordpress.org.
+	 * The readme states only the major version (7.1), as wordpress.org asks. Since WordPress 7 the
+	 * «View details» window compares the full number (version_compare in plugin-install.php): on a
+	 * 7.1.3 site «7.1» looked older and the window said the plugin was not tested with the current
+	 * version. For the plugins it hosts wordpress.org writes the latest 7.1.x by itself; this local
+	 * card does the same, and ONLY when the site runs the same major version and a final release
+	 * (7.1.3, not 7.1.4-beta). On a new major version (7.2) the notice stays, as it should. Same rule
+	 * as the paid edition.
+	 *
+	 * @param string $testato The «Tested up to» value of readme.txt.
+	 * @return string
+	 */
+	private static function testato_fino_a( $testato ) {
+		$testato = (string) $testato;
+		$sito    = (string) get_bloginfo( 'version' );
+		if ( preg_match( '/^\d+\.\d+$/', $testato ) && preg_match( '/^' . preg_quote( $testato, '/' ) . '\.\d+$/', $sito ) ) {
+			return $sito;
+		}
+		return $testato;
 	}
 
 	/**

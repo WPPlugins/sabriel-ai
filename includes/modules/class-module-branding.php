@@ -216,6 +216,35 @@ class Sabriel_Module_Branding extends Sabriel_Module {
 	}
 
 	/**
+	 * The readable text colour for a background: light on a dark background, dark on a light one
+	 * (the higher of the two WCAG contrast ratios). A value that is not a hex colour gets the light one.
+	 *
+	 * It colours the bot initial, which sits on the "Background behind the logo/initial" the owner
+	 * picks: before, the initial was a fixed white in the header and on the welcome screen and the
+	 * bot name colour next to the messages, so on a light background it could not be read.
+	 *
+	 * @param mixed  $sfondo Background colour (#rgb or #rrggbb).
+	 * @param string $chiaro Light text colour.
+	 * @param string $scuro  Dark text colour.
+	 * @return string
+	 */
+	public static function inchiostro_leggibile( $sfondo, $chiaro = '#ffffff', $scuro = '#111111' ) {
+		$h = ltrim( (string) $sfondo, '#' );
+		if ( 3 === strlen( $h ) ) {
+			$h = $h[0] . $h[0] . $h[1] . $h[1] . $h[2] . $h[2];
+		}
+		if ( ! preg_match( '/^[0-9a-fA-F]{6}$/', $h ) ) {
+			return $chiaro;
+		}
+		$lum = 0.0;
+		foreach ( [ 0.2126, 0.7152, 0.0722 ] as $sab_i => $sab_peso ) {
+			$sab_v = hexdec( substr( $h, $sab_i * 2, 2 ) ) / 255;
+			$lum  += $sab_peso * ( $sab_v <= 0.03928 ? $sab_v / 12.92 : pow( ( $sab_v + 0.055 ) / 1.055, 2.4 ) );
+		}
+		return ( ( $lum + 0.05 ) / 0.05 ) > ( 1.05 / ( $lum + 0.05 ) ) ? $scuro : $chiaro;
+	}
+
+	/**
 	 * The value of one colour for the widget CSS.
 	 *
 	 * Two sources, and they do not overlap: a key that has a panel control is read
@@ -263,6 +292,9 @@ class Sabriel_Module_Branding extends Sabriel_Module {
 			'--sab-profile-label'       => self::valore_css( 'profile_label_color' ),
 			'--sab-history-card-bg'  => self::valore_css( 'history_card_bg_color' ),
 			'--sab-avatar-bg'        => self::valore_css( 'avatar_bg_color' ),
+			/* The bot initial (header, welcome screen, messages, preview): one colour, worked out
+			   from the avatar background. */
+			'--sab-on-avatar'        => self::inchiostro_leggibile( self::valore_css( 'avatar_bg_color' ) ),
 			'--sab-input-text'       => self::valore_css( 'input_text_color' ),
 			'--sab-closed-btn-bg'    => self::valore_css( 'closed_button_bg_color' ),
 
@@ -354,7 +386,7 @@ class Sabriel_Module_Branding extends Sabriel_Module {
 		?>
 		<div class="wrap">
 			<h1><?php esc_html_e( 'Customization', 'sabriel-ai' ); ?></h1>
-			<p style="color:#666;max-width:900px"><?php esc_html_e( 'Every part of the widget can be customized on its own. Change a value and watch the preview update right away, before you even save.', 'sabriel-ai' ); ?></p>
+			<p style="color:#666;max-width:900px"><?php esc_html_e( 'The bot name, the logo and the main colors of the widget are set here. Change a value and watch the preview update right away, before you even save.', 'sabriel-ai' ); ?></p>
 
 			<?php if ( $msg ) : ?>
 				<div style="background:#eff9f0;border:1.5px solid #86d29a;color:#1a7d3a;padding:12px 18px;border-radius:8px;margin:16px 0;max-width:900px"><?php echo esc_html( $msg ); ?></div>
@@ -387,6 +419,7 @@ class Sabriel_Module_Branding extends Sabriel_Module {
 						self::nome_bot_predefinito()
 					);
 					?>
+					<p style="color:#888;font-size:12px;margin:-10px 0 16px"><?php esc_html_e( 'If you leave it empty your business name is used, and it changes by itself whenever you change it in Settings.', 'sabriel-ai' ); ?></p>
 					<div style="margin-bottom:18px">
 						<label style="font-weight:600;font-size:13px;display:block;margin-bottom:5px"><?php esc_html_e( 'Logo / avatar', 'sabriel-ai' ); ?></label>
 						<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -501,7 +534,7 @@ class Sabriel_Module_Branding extends Sabriel_Module {
 		?>
 		<div style="margin-bottom:16px">
 			<label style="font-weight:600;font-size:13px;display:block;margin-bottom:5px"><?php echo esc_html( $label ); ?></label>
-			<input type="text" name="<?php echo esc_attr( $name ); ?>" class="sab-color-field" data-preview-var="<?php echo esc_attr( $css_var ); ?>" value="<?php echo esc_attr( $value ); ?>">
+			<input type="text" name="<?php echo esc_attr( $name ); ?>" class="sab-color-field" data-preview-var="<?php echo esc_attr( $css_var ); ?>" data-default-color="<?php echo esc_attr( self::FIELDS[ $name ] ?? '' ); ?>" value="<?php echo esc_attr( $value ); ?>">
 		</div>
 		<?php
 	}
@@ -518,7 +551,7 @@ class Sabriel_Module_Branding extends Sabriel_Module {
 				<div id="sab-preview-open">
 					<div style="background:var(--sab-chat-bg);border-radius:16px;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.15);max-width:320px;margin:0 auto">
 						<div style="background:var(--sab-primary);padding:14px 16px;display:flex;align-items:center;gap:10px">
-							<div id="sab-preview-avatar" style="width:34px;height:34px;border-radius:50%;background:var(--sab-avatar-bg);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;overflow:hidden;flex-shrink:0;padding:3px;background-origin:content-box;box-sizing:border-box;<?php echo $v['logo_url'] ? 'background-image:url(' . esc_url( $v['logo_url'] ) . ');background-size:contain;background-position:center;background-repeat:no-repeat' : ''; ?>">
+							<div id="sab-preview-avatar" style="width:34px;height:34px;border-radius:50%;background:var(--sab-avatar-bg);color:var(--sab-on-avatar);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;overflow:hidden;flex-shrink:0;padding:3px;background-origin:content-box;box-sizing:border-box;<?php echo $v['logo_url'] ? 'background-image:url(' . esc_url( $v['logo_url'] ) . ');background-size:contain;background-position:center;background-repeat:no-repeat' : ''; ?>">
 								<span id="sab-preview-avatar-letter" style="<?php echo esc_attr( $v['logo_url'] ? 'display:none' : '' ); ?>"><?php echo esc_html( self::iniziale( $v['bot_name'] ) ); ?></span>
 							</div>
 							<div style="flex:1">
@@ -534,7 +567,7 @@ class Sabriel_Module_Branding extends Sabriel_Module {
 									<?php if ( $v['logo_url'] ) : ?>
 										<img src="<?php echo esc_url( $v['logo_url'] ); ?>" style="width:100%;height:100%;object-fit:contain;display:block">
 									<?php else : ?>
-										<span style="font-size:10px;font-weight:800;color:#fff"><?php echo esc_html( self::iniziale( $v['bot_name'] ) ); ?></span>
+										<span style="font-size:10px;font-weight:800;color:var(--sab-on-avatar)"><?php echo esc_html( self::iniziale( $v['bot_name'] ) ); ?></span>
 									<?php endif; ?>
 								</div>
 								<div style="background:var(--sab-bot-bubble-bg);color:var(--sab-bot-bubble-text);border-left:3px solid var(--sab-secondary);border-radius:4px 14px 14px 14px;padding:9px 13px;font-size:13px;max-width:80%;box-shadow:0 1px 4px rgba(0,0,0,.06)"><?php esc_html_e('Hi! How can I help you today?', 'sabriel-ai'); ?></div>
@@ -549,7 +582,7 @@ class Sabriel_Module_Branding extends Sabriel_Module {
 									<?php if ( $v['logo_url'] ) : ?>
 										<img src="<?php echo esc_url( $v['logo_url'] ); ?>" style="width:100%;height:100%;object-fit:contain;display:block">
 									<?php else : ?>
-										<span style="font-size:10px;font-weight:800;color:#fff"><?php echo esc_html( self::iniziale( $v['bot_name'] ) ); ?></span>
+										<span style="font-size:10px;font-weight:800;color:var(--sab-on-avatar)"><?php echo esc_html( self::iniziale( $v['bot_name'] ) ); ?></span>
 									<?php endif; ?>
 								</div>
 								<div style="background:var(--sab-bot-bubble-bg);color:var(--sab-bot-bubble-text);border-left:3px solid var(--sab-secondary);border-radius:4px 14px 14px 14px;padding:9px 13px;font-size:13px;max-width:80%;box-shadow:0 1px 4px rgba(0,0,0,.06)"><?php esc_html_e( 'Sure, tell me more about what you need', 'sabriel-ai' ); ?></div>
@@ -573,6 +606,10 @@ class Sabriel_Module_Branding extends Sabriel_Module {
 		<?php Sabriel_Base::script_inline_da( function () { ?>
 		(function(){
 
+			/* The "Bot name" field may stay empty, and empty means "use my business name": the preview
+			   has to show THAT name, not a question mark, or whoever empties the field thinks they
+			   broke something and types the name back in. */
+			var sabNomeRipiego = <?php echo wp_json_encode( self::nome_bot_predefinito() ); ?>;
 			/* The preview initial is the same as in the widget and in PHP: the first character as a
 			   reader sees it (a flag or an emoji made of several pieces stays whole). */
 			function sabPrimaLettera(s){
@@ -587,12 +624,23 @@ class Sabriel_Module_Branding extends Sabriel_Module {
 				if (!c) c = Array.from(s)[0] || '';
 				return c.toUpperCase();
 			}
+			/* The same rule as inchiostro_leggibile() in PHP, so the bot initial in the preview keeps
+			   the colour it will have on the site while the avatar background changes. */
+			function sabInchiostro(hex){
+				var h = String(hex == null ? '' : hex).replace(/^#/, '');
+				if (h.length === 3) h = h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
+				if (!/^[0-9a-fA-F]{6}$/.test(h)) return '#ffffff';
+				function canale(v){ v = v / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }
+				var lum = 0.2126 * canale(parseInt(h.substr(0,2),16)) + 0.7152 * canale(parseInt(h.substr(2,2),16)) + 0.0722 * canale(parseInt(h.substr(4,2),16));
+				return ((lum + 0.05) / 0.05) > (1.05 / (lum + 0.05)) ? '#111111' : '#ffffff';
+			}
 
 			jQuery(document).ready(function($){
 				$('.sab-color-field').wpColorPicker({
 					change: function(event, ui){
 						var v = ui.color.toString();
 						document.getElementById('sab-preview-root').style.setProperty(event.target.dataset.previewVar, v);
+						if (event.target.name === 'avatar_bg_color') document.getElementById('sab-preview-root').style.setProperty('--sab-on-avatar', sabInchiostro(v));
 					}
 				});
 
@@ -619,7 +667,7 @@ class Sabriel_Module_Branding extends Sabriel_Module {
 				});
 
 				document.getElementById('sab-bot-name').addEventListener('input', function(){
-					var val = this.value || '?';
+					var val = this.value || sabNomeRipiego;
 					document.getElementById('sab-preview-name').textContent = val;
 					/* The same initial as the widget, also in the preview chat bubbles (before, they kept
 					   the previous one until the logo was removed). */
@@ -657,10 +705,10 @@ class Sabriel_Module_Branding extends Sabriel_Module {
 					this.style.display = 'none';
 					document.getElementById('sab-preview-avatar').style.backgroundImage = 'none';
 					document.getElementById('sab-preview-avatar-letter').style.display = '';
-					var lettera = sabPrimaLettera(document.getElementById('sab-bot-name').value || '?');
+					var lettera = sabPrimaLettera(document.getElementById('sab-bot-name').value || sabNomeRipiego);
 					document.querySelectorAll('.sab-preview-msg-avatar').forEach(function(el){
 						el.style.padding = '';
-						el.innerHTML = '<span style="font-size:10px;font-weight:800;color:#fff"></span>';
+						el.innerHTML = '<span style="font-size:10px;font-weight:800;color:var(--sab-on-avatar)"></span>';
 						el.firstChild.textContent = lettera;
 					});
 				});
@@ -677,7 +725,13 @@ class Sabriel_Module_Branding extends Sabriel_Module {
 							.then(function(r){ return r.json(); })
 							.then(function(res){
 								logoSitoBtn.disabled = false;
-								if(!res.success || !res.data.logo_url){
+								/* A refused request (expired nonce or session: «-1», «0», success false) is not
+								   «no logo»: it used to send the owner looking for a problem that is not there. */
+								if(!res || !res.success){
+									risultato.textContent = <?php echo wp_json_encode( __( 'The search did not start: reload the page and try again.', 'sabriel-ai' ) ); ?>;
+									return;
+								}
+								if(!res.data || !res.data.logo_url){
 									risultato.textContent = <?php echo wp_json_encode( __( 'Your site doesn\'t have a logo set yet (Appearance → Customize → Site Identity in WordPress).', 'sabriel-ai' ) ); ?>;
 									return;
 								}

@@ -68,7 +68,11 @@ class Sabriel_Module_Dashboard extends Sabriel_Module {
 <?php /* The invitation to leave a review, shown once: see Sabriel_Recensione. */ ?>
 <?php if ( class_exists( 'Sabriel_Recensione' ) ) { Sabriel_Recensione::riquadro(); } ?>
 
-<div class="sab-fadeup" style="font-weight:700;font-size:16px;margin:26px 0 12px;animation-delay:60ms">&#127760; <?php esc_html_e( 'General site analytics', 'sabriel-ai' ); ?></div>
+<div class="sab-fadeup" style="font-weight:700;font-size:16px;margin:26px 0 12px;animation-delay:60ms">&#127760; <?php esc_html_e( 'General site analytics', 'sabriel-ai' ); ?> <span style="font-weight:400;font-size:12.5px;color:#888"><?php
+/* (audit SG10) The period the numbers cover: without it «Total visits» seemed to lose data from day 31 on. */
+/* translators: %d: number of days the Dashboard numbers cover, for example 30 */
+echo esc_html( sprintf( __( '(last %d days)', 'sabriel-ai' ), self::GIORNI_TRAFFICO ) );
+?></span></div>
 <?php
 /*
  * With visit statistics turned off the usual sentences became false: «fills in on its own»
@@ -77,8 +81,12 @@ class Sabriel_Module_Dashboard extends Sabriel_Module {
  * (registra_blocco_sicurezza), so the sentence says that too.
  */
 $sab_statistiche_spente = ! Sabriel_Module_Settings::get( 'statistiche_attive' );
+/* (audit SG5) Security blocks are counted on their own, also with no visit at all (statistics
+   off, or requests sent straight to the chat routes): with blocks to show, the numbers are
+   shown even when visits and chats are at zero. Before, they stayed hidden behind «no data». */
+$sab_ci_sono_numeri = $sab_traffico['ha_dati'] || (int) $sab_traffico['blocchi_sicurezza'] > 0;
 ?>
-<?php if ( ! $sab_traffico['ha_dati'] ) : ?>
+<?php if ( ! $sab_ci_sono_numeri ) : ?>
   <?php if ( $sab_statistiche_spente ) : ?>
   <div class="sab-empty"><?php esc_html_e( 'Visit statistics are turned off: you can turn them on in Settings → Limits. While they stay off, this section stays empty.', 'sabriel-ai' ); ?></div>
   <?php else : ?>

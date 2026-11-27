@@ -138,7 +138,7 @@ class Sabriel_Module_Prezzi extends Sabriel_Module {
 			],
 			[
 				__( 'Appointment booking', 'sabriel-ai' ),
-				__( 'A booking calendar inside the chat, aware of your opening hours, the capacity of each slot and the buffer between appointments. Visitors can also book conversationally: the assistant checks the day, the available hours and existing reservations before confirming, and never reports a booking it did not complete. Rescheduling and cancellation run through a signed link sent by email, so nobody can alter another person\'s appointment. For appointment-based businesses: practices, clinics, salons, consultants and workshops.', 'sabriel-ai' ),
+				__( 'A booking calendar inside the chat, aware of your opening hours, the length of an appointment and the capacity of each slot. Visitors can also book conversationally: the assistant checks the day, the available hours and existing reservations before confirming, and never reports a booking it did not complete. Rescheduling and cancellation run through a signed link sent by email, so nobody can alter another person\'s appointment. For appointment-based businesses: practices, clinics, salons, consultants and workshops.', 'sabriel-ai' ),
 			],
 			[
 				__( 'Lead scoring and analytics', 'sabriel-ai' ),

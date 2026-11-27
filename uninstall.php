@@ -90,6 +90,13 @@ if ( ! function_exists( 'sabriel_ai_disinstalla_sito' ) ) {
 			);
 		}
 
+		/* (fix 4, November 2026) The plugin's own memory (limit counters, proofs: Sabriel_Memoria) with its two options.
+		   The class is loaded here by hand: during uninstall the plugin is not running. */
+		if ( ! class_exists( 'Sabriel_Memoria' ) ) {
+			require_once __DIR__ . '/includes/class-sabriel-memoria.php';
+		}
+		Sabriel_Memoria::disinstalla();
+
 		wp_cache_flush();
 
 		wp_clear_scheduled_hook( 'sabriel_ai_pulizia_transient' );

@@ -899,7 +899,20 @@ class Sabriel_Helpers {
 	/* On an internal address every visitor shares one network address: the address count of the chat is worth this many times the per-person limit. */
 	const FRENO_FATTORE_IP  = 10;
 
-	public static function freno_ricorda_chiave( $chiave, $durata ) {
+	/**
+	 * Writes the key of a limit in the index, for «Unlock limits» (freno_azzera()).
+	 * (fix 4, November 2026) Only real transients need it: the counters in the plugin's own memory are found by
+	 * Sabriel_Memoria::cancella_prefissi(). Before, every new counter rewrote the whole index (up to 5000 entries)
+	 * for nothing. $transient = true for a limit that stays a transient even when the memory is ready (the traffic).
+	 *
+	 * @param string $chiave    Name of the limit.
+	 * @param int    $durata    Seconds.
+	 * @param bool   $transient True when the limit is written with set_transient().
+	 */
+	public static function freno_ricorda_chiave( $chiave, $durata, $transient = false ) {
+		if ( ! $transient && class_exists( 'Sabriel_Memoria' ) && Sabriel_Memoria::pronta() ) {
+			return;
+		}
 		$indice = get_option( self::FRENO_INDICE, [] );
 		if ( ! is_array( $indice ) ) {
 			$indice = [];
@@ -925,15 +938,22 @@ class Sabriel_Helpers {
 		global $wpdb;
 		$prefissi = (array) $prefissi;
 		$tolti    = 0;
+		/* (fix 4, November 2026) the counters that now live in the plugin's own memory (Sabriel_Memoria), one row each */
+		if ( class_exists( 'Sabriel_Memoria' ) ) {
+			$tolti += Sabriel_Memoria::cancella_prefissi( $prefissi );
+		}
 
 		$indice = get_option( self::FRENO_INDICE, [] );
 		if ( is_array( $indice ) && $indice ) {
 			foreach ( array_keys( $indice ) as $chiave ) {
 				foreach ( $prefissi as $p ) {
 					if ( 0 === strpos( $chiave, $p ) ) {
-						delete_transient( $chiave );
+						/* only what was really there as a transient is counted: the counters in the plugin's memory
+						   were already counted by cancella_prefissi() above */
+						if ( delete_transient( $chiave ) ) {
+							$tolti++;
+						}
 						unset( $indice[ $chiave ] );
-						$tolti++;
 						break;
 					}
 				}
@@ -1028,6 +1048,11 @@ class Sabriel_Helpers {
 	 * @param string $chiave Name of the transient.
 	 */
 	public static function freno_rileggi( $chiave ) {
+		/* (fix 4, November 2026) With the plugin's memory ready the counters are read from its table, always from the
+		   database: there is no copy in memory to forget. Needed only when Sabriel_Memoria falls back to transients. */
+		if ( class_exists( 'Sabriel_Memoria' ) && Sabriel_Memoria::pronta() ) {
+			return;
+		}
 		$chiave = (string) $chiave;
 		if ( wp_using_ext_object_cache() ) {
 			wp_cache_get( $chiave, 'transient', true );
@@ -1071,6 +1096,89 @@ class Sabriel_Helpers {
 			return 'From: ' . $indirizzo;
 		}
 		return 'From: "' . $nome . '" <' . $indirizzo . '>';
+	}
+
+	/**
+	 * The sender headers for every email of the plugin, in one place.
+	 * Every email used to leave with the support email as sender, whatever it was. When that address is not
+	 * on the site's own domain (Gmail, Yahoo: the usual case for a small business) the site's server sent
+	 * mail claiming to be that address: the anti-forgery checks of mail providers (SPF, DKIM, DMARC) fail and
+	 * summaries and messages ended up in spam or were rejected, while wp_mail() answered «sent».
+	 * Rule: support email on the site's domain (or a subdomain): sender = support email, as before. Otherwise:
+	 * sender = the address WordPress uses by default for this site (wordpress@domain), visible name = the
+	 * business, and the support email in Reply-To, so whoever replies writes there.
+	 * The WordPress default address is used on purpose, computed the way wp_mail() computes it: SMTP plugins
+	 * recognise it as «no preference» and put their own configured sender in its place. Do not change it.
+	 * On localhost or on a site reached by IP address the default address is not valid: nothing changes.
+	 *
+	 * @param string $nome                 Visible sender name (the business).
+	 * @param string $supporto             Support email.
+	 * @param bool   $rispondi_al_supporto false when the caller adds its own Reply-To (emails for the site owner).
+	 * @return string[] The headers to merge with the others: From, and Reply-To when needed.
+	 */
+	public static function intestazioni_mittente( $nome, $supporto, $rispondi_al_supporto = true ) {
+		$supporto = sanitize_email( (string) $supporto );
+		if ( ! $supporto || ! is_email( $supporto ) ) {
+			return [];
+		}
+		$sab_serie = self::mittente_di_wordpress();
+		$sab_da    = ( '' === $sab_serie || self::email_del_sito( $supporto ) ) ? $supporto : $sab_serie;
+		/**
+		 * Filters the sender address of the plugin's emails.
+		 *
+		 * @param string $sab_da   The sender address chosen by the plugin.
+		 * @param string $supporto The support email from the settings.
+		 */
+		$sab_da = sanitize_email( (string) apply_filters( 'sabriel_ai_mittente_email', $sab_da, $supporto ) );
+		if ( ! $sab_da || ! is_email( $sab_da ) ) {
+			$sab_da = $supporto;
+		}
+		$sab_testate = [ self::intestazione_mittente( $nome, $sab_da ) ];
+		if ( $rispondi_al_supporto && strtolower( $sab_da ) !== strtolower( $supporto ) ) {
+			$sab_testate[] = 'Reply-To: ' . $supporto;
+		}
+		return $sab_testate;
+	}
+
+	/**
+	 * The sender address WordPress uses by default for this site, computed the way wp_mail() does:
+	 * «wordpress@» plus the network domain without «www.». No lowercasing or other cleaning: SMTP plugins
+	 * compare it character by character with theirs. Empty when that domain cannot hold an email address
+	 * (localhost, a name without a dot, an IP address).
+	 */
+	public static function mittente_di_wordpress() {
+		$sab_host = (string) wp_parse_url( network_home_url(), PHP_URL_HOST );
+		if ( 0 === strpos( $sab_host, 'www.' ) ) {
+			$sab_host = substr( $sab_host, 4 );
+		}
+		if ( '' === $sab_host || false === strpos( $sab_host, '.' ) || filter_var( $sab_host, FILTER_VALIDATE_IP ) ) {
+			return '';
+		}
+		$sab_indirizzo = 'wordpress@' . $sab_host;
+		return is_email( $sab_indirizzo ) ? $sab_indirizzo : '';
+	}
+
+	/** True when the email is on the site's or the network's domain, or a subdomain of it (either way round). */
+	private static function email_del_sito( $email ) {
+		$sab_dom = strtolower( (string) substr( (string) strrchr( (string) $email, '@' ), 1 ) );
+		if ( '' === $sab_dom ) {
+			return false;
+		}
+		foreach ( [ home_url(), network_home_url() ] as $sab_url ) {
+			$sab_host = strtolower( (string) wp_parse_url( (string) $sab_url, PHP_URL_HOST ) );
+			if ( 0 === strpos( $sab_host, 'www.' ) ) {
+				$sab_host = substr( $sab_host, 4 );
+			}
+			if ( '' === $sab_host ) {
+				continue;
+			}
+			if ( $sab_dom === $sab_host
+				|| '.' . $sab_dom === substr( $sab_host, -strlen( '.' . $sab_dom ) )
+				|| '.' . $sab_host === substr( $sab_dom, -strlen( '.' . $sab_host ) ) ) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	public static function testo_una_riga( $testo ) {
@@ -1159,5 +1267,121 @@ class Sabriel_Helpers {
 		}
 		/* translators: %s: names of the page cache plugins that were cleared, for example «LiteSpeed Cache» */
 		return ' ' . sprintf( __( 'Page cache cleared too (%s): visitors see the changes right away.', 'sabriel-ai' ), implode( ', ', array_map( 'sanitize_text_field', (array) $nomi ) ) );
+	}
+
+	/**
+	 * (Giro 7a, double submit) A panel form that reaches the server twice does not do the work twice. Clicking the
+	 * button several times while the page loads sent the form at every click (TESTED on the test bench with 1.0.13:
+	 * 8 clicks, 8 sends): a repeated import set aside the configuration just imported as «the previous one», so the
+	 * real one was lost, and «Restore» and the report went out more than once. F5 does not send the form again in the
+	 * panel: WordPress rewrites the page address with history.replaceState (wp_admin_canonical_url()). The token is
+	 * there for a second send that arrives anyway (browser script not running, a connection the browser retries).
+	 * Each form carries a token of its own, new on every page (a hidden sab_invio field); when the work succeeds the
+	 * result is kept for one day (segna_invio_fatto()) and the same token coming back finds it (invio_gia_fatto())
+	 * instead of doing everything again. In the browser there is also js_un_invio_solo().
+	 *
+	 * @param string $azione Form name, for example 'importa_configurazione'.
+	 * @return array|null The result of the first send of this same form, or null when this is the first one.
+	 */
+	public static function invio_gia_fatto( $azione ) {
+		$sab_chiave = self::chiave_invio( $azione );
+		if ( '' === $sab_chiave ) {
+			return null;
+		}
+		$sab_fatto = get_transient( $sab_chiave );
+		return is_array( $sab_fatto ) ? $sab_fatto : null;
+	}
+
+	/**
+	 * (Giro 7a, double submit) Keep for one day the result of a successful send, for the token of the form.
+	 *
+	 * @param string $azione    Form name, the same as invio_gia_fatto().
+	 * @param array  $risultato What is needed to answer again (usually ['msg' => sentence]).
+	 */
+	public static function segna_invio_fatto( $azione, array $risultato ) {
+		$sab_chiave = self::chiave_invio( $azione );
+		if ( '' !== $sab_chiave ) {
+			set_transient( $sab_chiave, $risultato, DAY_IN_SECONDS );
+		}
+	}
+
+	/**
+	 * (Giro 7a, double submit) The sentence added to the answer when the same form arrived again.
+	 *
+	 * @return string
+	 */
+	public static function nota_invio_ripetuto() {
+		return __( 'The form arrived more than once (for example with a double click): everything was done only once.', 'sabriel-ai' );
+	}
+
+	/**
+	 * (Giro 7a, double submit) Transient name: user, form, token and fingerprint of the data. '' when the form has no
+	 * usable token.
+	 * Called only after the caller has checked the nonce of its own form.
+	 *
+	 * @param string $azione Form name.
+	 * @return string
+	 */
+	private static function chiave_invio( $azione ) {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- the caller has already checked the nonce of its form.
+		$sab_gettone = ( isset( $_POST['sab_invio'] ) && is_string( $_POST['sab_invio'] ) ) ? sanitize_key( wp_unslash( $_POST['sab_invio'] ) ) : '';
+		if ( '' === $sab_gettone || strlen( $sab_gettone ) > 64 ) {
+			return '';
+		}
+		return 'sab_inv_' . md5( get_current_user_id() . '|' . (string) $azione . '|' . $sab_gettone . '|' . self::impronta_invio() );
+	}
+
+	/**
+	 * (Giro 7a, double submit) Fingerprint of what the form carries: the fields, and for files their name, size and
+	 * upload result. A second send of the same form (double click, retried connection) carries the very same data, so
+	 * the same fingerprint. The same token with
+	 * DIFFERENT data is new work instead: it can happen when the browser, going back, puts an old token back into the
+	 * form and you change the file. Without the fingerprint the page would have said «done» without doing anything.
+	 * The content of the files is left out on purpose: the report screenshot is moved before the work is marked as
+	 * done, and the key of the check and the key of the mark must stay the same.
+	 *
+	 * @return string
+	 */
+	private static function impronta_invio() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- used only for an md5 fingerprint: never printed, never saved. The caller has checked the nonce.
+		$sab_campi = is_array( $_POST ) ? $_POST : [];
+		$sab_file  = [];
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- same as above: only name, size and upload result.
+		foreach ( (array) $_FILES as $sab_nome => $sab_f ) {
+			if ( ! is_array( $sab_f ) || ! isset( $sab_f['name'] ) || ! is_string( $sab_f['name'] ) ) {
+				continue;
+			}
+			$sab_file[ (string) $sab_nome ] = [
+				$sab_f['name'],
+				isset( $sab_f['size'] ) ? (int) $sab_f['size'] : 0,
+				isset( $sab_f['error'] ) ? (int) $sab_f['error'] : 0,
+			];
+		}
+		return md5( (string) wp_json_encode( [ $sab_campi, $sab_file ] ) );
+	}
+
+	/**
+	 * (Giro 7a, double submit) The JavaScript that lets a form leave only once: a second click (or Enter) while the
+	 * page is loading sends nothing, and the button looks busy. The flag is raised at once, inside the submit event, so
+	 * even two very fast clicks leave only once; the busy look comes a moment later, because another script may still
+	 * stop the send. After 20 seconds it can be pressed again (if the first
+	 * send had arrived, the server says so through the token). Coming back with the browser's Back button the form
+	 * takes a new token: sending it again on purpose is new work.
+	 *
+	 * @param string $selettore CSS selector of the forms to protect.
+	 * @return string Plain JavaScript, with no script tag around it (queue it with Sabriel_Base::script_inline()).
+	 */
+	public static function js_un_invio_solo( $selettore ) {
+		return '(function(){'
+			. 'var moduli=document.querySelectorAll(' . wp_json_encode( (string) $selettore ) . ');'
+			. 'function gettone(){try{if(window.crypto&&window.crypto.randomUUID){return window.crypto.randomUUID();}}catch(e){}return Date.now().toString(36)+"-"+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2);}'
+			. 'function occupato(f,si){f.dataset.sabInviato=si?"1":"";f.style.cursor=si?"progress":"";Array.prototype.forEach.call(f.querySelectorAll("button[type=submit],input[type=submit]"),function(b){b.style.opacity=si?".6":"";b.style.cursor=si?"progress":"";if(si){b.setAttribute("aria-disabled","true");}else{b.removeAttribute("aria-disabled");}});}'
+			. 'Array.prototype.forEach.call(moduli,function(f){f.addEventListener("submit",function(e){'
+			. 'if(f.dataset.sabInviato==="1"){e.preventDefault();e.stopImmediatePropagation();return;}'
+			. 'if(e.defaultPrevented){return;}f.dataset.sabInviato="1";'
+			. 'setTimeout(function(){if(e.defaultPrevented){f.dataset.sabInviato="";return;}occupato(f,true);setTimeout(function(){occupato(f,false);},20000);},0);'
+			. '});});'
+			. 'window.addEventListener("pageshow",function(ev){if(!ev.persisted){return;}Array.prototype.forEach.call(moduli,function(f){occupato(f,false);var g=f.querySelector("input[name=sab_invio]");if(g){g.value=gettone();}});});'
+			. '})();';
 	}
 }

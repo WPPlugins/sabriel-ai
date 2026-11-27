@@ -3,7 +3,7 @@
  * Plugin Name:       Sabriel AI - AI Agent & Chatbot for Customer Support
  * Plugin URI:        https://sabrielagency.com/sabriel-ai-en/
  * Description:       AI chat assistant for your site: answers customers using your own price list, opening hours and tone of voice. Bring your own key for Gemini, OpenAI or Claude.
- * Version:           1.0.13
+ * Version:           1.0.14
  * Requires at least: 6.8
  * Tested up to:      7.1
  * Requires PHP:      7.4
@@ -33,7 +33,7 @@ if ( defined( 'SABRIEL_AI_VERSION' ) ) {
 	return;
 } else {
 
-define( 'SABRIEL_AI_VERSION', '1.0.13' );
+define( 'SABRIEL_AI_VERSION', '1.0.14' );
 
 define( 'SABRIEL_AI_FILE', __FILE__ );
 define( 'SABRIEL_AI_DIR', plugin_dir_path( __FILE__ ) );
@@ -43,6 +43,7 @@ define( 'SABRIEL_AI_BASENAME', plugin_basename( __FILE__ ) );
 require_once SABRIEL_AI_DIR . 'includes/class-sabriel-base.php';
 require_once SABRIEL_AI_DIR . 'includes/class-sabriel-loader.php';
 require_once SABRIEL_AI_DIR . 'includes/class-sabriel-helpers.php';
+require_once SABRIEL_AI_DIR . 'includes/class-sabriel-memoria.php';
 require_once SABRIEL_AI_DIR . 'includes/class-sabriel-crypto.php';
 require_once SABRIEL_AI_DIR . 'includes/class-sabriel-dettagli.php';
 require_once SABRIEL_AI_DIR . 'includes/class-sabriel-orari.php';
@@ -103,6 +104,10 @@ function sabriel_ai_activate() {
 	if ( false === get_option( Sabriel_Base::OPTION_KEY ) ) {
 		add_option( Sabriel_Base::OPTION_KEY, Sabriel_Base::get_defaults() );
 	}
+
+	/* (fix 4, November 2026) the plugin's own memory (limit counters, proofs): see Sabriel_Memoria. If it fails here,
+	   it tries again by itself on first use (an update does not go through this function). */
+	Sabriel_Memoria::crea_tabella( true );
 
 	set_transient( 'sabriel_ai_activation_redirect', true, DAY_IN_SECONDS );
 }
@@ -175,7 +180,12 @@ function sabriel_ai_stili_admin() {
 	wp_register_style( 'sabriel-ai-admin', false, [], SABRIEL_AI_VERSION );
 	wp_enqueue_style( 'sabriel-ai-admin' );
 
-	$css = '#adminmenu #toplevel_page_sabriel-ai ul.wp-submenu{display:flex;flex-direction:column;}'
+	/* (November 2026) display:flex only where WordPress shows the submenu: on desktop (where a closed one sits off the
+	   screen) and, on phones, when the item is open or tapped (the "selected" class). Before, it always applied, and on
+	   phones a closed "Sabriel AI" left an empty black space as tall as all its items. */
+	$css = '@media screen and (min-width:783px){#adminmenu #toplevel_page_sabriel-ai ul.wp-submenu{display:flex;flex-direction:column;}}'
+		. '#adminmenu #toplevel_page_sabriel-ai.wp-has-current-submenu ul.wp-submenu,#adminmenu #toplevel_page_sabriel-ai.wp-menu-open ul.wp-submenu,'
+		. '#adminmenu #toplevel_page_sabriel-ai.opensub ul.wp-submenu,#adminmenu #toplevel_page_sabriel-ai.selected ul.wp-submenu{display:flex;flex-direction:column;}'
 		. '#adminmenu #toplevel_page_sabriel-ai ul.wp-submenu>li.wp-submenu-head{order:-2;}'
 		. '#adminmenu #toplevel_page_sabriel-ai ul.wp-submenu>li:has(>a[href*="page=sabriel-ai-wizard"]){order:-1;}'
 		/*

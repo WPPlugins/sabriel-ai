@@ -23,6 +23,23 @@ class Sabriel_Module_Status extends Sabriel_Module {
 		add_action( 'admin_menu', [ $this, 'add_warning_badge' ], 99 );
 
 		add_action( 'wp_mail_failed', [ $this, 'registra_errore_email' ] );
+		add_action( 'wp_mail_succeeded', [ $this, 'registra_invio_riuscito' ] );
+	}
+
+	/**
+	 * (audit SG11) An email went out after the last recorded failure: the failure is marked
+	 * as followed by a good send, with the time, so the «Last recorded send failure» row
+	 * stops being red for good because of one old failure. It writes once per failure, then
+	 * never again until the next failure (registra_errore_email() saves a new record
+	 * without the mark, and the row turns red again).
+	 */
+	public function registra_invio_riuscito() {
+		$e = get_option( self::OPT_ERRORE_EMAIL );
+		if ( ! is_array( $e ) || ! $e || ! empty( $e['risolto'] ) ) {
+			return;
+		}
+		$e['risolto'] = Sabriel_Helpers::now()->format( 'Y-m-d H:i:s' );
+		update_option( self::OPT_ERRORE_EMAIL, $e, false );
 	}
 
 	/**
@@ -250,7 +267,7 @@ class Sabriel_Module_Status extends Sabriel_Module {
 			'WooCommerce'             => $this->sino_diagnostica( class_exists( 'WooCommerce' ) ),
 			'WP_DEBUG'                => ( defined( 'WP_DEBUG' ) && WP_DEBUG ) ? 'acceso' : 'spento',
 			'Cifratura disponibile'   => ( class_exists( 'Sabriel_Crypto' ) && Sabriel_Crypto::cifratura_disponibile() ) ? 'sì' : 'NO (OpenSSL mancante)',
-			'Cron pulizia'            => $this->is_cron_scheduled( Sabriel_Module_Core::CLEANUP_HOOK ) ? 'programmato' : 'NON programmato',
+			'Cron pulizia'            => $this->is_cron_scheduled( Sabriel_Module_Core::CLEANUP_HOOK ) ? 'programmato' . ( $this->giro_cron_fermo( Sabriel_Module_Core::CLEANUP_HOOK ) ? ' (IN RITARDO dal ' . wp_date( 'Y-m-d H:i', $this->giro_cron_fermo( Sabriel_Module_Core::CLEANUP_HOOK ) ) . ': WP-Cron fermo?)' : '' ) : 'NON programmato',
 			'Codice fuori dal plugin' => $fuori ? 'SÌ: ' . implode( ', ', $fuori ) : 'no',
 		];
 	}
@@ -546,6 +563,9 @@ class Sabriel_Module_Status extends Sabriel_Module {
 			   customer's whole address, and this line goes to support. */
 			$out .= ': ' . self::maschera_indirizzi( $e['errore'] );
 		}
+		if ( ! empty( $e['risolto'] ) && is_scalar( $e['risolto'] ) ) {
+			$out .= ' (poi un invio riuscito il ' . $e['risolto'] . ')';
+		}
 		return $out;
 	}
 
@@ -556,7 +576,8 @@ class Sabriel_Module_Status extends Sabriel_Module {
 		}
 		$out = ( ! empty( $p['ok'] ) ? 'riuscita' : 'FALLITA' ) . ' il ' . ( $p['quando'] ?? '?' );
 		if ( empty( $p['ok'] ) && ! empty( $p['errore'] ) ) {
-			$out .= ': ' . $p['errore'];
+			/* (audit SG9) Covered here too: a test saved by an earlier version holds the addresses in full. */
+			$out .= ': ' . self::maschera_indirizzi( is_scalar( $p['errore'] ) ? (string) $p['errore'] : '' );
 		}
 		return $out;
 	}
@@ -569,7 +590,8 @@ class Sabriel_Module_Status extends Sabriel_Module {
 		check_admin_referer( 'sab_feedback_action', 'sab_feedback_nonce' );
 
 		$rl_key = 'sabriel_ai_fb_rl_' . get_current_user_id();
-		if ( (int) get_transient( $rl_key ) >= 5 ) {
+		/* (fix 4, November 2026) in the plugin's own memory, not in a transient: see Sabriel_Memoria */
+		if ( (int) Sabriel_Memoria::leggi( $rl_key ) >= 5 ) {
 			return [
 				'ok'        => false,
 				'messaggio' => sprintf(
@@ -654,9 +676,24 @@ class Sabriel_Module_Status extends Sabriel_Module {
 				$cartelle['error']   = false;
 				return $cartelle;
 			};
+			/* (audit SG8) The name WordPress checks is one of ours, with the extension of the REAL
+			   type found above: a JPEG saved as «image.jfif» or «photo.jpe», or a file without an
+			   extension, passed the check above and was then refused by wp_handle_upload(), which
+			   looks at the extension of the original name. The original name is never used anyway. */
+			$sab_file         = $_FILES['sab_fb_img']; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- handed to wp_handle_upload(), which validates and sanitizes the uploaded file itself; its name is replaced on the next line.
+			$sab_file['name'] = 'screenshot.' . $mime_ok[ $info['mime'] ];
+			/* (audit SG3) On a multisite network with the upload space limit switched on,
+			   WordPress checks every upload against the site quota and the «Max upload file size»
+			   (1500 KB by default) and, outside AJAX, stops the whole page with wp_die(). This file
+			   never enters the uploads folder (temporary folder, deleted after sending), so that
+			   check does not apply to it: it is taken off for this one call only. */
+			$sab_quota_ms = has_filter( 'wp_handle_upload_prefilter', 'check_upload_size' );
+			if ( false !== $sab_quota_ms ) {
+				remove_filter( 'wp_handle_upload_prefilter', 'check_upload_size', $sab_quota_ms );
+			}
 			add_filter( 'upload_dir', $sab_cartella_tmp );
 			$caricato = wp_handle_upload(
-				$_FILES['sab_fb_img'], // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- wp_handle_upload() validates and sanitizes the uploaded file itself.
+				$sab_file,
 				[
 					'test_form'                => false,
 					'mimes'                    => [ 'png' => 'image/png', 'jpg|jpeg' => 'image/jpeg', 'webp' => 'image/webp' ],
@@ -666,6 +703,9 @@ class Sabriel_Module_Status extends Sabriel_Module {
 				]
 			);
 			remove_filter( 'upload_dir', $sab_cartella_tmp );
+			if ( false !== $sab_quota_ms ) {
+				add_filter( 'wp_handle_upload_prefilter', 'check_upload_size', $sab_quota_ms );
+			}
 			if ( is_array( $caricato ) && empty( $caricato['error'] ) && ! empty( $caricato['file'] ) ) {
 				$allegati[]    = $caricato['file'];
 				$tmp_da_pulire = $caricato['file'];
@@ -699,7 +739,7 @@ class Sabriel_Module_Status extends Sabriel_Module {
 				),
 			];
 		}
-		set_transient( $rl_key, (int) get_transient( $rl_key ) + 1, HOUR_IN_SECONDS );
+		Sabriel_Memoria::scrivi( $rl_key, (int) Sabriel_Memoria::leggi( $rl_key ) + 1, HOUR_IN_SECONDS );
 		$sab_messaggio = __( 'Report sent, thank you. We\'ll reply to the address you provided.', 'sabriel-ai' );
 		if ( 'troppo_grande' === $sab_schermata_persa ) {
 			$sab_messaggio .= ' ' . sprintf(
@@ -719,10 +759,10 @@ class Sabriel_Module_Status extends Sabriel_Module {
 		}
 
 		$rl = 'sabriel_ai_prova_mail_' . get_current_user_id();
-		if ( (int) get_transient( $rl ) >= 5 ) {
+		if ( (int) Sabriel_Memoria::leggi( $rl ) >= 5 ) {
 			return [ 'ok' => false, 'messaggio' => __( 'You\'ve already run several tests. Try again in an hour.', 'sabriel-ai' ) ];
 		}
-		set_transient( $rl, (int) get_transient( $rl ) + 1, HOUR_IN_SECONDS );
+		Sabriel_Memoria::scrivi( $rl, (int) Sabriel_Memoria::leggi( $rl ) + 1, HOUR_IN_SECONDS );
 
 		$destinatario = get_option( 'admin_email' );
 		if ( ! $destinatario || ! is_email( $destinatario ) ) {
@@ -752,7 +792,10 @@ class Sabriel_Module_Status extends Sabriel_Module {
 		$esito = [
 			'quando'  => Sabriel_Helpers::now()->format( 'Y-m-d H:i:s' ),
 			'ok'      => (bool) $inviata,
-			'errore'  => mb_substr( $errore_vero, 0, 500 ),
+			/* (audit SG9) Covered like the «last recorded send failure»: this text goes into the
+			   summary for support too, and the readme says addresses are masked there. The message
+			   on screen right after the test keeps the whole error: only the administrator sees it. */
+			'errore'  => mb_substr( self::maschera_indirizzi( $errore_vero ), 0, 500 ),
 		];
 		update_option( self::OPT_PROVA_EMAIL, $esito, false );
 
@@ -824,6 +867,23 @@ class Sabriel_Module_Status extends Sabriel_Module {
 
 	private function is_cron_scheduled( $hook ) {
 		return (bool) wp_next_scheduled( $hook );
+	}
+
+	/**
+	 * (audit SG4) The run of a scheduled job that is more than a day late, or 0 (on time, or
+	 * not scheduled). The event is put back on the calendar at every admin page
+	 * (Sabriel_Module_Core), so «scheduled» is always true and the row was green by
+	 * construction, also on a site where WP-Cron never runs and the visit statistics are
+	 * therefore never deleted after 90 days. Threshold of 24 hours, the same in every
+	 * edition: WP-Cron starts with the visits, and a site without visits for a few hours
+	 * must not see red.
+	 *
+	 * @param string $hook Name of the scheduled job.
+	 * @return int Time of the run left behind, or 0.
+	 */
+	private function giro_cron_fermo( $hook ) {
+		$sab_prossimo = (int) wp_next_scheduled( $hook );
+		return ( $sab_prossimo > 0 && time() - $sab_prossimo > DAY_IN_SECONDS ) ? $sab_prossimo : 0;
 	}
 
 	private function classi_dichiarate_fuori() {
@@ -923,7 +983,14 @@ class Sabriel_Module_Status extends Sabriel_Module {
 			}
 
 			if ( is_bool( $def ) ) {
-				$out[ $chiave ] = (bool) $val;
+				/* (audit SG6) A yes/no written as «false», «no», «off» or as a list is not a yes/no:
+				   it does not get in, its default applies, and it is named like every other value
+				   that cannot be used. Before, (bool) turned any of them into «yes». */
+				if ( null === $val || is_bool( $val ) || in_array( $val, [ 0, 1, '0', '1', '' ], true ) ) {
+					$out[ $chiave ] = (bool) $val;
+				} else {
+					$scartate[] = $chiave;
+				}
 			} elseif ( is_int( $def ) ) {
 				$out[ $chiave ] = (int) $val;
 			} elseif ( is_float( $def ) ) {
@@ -1021,8 +1088,12 @@ class Sabriel_Module_Status extends Sabriel_Module {
 			case 'service_area':
 				return $scalare ? [ 'valore' => Sabriel_Module_Settings::taglia( $testo, Sabriel_Module_Settings::MAX_LUNGHEZZA_CAMPO ) ] : $scarta;
 			case 'website_url':
-				$testo = Sabriel_Module_Settings::taglia( $testo, Sabriel_Module_Settings::MAX_LUNGHEZZA_CAMPO );
-				return $scalare ? [ 'valore' => '' !== $testo ? esc_url_raw( $testo ) : '' ] : $scarta;
+				/* (audit SG14) Checked as an address on the value as the file holds it, like the logo
+				   and the page links: sanitize_text_field() removes the %XX sequences, so an address
+				   the panel had saved with a space («chi%20siamo») or with a Cyrillic or Greek page
+				   name came back from an export as a different address, without a word. */
+				$sab_sito = $scalare ? Sabriel_Module_Settings::taglia( trim( (string) $val ), Sabriel_Module_Settings::MAX_LUNGHEZZA_CAMPO ) : '';
+				return $scalare ? [ 'valore' => '' !== $sab_sito ? esc_url_raw( $sab_sito ) : '' ] : $scarta;
 			case 'support_email':
 				$testo = Sabriel_Module_Settings::taglia( $testo, Sabriel_Module_Settings::MAX_LUNGHEZZA_CAMPO );
 				return ( $scalare && ( '' === $testo || is_email( $testo ) ) ) ? [ 'valore' => $testo ] : $scarta;
@@ -1230,10 +1301,30 @@ class Sabriel_Module_Status extends Sabriel_Module {
 
 		$sab_fb_msg = '';
 		$sab_fb_err = '';
+		/* (audit SG2) What the owner typed, put back into the form when the report did NOT go
+		   (screenshot too big or not an image, confirmation missing, email not sent): any of
+		   these errors used to reload the page with the description gone. After a report that
+		   went, the form is empty as before. */
+		$sab_fb_testo_prima = '';
+		$sab_fb_email_prima = '';
 		if ( Sabriel_Helpers::e_una_post() && isset( $_POST['sab_feedback_nonce'] ) && check_admin_referer( 'sab_feedback_action', 'sab_feedback_nonce' ) ) {
-			$sab_fb_msg_res = $this->gestisci_segnalazione();
+			/* (Giro 7a, double submit) The same report arriving again (double click) does not go out again: the
+			   answer is the same as the first time. See Sabriel_Helpers::invio_gia_fatto(). */
+			$sab_gia_fatto = Sabriel_Helpers::invio_gia_fatto( 'segnalazione' );
+			if ( $sab_gia_fatto ) {
+				$sab_fb_msg_res = [ 'ok' => true, 'messaggio' => (string) ( $sab_gia_fatto['msg'] ?? '' ) . ' ' . Sabriel_Helpers::nota_invio_ripetuto() ];
+			} else {
+				$sab_fb_msg_res = $this->gestisci_segnalazione();
+				if ( $sab_fb_msg_res['ok'] ) {
+					Sabriel_Helpers::segna_invio_fatto( 'segnalazione', [ 'msg' => $sab_fb_msg_res['messaggio'] ] );
+				}
+			}
 			$sab_fb_msg     = $sab_fb_msg_res['ok'] ? $sab_fb_msg_res['messaggio'] : '';
 			$sab_fb_err     = $sab_fb_msg_res['ok'] ? '' : $sab_fb_msg_res['messaggio'];
+			if ( ! $sab_fb_msg_res['ok'] ) {
+				$sab_fb_testo_prima = mb_substr( sanitize_textarea_field( wp_unslash( $_POST['sab_fb_testo'] ?? '' ) ), 0, 5000 );
+				$sab_fb_email_prima = sanitize_text_field( wp_unslash( $_POST['sab_fb_email'] ?? '' ) );
+			}
 		}
 
 		$sab_mail_msg = '';
@@ -1251,13 +1342,23 @@ class Sabriel_Module_Status extends Sabriel_Module {
 
 			$sab_err_import  = isset( $_FILES['sab_import_file']['error'] ) ? (int) $_FILES['sab_import_file']['error'] : UPLOAD_ERR_NO_FILE;
 			$sab_size_import = isset( $_FILES['sab_import_file']['size'] ) ? (int) $_FILES['sab_import_file']['size'] : 0;
-			if ( '' === $sab_tmp_import || UPLOAD_ERR_OK !== $sab_err_import || ! is_uploaded_file( $sab_tmp_import ) ) {
+			/* (Giro 7a, double submit) The same import arriving again (double click): doing it again set aside the
+			   configuration just imported as «the previous one», and the real previous one was lost. */
+			$sab_gia_fatto = Sabriel_Helpers::invio_gia_fatto( 'importa_configurazione' );
+			if ( $sab_gia_fatto ) {
+				$import_msg = (string) ( $sab_gia_fatto['msg'] ?? '' ) . ' ' . Sabriel_Helpers::nota_invio_ripetuto();
+			} elseif ( '' === $sab_tmp_import || UPLOAD_ERR_OK !== $sab_err_import || ! is_uploaded_file( $sab_tmp_import ) ) {
 				$import_err = __( 'No valid file uploaded.', 'sabriel-ai' );
 			} elseif ( $sab_size_import > 2 * 1024 * 1024 ) {
 
 				$import_err = __( 'The file is too large to be a configuration for this plugin.', 'sabriel-ai' );
 			} else {
-				$contenuto = file_get_contents( $sab_tmp_import ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- the file has just been uploaded and is checked with is_uploaded_file(); it is a local path, never a URL.
+				$contenuto = (string) file_get_contents( $sab_tmp_import ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- the file has just been uploaded and is checked with is_uploaded_file(); it is a local path, never a URL.
+				/* (audit SG7) A file saved again with Windows Notepad may start with the three bytes
+				   of the BOM: json_decode() does not accept them. */
+				if ( 0 === strncmp( $contenuto, "\xEF\xBB\xBF", 3 ) ) {
+					$contenuto = substr( $contenuto, 3 );
+				}
 				$decodificato = json_decode( $contenuto, true );
 				if ( ! is_array( $decodificato ) || json_last_error() !== JSON_ERROR_NONE ) {
 					$import_err = __( 'The file isn\'t a valid configuration (unrecognized JSON).', 'sabriel-ai' );
@@ -1304,6 +1405,7 @@ class Sabriel_Module_Status extends Sabriel_Module {
 								implode( ', ', $sab_scartate )
 							);
 						}
+						Sabriel_Helpers::segna_invio_fatto( 'importa_configurazione', [ 'msg' => $import_msg ] );
 					}
 				}
 			}
@@ -1311,13 +1413,21 @@ class Sabriel_Module_Status extends Sabriel_Module {
 
 		if ( Sabriel_Helpers::e_una_post() && isset( $_POST['sab_ripristina_nonce'] ) && check_admin_referer( 'sab_ripristina_action', 'sab_ripristina_nonce' ) ) {
 			$copia = get_option( self::OPT_BACKUP_PRE_IMPORT );
-			if ( empty( $copia['dati'] ) || ! is_array( $copia['dati'] ) ) {
+			/* (Giro 7a, double submit) Arriving again (double click): the copy has already been put back and removed,
+			   so the answer is the same as the first time instead of «There is no previous configuration». */
+			$sab_gia_fatto = Sabriel_Helpers::invio_gia_fatto( 'ripristina_configurazione' );
+			/* (audit SG12) The copy must EXIST, it may be empty: an empty copy means the defaults,
+			   which is exactly the state before the import on a site that had no settings yet. */
+			if ( $sab_gia_fatto ) {
+				$import_msg = (string) ( $sab_gia_fatto['msg'] ?? '' ) . ' ' . Sabriel_Helpers::nota_invio_ripetuto();
+			} elseif ( ! is_array( $copia ) || ! isset( $copia['dati'] ) || ! is_array( $copia['dati'] ) ) {
 				$import_err = __( 'There is no previous configuration to restore.', 'sabriel-ai' );
 			} else {
 				update_option( Sabriel_Base::OPTION_KEY, $copia['dati'] );
 				Sabriel_Base::svuota_cache();
 				delete_option( self::OPT_BACKUP_PRE_IMPORT );
 				$import_msg = __( 'Previous configuration restored.', 'sabriel-ai' );
+				Sabriel_Helpers::segna_invio_fatto( 'ripristina_configurazione', [ 'msg' => $import_msg ] );
 			}
 		}
 
@@ -1390,7 +1500,21 @@ class Sabriel_Module_Status extends Sabriel_Module {
 				<tbody>
 					<tr>
 						<td><?php esc_html_e( 'Automatic cleanup of expired data', 'sabriel-ai' ); ?></td>
-						<td><?php Sabriel_Base::stampa( $this->badge( $cron_pulizia, $cron_pulizia ? __( 'Scheduled (default)', 'sabriel-ai' ) : __( 'Not scheduled', 'sabriel-ai' ) )); ?></td>
+						<td>
+							<?php
+							/* (audit SG4) See giro_cron_fermo(). */
+							$sab_cron_fermo = $this->giro_cron_fermo( 'sabriel_ai_pulizia_transient' );
+							if ( $sab_cron_fermo ) {
+								Sabriel_Base::stampa( $this->badge( false, sprintf(
+									/* translators: %s: date and time the scheduled job should have started */
+									__( 'The run planned for %s did not start: WordPress scheduled jobs (WP-Cron) are not running on this site. Ask your hosting provider.', 'sabriel-ai' ),
+									Sabriel_Helpers::data_ora_locale( $sab_cron_fermo, get_option( 'date_format' ) . ' ' . get_option( 'time_format' ) )
+								) ) );
+							} else {
+								Sabriel_Base::stampa( $this->badge( $cron_pulizia, $cron_pulizia ? __( 'Scheduled (default)', 'sabriel-ai' ) : __( 'Not scheduled', 'sabriel-ai' ) ) );
+							}
+							?>
+						</td>
 					</tr>
 					<tr>
 						<?php
@@ -1581,6 +1705,23 @@ class Sabriel_Module_Status extends Sabriel_Module {
 
 								Sabriel_Base::stampa( $this->badge( true, __( 'None so far', 'sabriel-ai' ) ));
 								echo '<span style="margin-left:8px;color:#888;font-size:12.5px">' . esc_html__( '(no failure seen, this isn\'t proof that sending works yet: use the button below)', 'sabriel-ai' ) . '</span>';
+							} elseif ( ! empty( $sab_ultimo_errore['risolto'] ) && is_scalar( $sab_ultimo_errore['risolto'] ) ) {
+								/* (audit SG11) A later email went out: gray, not red. The details stay readable below. */
+								echo '<span style="display:inline-block;padding:3px 10px;border-radius:12px;font-weight:600;font-size:12.5px;color:#475569;background:#f1f5f9">' . esc_html( sprintf(
+									/* translators: 1: date and time of the failed send; 2: date and time of a later email that went out */
+									__( '%1$s, then an email went out on %2$s', 'sabriel-ai' ),
+									$sab_ultimo_errore['quando'] ?? '',
+									(string) $sab_ultimo_errore['risolto']
+								) ) . '</span>';
+								echo '<div style="margin-top:6px;color:#64748b;font-size:12.5px">';
+								if ( ! empty( $sab_ultimo_errore['errore'] ) ) {
+									echo '<code style="background:#f1f5f9;padding:2px 5px">' . esc_html( $sab_ultimo_errore['errore'] ) . '</code>';
+								}
+								if ( ! empty( $sab_ultimo_errore['oggetto'] ) ) {
+									/* translators: %s: subject of the email that failed to send */
+									echo '<br><span style="color:#888">' . esc_html( sprintf( __( 'Message not sent: “%s”', 'sabriel-ai' ), $sab_ultimo_errore['oggetto'] ) ) . '</span>';
+								}
+								echo '</div>';
 							} else {
 								Sabriel_Base::stampa( $this->badge( false, $sab_ultimo_errore['quando'] ?? '' ));
 								echo '<div style="margin-top:6px;color:#a33;font-size:12.5px">';
@@ -1665,6 +1806,11 @@ class Sabriel_Module_Status extends Sabriel_Module {
 				);
 				?>
 			</p>
+			<?php /* (audit SG13) The summary that goes with the report, readable before sending: the confirmation box below asks the owner to have checked what is sent. */ ?>
+			<details style="max-width:560px;margin:0 0 10px">
+				<summary style="cursor:pointer;font-size:12.5px;color:#1461CC"><?php esc_html_e( 'See the summary that is sent', 'sabriel-ai' ); ?></summary>
+				<pre style="max-height:280px;overflow:auto;background:#f6f7f7;border:1px solid #e5e5e5;border-radius:6px;padding:10px 12px;margin:8px 0 0;font-size:11.5px;line-height:1.5;white-space:pre-wrap;word-break:break-word"><?php echo esc_html( $testo_diagnostica ); ?></pre>
+			</details>
 
 			<?php if ( $sab_fb_msg ) : ?>
 				<div style="background:#eff9f0;border:1.5px solid #86d29a;color:#1a7d3a;padding:12px 18px;border-radius:8px;margin:12px 0;max-width:560px"><?php echo esc_html( $sab_fb_msg ); ?></div>
@@ -1675,11 +1821,12 @@ class Sabriel_Module_Status extends Sabriel_Module {
 
 			<form method="post" enctype="multipart/form-data" style="max-width:560px;background:#fff;border:1px solid #e5e5e5;border-radius:10px;padding:16px 18px">
 				<?php wp_nonce_field( 'sab_feedback_action', 'sab_feedback_nonce' ); ?>
+				<input type="hidden" name="sab_invio" value="<?php echo esc_attr( wp_generate_uuid4() ); ?>">
 				<label style="font-weight:600;font-size:13px;display:block;margin-bottom:5px"><?php esc_html_e( 'What happened?', 'sabriel-ai' ); ?></label>
-				<textarea name="sab_fb_testo" rows="5" required style="width:100%;padding:9px 11px;border:1px solid #ccc;border-radius:7px;box-sizing:border-box;font-size:13px" placeholder="<?php esc_attr_e( 'E.g. I set Saturday as an open day, but the assistant keeps telling customers we are closed.', 'sabriel-ai' ); ?>"></textarea>
+				<textarea name="sab_fb_testo" rows="5" required style="width:100%;padding:9px 11px;border:1px solid #ccc;border-radius:7px;box-sizing:border-box;font-size:13px" placeholder="<?php esc_attr_e( 'E.g. I set Saturday as an open day, but the assistant keeps telling customers we are closed.', 'sabriel-ai' ); ?>"><?php echo esc_textarea( $sab_fb_testo_prima ); ?></textarea>
 
 				<label style="font-weight:600;font-size:13px;display:block;margin:14px 0 5px"><?php esc_html_e( 'Your email (for the reply)', 'sabriel-ai' ); ?></label>
-				<input type="email" name="sab_fb_email" required value="<?php echo esc_attr( wp_get_current_user()->user_email ); ?>" style="width:100%;padding:9px 11px;border:1px solid #ccc;border-radius:7px;box-sizing:border-box;font-size:13px">
+				<input type="email" name="sab_fb_email" required value="<?php echo esc_attr( '' !== $sab_fb_email_prima ? $sab_fb_email_prima : wp_get_current_user()->user_email ); ?>" style="width:100%;padding:9px 11px;border:1px solid #ccc;border-radius:7px;box-sizing:border-box;font-size:13px">
 
 				<label style="font-weight:600;font-size:13px;display:block;margin:14px 0 5px"><?php esc_html_e( 'Screenshot (optional)', 'sabriel-ai' ); ?></label>
 				<input type="file" name="sab_fb_img" accept="image/png,image/jpeg,image/webp" style="font-size:13px">
@@ -1710,6 +1857,7 @@ class Sabriel_Module_Status extends Sabriel_Module {
 			</p>
 			<form method="post" enctype="multipart/form-data" style="max-width:560px;margin-top:10px">
 				<?php wp_nonce_field( 'sab_import_action', 'sab_import_nonce' ); ?>
+				<input type="hidden" name="sab_invio" value="<?php echo esc_attr( wp_generate_uuid4() ); ?>">
 				<label style="font-weight:600;font-size:13px;display:block;margin-bottom:6px"><?php esc_html_e( 'Import configuration', 'sabriel-ai' ); ?></label>
 				<p style="color:#b91c1c;font-size:12px;margin:0 0 8px"><?php esc_html_e( 'Warning: replaces the WHOLE current configuration with the one in the file. The present configuration is set aside, so you can restore it if you pick the wrong file.', 'sabriel-ai' ); ?></p>
 				<input type="file" name="sab_import_file" accept="application/json,.json" required style="margin-bottom:10px">
@@ -1719,10 +1867,11 @@ class Sabriel_Module_Status extends Sabriel_Module {
 
 			<?php
 			$sab_copia_pre_import = get_option( self::OPT_BACKUP_PRE_IMPORT );
-			if ( ! empty( $sab_copia_pre_import['dati'] ) ) :
+			if ( is_array( $sab_copia_pre_import ) && isset( $sab_copia_pre_import['dati'] ) && is_array( $sab_copia_pre_import['dati'] ) ) : /* (audit SG12) */
 				?>
 				<form method="post" style="max-width:560px;margin-top:14px;background:#fffbeb;border:1px solid #f59e0b;border-radius:8px;padding:12px 14px">
 					<?php wp_nonce_field( 'sab_ripristina_action', 'sab_ripristina_nonce' ); ?>
+					<input type="hidden" name="sab_invio" value="<?php echo esc_attr( wp_generate_uuid4() ); ?>">
 					<p style="margin:0 0 8px;font-size:12.5px;color:#78350f">
 						<?php
 						echo esc_html( sprintf(
@@ -1735,6 +1884,7 @@ class Sabriel_Module_Status extends Sabriel_Module {
 					<button type="submit" class="button"><?php esc_html_e( '↩ Restore the previous configuration', 'sabriel-ai' ); ?></button>
 				</form>
 			<?php endif; ?>
+			<?php Sabriel_Base::script_inline( Sabriel_Helpers::js_un_invio_solo( '.wrap form[method="post"]' ) ); /* (Giro 7a, double submit) */ ?>
 			<?php Sabriel_Base::script_inline_da( function () { ?>
 			var bottoneImport = document.getElementById('sab-conferma-import');
 			if(bottoneImport){

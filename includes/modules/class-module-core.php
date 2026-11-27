@@ -114,6 +114,10 @@ class Sabriel_Module_Core extends Sabriel_Module {
 
 	public function cleanup_expired_transients() {
 		global $wpdb;
+		/* (fix 4, November 2026) the expired rows of the plugin's own memory too (limit counters, proofs): see Sabriel_Memoria */
+		if ( class_exists( 'Sabriel_Memoria' ) ) {
+			Sabriel_Memoria::pulisci_scaduti();
+		}
 		$now          = time();
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- expired transients are selected by name prefix, which no WordPress function can do; the query is prepared and deletion goes through delete_transient(). No caching: this is a periodic cleanup pass.
 		$timeout_keys = $wpdb->get_col( $wpdb->prepare(

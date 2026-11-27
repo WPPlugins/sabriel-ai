@@ -33,11 +33,12 @@ class Sabriel_Module_AI extends Sabriel_Module {
 			[ 'gemini-3.1-flash-lite', 'Gemini 3.1 Flash-Lite', '$0.25 / $1.50', true ],
 		],
 		'openai' => [
-			/* Verificati il 14/10/2026 sul listino ufficiale di OpenAI. GPT-6.1 Sol (uscito il
-			   29/09/2026) ha preso il posto di GPT-6 Sol allo stesso prezzo. GPT-6 Astra,
-			   GPT-6.1 Sol e GPT-6 Luna funzionano anche con Chat Completions, la strada che
-			   usa il plugin (senza strumenti, che il plugin non usa). GPT-6.1 Sol non accetta
-			   il livello di ragionamento «none»: non conta, il plugin non lo manda mai.
+			/* Verificati il 20/11/2026 sul listino ufficiale di OpenAI. GPT-6.2 Astra e
+			   GPT-6.2 Sol (usciti il 17/11/2026) hanno preso il posto di GPT-6 Astra e di
+			   GPT-6.1 Sol; GPT-6.1 Terra (uscito il 26/10/2026) sta in mezzo per prezzo.
+			   Tutti funzionano anche con Chat Completions, la strada che usa il plugin
+			   (senza strumenti, che il plugin non usa). GPT-6.2 Astra e GPT-6.2 Sol non
+			   accettano il livello di ragionamento «none»: non conta, il plugin non lo manda mai.
 			   GPT-6 Luna e' il CONSIGLIATO: costa meno di tutti e la bolletta la paga il
 			   proprietario con la SUA chiave. E' un modello con ragionamento, come lo era
 			   GPT-5.6 Luna: temperatura e max_tokens rifiutati li corregge da solo
@@ -46,8 +47,9 @@ class Sabriel_Module_AI extends Sabriel_Module {
 			   in class-sabriel-ai-provider-openai.php. Il consigliato va cambiato INSIEME
 			   a DEFAULT_MODEL del provider e al valore di riserva in class-sabriel-base.php:
 			   separati, farebbero comparire «Modello personalizzato» su un sito mai toccato. */
-			[ 'gpt-6-astra', 'GPT-6 Astra', '$10 / $50', false ],
-			[ 'gpt-6.1-sol', 'GPT-6.1 Sol', '$2 / $10', false ],
+			[ 'gpt-6.2-astra', 'GPT-6.2 Astra', '$8 / $40', false ],
+			[ 'gpt-6.2-sol', 'GPT-6.2 Sol', '$2 / $10', false ],
+			[ 'gpt-6.1-terra', 'GPT-6.1 Terra', '$1 / $5', false ],
 			[ 'gpt-6-luna', 'GPT-6 Luna', '$0.10 / $0.50', true ],
 		],
 		'claude' => [
@@ -88,11 +90,13 @@ class Sabriel_Module_AI extends Sabriel_Module {
 			'gemini-3-flash-preview' => [ 'Gemini 3 Flash', 'gemini-3.8-flash' ],
 		],
 		'openai' => [
-			'gpt-6-sol'     => [ 'GPT-6 Sol', 'gpt-6.1-sol' ],
-			'gpt-5.6-sol'   => [ 'GPT-5.6 Sol', 'gpt-6.1-sol' ],
-			'gpt-5.6-terra' => [ 'GPT-5.6 Terra', 'gpt-6.1-sol' ],
-			'gpt-5.5'       => [ 'GPT-5.5', 'gpt-6.1-sol' ],
-			'gpt-5.4'       => [ 'GPT-5.4', 'gpt-6.1-sol' ],
+			'gpt-6-astra'   => [ 'GPT-6 Astra', 'gpt-6.2-astra' ],
+			'gpt-6.1-sol'   => [ 'GPT-6.1 Sol', 'gpt-6.2-sol' ],
+			'gpt-6-sol'     => [ 'GPT-6 Sol', 'gpt-6.2-sol' ],
+			'gpt-5.6-sol'   => [ 'GPT-5.6 Sol', 'gpt-6.2-sol' ],
+			'gpt-5.6-terra' => [ 'GPT-5.6 Terra', 'gpt-6.1-terra' ],
+			'gpt-5.5'       => [ 'GPT-5.5', 'gpt-6.2-sol' ],
+			'gpt-5.4'       => [ 'GPT-5.4', 'gpt-6.2-sol' ],
 			'gpt-5.4-mini'  => [ 'GPT-5.4 mini', 'gpt-6-luna' ],
 			'gpt-5.6-luna'  => [ 'GPT-5.6 Luna', 'gpt-6-luna' ],
 		],
@@ -106,6 +110,98 @@ class Sabriel_Module_AI extends Sabriel_Module {
 			'claude-opus-5'              => [ 'Opus 5', 'claude-opus-5-5' ],
 			'claude-opus-4-8'            => [ 'Opus 4.8', 'claude-opus-5-5' ],
 			'claude-sonnet-5'            => [ 'Sonnet 5', 'claude-sonnet-5-5' ],
+		],
+	];
+
+	/*
+	 * ⚠ OTHER MODELS THAT WORK WITH THE PLUGIN (decided with Sara on 27/11/2026).
+	 * Shown ONLY when «Custom model…» is chosen in the model menu, in the «Which models can I
+	 * write here?» entry under the field (AI Engine page and setup wizard, see
+	 * stampa_altri_modelli()): tapping a name puts its id in the field, then you save as usual.
+	 * Each row: [ exact id, name, FULL list price as in MODELLI, options ]. Options:
+	 *   'nota'   => a sentence of note_altro_modello(): 'veloce', 'potente', 'anteprima';
+	 *   'nuovo'  => id of the MENU model that is its newer version (for models already in
+	 *               MODELLI_SOSTITUITI it is taken from there: do not repeat it);
+	 *   'spegne' => retirement date announced by the provider (YYYY-MM-DD).
+	 * IN: the chat models that exist today and surely work on the plugin's route (Gemini
+	 * generateContent, OpenAI Chat Completions, Claude Messages) with the rules already written in
+	 * the three providers, checked on the official model, pricing and deprecation pages.
+	 * OUT: the models of MODELLI_FUORI, which the panel lists under the list with the reason (Sara,
+	 * 27/11: «there are always particular users» who want one that is not listed). The reasons:
+	 *  - 'spegne': the provider retires them within 3 MONTHS (Sara's rule, checks are periodic);
+	 *  - 'approvati': reserved (Claude Mythos only for companies verified by Anthropic; the OpenAI
+	 *    cyber models, Rosalind and Astra for Law only with access on request);
+	 *  - 'responses': they do not go through the plugin's route (the OpenAI «pro» models and the
+	 *    healthcare configurations, Responses API only);
+	 *  - 'lenti': they cannot answer in time in a live chat (SECONDI_MASSIMI_TOTALI, 22 seconds):
+	 *    Gemini 4 Argon (Google advises waits of up to 20 minutes) and Carbon, which thinks more;
+	 *  - 'vecchi_utenti': Gemini 2.5, which Google keeps only for those who already used it;
+	 *  - 'girati' and 'alias': ids that Google sends to another model (gemini-3.5-flash and
+	 *    3.7-flash) and names that switch model by themselves (gemini-flash-latest, chat-latest);
+	 *  - 'spenti': already retired. Voice, image and video models get a separate line.
+	 * A model that gets within 3 months of its retirement moves from MODELLI_ALTRI to MODELLI_FUORI.
+	 * ⚠ At EVERY «AI engine check» this list is checked again too: prices, retirement dates, new
+	 * models. A model that enters MODELLI leaves this list; one that leaves MODELLI goes into
+	 * MODELLI_SOSTITUITI and may stay here as a previous version. Before adding one, make sure
+	 * its provider knows it: regole_modello() for Claude, ragiona_di_serie() for Gemini,
+	 * correggi_parametro_rifiutato() for OpenAI.
+	 */
+	const MODELLI_ALTRI = [
+		'gemini' => [
+			[ 'gemini-4-hydrogen', 'Gemini 4 Hydrogen', '$1.50 / $7.50', [ 'nota' => 'veloce' ] ],
+			[ 'gemini-4-neon', 'Gemini 4 Neon', '$3 / $15', [ 'nota' => 'potente' ] ],
+			[ 'gemini-3.6-flash', 'Gemini 3.6 Flash', '$1.50 / $7.50', [] ],
+			[ 'gemini-3-flash-preview', 'Gemini 3 Flash', '$0.50 / $3', [ 'nota' => 'anteprima' ] ],
+		],
+		'openai' => [
+			[ 'gpt-6-astra', 'GPT-6 Astra', '$10 / $50', [] ],
+			[ 'gpt-6.1-sol', 'GPT-6.1 Sol', '$2 / $10', [] ],
+			[ 'gpt-6-sol', 'GPT-6 Sol', '$2 / $10', [] ],
+			[ 'gpt-5.6-sol', 'GPT-5.6 Sol', '$5 / $30', [] ],
+			[ 'gpt-5.6-terra', 'GPT-5.6 Terra', '$2 / $12', [] ],
+			[ 'gpt-5.6-luna', 'GPT-5.6 Luna', '$0.20 / $1.20', [] ],
+			[ 'gpt-5.5', 'GPT-5.5', '$5 / $30', [] ],
+			[ 'gpt-5.4', 'GPT-5.4', '$2.50 / $15', [] ],
+			[ 'gpt-5.4-mini', 'GPT-5.4 mini', '$0.75 / $4.50', [] ],
+			[ 'gpt-5.4-nano', 'GPT-5.4 nano', '$0.20 / $1.25', [ 'nuovo' => 'gpt-6-luna', 'spegne' => '2027-04-01' ] ],
+			[ 'gpt-5.2', 'GPT-5.2', '$1.75 / $14', [ 'nuovo' => 'gpt-6.2-sol' ] ],
+			[ 'gpt-5.1', 'GPT-5.1', '$1.25 / $10', [ 'nuovo' => 'gpt-6.2-sol', 'spegne' => '2027-04-01' ] ],
+		],
+		'claude' => [
+			[ 'claude-fable-5-1', 'Fable 5.1', '$10 / $50', [] ],
+			[ 'claude-fable-5', 'Fable 5', '$10 / $50', [] ],
+			[ 'claude-opus-5', 'Opus 5', '$5 / $25', [] ],
+			[ 'claude-opus-4-8', 'Opus 4.8', '$5 / $25', [] ],
+			[ 'claude-opus-4-7', 'Opus 4.7', '$5 / $25', [ 'nuovo' => 'claude-opus-5-5' ] ],
+			[ 'claude-opus-4-6', 'Opus 4.6', '$5 / $25', [ 'nuovo' => 'claude-opus-5-5' ] ],
+			[ 'claude-sonnet-5', 'Sonnet 5', '$2 / $10', [] ],
+			[ 'claude-sonnet-4-6', 'Sonnet 4.6', '$3 / $15', [ 'nuovo' => 'claude-sonnet-5-5' ] ],
+			[ 'claude-haiku-4-5', 'Haiku 4.5', '$1 / $5', [] ],
+		],
+	];
+
+	/* The models left OUT of MODELLI_ALTRI, with the reason the panel writes under the list: [ names, reason, retirement
+	   date YYYY-MM-DD or empty ]. The reasons are explained above MODELLI_ALTRI and in motivo_fuori(). */
+	const MODELLI_FUORI = [
+		'gemini' => [
+			[ 'Gemini 4 Argon, Gemini 4 Carbon', 'lenti', '' ],
+			[ 'Gemini 2.5 Pro, Gemini 2.5 Flash, Gemini 2.5 Flash-Lite', 'vecchi_utenti', '' ],
+			[ 'Gemini 3.5 Flash, Gemini 3.7 Flash', 'girati', '' ],
+			[ 'gemini-flash-latest, gemini-flash-lite-latest, gemini-pro-latest', 'alias', '' ],
+		],
+		'openai' => [
+			[ 'GPT-5, GPT-5 mini, GPT-5 nano, o3', 'spegne', '2026-12-11' ],
+			[ 'GPT-4o, GPT-4o mini, GPT-4.1, GPT-4.1 mini', 'spegne', '2027-01-14' ],
+			[ 'GPT-5.5 Pro, GPT-5.4 Pro, GPT-5.2 Pro, gpt-6.2-astra-healthcare, gpt-6.2-sol-healthcare', 'responses', '' ],
+			[ 'GPT-6 Cyber, GPT-5.6 Cyber, GPT-Rosalind, Astra for Law', 'approvati', '' ],
+			[ 'chat-latest', 'alias', '' ],
+			[ 'o4-mini, GPT-4.5', 'spenti', '' ],
+		],
+		'claude' => [
+			[ 'Claude Mythos 5.2, Claude Mythos 5.1, Claude Mythos 5', 'approvati', '' ],
+			[ 'Sonnet 4.5', 'spegne', '2026-11-30' ],
+			[ 'Opus 4.5', 'spegne', '2027-01-22' ],
+			[ 'Opus 4.1, Opus 4, Sonnet 4', 'spenti', '' ],
 		],
 	];
 
@@ -123,9 +219,14 @@ class Sabriel_Module_AI extends Sabriel_Module {
 	 */
 	const MODELLI_VERIFICATI_IL = [
 		/* Checked again on the official price lists on 15 November 2026: models and prices are right. */
-		'gemini' => '2026-11-15',
-		'openai' => '2026-11-15',
-		'claude' => '2026-11-15',
+		/* Checked again on the official price lists on 20 November 2026: OpenAI gets GPT-6.2 Astra, GPT-6.2 Sol and GPT-6.1 Terra in place of GPT-6 Astra and GPT-6.1 Sol; Gemini and Claude unchanged. */
+		/* Checked again on the official price lists on 25 November 2026: models and full prices are right, no new model to add.
+		   Claude Sonnet 4.5 is retired on 30 November 2026: it is already among the replaced models (it goes to Sonnet 5.5). */
+		/* Checked again on 27 November 2026 to build MODELLI_ALTRI, the list under «Custom model…»: menu prices unchanged
+		   (Gemini 3.8 Flash keeps its full price: the discount ends on 31 December 2026). */
+		'gemini' => '2026-11-27',
+		'openai' => '2026-11-27',
+		'claude' => '2026-11-27',
 	];
 
 	public static function icona_provider( $slug ) {
@@ -167,6 +268,130 @@ class Sabriel_Module_AI extends Sabriel_Module {
 			}
 		}
 		return null;
+	}
+
+	/**
+	 * The «Which models can I write here?» entry with the other models of MODELLI_ALTRI, under the
+	 * custom model field: AI Engine page and setup wizard (class-module-settings.php). It is shown
+	 * ONLY when «Custom model…» is chosen in the menu: the same scripts that show and hide the field
+	 * show and hide it. Tapping a name only puts the id in the field: saving still happens only with
+	 * the save button, as before. Everything goes through esc_html() and esc_attr(), even though the
+	 * texts are ours.
+	 *
+	 * @param string $chiave   Engine: gemini, openai or claude.
+	 * @param bool   $visibile True when the menu is already on «Custom model…».
+	 * @return void
+	 */
+	public static function stampa_altri_modelli( $chiave, $visibile ) {
+		$sab_righe = self::MODELLI_ALTRI[ $chiave ] ?? [];
+		if ( empty( $sab_righe ) ) {
+			return;
+		}
+		$sab_fornitore = [ 'gemini' => 'Google', 'openai' => 'OpenAI', 'claude' => 'Anthropic' ][ $chiave ] ?? '';
+		$sab_nomi      = array_column( self::MODELLI[ $chiave ], 1, 0 );
+		$sab_formato   = /* translators: PHP format of the long date in your language (day, month in words, year), as WordPress writes it: in Italian «j F Y», in German «j. F Y». Used only for the price date next to it: before, the site format was used, and a site installed in English wrote «Novembre 11, 2026» in Italian. */ __( 'F j, Y', 'sabriel-ai' );
+		?>
+		<div class="sab-model-elenco" data-provider="<?php echo esc_attr( $chiave ); ?>" style="margin-top:8px;display:<?php echo esc_attr( $visibile ? 'block' : 'none' ); ?>">
+			<details>
+				<summary style="cursor:pointer;color:#1461CC;font-size:12px;font-weight:600"><?php esc_html_e( 'Which models can I write here?', 'sabriel-ai' ); ?></summary>
+				<p style="color:#555;font-size:11.5px;margin:8px 0 6px;line-height:1.5"><?php echo esc_html( sprintf( /* translators: 1: provider name (Google, OpenAI or Anthropic); 2: date of the check */ __( 'Other %1$s models that work with Sabriel AI, checked on %2$s. Tap a name to put it in the field, then save.', 'sabriel-ai' ), $sab_fornitore, Sabriel_Helpers::data_locale( self::MODELLI_VERIFICATI_IL[ $chiave ], $sab_formato, true ) ) ); ?></p>
+				<div style="overflow-x:auto">
+					<table style="width:100%;border-collapse:collapse;font-size:11.5px;line-height:1.45">
+						<?php
+						foreach ( $sab_righe as $sab_riga ) :
+							list( $sab_id, $sab_nome, $sab_prezzo, $sab_opz ) = $sab_riga;
+							?>
+						<tr style="border-top:1px solid #eee">
+							<td style="padding:6px 10px 6px 0;vertical-align:top;white-space:nowrap">
+								<button type="button" class="sab-usa-modello" data-provider="<?php echo esc_attr( $chiave ); ?>" data-id="<?php echo esc_attr( $sab_id ); ?>" title="<?php esc_attr_e( 'Put this model in the field', 'sabriel-ai' ); ?>" style="background:none;border:0;padding:0;margin:0;color:#1461CC;font-weight:600;font-size:12px;cursor:pointer;text-align:left"><?php echo esc_html( $sab_nome ); ?></button><br>
+								<code style="font-size:11px"><?php echo esc_html( $sab_id ); ?></code>
+							</td>
+							<td style="padding:6px 10px;vertical-align:top;white-space:nowrap"><?php echo esc_html( $sab_prezzo ); ?></td>
+							<td style="padding:6px 0;vertical-align:top;color:#666"><?php echo esc_html( self::note_altro_modello( $chiave, $sab_id, $sab_opz, $sab_nomi, $sab_fornitore, $sab_formato ) ); ?></td>
+						</tr>
+						<?php endforeach; ?>
+					</table>
+				</div>
+				<p style="color:#555;font-size:11.5px;font-weight:600;margin:12px 0 4px"><?php esc_html_e( 'Not in the list, and why:', 'sabriel-ai' ); ?></p>
+				<ul style="margin:0 0 0 18px;padding:0;list-style:disc;color:#666;font-size:11.5px;line-height:1.5">
+					<?php foreach ( self::MODELLI_FUORI[ $chiave ] ?? [] as $sab_fuori ) : ?>
+					<li style="margin:0 0 3px"><strong><?php echo esc_html( $sab_fuori[0] . '.' ); ?></strong> <?php echo esc_html( self::motivo_fuori( $sab_fuori[1], $sab_fuori[2], $sab_formato ) ); ?></li>
+					<?php endforeach; ?>
+					<li style="margin:0 0 3px"><?php esc_html_e( 'Voice, image and video models are not for the written chat.', 'sabriel-ai' ); ?></li>
+				</ul>
+				<p style="color:#888;font-size:11px;margin:8px 0 0;line-height:1.5"><?php echo esc_html( sprintf( /* translators: %s: name of the «Test this key» button */ __( 'You can also write a model that is not here: the plugin uses it, but we cannot promise it works well. After saving, try it with «%s».', 'sabriel-ai' ), __( 'Test this key', 'sabriel-ai' ) ) ); ?></p>
+			</details>
+		</div>
+		<?php
+	}
+
+	/**
+	 * The notes of a MODELLI_ALTRI row, translated and joined into one text. For a model that is in
+	 * MODELLI_SOSTITUITI the note says it beforehand: choosing it shows the notice with the newer
+	 * model on the plugin pages (avviso_modello_ritirato()), as for whoever already had it.
+	 *
+	 * @param string $chiave    Engine.
+	 * @param string $id        Model id.
+	 * @param array  $opz       Row options.
+	 * @param array  $nomi      Names of the menu models, by id.
+	 * @param string $fornitore Provider name.
+	 * @param string $formato   Long date format in the panel language.
+	 * @return string
+	 */
+	private static function note_altro_modello( $chiave, $id, $opz, $nomi, $fornitore, $formato ) {
+		$sab_note  = [];
+		$sab_frasi = [
+			'veloce'    => __( 'New Gemini 4 generation: fast, fine for a live chat.', 'sabriel-ai' ),
+			'potente'   => __( 'New Gemini 4 generation: more powerful and a little slower. Paid Google plan only.', 'sabriel-ai' ),
+			'anteprima' => __( 'Preview: Google may change or retire it at short notice.', 'sabriel-ai' ),
+		];
+		if ( isset( $opz['nota'], $sab_frasi[ $opz['nota'] ] ) ) {
+			$sab_note[] = $sab_frasi[ $opz['nota'] ];
+		}
+		$sab_sostituito = self::MODELLI_SOSTITUITI[ $chiave ][ $id ] ?? null;
+		$sab_nuovo      = $opz['nuovo'] ?? ( $sab_sostituito ? $sab_sostituito[1] : '' );
+		if ( '' !== $sab_nuovo && isset( $nomi[ $sab_nuovo ] ) ) {
+			if ( $sab_sostituito ) {
+				$sab_note[] = sprintf( /* translators: %s: name of the newer model that is in the menu */ __( 'Previous version: if you choose it, the plugin reminds you that %s is in the menu.', 'sabriel-ai' ), $nomi[ $sab_nuovo ] );
+			} else {
+				$sab_note[] = sprintf( /* translators: %s: name of the newer model that is in the menu */ __( 'Previous version: %s is in the menu.', 'sabriel-ai' ), $nomi[ $sab_nuovo ] );
+			}
+		}
+		if ( ! empty( $opz['spegne'] ) ) {
+			$sab_note[] = sprintf( /* translators: 1: provider name; 2: date the provider retires the model */ __( '%1$s retires it on %2$s.', 'sabriel-ai' ), $fornitore, Sabriel_Helpers::data_locale( $opz['spegne'], $formato, true ) );
+		}
+		return implode( ' ', $sab_note );
+	}
+
+	/**
+	 * The reason of a MODELLI_FUORI row, translated. With 'spegne' the date comes out in the long
+	 * format of the panel language, like the price list date; an unknown reason writes nothing.
+	 *
+	 * @param string $motivo  Reason key.
+	 * @param string $data    Retirement date (YYYY-MM-DD) or empty.
+	 * @param string $formato Long date format in the panel language.
+	 * @return string
+	 */
+	private static function motivo_fuori( $motivo, $data, $formato ) {
+		switch ( $motivo ) {
+			case 'lenti':
+				return __( 'They think for a long time: in a live chat they may not answer in time.', 'sabriel-ai' );
+			case 'vecchi_utenti':
+				return __( 'Google keeps them only for those who already used them.', 'sabriel-ai' );
+			case 'girati':
+				return __( 'Google sends them to another model by itself.', 'sabriel-ai' );
+			case 'alias':
+				return __( 'The model behind the name changes by itself, without notice.', 'sabriel-ai' );
+			case 'spegne':
+				return sprintf( /* translators: %s: date the provider retires those models */ __( 'Retirement date: %s.', 'sabriel-ai' ), Sabriel_Helpers::data_locale( $data, $formato, true ) );
+			case 'responses':
+				return __( 'They only work through another OpenAI route (Responses API), which the plugin does not use.', 'sabriel-ai' );
+			case 'approvati':
+				return __( 'Only with access approved by the provider.', 'sabriel-ai' );
+			case 'spenti':
+				return __( 'Already retired by the provider.', 'sabriel-ai' );
+		}
+		return '';
 	}
 
 	/**
@@ -538,6 +763,18 @@ class Sabriel_Module_AI extends Sabriel_Module {
 			foreach ( self::PROVIDERS as $sab_prov_campo => $info ) {
 				$valore_nuovo = $sab_inviate[ $sab_prov_campo ];
 				if ( '' === $valore_nuovo ) {
+					/* (audit SG1) Field left empty: the saved key stays. If it sits in the database in
+					   plain text (saved while OpenSSL was missing, or by an old version) and this server
+					   can encrypt, it is encrypted now: System status says «it will encrypt itself on the
+					   next save from AI Engine», and before nothing did it. A key already encrypted, an
+					   unreadable one and a missing one are not touched. */
+					$sab_gia_salvata = (string) get_option( $info[1], '' );
+					if ( '' !== $sab_gia_salvata && 0 !== strpos( $sab_gia_salvata, 'sabc1:' ) && Sabriel_Crypto::cifratura_disponibile() ) {
+						$sab_ora_cifrata = Sabriel_Crypto::encrypt( $sab_gia_salvata );
+						if ( Sabriel_Crypto::ultima_cifratura_riuscita() && 0 === strpos( $sab_ora_cifrata, 'sabc1:' ) ) {
+							update_option( $info[1], $sab_ora_cifrata, false );
+						}
+					}
 					continue;
 				}
 
@@ -719,6 +956,7 @@ class Sabriel_Module_AI extends Sabriel_Module {
 							<option value="__custom__" <?php selected( $is_custom ); ?>><?php esc_html_e( 'Custom model…', 'sabriel-ai' ); ?></option>
 						</select>
 						<input type="text" name="ai_model_<?php echo esc_attr( $chiave ); ?>_custom" class="sab-model-custom" data-provider="<?php echo esc_attr( $chiave ); ?>" value="<?php echo $is_custom ? esc_attr( $modello_corr ) : ''; ?>" placeholder="<?php echo esc_attr( sprintf( /* translators: %s: example of a model identifier. */ __( 'Exact model ID (e.g. %s)', 'sabriel-ai' ), $ids_mod[0] ) ); ?>" style="width:100%;margin-top:8px;padding:8px 10px;border:1px solid #ccc;border-radius:6px;box-sizing:border-box;font-family:monospace;font-size:12.5px;display:<?php echo esc_attr( $is_custom ? 'block' : 'none' ); ?>" autocomplete="off">
+						<?php self::stampa_altri_modelli( $chiave, $is_custom ); ?>
 						<p style="color:#888;font-size:11px;margin:8px 0 0;line-height:1.5">
 							<?php echo esc_html( sprintf( /* translators: %s: date the prices were checked */ __( 'Prices in USD per 1M tokens (input / output), billed to your API key. Verified on %s. Some models cost more once a request goes past a certain length, and the threshold differs from model to model (you will find it in the official price list): the figure here is the standard rate, and with a very long prompt the bill on those models can be higher.', 'sabriel-ai' ), Sabriel_Helpers::data_locale( self::MODELLI_VERIFICATI_IL[ $chiave ], /* translators: PHP format of the long date in your language (day, month in words, year), as WordPress writes it: in Italian «j F Y», in German «j. F Y». Used only for the price date next to it: before, the site format was used, and a site installed in English wrote «Novembre 11, 2026» in Italian. */ __( 'F j, Y', 'sabriel-ai' ), true ) ) ); ?>
 							<?php esc_html_e( 'These are full list prices: temporary discounts from the providers are not shown.', 'sabriel-ai' ); ?>
@@ -836,6 +1074,15 @@ class Sabriel_Module_AI extends Sabriel_Module {
 			sel.addEventListener('change', function(){
 				var box = document.querySelector('.sab-model-custom[data-provider="'+this.dataset.provider+'"]');
 				if (box) { box.style.display = (this.value === '__custom__') ? 'block' : 'none'; if (this.value === '__custom__') box.focus(); }
+				var elenco = document.querySelector('.sab-model-elenco[data-provider="'+this.dataset.provider+'"]');
+				if (elenco) { elenco.style.display = (this.value === '__custom__') ? 'block' : 'none'; }
+			});
+		});
+		/* «Which models can I write here?»: tapping a name puts the id in the field, which is saved with the button as usual. */
+		document.querySelectorAll('.sab-usa-modello').forEach(function(b){
+			b.addEventListener('click', function(){
+				var campo = document.querySelector('.sab-model-custom[data-provider="'+this.dataset.provider+'"]');
+				if (campo) { campo.value = this.dataset.id; campo.focus(); }
 			});
 		});
 		(function(){

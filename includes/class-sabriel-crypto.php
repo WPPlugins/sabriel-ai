@@ -123,10 +123,22 @@ class Sabriel_Crypto {
 		}
 		$iv      = substr( $raw, 0, 16 );
 		$cifrato = substr( $raw, 16 );
-		$chiaro  = openssl_decrypt( $cifrato, 'aes-256-cbc', self::get_key(), OPENSSL_RAW_DATA, $iv );
-		if ( false === $chiaro ) {
-			$chiaro = openssl_decrypt( $cifrato, 'aes-256-cbc', self::get_key( true ), OPENSSL_RAW_DATA, $iv );
+		/*
+		 * A DECRYPTED KEY COUNTS ONLY IF IT IS MADE OF PRINTABLE CHARACTERS.
+		 * AES-CBC has no integrity check: with the wrong encryption key (wp-config salts changed by a migration)
+		 * openssl_decrypt() almost always fails, but about once in 256 tries the final padding happens to be
+		 * right and it returns random bytes. With two tries it was once in 128: the panel said «stored and
+		 * encrypted», the widget stayed visible and the AI engine answered «invalid key», exactly the case the
+		 * comments above say is closed. The keys stored here are all made of printable characters: a result
+		 * that is not is garbage, the other key is tried and, if that fails too, the result is empty, that is
+		 * «unreadable», as for the damaged value above. The format stays 'sabc1:'.
+		 */
+		foreach ( [ false, true ] as $sab_eredita ) {
+			$chiaro = openssl_decrypt( $cifrato, 'aes-256-cbc', self::get_key( $sab_eredita ), OPENSSL_RAW_DATA, $iv );
+			if ( is_string( $chiaro ) && 1 === preg_match( '/^[\x20-\x7E]+$/', $chiaro ) ) {
+				return $chiaro;
+			}
 		}
-		return false === $chiaro ? '' : $chiaro;
+		return '';
 	}
 }

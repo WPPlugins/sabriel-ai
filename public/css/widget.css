@@ -1,4 +1,10 @@
-:root{--sab-primary:#0d0d0d;--sab-secondary:#1461CC;--sab-bg:#f0f0f0;--sab-font:-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',Arial,sans-serif;--sab-chat-bg:#ffffff;--sab-bot-bubble-bg:#ffffff;--sab-bot-bubble-text:#1a1a1a;--sab-user-bubble-bg:var(--sab-primary);--sab-user-bubble-text:#f2f2f2;--sab-name-color:#f0f0f1;--sab-border-color:#e5e5e5;--sab-input-bg:#f5f5f5;--sab-button-bg:var(--sab-primary);--sab-online-text:rgba(255,255,255,0.38);--sab-online-dot:#22c55e;--sab-header-icon:rgba(255,255,255,0.32);--sab-header-icon-hover:rgba(255,255,255,0.75);--sab-icon-color:#999;--sab-send-icon:#fff;--sab-bubble-icon:#ffffff;--sab-panel-bg:#fff;--sab-panel-text:#111;--sab-profile-bg:#fff;--sab-profile-text:#111;--sab-profile-button-bg:#0d0d0d;--sab-profile-button-text:#f0f0f0;--sab-profile-label:#666;--sab-avatar-bg:#1461CC;--sab-closed-btn-bg:#0d0d0d;--sab-greet-bg:#ffffff;--sab-greet-text:#1a1a1a;--sab-history-card-bg:#f8f8f8;--sab-input-text:#111111;--sab-closed-btn-radius:50%}
+/* (fix 5, November 2026) The chat colours stay inside the chat. These variables used to sit on :root (the whole
+   page): since this stylesheet is printed in the footer they overrode site variables with the same name, and a
+   theme setting those names on body changed the chat colours. They now sit on the only two elements the chat adds
+   to the page: #sar (the chat) and #sar-toast (the notice, moved to body by widget-body.js). The colours chosen in
+   the settings come later with the SAME selector (class-module-widget.php), so they still win.
+   Do not put variables back on :root, html or body. */
+#sar,#sar-toast{--sab-primary:#0d0d0d;--sab-secondary:#1461CC;--sab-on-avatar:#ffffff;--sab-bg:#f0f0f0;--sab-font:-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',Arial,sans-serif;--sab-chat-bg:#ffffff;--sab-bot-bubble-bg:#ffffff;--sab-bot-bubble-text:#1a1a1a;--sab-user-bubble-bg:#0d0d0d;--sab-user-bubble-text:#f2f2f2;--sab-name-color:#f0f0f1;--sab-border-color:#e5e5e5;--sab-input-bg:#f5f5f5;--sab-button-bg:#0d0d0d;--sab-online-text:rgba(255,255,255,0.38);--sab-online-dot:#22c55e;--sab-header-icon:rgba(255,255,255,0.32);--sab-header-icon-hover:rgba(255,255,255,0.75);--sab-icon-color:#999;--sab-send-icon:#fff;--sab-bubble-icon:#ffffff;--sab-panel-bg:#fff;--sab-panel-text:#111;--sab-profile-bg:#fff;--sab-profile-text:#111;--sab-profile-button-bg:#0d0d0d;--sab-profile-button-text:#f0f0f0;--sab-profile-label:#666;--sab-avatar-bg:#1461CC;--sab-closed-btn-bg:#0d0d0d;--sab-greet-bg:#ffffff;--sab-greet-text:#1a1a1a;--sab-history-card-bg:#f8f8f8;--sab-input-text:#111111;--sab-closed-btn-radius:50%;--sab-dot-color:initial}
 
 #sar,#sar *,#sar *::before,#sar *::after{box-sizing:border-box}
 #sar{margin:0;padding:0}
@@ -31,7 +37,7 @@
    chiusura: senza, la finestra sparirebbe di colpo invece di sfumare. */
 #sar-win.open{opacity:1;transform:none;pointer-events:all;visibility:visible;transition:opacity .26s cubic-bezier(.32,.72,0,1),transform .26s cubic-bezier(.32,.72,0,1),visibility 0s}
 #sar-hdr{background:var(--sab-primary);padding:14px 15px;display:flex;align-items:center;gap:10px;flex-shrink:0}
-#sar-av{width:34px;height:34px;border-radius:50%;background:var(--sab-avatar-bg);border:1px solid rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:rgba(255,255,255,0.65);flex-shrink:0;overflow:hidden;background-clip:padding-box;padding:3px;background-origin:content-box}
+#sar-av{width:34px;height:34px;border-radius:50%;background:var(--sab-avatar-bg);border:1px solid rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--sab-on-avatar);flex-shrink:0;overflow:hidden;background-clip:padding-box;padding:3px;background-origin:content-box}
 #sar-hi{flex:1;min-width:0}
 #sar-hn{font-size:13px;font-weight:600;color:var(--sab-name-color);letter-spacing:.01em}
 #sar-hs{font-size:10.5px;color:var(--sab-online-text);margin-top:2px;display:flex;align-items:center;gap:5px}
@@ -45,7 +51,7 @@
 .sar-sc.on{display:flex}
 #sar-sc-w{background:var(--sab-chat-bg);overflow-y:auto}
 #sar-sc-wi{padding:26px 22px 22px;display:flex;flex-direction:column}
-.sar-wlogo{width:40px;height:40px;border-radius:11px;background:var(--sab-avatar-bg);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:rgba(255,255,255,0.72);flex-shrink:0;overflow:hidden;padding:4px;background-origin:content-box}
+.sar-wlogo{width:40px;height:40px;border-radius:11px;background:var(--sab-avatar-bg);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:var(--sab-on-avatar);flex-shrink:0;overflow:hidden;padding:4px;background-origin:content-box}
 #sar-sc-w h3{font-size:18px;font-weight:700;color:var(--sab-bot-bubble-text);margin-bottom:6px;line-height:1.25}
 #sar-sc-w .sar-sub{font-size:12.5px;color:#888;line-height:1.56;margin-bottom:20px}
 .sar-f{margin-bottom:13px}

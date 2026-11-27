@@ -516,8 +516,9 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 		/*
 		 * The key just typed is lent to this single call: generate() reads the key with get_option(), and
 		 * Sabriel_Crypto::decrypt() hands back unchanged a value without the «sabc1:» mark. While it is lent
-		 * the call counts as a key test, so a refused key is not written in the last engine error.
-		 * «finally»: the filter and the mark are removed whatever happens.
+		 * the call counts as a key test, so a refused key is not written in the last engine error. (fix 4) And
+		 * not even the success is recorded: a successful reading with the new key closed the open error of the saved
+		 * key (see segna_chiave_prestata()). «finally»: the filter and the marks are removed whatever happens.
 		 */
 		$sab_presta_chiave = null;
 		if ( '' !== $sab_chiave_scritta ) {
@@ -526,6 +527,7 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 			};
 			add_filter( 'pre_option_' . $sab_opzione_chiave, $sab_presta_chiave );
 			Sabriel_AI_Provider::segna_prova_chiave( true );
+			Sabriel_AI_Provider::segna_chiave_prestata( true );
 		}
 		try {
 			$result = $provider->generate( $sys_lettura, $contents, [
@@ -537,6 +539,7 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 			if ( null !== $sab_presta_chiave ) {
 				remove_filter( 'pre_option_' . $sab_opzione_chiave, $sab_presta_chiave );
 				Sabriel_AI_Provider::segna_prova_chiave( false );
+				Sabriel_AI_Provider::segna_chiave_prestata( false );
 			}
 		}
 
@@ -652,6 +655,14 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 		foreach ( $campi_wizard as $key ) {
 
 			$valore = ( isset( $_POST[ $key ] ) && is_scalar( $_POST[ $key ] ) ) ? sanitize_text_field( wp_unslash( $_POST[ $key ] ) ) : '';
+			if ( 'website_url' === $key ) {
+				/* (audit SG14, the twin in the guided setup) The website is checked as an address on
+				   the value as it was typed: sanitize_text_field() removes the %XX sequences, so an
+				   address pasted from the browser bar with a space or a Cyrillic or Greek page name
+				   became a different address. Same rule as the import of a configuration file (System status).
+				   No trim() needed here: the field is type="url", and the browser strips spaces at both ends. */
+				$valore = ( isset( $_POST[ $key ] ) && is_scalar( $_POST[ $key ] ) ) ? esc_url_raw( wp_unslash( $_POST[ $key ] ) ) : '';
+			}
 
 			$valore = function_exists( 'mb_substr' )
 				? mb_substr( $valore, 0, self::MAX_LUNGHEZZA_CAMPO )
@@ -926,6 +937,7 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 								$sab_segnaposto_mod_wz = sprintf( __( 'Exact model ID (e.g. %s)', 'sabriel-ai' ), $ids_mod_wz[0] );
 								?>
 								<input type="text" name="ai_model_<?php echo esc_attr( $codice_provider ); ?>_custom" class="sab-model-custom" data-provider="<?php echo esc_attr( $codice_provider ); ?>" value="<?php echo $is_custom_wz ? esc_attr( $modello_corr_wz ) : ''; ?>" placeholder="<?php echo esc_attr( $sab_segnaposto_mod_wz ); ?>" style="width:100%;margin-top:6px;padding:8px 10px;border:1px solid #ccc;border-radius:7px;box-sizing:border-box;font-family:monospace;font-size:12.5px;display:<?php echo esc_attr( $is_custom_wz ? 'block' : 'none' ); ?>" autocomplete="off">
+								<?php Sabriel_Module_AI::stampa_altri_modelli( $codice_provider, $is_custom_wz ); ?>
 							</div>
 							<?php endforeach; ?>
 							<p style="color:#999;font-size:11.5px;margin:14px 0 0"><?php esc_html_e( 'Saved encrypted, never in plain text. You can test it and change it at any time from AI Engine.', 'sabriel-ai' ); ?></p>
@@ -1074,6 +1086,15 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 				sel.addEventListener('change', function(){
 					var box = document.querySelector('.sab-model-custom[data-provider="'+this.dataset.provider+'"]');
 					if (box) { box.style.display = (this.value === '__custom__') ? 'block' : 'none'; if (this.value === '__custom__') box.focus(); }
+					var elenco = document.querySelector('.sab-model-elenco[data-provider="'+this.dataset.provider+'"]');
+					if (elenco) { elenco.style.display = (this.value === '__custom__') ? 'block' : 'none'; }
+				});
+			});
+			/* «Which models can I write here?»: tapping a name puts the id in the field, which is saved with the button as usual. */
+			document.querySelectorAll('.sab-usa-modello').forEach(function(b){
+				b.addEventListener('click', function(){
+					var campo = document.querySelector('.sab-model-custom[data-provider="'+this.dataset.provider+'"]');
+					if (campo) { campo.value = this.dataset.id; campo.focus(); }
 				});
 			});
 
@@ -1926,6 +1947,10 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 			foreach ( $campi_semplici as $key ) {
 
 				$valore = ( isset( $_POST[ $key ] ) && is_scalar( $_POST[ $key ] ) ) ? sanitize_text_field( wp_unslash( $_POST[ $key ] ) ) : '';
+				if ( 'website_url' === $key ) {
+					/* (audit SG14, the twin in Settings) See the same lines in the guided setup. */
+					$valore = ( isset( $_POST[ $key ] ) && is_scalar( $_POST[ $key ] ) ) ? esc_url_raw( wp_unslash( $_POST[ $key ] ) ) : '';
+				}
 
 				if ( function_exists( 'mb_substr' ) ) {
 					$valore = mb_substr( $valore, 0, self::MAX_LUNGHEZZA_CAMPO );

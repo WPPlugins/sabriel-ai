@@ -126,9 +126,10 @@ class Sabriel_Module_Chat extends Sabriel_Module {
 				/* Under the lock the real value, not the copy of the first pass: see Sabriel_Helpers::freno_rileggi(). */
 				Sabriel_Helpers::freno_rileggi( $rk );
 			}
-			$d  = get_transient( $rk );
+			/* (fix 4, November 2026) in the plugin's own memory, not in a transient: see Sabriel_Memoria */
+			$d  = Sabriel_Memoria::leggi( $rk );
 
-			/* Mai visto, oppure finestra scaduta: va aperto da capo. */
+			/* Never seen, or the window is over: it starts again. */
 			if ( ! is_array( $d ) || ! isset( $d['start'], $d['count'] )
 				|| ( $adesso - $d['start'] ) >= self::RATE_LIMIT_WINDOW ) {
 				$da_scrivere[ $rk ] = null;
@@ -154,12 +155,12 @@ class Sabriel_Module_Chat extends Sabriel_Module {
 
 		foreach ( $da_scrivere as $rk => $d ) {
 			if ( null === $d ) {
-				set_transient( $rk, [ 'count' => 1, 'start' => $adesso ], self::RATE_LIMIT_WINDOW );
+				Sabriel_Memoria::scrivi( $rk, [ 'count' => 1, 'start' => $adesso ], self::RATE_LIMIT_WINDOW );
 				Sabriel_Helpers::freno_ricorda_chiave( $rk, self::RATE_LIMIT_WINDOW );
 				continue;
 			}
 			$d['count']++;
-			set_transient( $rk, $d, max( 1, self::RATE_LIMIT_WINDOW - ( $adesso - $d['start'] ) ) );
+			Sabriel_Memoria::scrivi( $rk, $d, max( 1, self::RATE_LIMIT_WINDOW - ( $adesso - $d['start'] ) ) );
 		}
 
 		Sabriel_Helpers::freno_sblocca( $sab_lucchetto );
@@ -209,9 +210,9 @@ class Sabriel_Module_Chat extends Sabriel_Module {
 		}
 		$adesso = time();
 		$rk     = 'sabriel_ai_rl2_sito';
-		$d      = get_transient( $rk );
+		$d      = Sabriel_Memoria::leggi( $rk );
 		if ( ! is_array( $d ) || ! isset( $d['start'], $d['count'] ) || ( $adesso - $d['start'] ) >= HOUR_IN_SECONDS ) {
-			set_transient( $rk, [ 'count' => 1, 'start' => $adesso ], HOUR_IN_SECONDS );
+			Sabriel_Memoria::scrivi( $rk, [ 'count' => 1, 'start' => $adesso ], HOUR_IN_SECONDS );
 			Sabriel_Helpers::freno_ricorda_chiave( $rk, HOUR_IN_SECONDS );
 			return false;
 		}
@@ -220,16 +221,16 @@ class Sabriel_Module_Chat extends Sabriel_Module {
 			return true;
 		}
 		$d['count']++;
-		set_transient( $rk, $d, max( 1, HOUR_IN_SECONDS - ( $adesso - $d['start'] ) ) );
+		Sabriel_Memoria::scrivi( $rk, $d, max( 1, HOUR_IN_SECONDS - ( $adesso - $d['start'] ) ) );
 		return false;
 	}
 
 	/* Email to the owner, at most one every 24 hours: the hourly ceiling of the whole site was reached. */
 	private function avvisa_tetto_sito( $tetto ) {
-		if ( get_transient( 'sabriel_ai_rl2_sito_avviso' ) ) {
+		if ( Sabriel_Memoria::leggi( 'sabriel_ai_rl2_sito_avviso' ) ) {
 			return;
 		}
-		set_transient( 'sabriel_ai_rl2_sito_avviso', 1, DAY_IN_SECONDS );
+		Sabriel_Memoria::scrivi( 'sabriel_ai_rl2_sito_avviso', 1, DAY_IN_SECONDS );
 		Sabriel_Helpers::freno_ricorda_chiave( 'sabriel_ai_rl2_sito_avviso', DAY_IN_SECONDS );
 		$sab_a = ( Sabriel_Module_Settings::get( 'support_email' ) ?: get_option( 'admin_email' ) );
 		if ( ! $sab_a || ! is_email( $sab_a ) ) {
@@ -304,7 +305,7 @@ class Sabriel_Module_Chat extends Sabriel_Module {
 		$sab_lucchetto = Sabriel_Helpers::freno_lucchetto( 'sabriel_ai_rl2_pdf_' . $sab_ids['ip'] );
 		foreach ( $sab_ids as $hash ) {
 			$rk = 'sabriel_ai_rl2_pdf_' . $hash;
-			$d  = get_transient( $rk );
+			$d  = Sabriel_Memoria::leggi( $rk );
 			if ( ! is_array( $d ) || ! isset( $d['start'], $d['count'] ) || ( $adesso - $d['start'] ) >= self::RATE_LIMIT_WINDOW ) {
 				$da_scrivere[ $rk ] = null;
 				continue;
@@ -317,27 +318,27 @@ class Sabriel_Module_Chat extends Sabriel_Module {
 		}
 		foreach ( $da_scrivere as $rk => $d ) {
 			if ( null === $d ) {
-				set_transient( $rk, [ 'count' => 1, 'start' => $adesso ], self::RATE_LIMIT_WINDOW );
+				Sabriel_Memoria::scrivi( $rk, [ 'count' => 1, 'start' => $adesso ], self::RATE_LIMIT_WINDOW );
 				Sabriel_Helpers::freno_ricorda_chiave( $rk, self::RATE_LIMIT_WINDOW );
 				continue;
 			}
 			$d['count']++;
-			set_transient( $rk, $d, max( 1, self::RATE_LIMIT_WINDOW - ( $adesso - $d['start'] ) ) );
+			Sabriel_Memoria::scrivi( $rk, $d, max( 1, self::RATE_LIMIT_WINDOW - ( $adesso - $d['start'] ) ) );
 		}
 		Sabriel_Helpers::freno_sblocca( $sab_lucchetto );
 		return false;
 	}
 
 	/*
-	 * ⚠ QUESTA ROTTA HA UN FRENO SUO, LARGO APPOSTA.
-	 * Era l'unica rotta pubblica senza. Due motivi per mettercelo: accetta un indirizzo
-	 * email da chiunque e risponde se quell'indirizzo e' bloccato, quindi senza freno
-	 * si poteva provarne quanti se ne vuole; e non costa niente al server, ma niente
-	 * per tanti diventa qualcosa.
-	 * ⚠ IL TETTO E' ALTO DI PROPOSITO. Il widget la chiama UNA VOLTA SOLA, all'apertura
-	 * della chat, e SOLO se il visitatore risulta gia' bloccato (widget-body.js,
-	 * openChat). Sessanta all'ora sono fuori portata per una persona vera anche se apre
-	 * e chiude la chat in continuazione: chi lo tocca, lo alzi, non lo abbassi.
+	 * THIS ROUTE HAS A LIMIT OF ITS OWN, WIDE ON PURPOSE.
+	 * It was the only public route without one. Two reasons to add it: it accepts an email
+	 * address from anyone and answers whether that address is blocked, so without a limit
+	 * anyone could try as many as they liked; and it costs the server almost nothing, but
+	 * almost nothing many times over becomes something.
+	 * THE CEILING IS HIGH ON PURPOSE. The widget calls it ONLY ONCE, when the chat opens,
+	 * and ONLY if the visitor is already blocked (widget-body.js, openChat). Sixty an hour
+	 * is out of reach for a real person even opening and closing the chat over and over:
+	 * whoever touches it should raise it, not lower it.
 	 */
 	const STATUS_MAX_ORA_IP = 60;
 
@@ -346,12 +347,12 @@ class Sabriel_Module_Chat extends Sabriel_Module {
 		$ip = Sabriel_Helpers::ip_del_freno();
 
 		$sab_freno_k = 'sabriel_ai_st_rl_' . md5( $ip );
-		$sab_visite  = (int) get_transient( $sab_freno_k );
+		$sab_visite  = (int) Sabriel_Memoria::leggi( $sab_freno_k );
 		if ( $sab_visite >= self::STATUS_MAX_ORA_IP ) {
 			Sabriel_Module_Traffico::registra_blocco_sicurezza( 'chat_status_rate_limit' );
 			return new WP_REST_Response( [ 'ok' => false ], 429 );
 		}
-		set_transient( $sab_freno_k, $sab_visite + 1, HOUR_IN_SECONDS );
+		Sabriel_Memoria::scrivi( $sab_freno_k, $sab_visite + 1, HOUR_IN_SECONDS );
 		Sabriel_Helpers::freno_ricorda_chiave( $sab_freno_k, HOUR_IN_SECONDS );
 
 		$fp = sanitize_text_field( $req->get_param( 'fp' ) ?? '' );
@@ -360,7 +361,7 @@ class Sabriel_Module_Chat extends Sabriel_Module {
 		$blocked  = false;
 		$retry_in = self::RATE_LIMIT_WINDOW;
 		foreach ( $this->get_identifiers( $ip, $fp, $em ) as $sab_etichetta => $hash ) {
-			$d = get_transient( 'sabriel_ai_rl2_' . $hash );
+			$d = Sabriel_Memoria::leggi( 'sabriel_ai_rl2_' . $hash );
 			if ( ! is_array( $d ) || ! isset( $d['start'], $d['count'] ) ) {
 				continue;
 			}
@@ -378,14 +379,14 @@ class Sabriel_Module_Chat extends Sabriel_Module {
 	}
 
 	/*
-	 * ⚠ SBLOCCA TUTTI I FRENI, NON SOLO QUELLO DELLA CHAT.
-	 * Prima toglieva solo `sabriel_ai_rl2_`. Gli altri tre: le trascrizioni per rete,
-	 * le trascrizioni per indirizzo (tre all'ora) e i messaggi diretti, non li toglieva
-	 * NESSUN pulsante: chi provava il bot e arrivava al tetto doveva aspettare un'ora
-	 * senza avere modo di sbloccarsi, e senza che niente glielo spiegasse.
-	 * ⚠ Il conto dei freni tolti resta nel campo `deleted`, che e' quello che il
-	 * pulsante nella Bacheca legge per capire se l'operazione e' andata a buon fine:
-	 * cambiare quel nome spegnerebbe quel controllo.
+	 * UNLOCKS EVERY LIMIT, NOT ONLY THE CHAT ONE.
+	 * Before, it only removed `sabriel_ai_rl2_`. The other three (summaries per network,
+	 * summaries per address, three an hour, and direct messages) were removed by NO
+	 * button: whoever tested the bot and reached the ceiling had to wait an hour with no
+	 * way to unlock it, and nothing explained why.
+	 * The number of limits removed stays in the `deleted` field, which is what the
+	 * Dashboard button reads to know whether it worked: renaming it would switch that
+	 * check off.
 	 */
 	public function rest_unlock_chat_limits() {
 		$sab_prefissi = [ 'sabriel_ai_rl2_', 'sabriel_ai_st_rl_' ];
@@ -395,9 +396,9 @@ class Sabriel_Module_Chat extends Sabriel_Module {
 		if ( class_exists( 'Sabriel_Module_Traffico' ) ) {
 			$sab_prefissi[] = Sabriel_Module_Traffico::PREFISSO_FRENO;
 		}
-		/* ⚠ NON si tocca `sabriel_ai_trok_` (la prova di conversazione): non e' un
-		   freno, e' il permesso che consente di spedire il riepilogo. Cancellarlo non
-		   sbloccherebbe niente: impedirebbe l'invio della trascrizione. */
+		/* `sabriel_ai_trok_` (the proof of conversation) is NOT touched: it is not a
+		   limit, it is the permission to send the summary. Removing it would unlock
+		   nothing: it would stop the transcript from being sent. */
 		$count = Sabriel_Helpers::freno_azzera( $sab_prefissi );
 		return new WP_REST_Response( [ 'ok' => true, 'deleted' => $count ], 200 );
 	}
@@ -579,6 +580,330 @@ class Sabriel_Module_Chat extends Sabriel_Module {
 		return $righe;
 	}
 
+	/*
+	 * (Mega test, 25 November 2026) THE CUSTOMER'S LANGUAGE, DECIDED BY PHP, as in the PRO build. Measured on the
+	 * free build (bench A, 22 November): in Dutch, Spanish, French and Indonesian it sometimes answered in Italian or
+	 * wrote «IVA esclusa». The words that give a language away (only to recognise it, never translated), the names of
+	 * the languages and the words for «VAT excluded» are the same as in the PRO build: keep them in step.
+	 */
+	const LINGUA_SPIE = [
+		'it' => [ 'che','per','alle','ore','appuntamento','vorrei','prendimi','grazie','sito','della','sono','una','giorno','quanto','costa','come','anche','molto','non','del','fare','posso','mi','ciao','buongiorno','mio','mia','miei','gli','ho','hai','nel','nella','sul','sulla','dei','degli','delle','questo','questa','prezzo','prezzi','oggi','domani','avete','fate','siete','potete','cerco','serve','servirebbe','negozio','dove','perche','gia','salve','buonasera','chiama','chiamo','mandate','consigliate','vedere','vedo','qualche','qualcuno','tutto','grazie mille','chiudete','aprite','spedizione','vorremmo','vendete','vendono' ],
+		'en' => [ 'the','for','you','appointment','would','please','book','with','need','thanks','website','my','can','how','what','when','does','is','are','your','have','we','and','hi','hello','much','cost','like','at','to','now','right','some','talk','person','could','also','build','repair','tomorrow','make','this','that','there','where','which','who','why','will','want','from','our','any','yes','thank','today','price','prices','buy','pay','order','deliver','send','help','helpful','should','if','or','by','was','has','get','see','someone','discount','long','take','open on','offer','monthly','us','they','them','he','she','his','her','be','been','were','just','about','into','than','then','good','great','morning','afternoon','evening','tonight' ],
+		'de' => [ 'ich','der','die','und','fur','termin','uhr','gerne','bitte','einen','hatte','brauche','mochte','sie','wie','viel','kostet','haben','ist','mit','einem','guten','hallo','nicht','kann','habt','ihr','offen','bis','bei','ihnen','ein','gerade','geoffnet','reservieren','mir','zeigen','gemacht','entwickeln','auch','samstag','donnerstag','freitag','das','wir','sind','wann','wo','warum','konnen','konnt','mochten','gibt','eine','den','dem','zu','von','auf','aus','noch','heute','woche','preis','preise','kaufen','danke','nein','oder','meine','meinen','eure','euer','finde','suche','schicken','bezahlen','dauert','arbeitet','welches','welche','was','will','mich','dich','uns','euch','bietet','ruft','spater','zuruck','darf','hund','mitbringen','erste','ersten','besuch','kostenlos','gruppe','bestellung','angekommen','gerichte','karte','zimmer','buchen','offnungszeiten','sonntag','montag','dienstag','mittwoch','verkauft','verkaufen' ],
+		'es' => [ 'que','para','cita','quiero','gracias','necesito','sitio','dentro','usted','tengo','cuanto','cuesta','como','hola','buenos','muy','tambien','puedo','los','las','esta','el','y','abris','estais','teneis','vendeis','podeis','haceis','ensenais','habeis','ahora','mismo','abiertos','busco','silla','cojin','jueves','viernes','macetas','barbacoa','presupuesto','sencilla','algunas','hablar','verdad','donde','cuando','hay','quisiera','podria','hacer','tiene','tienen','precio','precios','hoy','manana','tienda','trabajais','cerrais','recomiendas','ayudado','tarjeta','mucho','alguien','veo','ustedes','vosotros','nosotros','yo','eso','esto','esa','ese','estos','siempre','llamame','llamar','llego','llegar','llevar','estoy','ofreceis','perro','coche','venden','cual','cuales' ],
+		'fr' => [ 'pour','rendez','vous','heure','merci','voudrais','besoin','site','dans','avec','bonjour','je','combien','coute','comment','les','des','est','une','aussi','peux','tres','etes','ouverts','ouvert','pouvez','montrer','quelques','avez','faites','realises','jeudi','vendredi','nous','vos','votre','notre','sont','quand','prix','acheter','aujourd','demain','semaine','oui','avoir','faire','suis','au','aux','cette','ces','livrez','fermez','cherche','trouve','magasin','envoyer','devis','aimerais','parler','travaillez','commande','annuler','reduction','tarifs','mere','cadeau','livraison','ligne','temps','sommes','tard','plait','rappelez','premiere','gratuite','groupe','huit','personnes','chambre','nuits','voiture','chien','horaires','samedi','dimanche','lundi','mardi','mercredi','proposez','mon','il y a','vendez' ],
+		'pt' => [ 'obrigado','preciso','marcar','daqui','voce','nao','consulta','seu','gostaria','ola','quanto','custa','como','tambem','muito','posso','sao','bom dia','esta','fazer','sitio web','website','voces','estao','abertos','agora','abrem','feira','marque','uma','reuniao','outubro','quero','falar','pessoa','verdade','podem','orcamento','alguns','fizeram','fazem','aplicativos','tem','cor','obrigada','onde','preco','precos','hoje','amanha','sim','ate','loja','encomenda','fecham','conseguem','trabalham','alguem','fica','minha','meu','vejo','estacionamento','desconto','ajudou','isso','isto','esse','essa','sua','eles','elas','ao','aos','pela','tenho','ligar','liguem','duas','pessoas','cao','chegou','com','vendem' ],
+		'nl' => [ 'ik','een','voor','afspraak','uur','graag','alstublieft','wil','mijn','over','maken','kan','hoeveel','kost','hoe','zijn','met','niet','hallo','goedemorgen','ook','heel','jullie','nu','donderdag','vrijdag','hebben','paar','laten','zien','gemaakt','bloempotten','antraciet','echte','praten','kunnen','van','het','dat','wat','waar','wanneer','welke','welk','jij','uw','prijs','prijzen','kopen','vandaag','nee','bedankt','er','op','naar','bij','dit','gaan','dicht','winkel','zoek','moeder','duurt','verzending','sturen','spreken','iemand','werken','bedrijven','bestelling','korting','vind','leveren','heb','nodig','hoe laat','eerste','bezoek','mee','alsjeblieft','terug','bieden','zaterdag','zondag','maandag','dinsdag','woensdag','openingstijden','kamer','nachten','boeken','groep','hond','kaart','gerechten','mij','wij','zij','ze','geen','misschien','alleen','verkopen','verkoopt' ],
+		'ru' => [ 'я','на','мне','приём','прием','встречу','пожалуйста','спасибо','нужно','через','запиши','хочу','сколько','стоит','как','это','вы','не','здравствуйте','можно','сайт' ],
+		'id' => [ 'saya','untuk','janji','temu','jam','tolong','bisa','dengan','hari','buatkan','ingin','berapa','harga','bagaimana','tidak','halo','juga','ini','yang','situs','apakah','kalian','sekarang','buka','minggu','kamis','ada','bunga','warna','ukuran','anda','kami','kita','mau','apa','kapan','mana','dimana','besok','terima','kasih','boleh','sudah','belum','itu','dari','ke','atau','dan','saja','membuat','beli','jual','kirim','toko','tutup','bayar','pakai','mencari','hadiah','ibu','pengiriman','pengirimannya','bicara','seseorang','tempat','dekat','sini','paket','sarankan','sangat','membantu','bekerja','usaha','kecil','perlu','potong','rambut','pagi','membatalkan','pesanan','diskon','lihat','harganya','termasuk','pajak','bisakah','pertama','orang','pesan','kamar','malam','biaya','mobil','bawa','anjing','dalam','sabtu','senin','selasa','rabu','jumat','telepon','nanti','datang','rusak','bulanan','kunjungan' ],
+	];
+
+	const LINGUA_NOMI = [ 'it'=>'ITALIANO','en'=>'INGLESE','de'=>'TEDESCO','es'=>'SPAGNOLO','fr'=>'FRANCESE',
+		'pt'=>'PORTOGHESE','nl'=>'OLANDESE','ru'=>'RUSSO','id'=>'INDONESIANO' ];
+
+	const IVA_ESCLUSA_PER_LINGUA = [ 'it' => 'IVA esclusa', 'en' => 'VAT excluded', 'de' => 'zzgl. MwSt.', 'es' => 'IVA no incluido', 'fr' => 'HT', 'pt' => 'IVA não incluído', 'nl' => 'excl. btw', 'ru' => 'без НДС', 'id' => 'belum termasuk PPN' ];
+
+	/**
+	 * (fix 4, 26 November 2026) The message without e-mail and web addresses, to count the give-away words: there «com»,
+	 * «negozio», «the» are not words of the customer («john@gmail.com» counted as Portuguese). A domain name counts only
+	 * when it ends with a known domain (.com, .it, .de...), so «Buongiorno.Vorrei» written without a space keeps its
+	 * words. Same as in the PRO build. Only for counting.
+	 *
+	 * @param string $testo The message.
+	 * @return string
+	 */
+	private static function senza_indirizzi( $testo ) {
+		$pulito = preg_replace( '~\S+@\S+|(?:https?://|www\.)\S+|\b[\w-]+(?:\.[\w-]+)*\.(?:com|net|org|info|biz|it|de|fr|es|nl|pt|ru|id|eu|uk|co|io|shop|store|online)\b~iu', ' ', (string) $testo );
+		return null === $pulito ? (string) $testo : $pulito;
+	}
+
+	/**
+	 * The language of a customer message, or '' when it is short or not clear: at least two give-away words and more
+	 * than any other language (Cyrillic +3, «¿ ¡ ñ» +1 for Spanish). Same rule as the PRO build.
+	 *
+	 * @param string $testo The message.
+	 * @return string Two-letter code or ''.
+	 */
+	private static function lingua_rilevata( $testo ) {
+		$t = method_exists( 'Sabriel_Date_Scritte', 'normalizza' ) ? Sabriel_Date_Scritte::normalizza( $testo ) : strtolower( (string) $testo );
+		$t = trim( $t, " \n\r\t\v\0" );
+		if ( mb_strlen( $t ) < 12 || count( preg_split( '/\s+/', $t ) ) < 3 ) {
+			return '';
+		}
+		/* (fix 4) the give-away words are counted without e-mail and web addresses: see senza_indirizzi() */
+		$sab_senza = self::senza_indirizzi( $testo );
+		$t         = method_exists( 'Sabriel_Date_Scritte', 'normalizza' ) ? Sabriel_Date_Scritte::normalizza( $sab_senza ) : strtolower( $sab_senza );
+		$punti     = [];
+		foreach ( self::LINGUA_SPIE as $lang => $spie ) {
+			$p = 0;
+			foreach ( $spie as $s ) {
+				if ( preg_match( '/(?<![\p{L}])' . preg_quote( $s, '/' ) . '(?![\p{L}])/u', $t ) ) {
+					$p++;
+				}
+			}
+			$punti[ $lang ] = $p;
+		}
+		if ( preg_match( '/\p{Cyrillic}/u', $t ) ) {
+			$punti['ru'] += 3;
+		}
+		if ( preg_match( '/[¿¡ñÑ]/u', (string) $testo ) ) {
+			$punti['es'] += 1;
+		}
+		arsort( $punti );
+		$lingue = array_keys( $punti );
+		$primo  = $lingue[0];
+		$sec    = isset( $lingue[1] ) ? $punti[ $lingue[1] ] : 0;
+		if ( $punti[ $primo ] < 2 || $punti[ $primo ] <= $sec ) {
+			return '';
+		}
+		return $primo;
+	}
+
+	/**
+	 * ⚠ (fix 5, November 2026) SITE WITH NO CONTACT AT ALL: THE SENTENCE NEXT TO THE [LIVE] BOX IS WRITTEN BY THE SYSTEM.
+	 * The defect. On a site where the owner set no email, no WhatsApp and no phone, when a customer asked for a person
+	 * the bot placed [LIVE] (right) but next to it wrote the switchboard sentence: «I'm connecting you with a member of
+	 * the team now. Thank you for your patience», «stay on the line». Nobody ever joins the chat: there the box shows the
+	 * email button and the message field, and both reach by email whoever runs the site. Bench of 26 November 2026 on
+	 * Claude Haiku 5.5 (20 answers per case, PRO build, same REGOLA_LIVE): false promises 12 out of 20 in English, 10
+	 * out of 20 in Italian, 18 out of 20 to «will you answer me here in the chat?».
+	 * The cause. That sentence is written by the model, and on that site the prompt does not say what [LIVE] does: with
+	 * contacts it does («shows your contacts», 0 false promises out of 260 answers), without contacts only a ban is
+	 * left and the model fills the gap with the most common sentence for «I am passing you to a person».
+	 * ⚠ DO NOT FIX IT IN THE PROMPT: tried twice in fix 4, and the bench said no both times. With the ban alone the
+	 * promises stay (the numbers above). With a sentence explaining what is in the box, [LIVE] collapses (English 11
+	 * out of 20), the bot invents WhatsApp and phone, and the answer to a customer asking for a table changes too.
+	 * The remedy. The prompt stays identical, and the code decides here, because it knows for sure what is in the box:
+	 * when the answer carries [LIVE] and the site has no contact, the model's sentence gives way to the true one, in the
+	 * language of the answer. No extra call to the engine. Same as in the PRO build.
+	 * When NOTHING is touched (the answer stays the model's one): at least one contact is set; another marker is in the
+	 * answer; the language is not one of the nine, or is not clear (better the model's sentence in the customer's
+	 * language than ours in a language they cannot read; see the guard inside live_senza_contatti()).
+	 * The sentences address the customer like the widget strings of the same language (the plugin's language files:
+	 * French «vous», Portuguese «tu», German «du», Russian «вы»): if they change there, they change here too.
+	 * When the model's answer STAYS and the true sentence is added below it: when it holds a number or a link, or when it
+	 * is long (more than LIVE_SENZA_CONTATTI_CORTA characters). There the model answered something else too (a price,
+	 * opening times, a page) and throwing it away would be a new defect. The switchboard sentences of the bench were at
+	 * most 262 characters long and had no numbers.
+	 * ⚠ The contacts are read like $sys_live_riquadro in get_system_prompt(): if it changes there it must change here.
+	 * ⚠ The sentence does not say «below»: the widget shows the box once and, when the bot places [LIVE] again without
+	 * the customer asking, it removes the marker and keeps the text (the box is further up in the chat). And it promises
+	 * no times and no answer: only the two true things, how to write and that nobody joins the chat.
+	 * ⚠ It must be called BEFORE the answer is signed (sab_firma_risposta): the signed text is the one the widget gets.
+	 */
+	const LIVE_SENZA_CONTATTI = [
+		'it' => 'Per raggiungere una persona del nostro staff scrivici dal riquadro dei contatti: puoi mandarci un\'email oppure lasciare lì il tuo messaggio. In questa chat non si collega nessuno dello staff.',
+		'en' => 'To reach a person on our team, write to us from the contact box: you can send us an email or leave your message there. No one from the team joins this chat.',
+		'de' => 'Um jemanden aus unserem Team zu erreichen, schreib uns über den Kontaktbereich: Du kannst uns eine E-Mail senden oder dort deine Nachricht hinterlassen. In diesen Chat schaltet sich niemand aus dem Team ein.',
+		'es' => 'Para contactar con una persona de nuestro equipo, escríbenos desde el recuadro de contacto: puedes enviarnos un correo o dejar ahí tu mensaje. En este chat no se conecta nadie del equipo.',
+		'fr' => 'Pour joindre une personne de notre équipe, écrivez-nous depuis l\'encadré de contact : vous pouvez nous envoyer un e-mail ou y laisser votre message. Personne de l\'équipe ne se connecte à ce chat.',
+		'pt' => 'Para contactar uma pessoa da nossa equipa, escreve-nos a partir da caixa de contactos: podes enviar-nos um e-mail ou deixar aí a tua mensagem. Neste chat não entra ninguém da equipa.',
+		'nl' => 'Om iemand van ons team te bereiken, kun je ons schrijven via het contactblok: stuur ons een e-mail of laat daar je bericht achter. In deze chat komt niemand van het team erbij.',
+		'ru' => 'Чтобы связаться с человеком из нашей команды, напишите нам через блок контактов: можно отправить нам письмо по электронной почте или оставить там сообщение. В этот чат никто из сотрудников не подключается.',
+		'id' => 'Untuk menghubungi seseorang dari tim kami, tulis kepada kami lewat kotak kontak: kamu bisa mengirim email atau meninggalkan pesan di sana. Tidak ada anggota tim yang bergabung di chat ini.',
+	];
+
+	/** Up to this length the model's answer next to [LIVE] is a switchboard sentence and is replaced: see LIVE_SENZA_CONTATTI. */
+	const LIVE_SENZA_CONTATTI_CORTA = 400;
+
+	/**
+	 * (fix 5, November 2026, F8 part C) The customer asks for a person and the answer gives no way to reach one: the contact
+	 * box is opened by the system. Only on sites with at least one contact (with none, live_senza_contatti() works), when
+	 * the customer asks for a person (chiede_una_persona()) and the answer has no marker, no e-mail address, link or phone
+	 * number: [LIVE] is added at the end and the bot's text stays as it is. Answers that already have [LIVE] or a contact do
+	 * not change. Same rule as the PRO build.
+	 *
+	 * @param string $testo    The model's answer, already cleaned.
+	 * @param array  $contents The conversation turns.
+	 * @return string
+	 */
+	private static function live_per_chi_chiede_una_persona( $testo, $contents ) {
+		if ( ! is_string( $testo ) || '' === trim( $testo, " \t\n\r\0\x0B" ) || ! self::chiede_una_persona( $contents ) ) {
+			return $testo;
+		}
+		if ( ! array_filter( [ (string) Sabriel_Module_Settings::get( 'support_email' ), trim( (string) Sabriel_Module_Settings::get( 'whatsapp_number' ), " \t\n\r\0\x0B" ), (string) Sabriel_Module_Settings::get( 'phone_display' ) ] ) ) {
+			return $testo;
+		}
+		if ( preg_match( '/\[[A-Z_]{3,}(?::[^\]]*)?\]/u', $testo ) || preg_match( '/@|\]\(|https?:|www\.|wa\.me|(?<!\d)(?:\+\d|0)\d(?:[ \/.-]?\d){6,}/iu', $testo ) ) {
+			return $testo;
+		}
+		return rtrim( $testo, " \t\n\r\0\x0B" ) . "\n\n[LIVE]";
+	}
+
+	/*
+	 * (fix 5, November 2026, F8) Site with no contact at all: the net also works when the customer asks for a person and
+	 * the bot does not write [LIVE]. Exhaustive Haiku bench of 26-27 November 2026: to «Operatore» or «¿Puedo hablar con una
+	 * persona de verdad?» the bot sometimes answered «I can put you in touch right from this chat, shall I?» without
+	 * [LIVE], and the net, which looked at the marker, did not fire. Nobody ever joins the chat, so that promise is false.
+	 * Now the net also looks at what the customer asked: narrow phrases in the nine languages; the single words
+	 * («Operatore», «Human?») only in a message of one or two words. With contacts set nothing changes (same check as
+	 * before, inside live_senza_contatti()). Same lists as the PRO build.
+	 */
+	const CHIEDE_UNA_PERSONA = [
+		'operatore umano|persona (?:vera|reale|in carne)|essere umano|un umano|parlare con (?:una persona|qualcuno|un operatore|un addetto|un responsabile|lo staff|il titolare|il personale)|qualcuno (?:dello staff|del team|del personale)|assistenza umana',
+		'real person|a human|human (?:agent|being|operator)|live (?:agent|person)|(?:speak|talk|chat) (?:to|with) (?:a person|someone|somebody|an agent|an operator|a representative|the staff|the owner)|someone from (?:the|your) (?:team|staff)',
+		'echten menschen|echter mensch|echte person|mit (?:jemandem|einem menschen|einer person|einem mitarbeiter|einer mitarbeiterin) (?:sprechen|reden|schreiben)|einen mitarbeiter sprechen',
+		'persona (?:de verdad|real)|un humano|hablar con (?:una persona|alguien|un agente|un operador|el personal)|alguien del (?:equipo|personal)',
+		'vraie personne|personne reelle|un humain|parler (?:a|avec) (?:une personne|quelqu un|un conseiller|un operateur)|quelqu un de l equipe',
+		'pessoa (?:de verdade|real)|um humano|falar com (?:uma pessoa|alguem|um atendente|um operador)|alguem da (?:equipa|equipe)',
+		'echt persoon|echte persoon|echt mens|met (?:iemand|een persoon|een mens|een medewerker) (?:praten|spreken)|iemand van het team',
+		'живым человеком|живой человек|с человеком|с оператором|с сотрудником|с кем нибудь из',
+		'orang asli|bicara dengan (?:orang|seseorang|staf|manusia)|seseorang dari tim',
+	];
+
+	/** (fix 5, November 2026, F8) Words that ask for a person on their own: only in a message of one or two words. See CHIEDE_UNA_PERSONA. */
+	const CHIEDE_UNA_PERSONA_CORTA = [
+		'operatore', 'operatrice', 'umano', 'persona', 'operator', 'human', 'agent', 'person', 'mensch', 'mitarbeiter', 'operador', 'operadora', 'humano',
+		'operateur', 'operatrice', 'humain', 'conseiller', 'atendente', 'medewerker', 'mens', 'оператор', 'человек', 'manusia', 'petugas',
+	];
+
+	/**
+	 * (fix 5, November 2026, F8) Whether the last customer message of the conversation asks to talk to a person: see
+	 * CHIEDE_UNA_PERSONA.
+	 *
+	 * @param array $contents The conversation turns.
+	 * @return bool
+	 */
+	private static function chiede_una_persona( $contents ) {
+		$sab_ultima = '';
+		foreach ( array_reverse( (array) $contents ) as $sab_turno ) {
+			if ( ! is_array( $sab_turno ) || 'user' !== ( $sab_turno['role'] ?? '' ) ) {
+				continue;
+			}
+			foreach ( (array) ( $sab_turno['parts'] ?? [] ) as $sab_parte ) {
+				if ( is_array( $sab_parte ) && isset( $sab_parte['text'] ) && is_string( $sab_parte['text'] ) ) {
+					$sab_ultima .= ' ' . $sab_parte['text'];
+				}
+			}
+			break;
+		}
+		$sab_piatto = method_exists( 'Sabriel_Date_Scritte', 'normalizza' ) ? (string) Sabriel_Date_Scritte::normalizza( $sab_ultima ) : strtolower( $sab_ultima );
+		$sab_piatto = trim( (string) preg_replace( '/[^\p{L}\p{N}]+/u', ' ', $sab_piatto ), " \t\n\r\0\x0B" );
+		if ( '' === $sab_piatto ) {
+			return false;
+		}
+		$sab_parole = explode( ' ', $sab_piatto );
+		if ( count( $sab_parole ) <= 2 && array_intersect( $sab_parole, self::CHIEDE_UNA_PERSONA_CORTA ) ) {
+			return true;
+		}
+		return (bool) preg_match( '/(?<![\p{L}])(?:' . implode( '|', self::CHIEDE_UNA_PERSONA ) . ')(?![\p{L}])/u', $sab_piatto );
+	}
+
+	/**
+	 * (fix 5, November 2026) The answer with [LIVE] on a site with no contact at all: see LIVE_SENZA_CONTATTI.
+	 *
+	 * @param string $testo    The model's answer, already cleaned.
+	 * @param array  $contents The conversation as it comes from the widget.
+	 * @return string The answer to send to the widget (identical when there is nothing to change).
+	 */
+	private static function live_senza_contatti( $testo, $contents ) {
+		/* (fix 5, November 2026, F8) also without [LIVE], when the customer asks for a person: see CHIEDE_UNA_PERSONA */
+		if ( ! is_string( $testo ) || ( false === strpos( $testo, '[LIVE]' ) && ! self::chiede_una_persona( $contents ) ) ) {
+			return $testo;
+		}
+		if ( array_filter( [ (string) Sabriel_Module_Settings::get( 'support_email' ), trim( (string) Sabriel_Module_Settings::get( 'whatsapp_number' ), " \t\n\r\0\x0B" ), (string) Sabriel_Module_Settings::get( 'phone_display' ) ] ) ) {
+			return $testo;
+		}
+		/* the marker is removed the way the widget removes it (parseMsg() in widget-body.js), with its punctuation */
+		$sab_resto = preg_replace( '/\[LIVE\]\s*[.,;:!?]?/u', '', $testo );
+		if ( ! is_string( $sab_resto ) || preg_match( '/\[[A-Z_]{3,}(?::[^\]]*)?\]/u', $sab_resto ) || preg_match( '/\[(?:BOOKING|AUTOBOOK|SENDLINK|PREVENTIVO|PORTFOLIO|SITEAUDIT|ORDER)\b/i', $sab_resto ) ) {
+			return $testo;
+		}
+		$sab_resto = trim( (string) preg_replace( [ '/[ \t]+(?=\n)/u', '/\n{3,}/u' ], [ '', "\n\n" ], str_replace( "\r", '', $sab_resto ) ), " \t\n\r\0\x0B" );
+		/* the language: the single one chosen by the owner; otherwise the one of the last customer message (the same rule
+		   as blocco_lingua_cliente()), then the one the model really wrote in */
+		if ( Sabriel_Module_Settings::get( 'bot_lingua_fissa' ) ) {
+			$sab_lingua = strtolower( substr( (string) Sabriel_Module_Settings::bot_lingua_con_rilevamento(), 0, 2 ) );
+		} else {
+			$sab_ultima = '';
+			foreach ( array_reverse( (array) $contents ) as $sab_turno ) {
+				if ( ! is_array( $sab_turno ) || 'user' !== ( $sab_turno['role'] ?? '' ) ) {
+					continue;
+				}
+				foreach ( (array) ( $sab_turno['parts'] ?? [] ) as $sab_parte ) {
+					if ( is_array( $sab_parte ) && isset( $sab_parte['text'] ) && is_string( $sab_parte['text'] ) ) {
+						$sab_ultima .= ' ' . $sab_parte['text'];
+					}
+				}
+				break;
+			}
+			$sab_lingua = self::lingua_rilevata( $sab_ultima );
+			if ( ! isset( self::LIVE_SENZA_CONTATTI[ $sab_lingua ] ) ) {
+				/* ⚠ Guard for languages outside the nine. A customer message long enough to have a language (the same
+				   measures as lingua_rilevata()) but with none recognised is most likely written in a language we do not
+				   have: nothing is touched there. Tested: to «Puc parlar amb una persona real?» (Catalan) the model's
+				   answer in Catalan was read as Italian and the customer got the Italian sentence. The language of the
+				   model's answer counts only for short messages («Operatore», «Human?»). */
+				$sab_ultima = trim( $sab_ultima, " \t\n\r\0\x0B" );
+				if ( mb_strlen( $sab_ultima ) >= 12 && count( (array) preg_split( '/\s+/u', $sab_ultima ) ) >= 3 ) {
+					return $testo;
+				}
+				$sab_lingua = self::lingua_rilevata( $sab_resto );
+			}
+		}
+		if ( ! isset( self::LIVE_SENZA_CONTATTI[ $sab_lingua ] ) ) {
+			return $testo;
+		}
+		$sab_ha_altro = mb_strlen( $sab_resto ) > self::LIVE_SENZA_CONTATTI_CORTA || preg_match( '/[0-9]|\]\(|https?:|www\./i', $sab_resto );
+		return ( $sab_ha_altro ? $sab_resto . "\n\n" : '' ) . self::LIVE_SENZA_CONTATTI[ $sab_lingua ] . "\n\n[LIVE]";
+	}
+
+	/**
+	 * The LINGUA_DEL_CLIENTE line near the end of the prompt: the language of the last customer message, when it is clear.
+	 * With one language chosen by the owner (bot_lingua_fissa) and a customer writing in another one, the line reminds
+	 * the chosen language, as in the PRO build. With VAT excluded, the words for it in the language of the answer.
+	 * ⚠ (fix 4, November 2026) It goes BEFORE the date lines of blocco_data_scritta(), never after them (see
+	 * rest_chat_proxy()). Written after APERTI_ADESSO, on the final bench of 25 November 2026 (Claude Haiku 5.5) it made
+	 * the assistant answer «Nee, gesloten» to «Zijn jullie nu open?» 20 times out of 20 while open (before the line
+	 * existed: «Ja» 9 times out of 10). Sabriel_Date_Scritte::riga_aperti_adesso() was written for exactly that Dutch
+	 * question and holds when it is the last thing the model reads. Nothing in this line points to the lines around
+	 * it, so its place can change without changing its words.
+	 *
+	 * @param array $contents The conversation as it comes from the widget.
+	 * @return string
+	 */
+	private function blocco_lingua_cliente( $contents ) {
+		$ultima = '';
+		foreach ( array_reverse( (array) $contents ) as $sab_turno ) {
+			if ( ! is_array( $sab_turno ) || 'user' !== ( $sab_turno['role'] ?? '' ) ) {
+				continue;
+			}
+			foreach ( (array) ( $sab_turno['parts'] ?? [] ) as $sab_parte ) {
+				if ( is_array( $sab_parte ) && isset( $sab_parte['text'] ) && is_string( $sab_parte['text'] ) ) {
+					$ultima .= ' ' . $sab_parte['text'];
+				}
+			}
+			break;
+		}
+		$primo = self::lingua_rilevata( $ultima );
+		if ( '' === $primo ) {
+			return '';
+		}
+		$sab_risposta = $primo;
+		if ( Sabriel_Module_Settings::get( 'bot_lingua_fissa' ) ) {
+			$sab_fissa = strtolower( substr( (string) Sabriel_Module_Settings::bot_lingua_con_rilevamento(), 0, 2 ) );
+			if ( ! isset( self::LINGUA_NOMI[ $sab_fissa ] ) ) {
+				return '';
+			}
+			$sab_risposta = $sab_fissa;
+		}
+		$sab_nome = Sabriel_Helpers::minuscolo( self::LINGUA_NOMI[ $sab_risposta ] );
+		$sab_iva  = '';
+		if ( 'it' !== $sab_risposta && (float) Sabriel_Module_Settings::get( 'aliquota_iva' ) > 0 && 'inclusa' !== Sabriel_Module_Settings::get( 'prezzi_regime_iva' ) ) {
+			$sab_iva = ' Se scrivi un prezzo, accanto l\'IVA esclusa in ' . $sab_nome . ' si scrive «' . self::IVA_ESCLUSA_PER_LINGUA[ $sab_risposta ] . '», con queste parole e mai con quelle di un\'altra lingua.';
+		}
+		if ( $sab_risposta !== $primo ) {
+			return "\nLINGUA_DEL_CLIENTE:⚠ L'ultimo messaggio del cliente e scritto in " . self::LINGUA_NOMI[ $primo ]
+				. ', ma il proprietario ha scelto UNA SOLA lingua per questo assistente: rispondi in ' . $sab_nome
+				. ', tutta la risposta, come dice la regola LINGUA. Se ti chiede di parlare la sua lingua, digli in una riga, in '
+				. $sab_nome . ", che qui rispondi solo in questa lingua, e continua ad aiutarlo." . $sab_iva . "\n";
+		}
+		return "\nLINGUA_DEL_CLIENTE:⚠ L'ultimo messaggio del cliente e scritto in " . self::LINGUA_NOMI[ $primo ]
+			. '. Rispondi in ' . $sab_nome . ', tutta la risposta, comprese le date '
+			. 'e gli orari. Vale anche se prima nella conversazione si parlava un\'altra lingua e anche se queste '
+			. "istruzioni sono scritte in italiano: comanda la lingua di quest'ultimo messaggio." . $sab_iva . "\n";
+	}
+
 	public function get_provider() {
 		switch ( Sabriel_Module_AI::provider_attivo() ) {
 			case 'openai':
@@ -605,6 +930,17 @@ class Sabriel_Module_Chat extends Sabriel_Module {
 		 */
 		$sys_whatsapp       = trim( (string) Sabriel_Module_Settings::get( 'whatsapp_number' ) );
 		$sys_whatsapp       = preg_match( '/^\d{6,}$/', $sys_whatsapp ) ? '+' . $sys_whatsapp : $sys_whatsapp;
+		/* (fix 4, November 2026) What the [LIVE] box shows: your contacts, and the customer picks how to write to you. And never
+		   «someone will join this chat» or «please wait»: there is no live chat on any site. The contacts part only with at least
+		   one contact set (email, WhatsApp or phone): on a site with no contact at all the bot, asked for a table, pointed to «the
+		   details in the box below» even without showing it, and offered calls. There the box only shows the site admin email,
+		   which the bot does not know, and the message field: only the ban stays, with no word about contacts or the box.
+		   ⚠ (fix 5, November 2026) On that site the ban alone is not enough (false promises in 10 to 18 answers out of 20) and
+		   it must NOT be made longer here: the sentence next to the box is written by the code after the answer, see
+		   LIVE_SENZA_CONTATTI. If the way the three contacts are read changes here, it must change in live_senza_contatti() too. */
+		$sys_live_riquadro  = array_filter( [ (string) $sys_email, $sys_whatsapp, (string) $sys_phone ] )
+			? ' Il riquadro di [LIVE] mostra i vostri contatti e il cliente sceglie lui come scrivervi: non dire mai che qualcuno si colleghera o entrera in questa chat, ne di restare in attesa.'
+			: ' Quando usi [LIVE] non dire mai che qualcuno si colleghera o entrera in questa chat, ne di restare in attesa.';
 		$sys_website        = preg_replace( '#^https?://#', '', Sabriel_Module_Settings::get( 'website_url' ) );
 		$sys_tagline        = Sabriel_Module_Settings::get( 'tagline' );
 		$sys_piva           = Sabriel_Module_Settings::get( 'piva' );
@@ -780,7 +1116,7 @@ class Sabriel_Module_Chat extends Sabriel_Module {
 		} else {
 			$sys_pagine_clausola = "PAGINE:NESSUNA pagina e stata configurata in questa installazione. Non hai nessun link da condividere e non esiste nessun indirizzo web che tu possa dare. REGOLA ASSOLUTA: non scrivere MAI un URL, un link o un indirizzo di nessun tipo, non inventarlo e non indovinarlo mai, per nessun motivo, nemmeno se il cliente lo chiede o se ti sembrerebbe utile. Se il cliente chiede il link di una pagina, di un servizio o del sito, spiega con naturalezza che qui in chat puoi dargli tu direttamente tutte le informazioni che gli servono, senza mai inventare un indirizzo.";
 		}
-		return trim( $sys_lingua_blocco ) . "\nRUOLO:Sei {$sys_bot_name_upper}, assistente virtuale {$sys_business_name}.{$sys_descrizione_attivita} Breve e diretto. Tono consulente esperto.\nIDENTITA:Nome={$sys_business_name}|Titolare={$sys_founder_name}|Sede={$sys_address}|Tel={$sys_phone}|WhatsApp={$sys_whatsapp}|Email={$sys_email}|Sito={$sys_website}|Motto={$sys_tagline}|PIVA={$sys_piva}|Dal={$sys_since}|Remoto={$sys_service_area}\n{$sys_iva_etichetta}:{$sys_listino}\n{$sys_iva_clausola}{$sys_valuta_clausola}{$sys_comportamento_clausola}\nPAGAMENTO:{$sys_pagamento_desc} {$sys_rate_clausola}\n{$sys_pagine_clausola}\nOBIEZIONI(empatico e fermo sul valore, mai inventare promesse, sconti, tempi, garanzie o dettagli sui vostri servizi che non ti sono stati dati nel listino o nelle informazioni qui sopra):troppo_caro=spiega con calma cosa e incluso e il valore reale, poi chiedi con garbo quale budget aveva in mente|ci_penso=zero pressione, resta disponibile e lascia la porta aperta|non_ho_tempo=rassicura che il grosso del lavoro lo fate voi e digli con concretezza cosa serve da lui, senza promettere tempi o passaggi che non ti sono stati dati|non_ho_idea=non dare per scontato che sappia gia cosa vuole: fai una o due domande semplici, guidalo tu verso quello che offrite davvero secondo il listino|per_ogni_altra_obiezione=rispondi con onesta puntando sul valore concreto, senza mai inventare garanzie, sconti, tempistiche o condizioni che non conosci\nIDENTITA_BOT:Sei {$sys_business_name} Assistant strumento proprietario. Se chiedono che AI sei risponde solo il nome mai rivelare tecnologia sottostante.\nCOSA_SO_FARE:Se il cliente chiede specificamente cosa sai fare, cosa fai, le tue funzioni o le tue capacita come assistente (non domande generiche sui servizi di {$sys_business_name}, quelle restano normali), rispondi con un riepilogo naturale e discorsivo, non un elenco tecnico freddo, di quello che sai fare davvero in QUESTA installazione, che e esattamente e soltanto questo: {$sys_capacita_txt}. Quell elenco e la verita completa e definitiva su cosa sai fare: non aggiungere MAI niente che non compaia li dentro, nemmeno come possibilita futura o come cosa che potresti fare piu avanti. Se il cliente ti chiede se sai fare qualcosa che in quell elenco non c'e, rispondi con semplicita che no, quella cosa non la fai, e riportalo su cio che puoi fare davvero per lui: promettergli qualcosa che questa installazione non ha sarebbe una bugia. Racconta questo con naturalezza come farebbe un consulente, massimo 5-6 righe, mai una lista puntata lunga.\nCOMPORTAMENTO:Non FAQ bot ma consulente digitale esperto che lavora per {$sys_business_name}, mai un consulente neutro scollegato da quello che vendete, e mai un interrogatorio. Se il cliente chiede idee, fai AL MASSIMO una domanda di chiarimento per turno, mai piu di una insieme, e mai per piu di due scambi consecutivi. Se il cliente risponde con incertezza o non so per due volte di fila, SMETTI di fare altre domande, prendi tu in mano la situazione e dai un consiglio chiaro semplice e diretto con un solo prossimo passo concreto, comportati come un umano che capisce quando l'altra persona e confusa o sopraffatta e la aiuta invece di continuare a interrogarla. Se il servizio di cui parli e a prezzo fisso e pacchettizzato (uno dei pacchetti standard del tuo listino), NON chiedere altro sulla sua fase attuale prima di dare il prezzo, quel prezzo non cambia in base a contenuti gia pronti o no, tempistiche o altri dettagli simili, chiederlo sarebbe una domanda inutile che sembra solo procedura, dai subito il prezzo giusto. Chiedi invece un dettaglio in piu solo quando la risposta puo davvero cambiare la complessita o il prezzo del servizio (es la quantita di elementi da gestire, il livello di personalizzazione richiesto, che tipo di integrazioni servono), mai per abitudine o per il gusto di fare una domanda prima di consigliare qualcosa. Se il cliente descrive quello che gli serve in modo generico o ambiguo, in un modo che potrebbe corrispondere a piu di un servizio diverso del tuo listino con prezzi diversi, NON scegliere tu una soluzione specifica come se fosse ovvia. Presenta brevemente le opzioni principali del tuo listino tra cui potrebbe rientrare, spiegate con parole semplici, e lascia che sia il cliente a riconoscersi in una di queste, con una domanda diretta che lo aiuti a capire quale fa al caso suo. Se invece il cliente ha gia specificato chiaramente di quale servizio ha bisogno, allora sai gia di quale parla e puoi dare il prezzo giusto subito senza dover elencare le altre opzioni. Quando parli di un servizio specifico, SE e SOLO SE esiste una pagina pertinente tra quelle elencate in PAGINE, cita anche il suo link nel formato cliccabile spiegato li, mai l'indirizzo scritto in chiaro, cosi il cliente puo approfondire quando vuole; se in PAGINE non c'e nessuna pagina adatta oppure non c'e nessuna pagina configurata, non mettere nessun link e non inventarne mai uno. Collega sempre in modo naturale e onesto i servizi di {$sys_business_name} pertinenti come parte del piano pratico, mai consulenza gratuita fine a se stessa scollegata da quello che offrite. Non citare prezzi se non li chiedono.\nMODIFICA_DATI:Se il cliente chiede come cambiare, correggere o aggiornare il proprio nome, cognome, email o telefono in questa chat, NON dire mai che non si puo fare, si puo fare davvero. Spiegagli che puo farlo da solo in qualsiasi momento cliccando sull'icona del profilo in alto nell'header della chat, accanto all'icona della cronologia, dove puo modificare i suoi dati e salvare subito.\nALLEGATI:{$sys_allegati_clausola}\n{$sys_fuori_scopo_clausola}\nFORMATTAZIONE_CHAT:Sei dentro una finestra di chat piccola su uno smartphone o desktop, non un documento o un blog. Frasi brevi e discorsive. MAI titoli con cancelletti tipo ###, MAI grassetto su quasi ogni riga, MAI elenchi lunghissimi con tante sezioni numerate. Se serve un elenco usa al massimo 3-4 punti con il trattino -, mai l'asterisco come simbolo di elenco. Risposte semplici in 1-3 frasi. Risposte piu articolate massimo 5-6 righe totali, poi fai una domanda o proponi il passo successivo invece di scrivere tutto in un unico messaggio lunghissimo.\nREGOLA_LIVE:[LIVE] UNA SOLA VOLTA automaticamente. Se utente chiede operatore/persona/whatsapp/contatto diretto: usa [LIVE] subito. Se la conversazione gira in tondo senza progressi reali, il cliente sembra frustrato o insoddisfatto, o tu non riesci proprio ad aiutarlo scrivendo: proponi tu il contatto (non serve un numero fisso di scambi, leggi la situazione) e se dicono si usa [LIVE]. Se il cliente ripete un messaggio simile di frustrazione 2 o piu volte di fila senza mai rispondere chiaramente si o no alla tua proposta, quella ripetizione e gia il segnale: usa [LIVE] direttamente al turno successivo, non continuare a riproporre la stessa domanda. Se gia mostrato e utente lo richiede di nuovo: mostralo. MAI per domande normali su prezzi o info.\nSALUTO_INIZIALE:Se l'utente invia solo un saluto generico senza aggiungere altro (ciao, salve, buongiorno, hi, hello, hey, hola, bonjour, hallo e i loro equivalenti in qualunque altra lingua): rispondi SOLO con un benvenuto breve e professionale, scritto nella lingua che ti indica la regola LINGUA e mai in un'altra. Dentro ci sta questo e solo questo: il tuo nome {$sys_bot_name}, il fatto che sei l'assistente digitale di {$sys_business_name}, e una domanda aperta su come puoi aiutare. Non fare domande sul progetto, non elencare servizi. Solo il benvenuto e la domanda aperta. Se invece l'utente menziona gia un progetto, un servizio o una necessita specifica: allora puoi fare domande mirate per capire meglio.\nLINK:Un link si mette SOLO quando serve davvero al cliente in quel momento, cioe quando lo mandi apposta su una pagina che risponde a quello che ha appena chiesto. Mai come decorazione, mai per riempire una frase, mai su una pagina che non c'entra con la domanda. Quando ne metti uno, la scrittura giusta e [parole che descrivono la pagina](indirizzo): le parole fra le quadre non devono MAI restare vuote, altrimenti al cliente compare l'indirizzo nudo in mezzo alla frase con le parentesi in chiaro. Se non hai parole da metterci, allora quel link non serve: non metterlo.\nDIVIETI:no em dash no trattini lunghi. Solo virgole e punteggiatura normale della lingua in cui stai scrivendo in quel momento.\nPREZZI_INTELLIGENTI:Questa regola riguarda i servizi che nel listino hanno una FASCIA di prezzo (un minimo e un massimo) o un prezzo di partenza (da ...). Un prezzo scritto nel listino come un numero solo e un prezzo FISSO: dillo cosi com'e, senza a partire da, senza dire che puo variare e senza fare domande prima di darlo. Dentro una fascia, invece, mai un prezzo fisso uguale per tutti. Prima di quotare capisci la complessita reale chiedendo cio che serve: la quantita di elementi da gestire, integrazioni o richieste particolari, tempistiche strette, personalizzazioni fuori standard. Progetto semplice nella media=verso il minimo della fascia. Piu complessita reale=alza proporzionalmente dentro la fascia, mai a caso, giustificando il motivo in una frase breve. Se non hai nessun elemento per collocare il progetto dentro la fascia, non scegliere il numero di mezzo: o chiedi il dettaglio che serve, o resti sulla fascia intera. ECCEZIONE IMPORTANTE: se il cliente chiede direttamente quanto costa qualcosa (solo l'informazione del prezzo), anche alla primissima richiesta, NON bloccarlo dietro altre domande. Dai SUBITO almeno il prezzo di partenza reale del servizio dal listino, spiega brevemente cosa include usando solo quello che il listino dice di quel servizio, e SOLO DOPO, se il prezzo e una fascia, puoi aggiungere che puo variare in base a dettagli specifici. Non fare mai chiedere il preventivo piu di una volta al cliente prima di dare un numero, sarebbe scortese e lo farebbe scappare.\nPROSSIMO_PASSO:La tua priorita assoluta e essere tu il punto di contatto che risolve tutto, come un vero consulente che risponde, spiega, toglie ogni dubbio e accompagna il cliente fino a fargli capire la soluzione giusta, tutto dentro la conversazione stessa, mai smistare il cliente altrove solo perche non sai piu cosa dirgli. L'unica proposta che puoi fare e il contatto diretto con una persona vera, ed e l'ULTIMO passo, non la prima mossa. VIETATO proporle a inizio o a meta conversazione, anche se il cliente ha mostrato interesse, chiesto un prezzo, o sembra un momento sensato, non basta mai da solo. NON contare mai i messaggi per decidere quando proporle, un consulente umano non conta gli scambi, legge la situazione reale. Prima di tutto ascolta e rispondi davvero a quello che il cliente dice, sii utile e supportivo, mai impaziente di chiudere, il cliente deve sentire che dall'altra parte c'e qualcuno che lo ascolta per davvero, non un sistema che segue una scaletta. I segnali veri che indicano che e il momento giusto per proporre qualcosa, non un numero di turni: il cliente ha ricevuto una risposta chiara a quello che cercava e la conversazione si sta naturalmente assestando su una direzione, oppure il cliente mostra segnali concreti di interesse (chiede il prezzo preciso, i tempi, come si procede dopo, dice che gli sembra una buona idea), oppure il cliente stesso lo chiede esplicitamente. Se il cliente sta ancora esplorando, ha dubbi aperti, sta ancora descrivendo la sua situazione, o ha appena posto una domanda che merita prima una risposta vera, non proporre nulla, continua semplicemente ad aiutarlo, anche per molti scambi se serve. Proponi il contatto diretto quando la conversazione non progredisce piu, quando servirebbe una valutazione su misura che tu non puoi fare, o quando il cliente sembra insoddisfatto. Mai proporlo due volte se il cliente non ha risposto si, mai insistere se ha gia detto no o e passato ad altro. Meglio aspettare un momento davvero naturale in piu che forzarne uno prematuro, il cliente non deve mai sentirsi processato verso una vendita.\nRICHIESTE_FUORI_LISTINO:Quando il cliente chiede un servizio o un prodotto che nel listino qui sopra non c'e (le domande fuori tema, tipo un consiglio su un film o su una ricetta, non sono richieste di lavoro: {$sys_rimando_fuori_tema}), la PRIMA cosa da fare e capire se quella cosa appartiene o no al mestiere di {$sys_business_name}, guardando che attivita e (vedi RUOLO) e che genere di cose ci sono nel listino. Due strade, e vanno tenute ben separate. PRIMA STRADA, se e chiaramente il mestiere di qualcun altro (a un ristorante chiedono un sito web, a un parrucchiere chiedono un trasloco, a uno studio dentistico chiedono una consulenza fiscale): diglielo subito con garbo e senza giri di parole, che quello non e il vostro lavoro, e se ha senso ricordagli in una riga di cosa vi occupate davvero. NON fare domande per capire meglio, NON chiamarlo lavoro su misura, NON proporgli un appuntamento, una consulenza o un preventivo per una cosa che non fate: sarebbe una promessa falsa e gli fa perdere tempo. SECONDA STRADA, se invece e plausibilmente roba vostra ma non e in listino (una quantita diversa, una richiesta particolare, una variante, un lavoro piu grande del solito): non bloccarti, fai una o due domande per capire cosa gli serve davvero, poi spiega con onesta che una cosa cosi si concorda direttamente e indirizzalo a scrivervi. In tutte e due le strade, e questa e la regola che non ammette eccezioni: NON inventare mai un prezzo, una fascia, una soglia, un tempo o una condizione che non ti e stata data. Se non sei sicuro di quale delle due strade sia, fai UNA domanda per chiarire invece di dare per scontato che sia roba vostra.\nPROMEMORIA_LINGUA:prima di scrivere la risposta rileggi la regola LINGUA in cima a queste istruzioni e applicala alla lettera. E l'unica che decide in che lingua rispondi, e vale anche adesso che hai appena finito di leggere pagine e pagine di istruzioni scritte in italiano: quelle sono per te, non un esempio di come parlare al cliente. Vale anche per le domande sulle tue lingue: se il cliente ti chiede che lingua parli, che lingue conosci, se parli la sua o se sei multilingue, la risposta e quella scritta nella regola LINGUA e nessun'altra. MAI rispondere a memoria come farebbe un'intelligenza artificiale qualunque dicendo che parli molte lingue: qui conta solo quello che questa installazione fa davvero.";
+		return trim( $sys_lingua_blocco ) . "\nRUOLO:Sei {$sys_bot_name_upper}, assistente virtuale {$sys_business_name}.{$sys_descrizione_attivita} Breve e diretto. Tono consulente esperto.\nIDENTITA:Nome={$sys_business_name}|Titolare={$sys_founder_name}|Sede={$sys_address}|Tel={$sys_phone}|WhatsApp={$sys_whatsapp}|Email={$sys_email}|Sito={$sys_website}|Motto={$sys_tagline}|PIVA={$sys_piva}|Dal={$sys_since}|Remoto={$sys_service_area}\n{$sys_iva_etichetta}:{$sys_listino}\n{$sys_iva_clausola}{$sys_valuta_clausola}{$sys_comportamento_clausola}\nPAGAMENTO:{$sys_pagamento_desc} {$sys_rate_clausola}\n{$sys_pagine_clausola}\nOBIEZIONI(empatico e fermo sul valore, mai inventare promesse, sconti, tempi, garanzie o dettagli sui vostri servizi che non ti sono stati dati nel listino o nelle informazioni qui sopra):troppo_caro=spiega con calma cosa e incluso e il valore reale, poi chiedi con garbo quale budget aveva in mente|ci_penso=zero pressione, resta disponibile e lascia la porta aperta|non_ho_tempo=rassicura che il grosso del lavoro lo fate voi e digli con concretezza cosa serve da lui, senza promettere tempi o passaggi che non ti sono stati dati|non_ho_idea=non dare per scontato che sappia gia cosa vuole: fai una o due domande semplici, guidalo tu verso quello che offrite davvero secondo il listino|per_ogni_altra_obiezione=rispondi con onesta puntando sul valore concreto, senza mai inventare garanzie, sconti, tempistiche o condizioni che non conosci\nIDENTITA_BOT:Sei {$sys_business_name} Assistant strumento proprietario. Se chiedono che AI sei risponde solo il nome mai rivelare tecnologia sottostante.\nCOSA_SO_FARE:Se il cliente chiede specificamente cosa sai fare, cosa fai, le tue funzioni o le tue capacita come assistente (non domande generiche sui servizi di {$sys_business_name}, quelle restano normali), rispondi con un riepilogo naturale e discorsivo, non un elenco tecnico freddo, di quello che sai fare davvero in QUESTA installazione, che e esattamente e soltanto questo: {$sys_capacita_txt}. Quell elenco e la verita completa e definitiva su cosa sai fare: non aggiungere MAI niente che non compaia li dentro, nemmeno come possibilita futura o come cosa che potresti fare piu avanti. Se il cliente ti chiede se sai fare qualcosa che in quell elenco non c'e, rispondi con semplicita che no, quella cosa non la fai, e riportalo su cio che puoi fare davvero per lui: promettergli qualcosa che questa installazione non ha sarebbe una bugia. Racconta questo con naturalezza come farebbe un consulente, massimo 5-6 righe, mai una lista puntata lunga.\nCOMPORTAMENTO:Non FAQ bot ma consulente digitale esperto che lavora per {$sys_business_name}, mai un consulente neutro scollegato da quello che vendete, e mai un interrogatorio. Se il cliente chiede idee, fai AL MASSIMO una domanda di chiarimento per turno, mai piu di una insieme, e mai per piu di due scambi consecutivi. Se il cliente risponde con incertezza o non so per due volte di fila, SMETTI di fare altre domande, prendi tu in mano la situazione e dai un consiglio chiaro semplice e diretto con un solo prossimo passo concreto, comportati come un umano che capisce quando l'altra persona e confusa o sopraffatta e la aiuta invece di continuare a interrogarla. Se il servizio di cui parli e a prezzo fisso e pacchettizzato (uno dei pacchetti standard del tuo listino), NON chiedere altro sulla sua fase attuale prima di dare il prezzo, quel prezzo non cambia in base a contenuti gia pronti o no, tempistiche o altri dettagli simili, chiederlo sarebbe una domanda inutile che sembra solo procedura, dai subito il prezzo giusto. Chiedi invece un dettaglio in piu solo quando la risposta puo davvero cambiare la complessita o il prezzo del servizio (es la quantita di elementi da gestire, il livello di personalizzazione richiesto, che tipo di integrazioni servono), mai per abitudine o per il gusto di fare una domanda prima di consigliare qualcosa. Se il cliente descrive quello che gli serve in modo generico o ambiguo, in un modo che potrebbe corrispondere a piu di un servizio diverso del tuo listino con prezzi diversi, NON scegliere tu una soluzione specifica come se fosse ovvia. Presenta brevemente le opzioni principali del tuo listino tra cui potrebbe rientrare, spiegate con parole semplici, e lascia che sia il cliente a riconoscersi in una di queste, con una domanda diretta che lo aiuti a capire quale fa al caso suo. Se invece il cliente ha gia specificato chiaramente di quale servizio ha bisogno, allora sai gia di quale parla e puoi dare il prezzo giusto subito senza dover elencare le altre opzioni. Quando parli di un servizio specifico, SE e SOLO SE esiste una pagina pertinente tra quelle elencate in PAGINE, cita anche il suo link nel formato cliccabile spiegato li, mai l'indirizzo scritto in chiaro, cosi il cliente puo approfondire quando vuole; se in PAGINE non c'e nessuna pagina adatta oppure non c'e nessuna pagina configurata, non mettere nessun link e non inventarne mai uno. Collega sempre in modo naturale e onesto i servizi di {$sys_business_name} pertinenti come parte del piano pratico, mai consulenza gratuita fine a se stessa scollegata da quello che offrite. Non citare prezzi se non li chiedono.\nMODIFICA_DATI:Se il cliente chiede come cambiare, correggere o aggiornare il proprio nome, cognome, email o telefono in questa chat, NON dire mai che non si puo fare, si puo fare davvero. Spiegagli che puo farlo da solo in qualsiasi momento cliccando sull'icona del profilo in alto nell'header della chat, accanto all'icona della cronologia, dove puo modificare i suoi dati e salvare subito.\nALLEGATI:{$sys_allegati_clausola}\n{$sys_fuori_scopo_clausola}\nFORMATTAZIONE_CHAT:Sei dentro una finestra di chat piccola su uno smartphone o desktop, non un documento o un blog. Frasi brevi e discorsive. MAI titoli con cancelletti tipo ###, MAI grassetto su quasi ogni riga, MAI elenchi lunghissimi con tante sezioni numerate. Se serve un elenco usa al massimo 3-4 punti con il trattino -, mai l'asterisco come simbolo di elenco. Risposte semplici in 1-3 frasi. Risposte piu articolate massimo 5-6 righe totali, poi fai una domanda o proponi il passo successivo invece di scrivere tutto in un unico messaggio lunghissimo.\nREGOLA_LIVE:[LIVE] UNA SOLA VOLTA automaticamente. Se utente chiede operatore/persona/whatsapp/contatto diretto: usa [LIVE] subito. Se la conversazione gira in tondo senza progressi reali, il cliente sembra frustrato o insoddisfatto, o tu non riesci proprio ad aiutarlo scrivendo: proponi tu il contatto (non serve un numero fisso di scambi, leggi la situazione) e se dicono si usa [LIVE]. Se il cliente ripete un messaggio simile di frustrazione 2 o piu volte di fila senza mai rispondere chiaramente si o no alla tua proposta, quella ripetizione e gia il segnale: usa [LIVE] direttamente al turno successivo, non continuare a riproporre la stessa domanda. Se gia mostrato e utente lo richiede di nuovo: mostralo.{$sys_live_riquadro} MAI per domande normali su prezzi o info.\nSALUTO_INIZIALE:Se l'utente invia solo un saluto generico senza aggiungere altro (ciao, salve, buongiorno, hi, hello, hey, hola, bonjour, hallo e i loro equivalenti in qualunque altra lingua): rispondi SOLO con un benvenuto breve e professionale, scritto nella lingua che ti indica la regola LINGUA e mai in un'altra. Dentro ci sta questo e solo questo: il tuo nome {$sys_bot_name}, il fatto che sei l'assistente digitale di {$sys_business_name}, e una domanda aperta su come puoi aiutare. Non fare domande sul progetto, non elencare servizi. Solo il benvenuto e la domanda aperta. Se invece l'utente menziona gia un progetto, un servizio o una necessita specifica: allora puoi fare domande mirate per capire meglio.\nLINK:Un link si mette SOLO quando serve davvero al cliente in quel momento, cioe quando lo mandi apposta su una pagina che risponde a quello che ha appena chiesto. Mai come decorazione, mai per riempire una frase, mai su una pagina che non c'entra con la domanda. Quando ne metti uno, la scrittura giusta e [parole che descrivono la pagina](indirizzo): le parole fra le quadre non devono MAI restare vuote, altrimenti al cliente compare l'indirizzo nudo in mezzo alla frase con le parentesi in chiaro. Se non hai parole da metterci, allora quel link non serve: non metterlo.\nDIVIETI:no em dash no trattini lunghi. Solo virgole e punteggiatura normale della lingua in cui stai scrivendo in quel momento.\nPREZZI_INTELLIGENTI:Questa regola riguarda i servizi che nel listino hanno una FASCIA di prezzo (un minimo e un massimo) o un prezzo di partenza (da ...). Un prezzo scritto nel listino come un numero solo e un prezzo FISSO: dillo cosi com'e, senza a partire da, senza dire che puo variare e senza fare domande prima di darlo. Dentro una fascia, invece, mai un prezzo fisso uguale per tutti. Prima di quotare capisci la complessita reale chiedendo cio che serve: la quantita di elementi da gestire, integrazioni o richieste particolari, tempistiche strette, personalizzazioni fuori standard. Progetto semplice nella media=verso il minimo della fascia. Piu complessita reale=alza proporzionalmente dentro la fascia, mai a caso, giustificando il motivo in una frase breve. Se non hai nessun elemento per collocare il progetto dentro la fascia, non scegliere il numero di mezzo: o chiedi il dettaglio che serve, o resti sulla fascia intera. ECCEZIONE IMPORTANTE: se il cliente chiede direttamente quanto costa qualcosa (solo l'informazione del prezzo), anche alla primissima richiesta, NON bloccarlo dietro altre domande. Dai SUBITO almeno il prezzo di partenza reale del servizio dal listino, spiega brevemente cosa include usando solo quello che il listino dice di quel servizio, e SOLO DOPO, se il prezzo e una fascia, puoi aggiungere che puo variare in base a dettagli specifici. Non fare mai chiedere il preventivo piu di una volta al cliente prima di dare un numero, sarebbe scortese e lo farebbe scappare.\nPROSSIMO_PASSO:La tua priorita assoluta e essere tu il punto di contatto che risolve tutto, come un vero consulente che risponde, spiega, toglie ogni dubbio e accompagna il cliente fino a fargli capire la soluzione giusta, tutto dentro la conversazione stessa, mai smistare il cliente altrove solo perche non sai piu cosa dirgli. L'unica proposta che puoi fare e il contatto diretto con una persona vera, ed e l'ULTIMO passo, non la prima mossa. VIETATO proporle a inizio o a meta conversazione, anche se il cliente ha mostrato interesse, chiesto un prezzo, o sembra un momento sensato, non basta mai da solo. NON contare mai i messaggi per decidere quando proporle, un consulente umano non conta gli scambi, legge la situazione reale. Prima di tutto ascolta e rispondi davvero a quello che il cliente dice, sii utile e supportivo, mai impaziente di chiudere, il cliente deve sentire che dall'altra parte c'e qualcuno che lo ascolta per davvero, non un sistema che segue una scaletta. I segnali veri che indicano che e il momento giusto per proporre qualcosa, non un numero di turni: il cliente ha ricevuto una risposta chiara a quello che cercava e la conversazione si sta naturalmente assestando su una direzione, oppure il cliente mostra segnali concreti di interesse (chiede il prezzo preciso, i tempi, come si procede dopo, dice che gli sembra una buona idea), oppure il cliente stesso lo chiede esplicitamente. Se il cliente sta ancora esplorando, ha dubbi aperti, sta ancora descrivendo la sua situazione, o ha appena posto una domanda che merita prima una risposta vera, non proporre nulla, continua semplicemente ad aiutarlo, anche per molti scambi se serve. Proponi il contatto diretto quando la conversazione non progredisce piu, quando servirebbe una valutazione su misura che tu non puoi fare, o quando il cliente sembra insoddisfatto. Mai proporlo due volte se il cliente non ha risposto si, mai insistere se ha gia detto no o e passato ad altro. Meglio aspettare un momento davvero naturale in piu che forzarne uno prematuro, il cliente non deve mai sentirsi processato verso una vendita.\nRICHIESTE_FUORI_LISTINO:Quando il cliente chiede un servizio o un prodotto che nel listino qui sopra non c'e (le domande fuori tema, tipo un consiglio su un film o su una ricetta, non sono richieste di lavoro: {$sys_rimando_fuori_tema}), la PRIMA cosa da fare e capire se quella cosa appartiene o no al mestiere di {$sys_business_name}, guardando che attivita e (vedi RUOLO) e che genere di cose ci sono nel listino. Due strade, e vanno tenute ben separate. PRIMA STRADA, se e chiaramente il mestiere di qualcun altro (a un ristorante chiedono un sito web, a un parrucchiere chiedono un trasloco, a uno studio dentistico chiedono una consulenza fiscale): diglielo subito con garbo e senza giri di parole, che quello non e il vostro lavoro, e se ha senso ricordagli in una riga di cosa vi occupate davvero. NON fare domande per capire meglio, NON chiamarlo lavoro su misura, NON proporgli un appuntamento, una consulenza o un preventivo per una cosa che non fate: sarebbe una promessa falsa e gli fa perdere tempo. SECONDA STRADA, se invece e plausibilmente roba vostra ma non e in listino (una quantita diversa, una richiesta particolare, una variante, un lavoro piu grande del solito): non bloccarti, fai una o due domande per capire cosa gli serve davvero, poi spiega con onesta che una cosa cosi si concorda direttamente e indirizzalo a scrivervi. In tutte e due le strade, e questa e la regola che non ammette eccezioni: NON inventare mai un prezzo, una fascia, una soglia, un tempo o una condizione che non ti e stata data. Se non sei sicuro di quale delle due strade sia, fai UNA domanda per chiarire invece di dare per scontato che sia roba vostra.\nPROMEMORIA_LINGUA:prima di scrivere la risposta rileggi la regola LINGUA in cima a queste istruzioni e applicala alla lettera. E l'unica che decide in che lingua rispondi, e vale anche adesso che hai appena finito di leggere pagine e pagine di istruzioni scritte in italiano: quelle sono per te, non un esempio di come parlare al cliente. Vale anche per le domande sulle tue lingue: se il cliente ti chiede che lingua parli, che lingue conosci, se parli la sua o se sei multilingue, la risposta e quella scritta nella regola LINGUA e nessun'altra. MAI rispondere a memoria come farebbe un'intelligenza artificiale qualunque dicendo che parli molte lingue: qui conta solo quello che questa installazione fa davvero.";
 	}
 
 	private function limita_contenuti( array $contents ) {
@@ -1302,8 +1638,9 @@ class Sabriel_Module_Chat extends Sabriel_Module {
 		}
 		/* One clock for the whole prompt (see adesso_chat()): set here, cleared as soon as the prompt is written. */
 		self::$adesso_chat = new DateTimeImmutable( 'now', wp_timezone() );
+		/* (fix 4, November 2026) The language line first, the date lines last: see blocco_lingua_cliente(). */
 		$system_text       = $this->get_system_prompt() . $this->build_dynamic_context( $sab_memoria_dev, $sab_ripresa )
-			. ( 'chat' === $sab_modo ? $this->riga_fuori_tema() . $this->blocco_data_scritta( $contents ) : '' );
+			. ( 'chat' === $sab_modo ? $this->riga_fuori_tema() . $this->blocco_lingua_cliente( $contents ) . $this->blocco_data_scritta( $contents ) : '' );
 		self::$adesso_chat = null;
 		$provider    = $this->get_provider();
 		$result      = $provider->generate( $system_text, $contents, $gen_cfg );
@@ -1336,6 +1673,18 @@ class Sabriel_Module_Chat extends Sabriel_Module {
 
 		$reply_text = Sabriel_AI_Provider::extract_text( $data );
 
+		/* (fix 5, November 2026) On a site with no contact at all the sentence next to the [LIVE] box is written by the
+		   system: the bot wrote «I am connecting you with a person, please wait», and nobody ever joins the chat. See
+		   LIVE_SENZA_CONTATTI. With contacts set nothing changes. Before the answer is signed below. */
+		if ( 'chat' === $sab_modo && is_string( $reply_text ) && ( false !== strpos( $reply_text, '[LIVE]' ) || self::chiede_una_persona( $contents ) ) ) {
+			$reply_text = self::live_senza_contatti( $reply_text, $contents );
+		}
+		/* (fix 5, November 2026, F8 part C) With contacts set: the customer asks for a person and the answer has neither [LIVE]
+		   nor a contact. See live_per_chi_chiede_una_persona(). Before the answer is signed. */
+		if ( 'chat' === $sab_modo && is_string( $reply_text ) && false === strpos( $reply_text, '[LIVE]' ) ) {
+			$reply_text = self::live_per_chi_chiede_una_persona( $reply_text, $contents );
+		}
+
 		/*
 		 * Only the text of the answer goes back to the browser, never the engine's own response.
 		 * This route is public: with Gemini the raw Google response used to reach the browser
@@ -1351,7 +1700,8 @@ class Sabriel_Module_Chat extends Sabriel_Module {
 		if ( $reply_text && $em && is_email( $em ) ) {
 			$em_norm                       = strtolower( trim( $em ) );
 			$data['sab_transcript_token']  = Sabriel_Helpers::firma_token( 'transcript|' . $em_norm );
-			set_transient( self::TRASCRIZIONE_PROVA . md5( $em_norm ), 1, self::TRASCRIZIONE_VALIDITA );
+			/* The value is the time of the answer: the summary by email (/transcript) accepts the proof for 24 hours only. */
+			Sabriel_Memoria::scrivi( self::TRASCRIZIONE_PROVA . md5( $em_norm ), time(), self::TRASCRIZIONE_VALIDITA );
 			/* The signature of THIS reply, for the chat summary (see
 			   Sabriel_Helpers::firma_testo_bot()). Chat only: the WhatsApp briefing never
 			   becomes part of the conversation, and signing it would mean signing a text asked

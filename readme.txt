@@ -4,7 +4,7 @@ Tags: chatbot, ai assistant, live chat, customer support, virtual assistant
 Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.13
+Stable tag: 1.0.14
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -31,10 +31,10 @@ You connect **your own API key** for Google Gemini, OpenAI or Anthropic Claude. 
 
 = What you get in the admin panel =
 
-* **A setup wizard that does the boring part.** It reads your homepage with the AI you just connected and suggests a tagline and a tone of voice for your assistant. It also pulls your business name, website and email straight from WordPress, and your address from WooCommerce if you have it. You approve what you want and skip the rest.
+* **A setup wizard that does the boring part.** It reads your homepage with the AI you just connected and suggests a tagline and a tone of voice for your assistant. It also pulls your business name, website and email straight from WordPress; the Settings page can add your WooCommerce address too. You approve what you want and skip the rest.
 * **Seven ready-made tones** (e-commerce, professional practice, salon, restaurant, medical practice, craftsperson, estate agency) as a starting point you then edit in your own words.
 * **A dashboard** with visits, unique visitors, chats opened, daily average, blocked abuse attempts and your most visited pages, over the last 30 days. Counted on your own site, without cookies.
-* **A system status page** that checks the things that actually break: whether your key is readable, whether the server can encrypt it, whether your site can send email at all. With a real test button for each.
+* **A system status page** that checks the things that actually break: whether your key is readable, whether the server can encrypt it, whether your site can send email at all. With real tests for the key and email.
 * **An AI engine error box.** If the engine refuses a request, for example because of a wrong key or used-up credit, the top of the AI Engine page tells you why and what to do. Neither the key nor visitors' texts are ever stored.
 * **Export and import** of the whole configuration, to move a finished setup onto the next site.
 
@@ -46,7 +46,7 @@ You connect **your own API key** for Google Gemini, OpenAI or Anthropic Claude. 
 * **Opening hours**, including shifts that cross midnight: the plugin splits them across the two days by itself.
 * **Currency and VAT**, by country, with the rate filled in for you, and your deposit/balance structure.
 * **Links to your pages.** The assistant cites them naturally when they are relevant, and never invents an address that does not exist.
-* **Anti-abuse limits.** How many messages one visitor gets in 24 hours (a number you set, not one we impose) how many conversation summaries a single address can receive in an hour, and disposable email addresses turned away.
+* **Anti-abuse limits.** You set how many messages one visitor gets in 24 hours (your number, not one we impose). Built in: at most three conversation summaries per hour to the same address, and disposable email addresses turned away.
 
 = All languages, nine of them built in =
 
@@ -60,10 +60,10 @@ There is a full Documentation page in the admin menu, in all nine languages, wit
 
 A paid edition adds, on top of everything above:
 
-* Appointment booking inside the chat, on a calendar of its own, no Google Calendar, no Calendly, no third-party account. It knows your opening hours, how many people fit in each slot and the gap you want between one appointment and the next, and it will not double-book. Customers get a confirmation email and can reschedule or cancel by themselves.
+* Appointment booking inside the chat, on a calendar of its own, no Google Calendar, no Calendly, no third-party account. It knows your opening hours, how long an appointment lasts and how many people fit in each slot, and it will not double-book. Customers get a confirmation email and can reschedule or cancel by themselves.
 * Numbered PDF quotes with space for a signature, issued during the conversation, carrying your logo and your own terms and conditions.
 * Lead scoring: every conversation is classified hot, warm or cold with a one-line reason, recalculated whenever the person writes again. Follow-up emails then go out on their own schedule, sent from your own site, each carrying an unsubscribe link, and they stop by themselves as soon as the person has an appointment booked.
-* A free website check the assistant can run for a visitor and hand back as a report: built for web agencies, it looks at what is publicly visible (speed, mobile rendering, headings and metadata, images, security headers, broken links and more) and turns it into a conversation starter instead of a cold quote.
+* A free website check the assistant can run for a visitor and hand back as a report: built for web agencies, it looks at what is publicly visible (secure connection, speed, mobile rendering, headings and metadata, images, sitemap, contact details and more) and turns it into a conversation starter instead of a cold quote.
 * Portfolio and products inside the chat, from wherever you already keep them: WooCommerce, a page of your own, a list you write by hand, your blog, or the portfolio your theme already provides. No rebuilding of a catalog you have built once already.
 * A product search that understands how customers ask, even by size, color or lowest price, and admits what is not in your catalog.
 * Knowledge of your site's pages, so the assistant answers from what is actually written on them: nothing to embed, no external index, no snippet to paste anywhere. It reads the pages you select, writes its own summary of each, and that summary is yours to correct.
@@ -76,7 +76,7 @@ A paid edition adds, on top of everything above:
 
 Nothing here is locked. The paid edition is a separate plugin, not a key that unlocks code you already downloaded: none of the features listed above ship inside this one.
 
-It is **not** required and this plugin does not nag you about it: everything described above works on its own, for everyone, forever. Details are on a single page inside the plugin, and at https://sabrielagency.com/sabriel-ai-en/
+It is **not** required and this plugin does not nag you about it: everything described above works on its own, for everyone, forever. Details are on a single page inside the plugin, and at https://sabrielagency.com/en/sabriel-ai-en/
 
 == Installation ==
 
@@ -165,10 +165,25 @@ The plugin never contacts any server belonging to Sabriel Agency on its own, and
 3. The AI engine page: three providers, your own key, and the price of every model.
 4. Settings: business details, price list and page links.
 5. The setup wizard, which reads your homepage and suggests a tone of voice.
-6. System status: what is configured, what is missing, and a real test for each.
+6. System status: what is configured, what is missing, and real tests for the key and for email.
 7. The documentation, built into the plugin and exportable as a single HTML file.
 
 == Changelog ==
+
+= 1.0.14 =
+* New: GPT-6.2 Astra, GPT-6.2 Sol and GPT-6.1 Terra in the OpenAI model list. GPT-6 Astra and GPT-6.1 Sol leave the list: they keep working for whoever uses them, and the panel suggests the replacement.
+* New: in AI Engine and in the Setup wizard, choosing "Custom model…" shows the list of the other models that work with Sabriel AI, with price and notes (tap a name and it goes into the field), and which models were left out and why.
+* New: a suggested text for your privacy policy. In WordPress, Settings, Privacy, the policy guide has a "Sabriel AI" entry you can copy.
+* Improved: the chat colors and font stay inside the chat and no longer change the site's colors, even when the theme uses variables with the same name. Text on the primary color and on the message background, and the initials, take a light or dark shade by themselves when they would not read with your colors.
+* Improved: the chat style sheets load at the bottom of the page together with the chat, so they no longer slow down the first display of your site. If your theme's CSS had rules for the chat, write body in front of them (for example body #sar-tog instead of #sar-tog): that way they still apply.
+* Improved: the language of the answers. With one language chosen in the settings, the bot keeps it also after a very short message such as "ok"; without it, the bot answers in the language of the customer's message, also when it mixes two close languages such as Portuguese and Spanish, and an e-mail or web address no longer changes the language.
+* Improved: when a customer asks for a person and the bot gives no contact details, the plugin opens the contact box; on a site with no contact details filled in, the sentence next to the box is written by the plugin and says how to write to you. Without a WhatsApp number, the bot no longer mentions WhatsApp.
+* Improved: emails. When the support email is not on the site's domain, they leave from the site's address with your business name and replies still reach you, so they end up in spam less often. The same address receives at most six chat summaries a day, only after a bot reply in the last 24 hours.
+* Improved: consents. With a cookie banner that uses the WP Consent API, or with Complianz, the chat visits are counted only after the visitor accepts statistics, also on the same page.
+* Improved: the chat limits are saved in the plugin's own table, so they hold also on sites with an object cache (Memcached, Redis, LiteSpeed).
+* Improved: importing a configuration accepts files saved again with Windows Notepad, names yes/no boxes written as words, and always lets you go back to the previous configuration.
+* Improved: an API key that can no longer be read is always reported as unreadable.
+* Updated: the documentation uses the same names as the panel and explains the list of custom models, the language of the answers, the contact box on sites without contact details and where the limits are saved.
 
 = 1.0.13 =
 * Improved: the chat can be used with the keyboard too, and screen readers read out the bot replies, the chat notices and the errors of the details form.
@@ -300,6 +315,9 @@ The plugin never contacts any server belonging to Sabriel Agency on its own, and
 * Documentation built into the plugin, in all nine languages, exportable as a single HTML file.
 
 == Upgrade Notice ==
+
+= 1.0.14 =
+New list of custom AI models and the new OpenAI models. The chat colors stay inside the chat, the site loads faster, the bot keeps the customer's language and opens the contact box when someone asks for a person.
 
 = 1.0.13 =
 The chat works with the keyboard and screen readers and stays out of page builders, AMP pages and print. Dates and amounts follow your site's country, the AI engine key test and errors are clearer, photos are lighter and settings are sturdier.

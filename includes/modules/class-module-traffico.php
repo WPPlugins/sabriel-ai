@@ -29,6 +29,50 @@ class Sabriel_Module_Traffico extends Sabriel_Module {
 	public function register_hooks() {
 		add_action( 'rest_api_init', [ $this, 'register_routes' ] );
 		add_action( Sabriel_Module_Core::CLEANUP_HOOK, [ $this, 'pulisci_vecchi' ] );
+		/* (fix 4, November 2026) For the WP Consent API this plugin respects consent: the visit counts start only with the
+		   «statistics» consent (see gestore_consenso()). Without this, the WP Consent API flags it in Site Health. */
+		add_filter( 'wp_consent_api_registered_' . SABRIEL_AI_BASENAME, '__return_true' );
+	}
+
+	/**
+	 * (fix 4, November 2026) THE SITE'S COOKIE BANNER, IF THERE IS ONE. The visit counts (rest_log()) use a browser
+	 * fingerprint made from device data: in Europe that is a statistic that needs consent. With the WP Consent API (used
+	 * by almost every cookie banner) or with Complianz, the widget sends the counts only after the «statistics» consent,
+	 * also when the visitor gives it on the same page. Without any banner it stays as before: the counts are switched
+	 * off in Settings («Collect visit statistics»). Developers can use the sabriel_ai_gestore_consenso filter
+	 * ('wpconsent', 'complianz' or '' for none).
+	 *
+	 * @return string 'wpconsent', 'complianz' or ''.
+	 */
+	public static function gestore_consenso() {
+		$sab_quale = '';
+		if ( function_exists( 'wp_has_consent' ) ) {
+			$sab_quale = 'wpconsent';
+		} elseif ( defined( 'cmplz_version' ) || class_exists( 'COMPLIANZ' ) ) {
+			$sab_quale = 'complianz';
+		}
+		$sab_quale = (string) apply_filters( 'sabriel_ai_gestore_consenso', $sab_quale );
+		return in_array( $sab_quale, [ 'wpconsent', 'complianz' ], true ) ? $sab_quale : '';
+	}
+
+	/**
+	 * (fix 4) Second check, on the server: did the visitor say no to statistics? Without consent the widget sends
+	 * nothing, but a page left in a cache with the old widget must not count whoever refused. With the WP Consent API its
+	 * wp_has_consent() decides, and it also knows the countries where prior consent is not needed; with Complianz alone
+	 * only the «no» written in its cookie counts, because in those countries the cookie may not be there.
+	 *
+	 * @return bool
+	 */
+	public static function statistiche_negate() {
+		$sab_quale = self::gestore_consenso();
+		if ( 'wpconsent' === $sab_quale && function_exists( 'wp_has_consent' ) ) {
+			return ! wp_has_consent( 'statistics' );
+		}
+		if ( 'complianz' === $sab_quale ) {
+			$sab_cookie = isset( $_COOKIE['cmplz_statistics'] ) ? sanitize_key( wp_unslash( $_COOKIE['cmplz_statistics'] ) ) : '';
+			return 'deny' === $sab_cookie;
+		}
+		return false;
 	}
 
 	public function register_routes() {
@@ -99,6 +143,10 @@ class Sabriel_Module_Traffico extends Sabriel_Module {
 		if ( ! Sabriel_Module_Settings::get( 'statistiche_attive' ) ) {
 			return new WP_REST_Response( [ 'ok' => false ], 200 );
 		}
+		/* (fix 4, November 2026) whoever said no to statistics in the cookie banner is not counted: see statistiche_negate() */
+		if ( self::statistiche_negate() ) {
+			return new WP_REST_Response( [ 'ok' => false ], 200 );
+		}
 		$body      = json_decode( (string) $req->get_body(), true ) ?? [];
 		$tipo      = ( 'chat' === ( $body['tipo'] ?? '' ) ) ? 'chat' : 'pagina';
 
@@ -148,7 +196,8 @@ class Sabriel_Module_Traffico extends Sabriel_Module {
 		   arriva al tetto, e «Sblocca i limiti» la trova lo stesso. */
 		/* It stays in the index until the end of the window, i.e. while the brake really blocks. */
 		if ( $sab_eventi + 1 >= self::MAX_EVENTI_ORA_IP ) {
-			Sabriel_Helpers::freno_ricorda_chiave( $sab_chiave_freno, $sab_resta );
+			/* (fix 4) true: this limit stays a transient even with the plugin's memory (see freno_ricorda_chiave()) */
+			Sabriel_Helpers::freno_ricorda_chiave( $sab_chiave_freno, $sab_resta, true );
 		}
 
 		$chiave_oggi = self::PREFISSO_OPZIONE . self::giorno_del_sito();
