@@ -601,6 +601,23 @@ class Sabriel_Module_Chat extends Sabriel_Module {
 	const LINGUA_NOMI = [ 'it'=>'ITALIANO','en'=>'INGLESE','de'=>'TEDESCO','es'=>'SPAGNOLO','fr'=>'FRANCESE',
 		'pt'=>'PORTOGHESE','nl'=>'OLANDESE','ru'=>'RUSSO','id'=>'INDONESIANO' ];
 
+	/**
+	 * (fix 6, December 2026) The give-away words that alone say the language: words of somebody who writes (verbs,
+	 * greetings, questions) that do not sit in product or service names and are not written the same in another of the
+	 * nine languages or in a person's name («non», «come», «mi», «mia», «costa» stay out). Same list as the PRO build:
+	 * keep them in step. See solo_partenza().
+	 */
+	const SPIE_SICURE = [
+		'it' => [ 'avete', 'vorrei', 'vorremmo', 'grazie', 'buongiorno', 'buonasera', 'potete', 'siete', 'vendete', 'vendono', 'cerco', 'chiudete', 'aprite', 'mandate', 'consigliate', 'qualcuno', 'qualche', 'oggi', 'domani', 'perche', 'anche', 'appuntamento', 'prezzo', 'prezzi', 'servirebbe', 'ciao' ],
+		'en' => [ 'you', 'your', 'would', 'please', 'thanks', 'thank', 'hello', 'could', 'should', 'what', 'when', 'where', 'which', 'does', 'have', 'need', 'how', 'are', 'there', 'today', 'tomorrow' ],
+		'de' => [ 'ich', 'bitte', 'gerne', 'danke', 'habt', 'haben', 'mochte', 'mochten', 'brauche', 'konnen', 'konnt', 'wann', 'heute', 'nicht', 'gibt', 'sind', 'termin' ],
+		'es' => [ 'hola', 'gracias', 'quiero', 'necesito', 'tengo', 'teneis', 'vendeis', 'podeis', 'haceis', 'cuanto', 'cuando', 'donde', 'quisiera', 'tienen', 'estoy', 'busco', 'hoy', 'manana' ],
+		'fr' => [ 'bonjour', 'merci', 'voudrais', 'avez', 'vous', 'combien', 'pouvez', 'faites', 'vendez', 'etes', 'quand', 'aimerais', 'cherche', 'suis', 'aujourd', 'demain' ],
+		'pt' => [ 'obrigado', 'obrigada', 'ola', 'preciso', 'gostaria', 'voces', 'voce', 'nao', 'podem', 'fazem', 'vendem', 'onde', 'hoje', 'amanha', 'quero', 'tenho' ],
+		'nl' => [ 'ik', 'graag', 'bedankt', 'jullie', 'hebben', 'hoeveel', 'wanneer', 'waar', 'niet', 'goedemorgen', 'alsjeblieft', 'alstublieft', 'verkopen', 'verkoopt', 'heb', 'vandaag' ],
+		'id' => [ 'saya', 'apakah', 'berapa', 'tolong', 'terima', 'kasih', 'bisa', 'kami', 'anda', 'halo', 'tidak', 'bagaimana', 'kapan', 'besok' ],
+	];
+
 	const IVA_ESCLUSA_PER_LINGUA = [ 'it' => 'IVA esclusa', 'en' => 'VAT excluded', 'de' => 'zzgl. MwSt.', 'es' => 'IVA no incluido', 'fr' => 'HT', 'pt' => 'IVA não incluído', 'nl' => 'excl. btw', 'ru' => 'без НДС', 'id' => 'belum termasuk PPN' ];
 
 	/**
@@ -877,7 +894,8 @@ class Sabriel_Module_Chat extends Sabriel_Module {
 		}
 		$primo = self::lingua_rilevata( $ultima );
 		if ( '' === $primo ) {
-			return '';
+			/* (fix 6, December 2026) the customer goes back to the starting language: see torna_alla_partenza() */
+			return self::torna_alla_partenza( $ultima, $contents );
 		}
 		$sab_risposta = $primo;
 		if ( Sabriel_Module_Settings::get( 'bot_lingua_fissa' ) ) {
@@ -902,6 +920,135 @@ class Sabriel_Module_Chat extends Sabriel_Module {
 			. '. Rispondi in ' . $sab_nome . ', tutta la risposta, comprese le date '
 			. 'e gli orari. Vale anche se prima nella conversazione si parlava un\'altra lingua e anche se queste '
 			. "istruzioni sono scritte in italiano: comanda la lingua di quest'ultimo messaggio." . $sab_iva . "\n";
+	}
+
+	/**
+	 * ⚠ (fix 6, December 2026) THE CUSTOMER GOES BACK TO THE STARTING LANGUAGE. Haiku bench of 27 November 2026, G10 (PRO,
+	 * same code here): «Bonjour, vous vendez du terreau ?», then «avete il vaso antracite?», and the assistant answered in
+	 * French 20 times out of 20. The last message has a single give-away word, «avete», so lingua_rilevata() finds no
+	 * language and there was no line at all: the assistant followed the conversation. Here, only when the owner has not
+	 * chosen a single language, the last message is back in the starting language (solo_partenza(): give-away words of
+	 * that language only, one of them sure, so «Et la Lampada per comodino?» stays French and «Non», «Mia Rossi» say
+	 * nothing) and one of the customer's previous messages (at most three, most recent first) is clearly in another
+	 * language, the line says that the customer switched. If a previous message was already back in the starting
+	 * language, the switch is old news: no line. In every other case: no line, as before.
+	 *
+	 * @param string $ultima   The last customer message, with no recognised language.
+	 * @param array  $contents The conversation as it comes from the widget.
+	 * @return string
+	 */
+	private static function torna_alla_partenza( $ultima, $contents ) {
+		if ( Sabriel_Module_Settings::get( 'bot_lingua_fissa' ) ) {
+			return '';
+		}
+		$base = strtolower( substr( (string) Sabriel_Module_Settings::bot_lingua_con_rilevamento(), 0, 2 ) );
+		if ( ! isset( self::LINGUA_NOMI[ $base ], self::LINGUA_SPIE[ $base ] ) || ! self::solo_partenza( $ultima, $base ) ) {
+			return '';
+		}
+		/* the language of the previous customer messages, most recent first (the last one is skipped) */
+		$prima   = '';
+		$visti   = 0;
+		$saltato = false;
+		foreach ( array_reverse( (array) $contents ) as $sab_turno ) {
+			if ( ! is_array( $sab_turno ) || 'user' !== ( $sab_turno['role'] ?? '' ) ) {
+				continue;
+			}
+			if ( ! $saltato ) {
+				$saltato = true;
+				continue;
+			}
+			$sab_testo = '';
+			foreach ( (array) ( $sab_turno['parts'] ?? [] ) as $sab_parte ) {
+				if ( is_array( $sab_parte ) && isset( $sab_parte['text'] ) && is_string( $sab_parte['text'] ) ) {
+					$sab_testo .= ' ' . $sab_parte['text'];
+				}
+			}
+			$prima = self::lingua_rilevata( $sab_testo );
+			if ( '' !== $prima ) {
+				break;
+			}
+			/* already back in the starting language before: nothing new to say */
+			if ( self::solo_partenza( $sab_testo, $base ) ) {
+				return '';
+			}
+			if ( ++$visti >= 3 ) {
+				break;
+			}
+		}
+		if ( '' === $prima || $prima === $base ) {
+			return '';
+		}
+		$sab_nome = Sabriel_Helpers::minuscolo( self::LINGUA_NOMI[ $base ] );
+		$sab_iva  = '';
+		if ( 'it' !== $base && (float) Sabriel_Module_Settings::get( 'aliquota_iva' ) > 0 && 'inclusa' !== Sabriel_Module_Settings::get( 'prezzi_regime_iva' ) ) {
+			$sab_iva = ' Se scrivi un prezzo, accanto l\'IVA esclusa in ' . $sab_nome . ' si scrive «' . self::IVA_ESCLUSA_PER_LINGUA[ $base ] . '», con queste parole e mai con quelle di un\'altra lingua.';
+		}
+		/* (Haiku bench of fix 6) neither the line that named the previous language («ti scriveva in FRANCESE») nor the one that only
+		   said «il suo ultimo messaggio e in italiano» was enough: French then Italian 0 times out of 30. Final bench of 3 December,
+		   20 answers per group: with the customer's words quoted and the reason for the earlier replies, from 0 to 18-20 (French) and
+		   from 6 to 18 (German). Same wording as the PRO build */
+		return "\nLINGUA_DEL_CLIENTE:⚠ Il cliente adesso ti scrive in " . self::LINGUA_NOMI[ $base ] . ': il suo ultimo messaggio, «'
+			. self::parole_citate( $ultima ) . '», l\'ha scritto lui in ' . $sab_nome . ' (non sono parole copiate dalle pagine o dal listino), anche se prima nella conversazione avete parlato un\'altra lingua.'
+			. ' Le tue risposte di prima erano in un\'altra lingua solo perche prima il cliente scriveva in quella: adesso segui la regola LINGUA, se il cliente cambia lingua a meta conversazione cambia anche tu da quel momento in poi.'
+			. ' Rispondi tutto in ' . $sab_nome . ', dalla prima parola all\'ultima, comprese le date e gli orari, e non dire al cliente che hai cambiato lingua: fallo e basta.' . $sab_iva . "\n";
+	}
+
+	/**
+	 * (fix 6, December 2026) The customer's words quoted in the line above: no tags, square brackets or quotation marks,
+	 * at most 100 characters.
+	 *
+	 * @param string $testo The customer message.
+	 * @return string
+	 */
+	private static function parole_citate( $testo ) {
+		$sab_testo = trim( (string) preg_replace( '/\s+/u', ' ', str_replace( [ '[', ']', '«', '»', '"' ], ' ', wp_strip_all_tags( (string) $testo ) ) ), " \t\n\r\0\x0B" );
+		if ( mb_strlen( $sab_testo, 'UTF-8' ) > 100 ) {
+			$sab_testo = trim( mb_substr( $sab_testo, 0, 100, 'UTF-8' ), " \t\n\r\0\x0B" );
+		}
+		return $sab_testo;
+	}
+
+	/**
+	 * (fix 6, December 2026) True when the message has give-away words (LINGUA_SPIE) ONLY of the starting language and at
+	 * least one that leaves no doubt (SPIE_SICURE; in Russian the give-away words are enough). Same rule as
+	 * tornato_alla_partenza() in the PRO build. See torna_alla_partenza().
+	 *
+	 * @param string $testo The message.
+	 * @param string $base  The starting language of the assistant (two-letter code).
+	 * @return bool
+	 */
+	private static function solo_partenza( $testo, $base ) {
+		$sab_senza = self::senza_indirizzi( $testo );
+		$t         = method_exists( 'Sabriel_Date_Scritte', 'normalizza' ) ? Sabriel_Date_Scritte::normalizza( $sab_senza ) : strtolower( $sab_senza );
+		$sab_base  = 0;
+		$sab_altre = 0;
+		foreach ( self::LINGUA_SPIE as $lang => $spie ) {
+			foreach ( $spie as $s ) {
+				if ( ! preg_match( '/(?<![\p{L}])' . preg_quote( $s, '/' ) . '(?![\p{L}])/u', $t ) ) {
+					continue;
+				}
+				if ( $lang === $base ) {
+					$sab_base++;
+				} else {
+					$sab_altre++;
+				}
+			}
+		}
+		if ( preg_match( '/\p{Cyrillic}|[¿¡ñÑ]/u', (string) $testo ) && 'ru' !== $base && 'es' !== $base ) {
+			$sab_altre++;
+		}
+		if ( $sab_base < 1 || $sab_altre > 0 ) {
+			return false;
+		}
+		if ( 'ru' === $base ) {
+			return true;
+		}
+		foreach ( isset( self::SPIE_SICURE[ $base ] ) ? self::SPIE_SICURE[ $base ] : [] as $s ) {
+			if ( preg_match( '/(?<![\p{L}])' . preg_quote( $s, '/' ) . '(?![\p{L}])/u', $t ) ) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	public function get_provider() {
@@ -971,7 +1118,9 @@ class Sabriel_Module_Chat extends Sabriel_Module {
 		}
 		$sys_valuta = Sabriel_Module_Settings::valuta();
 		$sys_valuta_clausola = "\nVALUTA:I prezzi che scrivi al cliente sono nella valuta {$sys_valuta['codice']} (simbolo {$sys_valuta['simbolo']}). Usa sempre questa valuta quando indichi un prezzo in chat, coerente col listino qui sopra, mai un'altra.";
-		$sys_pagine         = Sabriel_Module_Settings::pagine_come_testo();
+		/* (fix 7, December 2026) On sites in more than one language the addresses come in the language of the page the
+		   customer writes from: see Sabriel_Module_Settings::pagine_come_testo(). On other sites the line is identical. */
+		$sys_pagine         = Sabriel_Module_Settings::pagine_come_testo( true );
 		$sys_bot_name       = Sabriel_Module_Branding::get( 'bot_name' );
 		$sys_bot_name_upper = Sabriel_Helpers::maiuscolo( $sys_bot_name );
 		$sys_lingua_map = [
@@ -1301,9 +1450,17 @@ class Sabriel_Module_Chat extends Sabriel_Module {
 		if ( ! $esiste && class_exists( 'Sabriel_Module_Settings' ) ) {
 			foreach ( explode( '|', (string) Sabriel_Module_Settings::pagine_come_testo() ) as $riga ) {
 				$pezzi = explode( '=', $riga, 2 );
-				if ( isset( $pezzi[1] ) && trim( (string) wp_parse_url( trim( $pezzi[1] ), PHP_URL_PATH ), '/' ) === $strada ) {
-					$esiste = true;
-					break;
+				if ( ! isset( $pezzi[1] ) ) {
+					continue;
+				}
+				/* (fix 7, December 2026) The written address counts and, on sites in more than one language, so do the
+				   addresses of its translations: the bot receives the one in the language of the page, but it can also
+				   quote the other one (conversation history). */
+				foreach ( Sabriel_Module_Settings::link_nelle_lingue( trim( $pezzi[1] ) ) as $sab_versione ) {
+					if ( trim( (string) wp_parse_url( (string) $sab_versione, PHP_URL_PATH ), '/' ) === $strada ) {
+						$esiste = true;
+						break 2;
+					}
 				}
 			}
 		}

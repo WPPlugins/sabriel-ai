@@ -264,28 +264,46 @@ var sabBodyBloccato=false,sabOverscrollPrima='';
    every browser, the oldest too): while the chat WITHOUT the keyboard is taller than
    500 px (phone held upright) only its condition is changed here to 'not all' through
    the CSSOM, and it is put back identical when no longer needed (sideways, closing). Only
-   blocks with the exact condition (max-height:500px) that contain #sar-hdr or #sar-ta are
+   blocks with the condition (max-height:500px) that contain the widget's compact rules are
    looked for: the phone block has a different condition and is not touched. A style
    sheet served from another domain (CDN) cannot be read: there the chat with the
    keyboard open stays compact, nothing else.
+   (December 2026) The search only looked at the first level of the style sheets and
+   wanted #sar-hdr or #sar-ta inside the block. Plugins that merge, trim or late-load the
+   site's CSS (cache, critical CSS) can serve those rules in another shape: inside another
+   block (@media all, @supports, @layer, @import), with "screen and" before the condition,
+   split into several blocks (one with only #sar-msgs and .sar-b) or in a sheet that
+   arrives after the chat was opened. There the block stayed on and in Brave, opening the
+   keyboard, header and message spacing shrank, and grew back on closing it. Now the
+   search goes down into nested blocks, recognizes every compact rule of the widget
+   (#sar-hdr, #sar-av, #sar-hn, #sar-hs, #sar-ia, #sar-ta, #sar-msgs, .sar-b) and runs again
+   when the number of style sheets in the page changes (sabBraveFogli). Blocks already
+   found are not taken twice; on closing they all get their own condition back.
    The keyboard only changes the height: the chat counts as "tall" again when the page
    goes above 500 px and stops only if the width changes too (rotation, split screen). The
    starting height is read BEFORE changing the meta, when the keyboard does not count
    yet. */
-var sabBraveMeta=null,sabBravePrima='',sabBraveNostro='',sabBraveLargo=0,sabBraveAlta=false,sabBraveCompatte=[];
+var sabBraveMeta=null,sabBravePrima='',sabBraveNostro='',sabBraveLargo=0,sabBraveAlta=false,sabBraveCompatte=[],sabBraveFogli=-1;
 function sabBraveTrovaCompatte(){
-  var out=[],fogli=document.styleSheets,i,j,k,rr,r,dentro;
-  for(i=0;i<fogli.length;i++){
-    try{rr=fogli[i].cssRules;}catch(e){rr=null;}
-    if(!rr)continue;
+  var out=[],fogli=document.styleSheets,i;
+  function gia(r){var n;for(n=0;n<sabBraveCompatte.length;n++){if(sabBraveCompatte[n].r===r)return true;}return false;}
+  function giro(rr,fondo){
+    var j,k,r,dentro;
+    if(!rr||fondo>5)return;
     for(j=0;j<rr.length;j++){
       r=rr[j];
-      if(!r.media||!r.cssRules||r.media.mediaText.replace(/\s+/g,'')!=='(max-height:500px)')continue;
-      dentro=false;
-      for(k=0;k<r.cssRules.length&&!dentro;k++){dentro=/#sar-(hdr|ta)\b/.test(r.cssRules[k].selectorText||'');}
-      if(dentro)out.push({r:r,testo:r.media.mediaText});
+      if(r.styleSheet){try{giro(r.styleSheet.cssRules,fondo+1);}catch(e){}continue;}
+      if(!r.cssRules||r.selectorText!==undefined||gia(r))continue;
+      if(r.media&&/^((only)?(screen|all)and)?\(max-height:500px\)$/i.test(r.media.mediaText.replace(/\s+/g,''))){
+        dentro=false;
+        for(k=0;k<r.cssRules.length&&!dentro;k++){dentro=/(#sar-(hdr|av|hn|hs|ia|ta|msgs)|\.sar-b)(?![\w-])/.test(r.cssRules[k].selectorText||'');}
+        if(dentro){out.push({r:r,testo:r.media.mediaText});continue;}
+      }
+      giro(r.cssRules,fondo+1);
     }
   }
+  for(i=0;i<fogli.length;i++){try{giro(fogli[i].cssRules,0);}catch(e){}}
+  sabBraveFogli=fogli.length;
   return out;
 }
 function sabBraveCompatta(){
@@ -293,6 +311,7 @@ function sabBraveCompatta(){
   if(window.innerHeight>500){sabBraveAlta=true;}
   else if(window.innerWidth!==sabBraveLargo){sabBraveAlta=false;}
   sabBraveLargo=window.innerWidth;
+  if(document.styleSheets.length!==sabBraveFogli){sabBraveCompatte=sabBraveCompatte.concat(sabBraveTrovaCompatte());}
   for(i=0;i<sabBraveCompatte.length;i++){
     x=sabBraveCompatte[i];voluto=sabBraveAlta?'not all':x.testo;
     if(x.r.media.mediaText!==voluto){x.r.media.mediaText=voluto;}

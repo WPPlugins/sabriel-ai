@@ -1303,6 +1303,242 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 		return isset( self::LINGUE[ $sab_codice ] ) ? $sab_codice : '';
 	}
 
+	/**
+	 * (fix 7, December 2026) The link of a page of this site in the right language, on sites in more than one language.
+	 * The «Privacy policy» link under the welcome form of the chat is an address written by the owner (Settings, Page
+	 * links; «Sync from site» writes it in the main language) and came out the same on every page: on an Italian and
+	 * English site with Polylang the English pages opened /privacy-policy/ instead of /en/privacy-policy-en/. Here the
+	 * address, when it is a page of this site with a published translation in Polylang or WPML, becomes the address of
+	 * the translation in the language of the open page (the one Polylang or WPML gives, even when it is not one of the
+	 * plugin's 9: the link follows the page, not the widget texts; in the requests of the widget, the page it writes from).
+	 * It comes back AS IT IS in every other case: single-language site, address of another site, address that is not a
+	 * page (post, archive, file), page with no translation or with an unpublished one, panel, scheduled jobs, WP-CLI.
+	 * The order stays the same (the «privacy» row of Page links, then the WordPress privacy page): many sites keep
+	 * their policy on a page that is not the one set in Settings, Privacy. Read-only: nothing is stored or sent.
+	 *
+	 * @param string $url The address written by the owner.
+	 * @return string
+	 */
+	public static function link_nella_lingua( $url ) {
+		if ( ! is_string( $url ) || '' === $url || ! self::sito_multilingue() ) {
+			return $url;
+		}
+		$sab_lingua = self::lingua_aperta_del_traduttore();
+		if ( '' === $sab_lingua ) {
+			return $url;
+		}
+		$sab_tradotto = self::link_tradotto( $url, $sab_lingua );
+		return null !== $sab_tradotto ? $sab_tradotto : $url;
+	}
+
+	/**
+	 * (fix 7) The language of the open page as Polylang (slug) or WPML (code) calls it, even when it is not one of the
+	 * plugin's 9. '' in the panel (there Polylang gives the language of its content filter, which is unrelated), in
+	 * scheduled jobs and in WP-CLI. In REST requests the page language is the one the widget sends (sab_lang, see
+	 * lingua_della_pagina()).
+	 *
+	 * @return string
+	 */
+	private static function lingua_aperta_del_traduttore() {
+		if ( is_admin() || wp_doing_cron() || ( defined( 'WP_CLI' ) && WP_CLI ) ) {
+			return '';
+		}
+		if ( defined( 'REST_REQUEST' ) && REST_REQUEST ) {
+			$sab_codice = self::lingua_della_pagina();
+			return '' !== $sab_codice ? self::lingua_per_il_traduttore( $sab_codice ) : '';
+		}
+		$sab_lingua = '';
+		if ( function_exists( 'pll_current_language' ) ) {
+			$sab_lingua = (string) pll_current_language( 'slug' );
+		} elseif ( defined( 'ICL_SITEPRESS_VERSION' ) ) {
+			$sab_lingua = (string) apply_filters( 'wpml_current_language', null ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WPML filter.
+		}
+		return 'all' === $sab_lingua ? '' : $sab_lingua;
+	}
+
+	/**
+	 * (fix 7) The Polylang language (slug) or the WPML one (code) matching one of the plugin's 9 short codes: the first
+	 * one that uses that language (for example «en» for en_US). '' when the site does not have it.
+	 *
+	 * @param string $codice One of the plugin's 9 short codes.
+	 * @return string
+	 */
+	private static function lingua_per_il_traduttore( $codice ) {
+		if ( function_exists( 'pll_languages_list' ) ) {
+			$sab_slug   = array_values( (array) pll_languages_list( [ 'fields' => 'slug' ] ) );
+			$sab_locali = array_values( (array) pll_languages_list( [ 'fields' => 'locale' ] ) );
+			foreach ( $sab_locali as $sab_i => $sab_locale ) {
+				if ( isset( $sab_slug[ $sab_i ] ) && strtolower( substr( (string) $sab_locale, 0, 2 ) ) === $codice ) {
+					return (string) $sab_slug[ $sab_i ];
+				}
+			}
+			return '';
+		}
+		if ( ! defined( 'ICL_SITEPRESS_VERSION' ) ) {
+			return '';
+		}
+		$sab_attive = apply_filters( 'wpml_active_languages', null, [ 'skip_missing' => 0 ] ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WPML filter.
+		foreach ( is_array( $sab_attive ) ? $sab_attive : [] as $sab_chiave => $sab_dati ) {
+			$sab_wpml   = ( is_array( $sab_dati ) && isset( $sab_dati['code'] ) ) ? (string) $sab_dati['code'] : (string) $sab_chiave;
+			$sab_locale = ( is_array( $sab_dati ) && isset( $sab_dati['default_locale'] ) ) ? (string) $sab_dati['default_locale'] : $sab_wpml;
+			if ( strtolower( substr( $sab_locale, 0, 2 ) ) === $codice ) {
+				return $sab_wpml;
+			}
+		}
+		return '';
+	}
+
+	/**
+	 * (fix 7) The address of the published translation, in a Polylang or WPML language, of the page an address leads
+	 * to. The same address when the page is already in that language; null when there is nothing to change (see
+	 * link_nella_lingua()). An anchor (#cookies) stays attached to the new address.
+	 *
+	 * @param string $url        The address.
+	 * @param string $sab_lingua The language as Polylang or WPML calls it.
+	 * @return string|null
+	 */
+	private static function link_tradotto( $url, $sab_lingua ) {
+		$sab_id = self::pagina_del_link( $url );
+		if ( $sab_id <= 0 ) {
+			return null;
+		}
+		$sab_trad = self::traduzione_del_traduttore( $sab_id, $sab_lingua );
+		if ( $sab_trad === $sab_id ) {
+			return $url;
+		}
+		/* Published and not password protected: a visitor must not be sent to a page they cannot open. */
+		if ( $sab_trad <= 0 || 'publish' !== get_post_status( $sab_trad ) || '' !== (string) get_post_field( 'post_password', $sab_trad ) ) {
+			return null;
+		}
+		$sab_nuovo = get_permalink( $sab_trad );
+		if ( ! is_string( $sab_nuovo ) || '' === $sab_nuovo ) {
+			return null;
+		}
+		$sab_ancora = wp_parse_url( $url, PHP_URL_FRAGMENT );
+		return ( is_string( $sab_ancora ) && '' !== $sab_ancora ) ? $sab_nuovo . '#' . $sab_ancora : $sab_nuovo;
+	}
+
+	/** (fix 7) The translation of a content in a Polylang language (slug) or a WPML one (code), or 0. */
+	private static function traduzione_del_traduttore( $id, $sab_lingua ) {
+		if ( function_exists( 'pll_get_post' ) ) {
+			return (int) pll_get_post( (int) $id, $sab_lingua );
+		}
+		if ( defined( 'ICL_SITEPRESS_VERSION' ) && has_filter( 'wpml_object_id' ) ) {
+			return (int) apply_filters( 'wpml_object_id', (int) $id, (string) get_post_type( (int) $id ), false, $sab_lingua ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WPML filter.
+		}
+		return 0;
+	}
+
+	/** (fix 7) The languages of the site as Polylang (slug) or WPML (code) calls them. */
+	private static function lingue_del_traduttore() {
+		if ( function_exists( 'pll_languages_list' ) ) {
+			return array_map( 'strval', (array) pll_languages_list( [ 'fields' => 'slug' ] ) );
+		}
+		if ( defined( 'ICL_SITEPRESS_VERSION' ) ) {
+			$sab_attive = apply_filters( 'wpml_active_languages', null, [ 'skip_missing' => 0 ] ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WPML filter.
+			return is_array( $sab_attive ) ? array_map( 'strval', array_keys( $sab_attive ) ) : [];
+		}
+		return [];
+	}
+
+	/**
+	 * (fix 7) The page of this site an address leads to, or 0. It is looked up from the path (get_page_by_path(): a
+	 * light read that WordPress keeps in its cache), without the language folder (/en/...), and it is accepted only
+	 * when the real address of that page, or of one of its translations (two languages can have a page with the same
+	 * name), is exactly the one written: when in doubt 0, and the link stays as it is.
+	 * Not url_to_postid(): its query goes through the language filters, and on an English page it already answers the
+	 * English page for the address of the Italian one (tested with Polylang 3.9.2), so the page the written address
+	 * belongs to is no longer known; it also runs a full query (WP_Query) on every page of the site. Here the root of
+	 * the site is read from the «home» option, which language plugins do not change from page to page.
+	 *
+	 * @param string $url The address.
+	 * @return int
+	 */
+	private static function pagina_del_link( $url ) {
+		static $sab_trovate = [];
+		if ( isset( $sab_trovate[ $url ] ) ) {
+			return $sab_trovate[ $url ];
+		}
+		$sab_trovate[ $url ] = 0;
+		$sab_cercato = self::link_da_confrontare( $url );
+		$sab_casa    = self::link_da_confrontare( (string) get_option( 'home' ) );
+		if ( null === $sab_cercato || null === $sab_casa || $sab_cercato['dominio'] !== $sab_casa['dominio'] ) {
+			return 0;
+		}
+		$sab_percorso = $sab_cercato['percorso'];
+		if ( '' !== $sab_casa['percorso'] ) {
+			if ( 0 !== strpos( $sab_percorso . '/', $sab_casa['percorso'] . '/' ) ) {
+				return 0;
+			}
+			$sab_percorso = (string) substr( $sab_percorso, strlen( $sab_casa['percorso'] ) );
+		}
+		$sab_parti = array_values( array_filter( explode( '/', $sab_percorso ), 'strlen' ) );
+		if ( $sab_parti && 'index.php' === $sab_parti[0] ) {
+			array_shift( $sab_parti );
+		}
+		$sab_lingue = self::lingue_del_traduttore();
+		$sab_candidate = [];
+		if ( ! $sab_parti ) {
+			/* Plain permalinks: ?page_id=12 */
+			$sab_parametri = [];
+			wp_parse_str( $sab_cercato['parametri'], $sab_parametri );
+			if ( isset( $sab_parametri['page_id'] ) && is_scalar( $sab_parametri['page_id'] ) && absint( $sab_parametri['page_id'] ) > 0 ) {
+				$sab_candidate[] = absint( $sab_parametri['page_id'] );
+			}
+		} else {
+			$sab_candidate[] = implode( '/', $sab_parti );
+			/* Without the language folder: /en/page/ and, with Polylang, /language/en/page/ */
+			$sab_dopo = ( 'language' === $sab_parti[0] && count( $sab_parti ) > 2 ) ? 1 : 0;
+			if ( count( $sab_parti ) > $sab_dopo + 1 && in_array( $sab_parti[ $sab_dopo ], $sab_lingue, true ) ) {
+				$sab_candidate[] = implode( '/', array_slice( $sab_parti, $sab_dopo + 1 ) );
+			}
+		}
+		foreach ( $sab_candidate as $sab_candidata ) {
+			$sab_pagina = is_int( $sab_candidata ) ? get_post( $sab_candidata ) : get_page_by_path( $sab_candidata );
+			if ( ! $sab_pagina instanceof WP_Post || 'page' !== $sab_pagina->post_type ) {
+				continue;
+			}
+			/* First the page found; its translations are looked at only when the address is not its own. */
+			$sab_base = (int) $sab_pagina->ID;
+			if ( self::link_da_confrontare( (string) get_permalink( $sab_base ) ) === $sab_cercato ) {
+				$sab_trovate[ $url ] = $sab_base;
+				return $sab_base;
+			}
+			foreach ( $sab_lingue as $sab_lingua ) {
+				$sab_id = self::traduzione_del_traduttore( $sab_base, $sab_lingua );
+				if ( $sab_id > 0 && $sab_id !== $sab_base && self::link_da_confrontare( (string) get_permalink( $sab_id ) ) === $sab_cercato ) {
+					$sab_trovate[ $url ] = $sab_id;
+					return $sab_id;
+				}
+			}
+		}
+		return 0;
+	}
+
+	/**
+	 * (fix 7) An address reduced to what is needed to say «it is the same page»: domain (lowercase, without www, with
+	 * the port), path (lowercase, without the final slash) and parameters. http and https count the same, the anchor
+	 * does not count. Null when it is not a complete address.
+	 *
+	 * @param string $url The address.
+	 * @return array|null [ 'dominio' => string, 'percorso' => string, 'parametri' => string ]
+	 */
+	private static function link_da_confrontare( $url ) {
+		$sab_pezzi = wp_parse_url( trim( (string) $url, " \t\n\r\0\x0B" ) );
+		if ( ! is_array( $sab_pezzi ) || empty( $sab_pezzi['host'] ) ) {
+			return null;
+		}
+		$sab_dominio = strtolower( (string) $sab_pezzi['host'] );
+		if ( 0 === strpos( $sab_dominio, 'www.' ) ) {
+			$sab_dominio = (string) substr( $sab_dominio, 4 );
+		}
+		return [
+			'dominio'   => $sab_dominio . ( isset( $sab_pezzi['port'] ) ? ':' . (int) $sab_pezzi['port'] : '' ),
+			'percorso'  => isset( $sab_pezzi['path'] ) ? strtolower( untrailingslashit( rawurldecode( (string) $sab_pezzi['path'] ) ) ) : '',
+			'parametri' => isset( $sab_pezzi['query'] ) ? (string) $sab_pezzi['query'] : '',
+		];
+	}
+
 	/* On sites in more than one language the page language wins (see lingua_della_pagina()). */
 	public static function bot_lingua_con_rilevamento() {
 		$sab_pagina = self::lingua_della_pagina();
@@ -1561,7 +1797,18 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 		return implode( '|', $pezzi );
 	}
 
-	public static function pagine_come_testo() {
+	/**
+	 * The «Page links» table as «label=address|label=address».
+	 * (fix 7, December 2026) With $nella_lingua, on sites in more than one language (Polylang, WPML), every address that
+	 * is a page of the site with a published translation comes out in the language of the page the customer writes
+	 * from (see link_nella_lingua()): it is the table the bot receives, which gave the links of the main language from
+	 * the pages in another language. Without it, and on single-language sites, it comes out as written, identical to
+	 * before: that is how the filter of invented links reads it.
+	 *
+	 * @param bool $nella_lingua True for the table to give to the bot.
+	 * @return string
+	 */
+	public static function pagine_come_testo( $nella_lingua = false ) {
 		$righe = self::get( 'pagine_link' );
 		if ( is_string( $righe ) ) {
 			return $righe;
@@ -1573,9 +1820,35 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 			if ( '' === $etichetta || '' === $url ) {
 				continue;
 			}
+			if ( $nella_lingua ) {
+				$url = self::link_nella_lingua( $url );
+			}
 			$pezzi[] = "{$etichetta}={$url}";
 		}
 		return implode( '|', $pezzi );
+	}
+
+	/**
+	 * (fix 7, December 2026) An address written by the owner and, on sites in more than one language, the addresses of
+	 * its published translations in every language of the site: they are all real links. Used by the filter of invented
+	 * links, because the bot can write both the written address (from the conversation history) and the translated one.
+	 * On single-language sites it returns the written address alone.
+	 *
+	 * @param string $url The address written by the owner.
+	 * @return string[]
+	 */
+	public static function link_nelle_lingue( $url ) {
+		$sab_tutti = [ $url ];
+		if ( ! is_string( $url ) || '' === $url || ! self::sito_multilingue() ) {
+			return $sab_tutti;
+		}
+		foreach ( self::lingue_del_traduttore() as $sab_lingua ) {
+			$sab_tradotto = self::link_tradotto( $url, $sab_lingua );
+			if ( null !== $sab_tradotto ) {
+				$sab_tutti[] = $sab_tradotto;
+			}
+		}
+		return array_values( array_unique( $sab_tutti ) );
 	}
 
 	/**

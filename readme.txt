@@ -2,9 +2,9 @@
 Contributors: sabrielagency, gabrieledaprile
 Tags: chatbot, ai assistant, live chat, customer support, virtual assistant
 Requires at least: 6.8
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.14
+Stable tag: 1.0.15
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -170,6 +170,14 @@ The plugin never contacts any server belonging to Sabriel Agency on its own, and
 
 == Changelog ==
 
+= 1.0.15 =
+* Improved: languages. With "Speaks the language of whoever writes to it" on, if a customer goes back to the bot's language with a short message, for example "do you have bigger pots?" after writing in German, the plugin tells the bot that the customer has switched language, so the bot answers in that language.
+* Improved: multilingual sites with Polylang or WPML. The privacy link under the welcome form and the links to your pages that the bot gives in its answers open the translated page in the language of the page, when there is one. A password-protected translation is never used.
+* Fixed: in Brave for Android the chat could move slightly when the keyboard opened or closed. Now it stays still.
+* Updated: AI models. In "Custom model…" GPT-5.1 and GPT-5.4 nano move among the models left out, with the date OpenAI switches them off, and Claude Sonnet 4.5, switched off by Anthropic on 30 November 2026, is among those already switched off. Prices and models checked again on 5 December 2026.
+* Updated: tested with WordPress 7.2.
+* Updated: the documentation explains the language switch and the links in the page language on sites with Polylang or WPML, in all nine languages.
+
 = 1.0.14 =
 * New: GPT-6.2 Astra, GPT-6.2 Sol and GPT-6.1 Terra in the OpenAI model list. GPT-6 Astra and GPT-6.1 Sol leave the list: they keep working for whoever uses them, and the panel suggests the replacement.
 * New: in AI Engine and in the Setup wizard, choosing "Custom model…" shows the list of the other models that work with Sabriel AI, with price and notes (tap a name and it goes into the field), and which models were left out and why.
@@ -315,6 +323,9 @@ The plugin never contacts any server belonging to Sabriel Agency on its own, and
 * Documentation built into the plugin, in all nine languages, exportable as a single HTML file.
 
 == Upgrade Notice ==
+
+= 1.0.15 =
+Links in the right language on Polylang and WPML sites, the bot follows a customer who goes back to its language, steady chat in Brave for Android. Tested with WordPress 7.2.
 
 = 1.0.14 =
 New list of custom AI models and the new OpenAI models. The chat colors stay inside the chat, the site loads faster, the bot keeps the customer's language and opens the contact box when someone asks for a person.

@@ -163,9 +163,7 @@ class Sabriel_Module_AI extends Sabriel_Module {
 			[ 'gpt-5.5', 'GPT-5.5', '$5 / $30', [] ],
 			[ 'gpt-5.4', 'GPT-5.4', '$2.50 / $15', [] ],
 			[ 'gpt-5.4-mini', 'GPT-5.4 mini', '$0.75 / $4.50', [] ],
-			[ 'gpt-5.4-nano', 'GPT-5.4 nano', '$0.20 / $1.25', [ 'nuovo' => 'gpt-6-luna', 'spegne' => '2027-04-01' ] ],
 			[ 'gpt-5.2', 'GPT-5.2', '$1.75 / $14', [ 'nuovo' => 'gpt-6.2-sol' ] ],
-			[ 'gpt-5.1', 'GPT-5.1', '$1.25 / $10', [ 'nuovo' => 'gpt-6.2-sol', 'spegne' => '2027-04-01' ] ],
 		],
 		'claude' => [
 			[ 'claude-fable-5-1', 'Fable 5.1', '$10 / $50', [] ],
@@ -192,6 +190,7 @@ class Sabriel_Module_AI extends Sabriel_Module {
 		'openai' => [
 			[ 'GPT-5, GPT-5 mini, GPT-5 nano, o3', 'spegne', '2026-12-11' ],
 			[ 'GPT-4o, GPT-4o mini, GPT-4.1, GPT-4.1 mini', 'spegne', '2027-01-14' ],
+			[ 'GPT-5.1, GPT-5.4 nano', 'spegne', '2027-04-01' ],
 			[ 'GPT-5.5 Pro, GPT-5.4 Pro, GPT-5.2 Pro, gpt-6.2-astra-healthcare, gpt-6.2-sol-healthcare', 'responses', '' ],
 			[ 'GPT-6 Cyber, GPT-5.6 Cyber, GPT-Rosalind, Astra for Law', 'approvati', '' ],
 			[ 'chat-latest', 'alias', '' ],
@@ -199,9 +198,8 @@ class Sabriel_Module_AI extends Sabriel_Module {
 		],
 		'claude' => [
 			[ 'Claude Mythos 5.2, Claude Mythos 5.1, Claude Mythos 5', 'approvati', '' ],
-			[ 'Sonnet 4.5', 'spegne', '2026-11-30' ],
 			[ 'Opus 4.5', 'spegne', '2027-01-22' ],
-			[ 'Opus 4.1, Opus 4, Sonnet 4', 'spenti', '' ],
+			[ 'Sonnet 4.5, Opus 4.1, Opus 4, Sonnet 4', 'spenti', '' ],
 		],
 	];
 
@@ -224,9 +222,12 @@ class Sabriel_Module_AI extends Sabriel_Module {
 		   Claude Sonnet 4.5 is retired on 30 November 2026: it is already among the replaced models (it goes to Sonnet 5.5). */
 		/* Checked again on 27 November 2026 to build MODELLI_ALTRI, the list under «Custom model…»: menu prices unchanged
 		   (Gemini 3.8 Flash keeps its full price: the discount ends on 31 December 2026). */
-		'gemini' => '2026-11-27',
-		'openai' => '2026-11-27',
-		'claude' => '2026-11-27',
+		/* General check on 5 December 2026: menu models and prices are right on the official price and retirement pages, no
+		   new model. GPT-5.1 and GPT-5.4 nano leave MODELLI_ALTRI for MODELLI_FUORI (OpenAI retires them on 1 April 2027);
+		   Sonnet 4.5, retired by Anthropic on 30 November 2026, moves among the retired models. */
+		'gemini' => '2026-12-05',
+		'openai' => '2026-12-05',
+		'claude' => '2026-12-05',
 	];
 
 	public static function icona_provider( $slug ) {

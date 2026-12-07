@@ -111,6 +111,14 @@ $sabriel_ai_nome_chat = '' !== trim( (string) $business_name ) ? $business_name 
         if ( '' === $sabriel_ai_url_privacy && function_exists( 'get_privacy_policy_url' ) ) {
             $sabriel_ai_url_privacy = get_privacy_policy_url();
         }
+        /*
+         * (fix 7, December 2026) On sites in more than one language (Polylang, WPML) the link follows the language
+         * of the page when that page has a published translation: see Sabriel_Module_Settings::link_nella_lingua().
+         * On every other site, and in every other case, the address stays as it is.
+         */
+        if ( $sabriel_ai_url_privacy && class_exists( 'Sabriel_Module_Settings' ) ) {
+            $sabriel_ai_url_privacy = Sabriel_Module_Settings::link_nella_lingua( $sabriel_ai_url_privacy );
+        }
         if ( $sabriel_ai_url_privacy ) {
             echo ' <a href="' . esc_url( $sabriel_ai_url_privacy ) . '" target="_blank" rel="noopener nofollow">' . esc_html__( 'Privacy policy', 'sabriel-ai' ) . '</a>';
         }

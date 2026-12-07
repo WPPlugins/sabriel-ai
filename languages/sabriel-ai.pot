@@ -8009,3 +8009,21 @@ msgid ""
 "with your own CSS (those starting with --sab-), write it on #sar, not on "
 ":root."
 msgstr ""
+
+#: includes/modules/class-module-documentazione.php:821
+msgid ""
+"With the switch on, if a customer who wrote in another language goes back to"
+" the language chosen above, even with a short message such as «do you have "
+"bigger pots?» after writing in German, the plugin tells the bot that the "
+"customer has switched language."
+msgstr ""
+
+#: includes/modules/class-module-documentazione.php:934
+msgid ""
+"With Polylang or WPML these links follow the language of the page. When an "
+"address you wrote here, or the WordPress privacy page, is a page of this "
+"site with a published translation, the bot in its answers and the privacy "
+"link under the welcome form open the translated page. With no translation, a"
+" password-protected translation, or an address on another site, the link "
+"stays as you wrote it."
+msgstr ""
