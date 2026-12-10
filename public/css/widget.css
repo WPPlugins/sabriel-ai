@@ -157,6 +157,13 @@ to{opacity:1;transform:none}}
 #sar-pw{display:block;font-size:9px;opacity:.7;margin-top:1px;letter-spacing:.03em}
 #sar-foot{text-align:center;font-size:10px;color:var(--sab-bot-bubble-text);opacity:.35;padding:5px 0 8px;background:var(--sab-chat-bg);flex-shrink:0;letter-spacing:.04em;border-bottom-left-radius:20px;border-bottom-right-radius:20px}
 .sar-live-wrap{margin-top:10px;display:flex;flex-direction:column;gap:7px}
+/* (fix 8, December 9, 2026) The contact box ([LIVE]: WhatsApp, email, phone and the message field) takes the
+   full width: the bot row that holds it reaches the right edge of the message area, on computers and on phones
+   (where .sar-b is capped at 88%). Before, the bubble was only as wide as the sentence above the buttons, often half
+   the chat. The other bubbles stay as they are. Browsers without :has() skip only these two rules and the box stays
+   as before. */
+.sar-msg-row.bot:has(.sar-live-wrap){width:100%;max-width:100%}
+.sar-msg-row.bot:has(.sar-live-wrap) .sar-b{max-width:none}
 .sar-live-txt{font-size:12px;color:#888;margin-bottom:2px}
 .sar-lbtn{display:flex;align-items:center;justify-content:center;gap:7px;padding:10px 14px;border-radius:10px;font-size:13px;font-weight:600;text-decoration:none;transition:opacity .18s;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:rgba(0,0,0,0.1);min-height:44px}
 .sar-lbtn:hover{opacity:.82}

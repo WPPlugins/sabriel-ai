@@ -4,7 +4,7 @@ Tags: chatbot, ai assistant, live chat, customer support, virtual assistant
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.15
+Stable tag: 1.0.16
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -13,6 +13,8 @@ A white-label AI agent that answers your customers 24/7 in their own language. Y
 == Description ==
 
 Sabriel AI puts a real AI assistant on your site, styled to look like it was built for your brand, not like a widget you bolted on.
+
+https://youtu.be/zi09LSvy250
 
 You connect **your own API key** for Google Gemini, OpenAI or Anthropic Claude. The key is stored encrypted on your site (the System status page confirms that your server supports it) and is only ever sent to the provider you chose. There is no account to create, no service in the middle, and no data of yours passes through us.
 
@@ -170,6 +172,10 @@ The plugin never contacts any server belonging to Sabriel Agency on its own, and
 
 == Changelog ==
 
+= 1.0.16 =
+* Improved: the plugin also recognizes the language of many short questions in Portuguese and Indonesian, such as "Têm artigos sobre pão?", and tells the bot to answer entirely in that language.
+* Improved: the contact box that opens when the visitor asks to talk to a person (WhatsApp, email, phone and message) now takes the full width of the chat, on computers and on phones.
+
 = 1.0.15 =
 * Improved: languages. With "Speaks the language of whoever writes to it" on, if a customer goes back to the bot's language with a short message, for example "do you have bigger pots?" after writing in German, the plugin tells the bot that the customer has switched language, so the bot answers in that language.
 * Improved: multilingual sites with Polylang or WPML. The privacy link under the welcome form and the links to your pages that the bot gives in its answers open the translated page in the language of the page, when there is one. A password-protected translation is never used.
@@ -323,6 +329,9 @@ The plugin never contacts any server belonging to Sabriel Agency on its own, and
 * Documentation built into the plugin, in all nine languages, exportable as a single HTML file.
 
 == Upgrade Notice ==
+
+= 1.0.16 =
+The bot recognizes more short questions in Portuguese and Indonesian, and the contact box takes the full width of the chat.
 
 = 1.0.15 =
 Links in the right language on Polylang and WPML sites, the bot follows a customer who goes back to its language, steady chat in Brave for Android. Tested with WordPress 7.2.
