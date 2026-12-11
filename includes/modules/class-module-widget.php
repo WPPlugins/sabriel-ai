@@ -157,6 +157,9 @@ class Sabriel_Module_Widget extends Sabriel_Module {
 			'emailTemporanee' => Sabriel_Helpers::domini_usa_e_getta(),
 			'restUrl'         => esc_url_raw( rest_url( 'sabriel/v1' ) ),
 			'statistiche'     => Sabriel_Module_Settings::get( 'statistiche_attive' ) ? 1 : 0,
+			/* (fix 9, December 2026) the site keeps the summary handed over when the page is left and sends it once
+			   (widget-body.js, SAB_ATTESA) */
+			'riepilogoAttesa' => 1,
 			/* (fix 4, November 2026) the cookie banner, if there is one: the counts wait for the «statistics» consent (widget-body.js) */
 			'consenso_stat'   => class_exists( 'Sabriel_Module_Traffico' ) ? Sabriel_Module_Traffico::gestore_consenso() : '',
 			'botName'         => Sabriel_Module_Branding::get( 'bot_name' ),

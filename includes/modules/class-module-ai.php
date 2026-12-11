@@ -12,6 +12,11 @@ class Sabriel_Module_AI extends Sabriel_Module {
 		'claude' => [ 'Claude (Anthropic)', 'sabriel_claude_api_key', 'https://console.anthropic.com/settings/keys' ],
 	];
 
+	/* (fix 10, December 2026) THE PRICES AS NUMBERS, for the estimated cost in the usage figures, live in
+	   Sabriel_Consumi::PREZZI (includes/class-sabriel-consumi.php), with the cache and the long-prompt tiers too. When
+	   you change a price or add a model below or in MODELLI_ALTRI, change it THERE as well:
+	   Sabriel_Consumi::controlla_listino() tells what does not match. A model with no price there gets its tokens
+	   counted and its cost shown as «cannot be estimated». */
 	const MODELLI = [
 		'gemini' => [
 			/* Verificati il 14/10/2026 sul listino ufficiale di Google, sempre al prezzo
@@ -188,13 +193,12 @@ class Sabriel_Module_AI extends Sabriel_Module {
 			[ 'gemini-flash-latest, gemini-flash-lite-latest, gemini-pro-latest', 'alias', '' ],
 		],
 		'openai' => [
-			[ 'GPT-5, GPT-5 mini, GPT-5 nano, o3', 'spegne', '2026-12-11' ],
 			[ 'GPT-4o, GPT-4o mini, GPT-4.1, GPT-4.1 mini', 'spegne', '2027-01-14' ],
 			[ 'GPT-5.1, GPT-5.4 nano', 'spegne', '2027-04-01' ],
 			[ 'GPT-5.5 Pro, GPT-5.4 Pro, GPT-5.2 Pro, gpt-6.2-astra-healthcare, gpt-6.2-sol-healthcare', 'responses', '' ],
 			[ 'GPT-6 Cyber, GPT-5.6 Cyber, GPT-Rosalind, Astra for Law', 'approvati', '' ],
 			[ 'chat-latest', 'alias', '' ],
-			[ 'o4-mini, GPT-4.5', 'spenti', '' ],
+			[ 'GPT-5, GPT-5 mini, GPT-5 nano, o3, o4-mini, GPT-4.5', 'spenti', '' ],
 		],
 		'claude' => [
 			[ 'Claude Mythos 5.2, Claude Mythos 5.1, Claude Mythos 5', 'approvati', '' ],
@@ -225,9 +229,13 @@ class Sabriel_Module_AI extends Sabriel_Module {
 		/* General check on 5 December 2026: menu models and prices are right on the official price and retirement pages, no
 		   new model. GPT-5.1 and GPT-5.4 nano leave MODELLI_ALTRI for MODELLI_FUORI (OpenAI retires them on 1 April 2027);
 		   Sonnet 4.5, retired by Anthropic on 30 November 2026, moves among the retired models. */
-		'gemini' => '2026-12-05',
-		'openai' => '2026-12-05',
-		'claude' => '2026-12-05',
+		/* (general check, 11 December 2026) All three checked again on the official price lists and retirement pages: models
+		   and full prices of the menu unchanged, no new model for the chat. OpenAI retired GPT-5, GPT-5 mini, GPT-5 nano
+		   and o3 today: they move among the retired models. The cache prices used for the estimated spend were checked
+		   too (Sabriel_Consumi). */
+		'gemini' => '2026-12-11',
+		'openai' => '2026-12-11',
+		'claude' => '2026-12-11',
 	];
 
 	public static function icona_provider( $slug ) {
@@ -682,7 +690,10 @@ class Sabriel_Module_AI extends Sabriel_Module {
 			$sab_prova = $sab_motore->generate(
 				'rispondi solo con: ok',
 				[ [ 'role' => 'user', 'parts' => [ [ 'text' => 'ok' ] ] ] ],
-				[ 'maxOutputTokens' => 16 ]
+				[
+					'maxOutputTokens'                 => 16,
+					Sabriel_AI_Provider::CHIAVE_FONTE => 'prova', /* (fix 10) for the usage figures: it never reaches the provider */
+				]
 			);
 		} finally {
 			Sabriel_AI_Provider::segna_prova_chiave( false );
@@ -829,6 +840,26 @@ class Sabriel_Module_AI extends Sabriel_Module {
 			if ( ! empty( $sab_in_chiaro ) ) {
 				$sab_chiavi_scartate[] = Sabriel_Crypto::avviso_chiave_in_chiaro();
 			}
+			/*
+			 * (fix 10, December 2026) The monthly budget of the AI engine: see Sabriel_Consumi::budget_nano() (estimated spend
+			 * against the budget, email at 50, 75, 90 and 100%). The rule is in budget_come_al_salvataggio(), the same one of
+			 * the configuration import. A text that is not a number is not saved and the page says so, as for the keys: the
+			 * previous value stays.
+			 */
+			if ( isset( $_POST['sab_budget_ai'] ) && is_string( $_POST['sab_budget_ai'] ) ) {
+				$sab_budget_scritto = sanitize_text_field( wp_unslash( $_POST['sab_budget_ai'] ) );
+				$sab_budget_pulito  = self::budget_come_al_salvataggio( $sab_budget_scritto );
+				if ( null !== $sab_budget_pulito ) {
+					Sabriel_Base::update( 'budget_ai_mensile', $sab_budget_pulito );
+				} else {
+					$sab_chiavi_scartate[] = sprintf(
+						/* translators: 1: what the user typed in the budget field; 2: the highest budget accepted, e.g. 1,000,000 */
+						__( 'The monthly budget was not saved: «%1$s» is not a number between 0 and %2$s (for example 10 or 12.50). The previous one stays.', 'sabriel-ai' ),
+						$sab_budget_scritto,
+						number_format_i18n( self::BUDGET_MASSIMO )
+					);
+				}
+			}
 			$msg = __( 'AI Engine saved.', 'sabriel-ai' );
 		}
 
@@ -972,8 +1003,26 @@ class Sabriel_Module_AI extends Sabriel_Module {
 			do_action( 'sabriel_ai_motore_extra' );
 			?>
 
+			<?php
+			/* (fix 10, December 2026) Monthly budget: see the saving at the top of the page and the usage box below. */
+			$sab_budget_attuale = Sabriel_Base::get( 'budget_ai_mensile', '' );
+			$sab_budget_attuale = is_scalar( $sab_budget_attuale ) ? (string) $sab_budget_attuale : '';
+			?>
+			<div id="sab-budget-ai" style="margin:18px 0 20px;padding:16px;background:#fafafa;border-radius:10px;border:1px solid #eee">
+				<h2 style="font-size:14px;margin:0 0 6px"><?php esc_html_e( 'Monthly budget', 'sabriel-ai' ); ?></h2>
+				<p style="color:#888;font-size:12px;margin:0 0 10px;line-height:1.5"><?php esc_html_e( 'The most you want to spend each month on the AI engine, in dollars like the providers\' price lists. When the estimated spend of the month reaches 50, 75, 90 and 100% you get an email, at most one per threshold. Leave it empty to not use it.', 'sabriel-ai' ); ?></p>
+				<label style="display:flex;align-items:center;gap:8px;font-size:13px">
+					<span style="font-weight:700">$</span>
+					<input type="text" inputmode="decimal" name="sab_budget_ai" value="<?php echo esc_attr( $sab_budget_attuale ); ?>" placeholder="10" autocomplete="off" style="width:120px">
+					<span style="color:#888;font-size:12px"><?php esc_html_e( 'per month', 'sabriel-ai' ); ?></span>
+				</label>
+				<?php if ( '' !== $sab_budget_attuale && ! self::modello_scelto_con_prezzo() ) : ?>
+					<p style="background:#fffbeb;border:1px solid #f5d98a;color:#92400e;padding:8px 12px;border-radius:8px;margin:10px 0 0;font-size:12.5px;line-height:1.5"><?php esc_html_e( 'With the custom model you chose the spend cannot be estimated: the budget sends no emails. To use it, choose a model from the list.', 'sabriel-ai' ); ?></p>
+				<?php endif; ?>
+			</div>
 			<button type="submit" style="background:#1461CC;color:#fff;border:none;padding:11px 26px;border-radius:8px;font-weight:700;cursor:pointer"><?php esc_html_e( 'Save AI engine', 'sabriel-ai' ); ?></button>
 			</form>
+			<?php $this->riquadro_consumi(); ?>
 		</div>
 		<?php Sabriel_Base::script_inline_da( function () { ?>
 		(function(){
@@ -1206,6 +1255,306 @@ class Sabriel_Module_AI extends Sabriel_Module {
 			<?php endif; ?>
 		</div>
 		<?php
+	}
+
+	/** (fix 10) The highest monthly budget that can be written, in dollars: the same as Sabriel_Consumi::BUDGET_MASSIMO_USD. */
+	const BUDGET_MASSIMO = 1000000;
+
+	/**
+	 * (fix 10, December 2026) Does the model the bot uses now have a price in Sabriel_Consumi::PREZZI? With a custom model
+	 * the spend stays zero: the budget sends no emails, and the budget box says so.
+	 *
+	 * @return bool
+	 */
+	private static function modello_scelto_con_prezzo() {
+		if ( ! class_exists( 'Sabriel_Consumi' ) ) {
+			return true;
+		}
+		$sab_motore = (string) Sabriel_Base::get( 'ai_provider', 'gemini' );
+		$sab_classi = [
+			'gemini' => 'Sabriel_AI_Provider_Gemini',
+			'openai' => 'Sabriel_AI_Provider_OpenAI',
+			'claude' => 'Sabriel_AI_Provider_Claude',
+		];
+		if ( ! isset( $sab_classi[ $sab_motore ] ) || ! class_exists( $sab_classi[ $sab_motore ] ) ) {
+			return true;
+		}
+		return null !== Sabriel_Consumi::prezzo( $sab_motore, (string) call_user_func( [ $sab_classi[ $sab_motore ], 'modello' ] ) );
+	}
+
+	/**
+	 * (fix 10, December 2026) The monthly budget as the panel saves it, and it is the same rule of the configuration import
+	 * (Sabriel_Module_Status::valore_come_al_salvataggio()): a number between 0 and BUDGET_MASSIMO, a comma accepted too,
+	 * with at most two decimals. Empty or 0 = budget off, saved as an empty text.
+	 *
+	 * @param mixed $val What comes from the form or from the file.
+	 * @return string|null The text to save ('' = off, otherwise for example «12.50»), null when it is not a valid number.
+	 */
+	public static function budget_come_al_salvataggio( $val ) {
+		if ( ! is_scalar( $val ) || is_bool( $val ) ) {
+			return null;
+		}
+		$sab_numero = str_replace( ',', '.', trim( (string) $val, " \t\n\r\0\x0B" ) );
+		if ( '' === $sab_numero ) {
+			return '';
+		}
+		if ( ! is_numeric( $sab_numero ) || (float) $sab_numero < 0 || (float) $sab_numero > self::BUDGET_MASSIMO ) {
+			return null;
+		}
+		$sab_numero = round( (float) $sab_numero, 2 );
+		return $sab_numero > 0 ? sprintf( '%.2F', $sab_numero ) : '';
+	}
+
+	/**
+	 * (fix 10, December 2026) The «AI engine usage» box, below the page form. Every number comes ready from Sabriel_Consumi
+	 * (somme(), budget(), ultima(), limiti(), per_fonte(), per_modello()): here it is only written, and every text goes
+	 * through esc_html() or esc_attr(). The details stay closed in <details>, so the page does not grow for whoever only
+	 * wants to change engine.
+	 *
+	 * @return void
+	 */
+	private function riquadro_consumi() {
+		if ( ! class_exists( 'Sabriel_Consumi' ) ) {
+			return;
+		}
+		$sab_oggi   = Sabriel_Consumi::oggi();
+		$sab_adesso = new DateTimeImmutable( 'now', wp_timezone() );
+		$sab_mese   = $sab_adesso->format( 'Y-m-01' );
+		$sab_da30   = $sab_adesso->modify( '-29 days' )->format( 'Y-m-d' );
+		?>
+		<div id="sab-consumi" style="max-width:640px;background:#fff;border:1px solid #e5e5e5;border-radius:10px;padding:24px;margin-top:16px;font-size:13px;line-height:1.55">
+			<h2 style="font-size:15px;margin:0 0 4px"><?php esc_html_e( 'AI engine usage', 'sabriel-ai' ); ?></h2>
+			<p style="color:#888;font-size:12px;margin:0 0 14px"><?php esc_html_e( 'Estimate made with the tokens the provider declares in each answer and the full list price of the model: the real bill is the one of your provider account. If you use the Gemini free tier, the real spend is zero.', 'sabriel-ai' ); ?></p>
+		<?php
+		if ( ! Sabriel_Consumi::disponibile() ) {
+			?>
+			<p style="background:#fffbeb;border:1px solid #f5d98a;color:#92400e;padding:10px 14px;border-radius:8px;margin:0"><?php esc_html_e( 'The usage cannot be counted: the plugin cannot create its table in the database. It tries again by itself every hour; if it does not work, ask your hosting for the permission to create tables.', 'sabriel-ai' ); ?></p>
+		</div>
+			<?php
+			return;
+		}
+		$sab_bud    = Sabriel_Consumi::budget();
+		$sab_quadri = [
+			[ __( 'Today', 'sabriel-ai' ), Sabriel_Consumi::somme( $sab_oggi, $sab_oggi ) ],
+			[ __( 'This month', 'sabriel-ai' ), Sabriel_Consumi::somme( $sab_mese, $sab_oggi ) ],
+			[ __( 'Total', 'sabriel-ai' ), Sabriel_Consumi::somme() ],
+		];
+		$sab_mese_s  = $sab_quadri[1][1];
+		$sab_30      = Sabriel_Consumi::somme( $sab_da30, $sab_oggi );
+		$sab_lim     = Sabriel_Consumi::limiti( $sab_da30, $sab_oggi );
+		$sab_fonti   = Sabriel_Consumi::per_fonte( $sab_mese, $sab_oggi );
+		$sab_modelli = Sabriel_Consumi::per_modello( $sab_mese, $sab_oggi );
+		$sab_ultima  = Sabriel_Consumi::ultima();
+		$sab_formato = get_option( 'date_format' ) . ' ' . get_option( 'time_format' );
+		$sab_det     = 'border-top:1px solid #eee;padding:10px 0 4px';
+		$sab_sum     = 'cursor:pointer;font-weight:600';
+		$sab_tab     = 'width:100%;border-collapse:collapse;margin:8px 0 4px;font-size:12.5px';
+
+		if ( $sab_bud['attivo'] ) {
+			$sab_perc   = (int) $sab_bud['percento'];
+			$sab_colore = $sab_perc >= 100 ? '#dc2626' : ( $sab_perc >= 75 ? '#f59e0b' : '#16a34a' );
+			?>
+			<div style="margin:0 0 14px">
+				<div style="display:flex;justify-content:space-between;gap:10px;font-size:12.5px;margin-bottom:5px">
+					<strong><?php esc_html_e( 'Monthly budget', 'sabriel-ai' ); ?></strong>
+					<span><?php echo esc_html( sprintf( /* translators: 1: estimated spend of the month, e.g. $7.52; 2: monthly budget, e.g. $10.00; 3: percentage reached, number without the sign */ __( '%1$s of %2$s (%3$d%%)', 'sabriel-ai' ), Sabriel_Consumi::formatta_usd( $sab_bud['spesa_nano'] ), Sabriel_Consumi::formatta_usd( $sab_bud['budget_nano'] ), $sab_perc ) ); ?></span>
+				</div>
+				<div style="height:8px;background:#f1f5f9;border-radius:6px;overflow:hidden"><div style="height:8px;width:<?php echo esc_attr( (string) min( 100, max( 0, $sab_perc ) ) ); ?>%;background:<?php echo esc_attr( $sab_colore ); ?>"></div></div>
+				<?php if ( $sab_bud['soglia'] > 0 ) : ?>
+					<span style="display:block;color:#666;font-size:12px;margin-top:5px"><?php echo esc_html( sprintf( /* translators: %d: budget threshold whose email was already sent, number without the sign */ __( 'This month you already got the email for %d%% of the budget.', 'sabriel-ai' ), (int) $sab_bud['soglia'] ) ); ?></span>
+				<?php endif; ?>
+			</div>
+			<?php
+		} else {
+			?>
+			<p style="font-size:12px;margin:0 0 14px"><a href="#sab-budget-ai"><?php esc_html_e( 'No monthly budget: you can set it above, in «Monthly budget».', 'sabriel-ai' ); ?></a></p>
+			<?php
+		}
+		?>
+			<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:0 0 14px">
+			<?php foreach ( $sab_quadri as $sab_q ) : ?>
+				<div style="border:1px solid #eee;border-radius:10px;padding:12px;background:#fafafa">
+					<span style="display:block;font-size:11px;color:#888;font-weight:700;text-transform:uppercase;letter-spacing:.03em"><?php echo esc_html( $sab_q[0] ); ?></span>
+					<span style="display:block;font-size:20px;font-weight:800;color:#111;margin:4px 0 2px"><?php echo esc_html( Sabriel_Consumi::formatta_usd( $sab_q[1]['spesa_nano'] ) ); ?></span>
+					<span style="display:block;font-size:11.5px;color:#666"><?php echo esc_html( sprintf( /* translators: %s: number of answers of the AI engine */ _n( '%s answer', '%s answers', (int) $sab_q[1]['risposte'], 'sabriel-ai' ), number_format_i18n( (float) $sab_q[1]['risposte'] ) ) ); ?></span>
+					<?php if ( $sab_q[1]['risposte'] > 0 ) : ?>
+						<span style="display:block;font-size:11.5px;color:#666"><?php echo esc_html( sprintf( /* translators: %s: average estimated spend per answer, e.g. $0.0012 */ __( 'average %s per answer', 'sabriel-ai' ), Sabriel_Consumi::formatta_usd( $sab_q[1]['spesa_nano'] / $sab_q[1]['risposte'] ) ) ); ?></span>
+					<?php endif; ?>
+					<?php if ( $sab_q[1]['senza_prezzo'] > 0 ) : ?>
+						<span style="display:block;font-size:11px;color:#b45309"><?php echo esc_html( sprintf( /* translators: %s: number of calls to the AI engine */ _n( 'plus %s call with a custom model, not estimated', 'plus %s calls with a custom model, not estimated', (int) $sab_q[1]['senza_prezzo'], 'sabriel-ai' ), number_format_i18n( (float) $sab_q[1]['senza_prezzo'] ) ) ); ?></span>
+					<?php endif; ?>
+				</div>
+			<?php endforeach; ?>
+			</div>
+
+			<details style="<?php echo esc_attr( $sab_det ); ?>">
+				<summary style="<?php echo esc_attr( $sab_sum ); ?>"><?php esc_html_e( 'Last call to the engine', 'sabriel-ai' ); ?></summary>
+				<?php if ( null === $sab_ultima ) : ?>
+					<p style="color:#888;margin:8px 0 4px"><?php esc_html_e( 'No call yet: the numbers appear after the first answer of the bot.', 'sabriel-ai' ); ?></p>
+				<?php else : ?>
+					<p style="margin:8px 0 2px"><?php
+					echo esc_html(
+						implode(
+							', ',
+							[
+								(string) Sabriel_Helpers::data_ora_locale( $sab_ultima['quando'], $sab_formato ),
+								self::nome_fonte_consumi( $sab_ultima['fonte'] ),
+								Sabriel_AI_Provider::nome_motore( $sab_ultima['motore'] ) . ' ' . ( '' !== $sab_ultima['modello'] ? $sab_ultima['modello'] : __( 'custom model', 'sabriel-ai' ) ),
+								'ok' === $sab_ultima['esito'] ? __( 'answered', 'sabriel-ai' ) : self::nome_errore_consumi( $sab_ultima['esito'] ),
+							]
+						)
+					);
+					?></p>
+					<table style="<?php echo esc_attr( $sab_tab ); ?>">
+						<?php
+						self::riga_consumi( __( 'Input tokens, outside the cache', 'sabriel-ai' ), number_format_i18n( (float) $sab_ultima['tok_in'] ) );
+						self::riga_consumi( __( 'Tokens read from the cache', 'sabriel-ai' ), number_format_i18n( (float) $sab_ultima['tok_cache_letti'] ) );
+						self::riga_consumi( __( 'Tokens written to the cache', 'sabriel-ai' ), number_format_i18n( (float) $sab_ultima['tok_cache_scritti'] ) );
+						self::riga_consumi( __( 'Output tokens for the answer', 'sabriel-ai' ), number_format_i18n( (float) max( 0, $sab_ultima['tok_out'] - $sab_ultima['tok_pensiero'] ) ) );
+						self::riga_consumi( __( 'Reasoning tokens', 'sabriel-ai' ), number_format_i18n( (float) $sab_ultima['tok_pensiero'] ) );
+						self::riga_consumi( __( 'Estimated spend', 'sabriel-ai' ), $sab_ultima['prezzo_noto'] ? Sabriel_Consumi::formatta_usd( $sab_ultima['spesa_nano'] ) : __( 'not estimated (custom model)', 'sabriel-ai' ) );
+						?>
+					</table>
+				<?php endif; ?>
+			</details>
+
+			<details style="<?php echo esc_attr( $sab_det ); ?>">
+				<summary style="<?php echo esc_attr( $sab_sum ); ?>"><?php esc_html_e( 'Tokens this month', 'sabriel-ai' ); ?></summary>
+				<table style="<?php echo esc_attr( $sab_tab ); ?>">
+					<?php
+					self::riga_consumi( __( 'Calls to the engine', 'sabriel-ai' ), number_format_i18n( (float) $sab_mese_s['chiamate'] ) );
+					self::riga_consumi( __( 'Input tokens, outside the cache', 'sabriel-ai' ), number_format_i18n( (float) $sab_mese_s['tok_in'] ) );
+					self::riga_consumi( __( 'Tokens read from the cache', 'sabriel-ai' ), number_format_i18n( (float) $sab_mese_s['tok_cache_letti'] ) );
+					self::riga_consumi( __( 'Tokens written to the cache', 'sabriel-ai' ), number_format_i18n( (float) $sab_mese_s['tok_cache_scritti'] ) );
+					self::riga_consumi( __( 'Output tokens for the answers', 'sabriel-ai' ), number_format_i18n( (float) max( 0, $sab_mese_s['tok_out'] - $sab_mese_s['tok_pensiero'] ) ) );
+					self::riga_consumi( __( 'Reasoning tokens', 'sabriel-ai' ), number_format_i18n( (float) $sab_mese_s['tok_pensiero'] ) );
+					?>
+				</table>
+				<p style="color:#888;font-size:12px;margin:4px 0"><?php esc_html_e( 'The cache makes the part of the bot instructions that does not change from one message to the next cost much less: Gemini and ChatGPT use it by themselves, with Claude the plugin turns it on. Claude does not report reasoning tokens separately: they are included in the output ones.', 'sabriel-ai' ); ?></p>
+			</details>
+
+			<details style="<?php echo esc_attr( $sab_det ); ?>">
+				<summary style="<?php echo esc_attr( $sab_sum ); ?>"><?php echo esc_html( sprintf( /* translators: %s: number of AI engine errors in the last 30 days */ __( 'Errors and retries in the last 30 days (%s)', 'sabriel-ai' ), number_format_i18n( (float) $sab_30['errori_totale'] ) ) ); ?></summary>
+				<table style="<?php echo esc_attr( $sab_tab ); ?>">
+					<?php
+					foreach ( $sab_30['errori'] as $sab_tipo => $sab_quanti ) {
+						if ( $sab_quanti > 0 ) {
+							self::riga_consumi( self::nome_errore_consumi( $sab_tipo ), number_format_i18n( (float) $sab_quanti ) );
+						}
+					}
+					if ( 0 === (int) $sab_30['errori_totale'] ) {
+						self::riga_consumi( __( 'Engine errors', 'sabriel-ai' ), '0' );
+					}
+					self::riga_consumi( __( 'Automatic retries', 'sabriel-ai' ), number_format_i18n( (float) $sab_30['riprove'] ) );
+					self::riga_consumi( __( 'Retries that worked', 'sabriel-ai' ), number_format_i18n( (float) $sab_30['riprove_ok'] ) );
+					?>
+				</table>
+				<p style="color:#888;font-size:12px;margin:4px 0"><?php esc_html_e( 'When the provider refuses just for a moment and without charging, because of too many requests or because it is overloaded, the plugin retries once by itself before answering the visitor. It never retries with the credit used up, with a wrong key or after a time out. The reason of the last error is at the top of the page.', 'sabriel-ai' ); ?></p>
+			</details>
+
+			<details style="<?php echo esc_attr( $sab_det ); ?>">
+				<summary style="<?php echo esc_attr( $sab_sum ); ?>"><?php esc_html_e( 'Visitor limits, last 30 days', 'sabriel-ai' ); ?></summary>
+				<table style="<?php echo esc_attr( $sab_tab ); ?>">
+					<?php
+					self::riga_consumi( __( 'Messages that reached the engine', 'sabriel-ai' ), number_format_i18n( (float) $sab_lim['scambi'] ) );
+					self::riga_consumi( __( 'Stopped by the visitor message limit', 'sabriel-ai' ), number_format_i18n( (float) $sab_lim['blocchi_visitatore'] ) );
+					self::riga_consumi( __( 'Stopped by the hourly limit of the site', 'sabriel-ai' ), number_format_i18n( (float) $sab_lim['blocchi_sito'] ) );
+					self::riga_consumi( __( 'PDFs over the daily limit', 'sabriel-ai' ), number_format_i18n( (float) $sab_lim['blocchi_pdf'] ) );
+					self::riga_consumi( __( 'Requests refused before the engine', 'sabriel-ai' ), number_format_i18n( (float) $sab_lim['rifiutate'] ) );
+					self::riga_consumi( __( 'Messages given back to the visitor: the engine refused them without charging', 'sabriel-ai' ), number_format_i18n( (float) $sab_lim['restituiti'] ) );
+					?>
+				</table>
+			</details>
+
+			<details style="<?php echo esc_attr( $sab_det ); ?>">
+				<summary style="<?php echo esc_attr( $sab_sum ); ?>"><?php esc_html_e( 'Features and models this month', 'sabriel-ai' ); ?></summary>
+				<?php if ( ! $sab_fonti ) : ?>
+					<p style="color:#888;margin:8px 0 4px"><?php esc_html_e( 'The engine has not been used yet this month.', 'sabriel-ai' ); ?></p>
+				<?php else : ?>
+					<table style="<?php echo esc_attr( $sab_tab ); ?>">
+						<?php
+						foreach ( $sab_fonti as $sab_fonte => $sab_s ) {
+							self::riga_consumi(
+								self::nome_fonte_consumi( $sab_fonte ),
+								/* translators: 1: estimated spend, e.g. $1.20; 2: number of answers */
+								sprintf( __( '%1$s, answers %2$s', 'sabriel-ai' ), Sabriel_Consumi::formatta_usd( $sab_s['spesa_nano'] ), number_format_i18n( (float) $sab_s['risposte'] ) )
+							);
+						}
+						?>
+					</table>
+					<table style="<?php echo esc_attr( $sab_tab ); ?>">
+						<?php
+						foreach ( $sab_modelli as $sab_m ) {
+							self::riga_consumi(
+								Sabriel_AI_Provider::nome_motore( $sab_m['motore'] ) . ' ' . ( '' !== $sab_m['modello'] ? $sab_m['modello'] : __( 'custom model', 'sabriel-ai' ) ),
+								$sab_m['prezzo_noto']
+									/* translators: 1: estimated spend, e.g. $1.20; 2: number of answers */
+									? sprintf( __( '%1$s, answers %2$s', 'sabriel-ai' ), Sabriel_Consumi::formatta_usd( $sab_m['spesa_nano'] ), number_format_i18n( (float) $sab_m['risposte'] ) )
+									/* translators: %s: number of answers */
+									: sprintf( __( 'spend not estimated, answers %s', 'sabriel-ai' ), number_format_i18n( (float) $sab_m['risposte'] ) )
+							);
+						}
+						?>
+					</table>
+				<?php endif; ?>
+			</details>
+		</div>
+		<?php
+	}
+
+	/**
+	 * (fix 10) One label and value row of the small tables of the usage box. Both go through esc_html().
+	 *
+	 * @param string $etichetta Text on the left.
+	 * @param string $valore    Number or text on the right.
+	 * @return void
+	 */
+	private static function riga_consumi( $etichetta, $valore ) {
+		echo '<tr><td style="padding:4px 0;border-bottom:1px solid #f3f3f3">' . esc_html( (string) $etichetta ) . '</td><td style="padding:4px 0 4px 12px;border-bottom:1px solid #f3f3f3;text-align:right;white-space:nowrap;font-weight:600">' . esc_html( (string) $valore ) . '</td></tr>';
+	}
+
+	/**
+	 * (fix 10) The name of a source of Sabriel_Consumi::FONTI, in the language of the panel. The table is shared with the
+	 * complete edition, so the sources of its features have a name too.
+	 *
+	 * @param string $fonte Source of the call.
+	 * @return string
+	 */
+	private static function nome_fonte_consumi( $fonte ) {
+		$sab_nomi = [
+			'chat'       => __( 'Chat', 'sabriel-ai' ),
+			'briefing'   => __( 'Team summary', 'sabriel-ai' ),
+			'termometro' => __( 'Thermometer', 'sabriel-ai' ),
+			'conoscenza' => __( 'Site knowledge', 'sabriel-ai' ),
+			'portfolio'  => __( 'Portfolio', 'sabriel-ai' ),
+			'audit'      => __( 'Website check', 'sabriel-ai' ),
+			'avvio'      => __( 'Setup wizard', 'sabriel-ai' ),
+			'prova'      => __( 'Key test', 'sabriel-ai' ),
+		];
+		return isset( $sab_nomi[ $fonte ] ) ? $sab_nomi[ $fonte ] : __( 'Other', 'sabriel-ai' );
+	}
+
+	/**
+	 * (fix 10) The name of an error type of Sabriel_Consumi::TIPI_ERRORE: the same names as the last error box and
+	 * System status (Sabriel_AI_Provider::etichetta_errore()), with the HTTP code for the two that pass by themselves.
+	 * «vuota» and «non_valida» exist only in the usage figures.
+	 *
+	 * @param string $tipo Error type.
+	 * @return string
+	 */
+	private static function nome_errore_consumi( $tipo ) {
+		if ( 'vuota' === $tipo ) {
+			return __( 'Empty answer', 'sabriel-ai' );
+		}
+		if ( 'non_valida' === $tipo ) {
+			return __( 'Invalid answer', 'sabriel-ai' );
+		}
+		$sab_codici = [
+			'limite'       => '429',
+			'sovraccarico' => '500, 502, 503, 529',
+		];
+		$sab_nome = Sabriel_AI_Provider::etichetta_errore( (string) $tipo );
+		return isset( $sab_codici[ $tipo ] ) ? $sab_nome . ' (' . $sab_codici[ $tipo ] . ')' : $sab_nome;
 	}
 
 	private function badge( $ok, $testo ) {

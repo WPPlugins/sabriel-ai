@@ -97,11 +97,18 @@ if ( ! function_exists( 'sabriel_ai_disinstalla_sito' ) ) {
 		}
 		Sabriel_Memoria::disinstalla();
 
+		/* (fix 10, December 2026) The usage figures of the AI engine (Sabriel_Consumi): its table and its options. */
+		if ( ! class_exists( 'Sabriel_Consumi' ) ) {
+			require_once __DIR__ . '/includes/class-sabriel-consumi.php';
+		}
+		Sabriel_Consumi::disinstalla();
+
 		wp_cache_flush();
 
 		wp_clear_scheduled_hook( 'sabriel_ai_pulizia_transient' );
 		wp_clear_scheduled_hook( 'sab_pulizia_transient_scaduti' );
 		wp_clear_scheduled_hook( 'sab_controllo_followup_lead' );
+		wp_unschedule_hook( 'sabriel_ai_riepilogo_in_attesa' );
 		/* The panel language each administrator picked in Settings is stored on the
 		   WordPress user: it must go too. The key is written out in full because the
 		   plugin classes are not loaded during uninstall; it must match

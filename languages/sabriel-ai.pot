@@ -8027,3 +8027,502 @@ msgid ""
 " password-protected translation, or an address on another site, the link "
 "stays as you wrote it."
 msgstr ""
+
+#: includes/modules/class-module-documentazione.php:72
+msgid ""
+"Your name, your email address and your past conversations are kept in your "
+"own browser, not in the database of this site. When the conversation ends "
+"(you close the chat, you stay five minutes without writing or you leave the "
+"page), a summary of the conversation is emailed to you and to the site "
+"owner. If you leave the page without closing the chat, the summary waits on "
+"this site until it is sent, usually about five minutes, and is then deleted."
+msgstr ""
+
+#: includes/modules/class-module-documentazione.php:770
+msgid ""
+"the conversation summary is emailed once, when the conversation is over: "
+"when the visitor closes the chat with the X, starts a new conversation, "
+"stays five minutes without writing, or leaves without closing anything "
+"(closes the tab or the browser, or the app on a phone). Closing only the "
+"chat window, changing page on the site, minimizing or switching to another "
+"app for a moment sends nothing: the conversation goes on and the summary "
+"arrives at the end, complete. If the visitor writes again after the summary "
+"was sent, a second one arrives, again with the whole conversation from the "
+"beginning."
+msgstr ""
+
+#: includes/modules/class-module-documentazione.php:771
+msgid "Why it sometimes arrives a few minutes later:"
+msgstr ""
+
+#: includes/modules/class-module-documentazione.php:771
+msgid ""
+"when the visitor leaves without closing the chat, the browser does not say "
+"whether they will come back. So the site keeps the last version of the "
+"conversation aside and waits a little over five minutes: if the visitor "
+"comes back and goes on, the summary is updated; if not, it is sent, and the "
+"copy kept aside is deleted. Sending uses WordPress scheduled tasks, which "
+"run when the site gets a visit: on a site with very few visits the summary "
+"can arrive later, but it is not lost (it leaves at the first visit or when "
+"you open the dashboard) and, if the email fails, the site tries again by "
+"itself. There is nothing to set up: it works on its own."
+msgstr ""
+
+#: includes/modules/class-module-documentazione.php:1041
+msgid ""
+"When the conversation ends (the visitor closes the chat, stays five minutes "
+"without writing or leaves the page), the summary of the conversation is "
+"emailed to you, at your support email, and to the address the visitor gave "
+"in the chat. If the visitor leaves without closing the chat, the summary "
+"waits on your site until it is sent, usually about five minutes, and is then"
+" deleted. The messages a visitor writes to you from the box inside the chat "
+"reach you by email too. They leave through your site's own mail system, so "
+"they also pass through whatever email service your site uses to send mail."
+msgstr ""
+
+#. translators: %s: name of the AI engine, e.g. OpenAI
+#: includes/ai-providers/class-sabriel-ai-provider.php:631
+#, php-format
+msgid ""
+"The %s account has run out of credit, or the spending limit set in the "
+"account has been reached. Top up the balance, add a payment method or raise "
+"the spending limit in your provider account, then try again."
+msgstr ""
+
+#. translators: 1: site address (domain), 2: percentage reached, a number
+#. without the sign; 3: estimated cost of the month, e.g. $7.52; 4: monthly
+#. budget, e.g. $10.00
+#: includes/class-sabriel-consumi.php:849
+#, php-format
+msgid ""
+"This month the AI engine of %1$s has reached %2$d%% of the budget you chose:"
+" estimated cost %3$s out of %4$s. The estimate uses the tokens reported by "
+"the provider and the full list price of the model: the real bill is the one "
+"in your provider account. You can change the budget in Sabriel AI, AI "
+"Engine."
+msgstr ""
+
+#. translators: %d: percentage reached, a number without the sign
+#: includes/class-sabriel-consumi.php:859
+#, php-format
+msgid "Sabriel AI: the AI engine has reached %d%% of the monthly budget"
+msgstr ""
+
+#. translators: 1: what the user typed in the budget field; 2: the highest
+#. budget accepted, e.g. 1,000,000
+#: includes/modules/class-module-ai.php:857
+#, php-format
+msgid ""
+"The monthly budget was not saved: «%1$s» is not a number between 0 and %2$s "
+"(for example 10 or 12.50). The previous one stays."
+msgstr ""
+
+#: includes/modules/class-module-ai.php:1012
+#: includes/modules/class-module-ai.php:1359
+msgid "Monthly budget"
+msgstr ""
+
+#: includes/modules/class-module-ai.php:1013
+msgid ""
+"The most you want to spend each month on the AI engine, in dollars like the "
+"providers' price lists. When the estimated spend of the month reaches 50, "
+"75, 90 and 100% you get an email, at most one per threshold. Leave it empty "
+"to not use it."
+msgstr ""
+
+#: includes/modules/class-module-ai.php:1017
+msgid "per month"
+msgstr ""
+
+#: includes/modules/class-module-ai.php:1020
+msgid ""
+"With the custom model you chose the spend cannot be estimated: the budget "
+"sends no emails. To use it, choose a model from the list."
+msgstr ""
+
+#: includes/modules/class-module-ai.php:1326
+msgid "AI engine usage"
+msgstr ""
+
+#: includes/modules/class-module-ai.php:1327
+msgid ""
+"Estimate made with the tokens the provider declares in each answer and the "
+"full list price of the model: the real bill is the one of your provider "
+"account. If you use the Gemini free tier, the real spend is zero."
+msgstr ""
+
+#: includes/modules/class-module-ai.php:1331
+msgid ""
+"The usage cannot be counted: the plugin cannot create its table in the "
+"database. It tries again by itself every hour; if it does not work, ask your"
+" hosting for the permission to create tables."
+msgstr ""
+
+#: includes/modules/class-module-ai.php:1338
+msgid "Today"
+msgstr ""
+
+#: includes/modules/class-module-ai.php:1339
+msgid "This month"
+msgstr ""
+
+#: includes/modules/class-module-ai.php:1340
+msgid "Total"
+msgstr ""
+
+#. translators: 1: estimated spend of the month, e.g. $7.52; 2: monthly
+#. budget, e.g. $10.00; 3: percentage reached, number without the sign
+#: includes/modules/class-module-ai.php:1360
+#, php-format
+msgid "%1$s of %2$s (%3$d%%)"
+msgstr ""
+
+#. translators: %d: budget threshold whose email was already sent, number
+#. without the sign
+#: includes/modules/class-module-ai.php:1364
+#, php-format
+msgid "This month you already got the email for %d%% of the budget."
+msgstr ""
+
+#: includes/modules/class-module-ai.php:1370
+msgid "No monthly budget: you can set it above, in «Monthly budget»."
+msgstr ""
+
+#. translators: %s: number of answers of the AI engine
+#: includes/modules/class-module-ai.php:1379
+#, php-format
+msgid "%s answer"
+msgid_plural "%s answers"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: average estimated spend per answer, e.g. $0.0012
+#: includes/modules/class-module-ai.php:1381
+#, php-format
+msgid "average %s per answer"
+msgstr ""
+
+#. translators: %s: number of calls to the AI engine
+#: includes/modules/class-module-ai.php:1384
+#, php-format
+msgid "plus %s call with a custom model, not estimated"
+msgid_plural "plus %s calls with a custom model, not estimated"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/modules/class-module-ai.php:1391
+msgid "Last call to the engine"
+msgstr ""
+
+#: includes/modules/class-module-ai.php:1393
+msgid "No call yet: the numbers appear after the first answer of the bot."
+msgstr ""
+
+#: includes/modules/class-module-ai.php:1403
+msgid "answered"
+msgstr ""
+
+#: includes/modules/class-module-ai.php:1410
+#: includes/modules/class-module-ai.php:1426
+msgid "Input tokens, outside the cache"
+msgstr ""
+
+#: includes/modules/class-module-ai.php:1411
+#: includes/modules/class-module-ai.php:1427
+msgid "Tokens read from the cache"
+msgstr ""
+
+#: includes/modules/class-module-ai.php:1412
+#: includes/modules/class-module-ai.php:1428
+msgid "Tokens written to the cache"
+msgstr ""
+
+#: includes/modules/class-module-ai.php:1413
+msgid "Output tokens for the answer"
+msgstr ""
+
+#: includes/modules/class-module-ai.php:1414
+#: includes/modules/class-module-ai.php:1430
+msgid "Reasoning tokens"
+msgstr ""
+
+#: includes/modules/class-module-ai.php:1415
+msgid "Estimated spend"
+msgstr ""
+
+#: includes/modules/class-module-ai.php:1415
+msgid "not estimated (custom model)"
+msgstr ""
+
+#: includes/modules/class-module-ai.php:1422
+msgid "Tokens this month"
+msgstr ""
+
+#: includes/modules/class-module-ai.php:1425
+msgid "Calls to the engine"
+msgstr ""
+
+#: includes/modules/class-module-ai.php:1429
+msgid "Output tokens for the answers"
+msgstr ""
+
+#: includes/modules/class-module-ai.php:1433
+msgid ""
+"The cache makes the part of the bot instructions that does not change from "
+"one message to the next cost much less: Gemini and ChatGPT use it by "
+"themselves, with Claude the plugin turns it on. Claude does not report "
+"reasoning tokens separately: they are included in the output ones."
+msgstr ""
+
+#. translators: %s: number of AI engine errors in the last 30 days
+#: includes/modules/class-module-ai.php:1437
+#, php-format
+msgid "Errors and retries in the last 30 days (%s)"
+msgstr ""
+
+#: includes/modules/class-module-ai.php:1446
+msgid "Engine errors"
+msgstr ""
+
+#: includes/modules/class-module-ai.php:1448
+msgid "Automatic retries"
+msgstr ""
+
+#: includes/modules/class-module-ai.php:1449
+msgid "Retries that worked"
+msgstr ""
+
+#: includes/modules/class-module-ai.php:1452
+msgid ""
+"When the provider refuses just for a moment and without charging, because of"
+" too many requests or because it is overloaded, the plugin retries once by "
+"itself before answering the visitor. It never retries with the credit used "
+"up, with a wrong key or after a time out. The reason of the last error is at"
+" the top of the page."
+msgstr ""
+
+#: includes/modules/class-module-ai.php:1456
+msgid "Visitor limits, last 30 days"
+msgstr ""
+
+#: includes/modules/class-module-ai.php:1459
+msgid "Messages that reached the engine"
+msgstr ""
+
+#: includes/modules/class-module-ai.php:1460
+msgid "Stopped by the visitor message limit"
+msgstr ""
+
+#: includes/modules/class-module-ai.php:1461
+msgid "Stopped by the hourly limit of the site"
+msgstr ""
+
+#: includes/modules/class-module-ai.php:1462
+msgid "PDFs over the daily limit"
+msgstr ""
+
+#: includes/modules/class-module-ai.php:1463
+msgid "Requests refused before the engine"
+msgstr ""
+
+#: includes/modules/class-module-ai.php:1464
+msgid ""
+"Messages given back to the visitor: the engine refused them without charging"
+msgstr ""
+
+#: includes/modules/class-module-ai.php:1470
+msgid "Features and models this month"
+msgstr ""
+
+#: includes/modules/class-module-ai.php:1472
+msgid "The engine has not been used yet this month."
+msgstr ""
+
+#. translators: 1: estimated spend, e.g. $1.20; 2: number of answers
+#: includes/modules/class-module-ai.php:1480
+#: includes/modules/class-module-ai.php:1492
+#, php-format
+msgid "%1$s, answers %2$s"
+msgstr ""
+
+#. translators: %s: number of answers
+#: includes/modules/class-module-ai.php:1494
+#, php-format
+msgid "spend not estimated, answers %s"
+msgstr ""
+
+#: includes/modules/class-module-ai.php:1525
+msgid "Chat"
+msgstr ""
+
+#: includes/modules/class-module-ai.php:1526
+msgid "Team summary"
+msgstr ""
+
+#: includes/modules/class-module-ai.php:1527
+msgid "Thermometer"
+msgstr ""
+
+#: includes/modules/class-module-ai.php:1529
+msgid "Portfolio"
+msgstr ""
+
+#: includes/modules/class-module-ai.php:1530
+msgid "Website check"
+msgstr ""
+
+#: includes/modules/class-module-ai.php:1532
+msgid "Key test"
+msgstr ""
+
+#: includes/modules/class-module-ai.php:1534
+msgid "Other"
+msgstr ""
+
+#: includes/modules/class-module-ai.php:1547
+msgid "Empty answer"
+msgstr ""
+
+#: includes/modules/class-module-ai.php:1550
+msgid "Invalid answer"
+msgstr ""
+
+#: includes/modules/class-module-documentazione.php:498
+msgid "Usage and budget"
+msgstr ""
+
+#: includes/modules/class-module-documentazione.php:613
+msgid ""
+"For «Request limit reached» and «Service overloaded» the plugin already "
+"retries once by itself, before answering the visitor: see «AI engine usage "
+"and budget»."
+msgstr ""
+
+#: includes/modules/class-module-documentazione.php:616
+msgid ""
+"This is about the last error box: in the engine usage the check is counted, "
+"as «Key test», because it is a real call the provider charges for."
+msgstr ""
+
+#: includes/modules/class-module-documentazione.php:619
+msgid "AI engine usage and budget"
+msgstr ""
+
+#: includes/modules/class-module-documentazione.php:621
+msgid ""
+"below the form of the AI Engine page there is the «AI engine usage» box: the"
+" estimated spend of today, of the month and in total, how many answers the "
+"engine gave and how much an answer costs on average. In the details, which "
+"open with a click, you find the last call to the engine, the tokens of the "
+"month, the errors and retries of the last 30 days, the visitor limits and "
+"the spend split by feature (chat, team summary and the others) and by model."
+" Every call to the engine is counted, also those of the Setup wizard and of "
+"«Test this key»."
+msgstr ""
+
+#: includes/modules/class-module-documentazione.php:622
+msgid "How the spend is worked out:"
+msgstr ""
+
+#: includes/modules/class-module-documentazione.php:622
+msgid ""
+"the plugin takes the tokens the provider declares in each of its answers and"
+" multiplies them by the full list price of the model, cache included. It is "
+"an estimate: the real bill is the one of your provider account, which may "
+"have promotions, discounts or the Gemini free tier, and in that case the "
+"real spend is zero. With a custom model the tokens are counted but the spend"
+" cannot be estimated, and the box says so: in that case the budget sends no "
+"emails. The day and the month are those of the site's time zone."
+msgstr ""
+
+#: includes/modules/class-module-documentazione.php:623
+msgid "The tokens:"
+msgstr ""
+
+#: includes/modules/class-module-documentazione.php:623
+msgid ""
+"the input ones are what the plugin sends to the engine: the bot "
+"instructions, what it knows about your site and the conversation. The output"
+" ones are the answer. Reasoning tokens are those some models use to think "
+"before answering, and they are paid like the output ones; Claude does not "
+"report them separately, because they are included in the output ones."
+msgstr ""
+
+#: includes/modules/class-module-documentazione.php:624
+msgid "The prompt cache:"
+msgstr ""
+
+#: includes/modules/class-module-documentazione.php:624
+msgid ""
+"the part of the bot instructions that does not change from one message to "
+"the next stays for a few minutes in the provider's cache, which makes it "
+"cost much less. Gemini and ChatGPT use it by themselves; with Claude the "
+"plugin turns it on: the first time that part costs a quarter more, then the "
+"messages of the following minutes pay a tenth of it or less. If a Claude "
+"model does not accept it, the plugin removes it by itself for that model and"
+" the chat goes on."
+msgstr ""
+
+#: includes/modules/class-module-documentazione.php:625
+msgid "The automatic retry:"
+msgstr ""
+
+#: includes/modules/class-module-documentazione.php:625
+msgid ""
+"when the provider refuses just for a moment and without charging, because of"
+" too many requests in a short time, because it is overloaded or because the "
+"connection did not even start, the plugin waits a moment, at most a little "
+"over three seconds, and retries once, before answering the visitor, and only"
+" if enough time is left. It never retries with the credit used up, a wrong "
+"key or a model not available, nor after a time out or an answer already "
+"received: there a retry would only mean paying twice. In the box you find "
+"how many retries there were and how many worked."
+msgstr ""
+
+#: includes/modules/class-module-documentazione.php:626
+msgid "The visitor limit given back:"
+msgstr ""
+
+#: includes/modules/class-module-documentazione.php:626
+msgid ""
+"if the engine refuses a message without charging for it, for example with "
+"the credit used up, a wrong key or the service overloaded, that message does"
+" not use up the visitor message limit, the hourly limit of the site and the "
+"PDF of the day, if one was attached. It stays counted when the provider may "
+"have charged for it: time out, invalid answer or answer stopped by the "
+"filters. So as not to open a way for abuse, the messages given back never go"
+" beyond the limit itself."
+msgstr ""
+
+#: includes/modules/class-module-documentazione.php:627
+msgid "Monthly budget:"
+msgstr ""
+
+#: includes/modules/class-module-documentazione.php:627
+msgid ""
+"in «Monthly budget», on the AI Engine page, write the most you want to spend"
+" each month, in dollars like the providers' price lists (a comma is fine "
+"too). When the estimated spend of the month reaches 50, 75, 90 and 100% you "
+"get an email, at most one per threshold and per month (if one spend goes "
+"past more than one at once, you get the one for the highest), at the support"
+" email written in Settings or at the site administrator's one. If you change"
+" the budget, the thresholds are counted on the new budget. With the field "
+"empty, or with 0, the budget is off."
+msgstr ""
+
+#: includes/modules/class-module-documentazione.php:628
+msgid ""
+"only numbers, day by day, in a table of the plugin in the site database: "
+"answers, tokens, estimated spend, errors by type, retries and the counts of "
+"the limits, split by feature, engine and model (the name of the model only "
+"if it is one from the list). Nothing that visitors write, no address, no "
+"text from the providers. If the hosting does not allow creating the table, "
+"the usage is not counted, the box says so and the plugin tries again after "
+"an hour: the chat works anyway."
+msgstr ""
+
+#: includes/modules/class-module-documentazione.php:1071
+msgid ""
+"The usage figures of the AI engine are always deleted too, with the same "
+"exception."
+msgstr ""

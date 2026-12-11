@@ -276,6 +276,49 @@ class Sabriel_Memoria {
 	}
 
 	/**
+	 * (fix 9, December 2026) Like cancella(), but tells whether the row was there and THIS call removed it: a delete in the
+	 * database succeeds for one request only, so whoever gets true is the only one that may use the value (the waiting chat
+	 * summaries: WP-Cron and the recovery never send them twice).
+	 *
+	 * @param string $chiave Name.
+	 * @return bool
+	 */
+	public static function togli_se_c_e( $chiave ) {
+		$chiave = (string) $chiave;
+		if ( ! self::pronta() ) {
+			return (bool) delete_transient( $chiave );
+		}
+		global $wpdb;
+		$sab_muto = $wpdb->suppress_errors( true );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- removes one row of the plugin's own table and reads how many went; nothing to cache.
+		$sab_tolte = (int) $wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE chiave = %s', self::nome_tabella(), $chiave ) );
+		$wpdb->suppress_errors( $sab_muto );
+		return 1 === $sab_tolte;
+	}
+
+	/**
+	 * (fix 9, December 2026) The keys still valid that start with a prefix, at most $quante, the ones written longest ago
+	 * first (ordered by expiry): they find the waiting chat summaries without keeping a separate list. Without the table
+	 * (fallback on transients) the list is empty: there the scheduled events are enough.
+	 *
+	 * @param string $prefisso Prefix.
+	 * @param int    $quante   How many at most.
+	 * @return string[]
+	 */
+	public static function chiavi_con_prefisso( $prefisso, $quante = 20 ) {
+		$prefisso = (string) $prefisso;
+		if ( '' === $prefisso || ! self::pronta() ) {
+			return [];
+		}
+		global $wpdb;
+		$sab_muto = $wpdb->suppress_errors( true );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- rows of the plugin's own table are selected by name prefix, which no WordPress function can do; the query is prepared.
+		$sab_chiavi = $wpdb->get_col( $wpdb->prepare( 'SELECT chiave FROM %i WHERE chiave LIKE %s AND ( scade = 0 OR scade > %d ) ORDER BY scade, chiave LIMIT %d', self::nome_tabella(), $wpdb->esc_like( $prefisso ) . '%', time(), max( 1, (int) $quante ) ) );
+		$wpdb->suppress_errors( $sab_muto );
+		return array_map( 'strval', (array) $sab_chiavi );
+	}
+
+	/**
 	 * Removes the expired rows (the daily clean-up, Sabriel_Module_Core::cleanup_expired_transients()). Returns how
 	 * many. In batches, because one huge delete keeps the table busy: on a site with many chats thousands of counters
 	 * are born every day (three per visitor) and almost none is read again after expiry, so one batch a day would not

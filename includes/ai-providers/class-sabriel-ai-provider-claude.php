@@ -35,6 +35,8 @@ class Sabriel_AI_Provider_Claude extends Sabriel_AI_Provider {
 	}
 
 	public function generate( $system_text, $contents, $generation_config ) {
+		/* (fix 10) opens the usage tally of this call: see conto_apri() in the abstract class */
+		self::conto_apri( $generation_config );
 
 		$sab_chiave = self::chiave_o_errore( 'sabriel_claude_api_key', 'Claude' );
 		if ( isset( $sab_chiave['errore'] ) ) {
@@ -106,6 +108,9 @@ class Sabriel_AI_Provider_Claude extends Sabriel_AI_Provider {
 			'max_tokens'  => $generation_config['maxOutputTokens'] ?? 700,
 		];
 		$payload    = self::adatta_al_modello( $sab_base, $sab_regole );
+		/* (fix 10, December 2026) The fixed part of the prompt in the cache: see con_la_cache(). Without CHIAVE_FISSA
+		   (every caller except the chat route) the request stays identical to before. */
+		$payload    = self::con_la_cache( $payload, self::conto_fissa() );
 
 		$code = 0;
 		$data = null;
@@ -131,7 +136,8 @@ class Sabriel_AI_Provider_Claude extends Sabriel_AI_Provider {
 				   records the result for AI Engine and System status and returns it unchanged. */
 				return self::con_registro( 'claude', self::errore_tempo_scaduto(), self::modello() );
 			}
-			$res = wp_remote_post( 'https://api.anthropic.com/v1/messages', [
+			/* (fix 10) chiama() sends the same request, counts the tokens and retries once when it is safe */
+			$res = self::chiama( 'claude', self::modello(), 'https://api.anthropic.com/v1/messages', [
 				'headers'   => [
 					'Content-Type'      => 'application/json',
 					'x-api-key'         => $apikey,
@@ -140,7 +146,7 @@ class Sabriel_AI_Provider_Claude extends Sabriel_AI_Provider {
 				'body'      => wp_json_encode( $payload ),
 				'timeout'   => min( self::SECONDI_MASSIMI_TOTALI, $sab_rimasti ),
 				'sslverify' => true,
-			] );
+			], $sab_scadenza );
 
 			if ( is_wp_error( $res ) ) {
 				return self::con_registro( 'claude', [ 'ok' => false, 'error' => $res->get_error_message(), 'http_status' => 502 ], self::modello(), 0, null, $res );
@@ -313,6 +319,80 @@ class Sabriel_AI_Provider_Claude extends Sabriel_AI_Provider {
 		return 'sabriel_ai_cla_par_' . md5( (string) $modello );
 	}
 
+	/** (fix 10) Below these bytes of fixed part the cache is not requested: it would be under the minimum of every model (512 tokens). */
+	const CACHE_BYTE_MINIMI = 2000;
+
+	/**
+	 * (fix 10, December 2026) CLAUDE'S PROMPT CACHE.
+	 * The chat prompt starts with a part that never changes (the bot instructions, about 40 KB) and goes on with
+	 * the part of each message (date, customer memory, useful pages). Before, Anthropic read again and charged
+	 * the fixed part in full on every message. Here `system` becomes two blocks: the first is the fixed part
+	 * with cache_control «ephemeral» (5 minutes, renewed on every read), the second is the rest. The text is the
+	 * same as before, byte for byte, only split in two. The first write costs 1.25 times the input, every later
+	 * read a tenth or less: it pays off from the second message within 5 minutes.
+	 * It is not added (and the request stays IDENTICAL to before) when the caller does not declare the fixed
+	 * part, when it is too short, when the cut would fall in the middle of a character, or when this model has
+	 * already refused it once (see togli_parametro_rifiutato()). Under the model's minimum Anthropic gives no
+	 * error: it simply does not cache.
+	 *
+	 * @param array $payload Request ready to send.
+	 * @param int   $fissa   Bytes of the fixed part, from the start of system.
+	 * @return array
+	 */
+	private static function con_la_cache( $payload, $fissa ) {
+		$sab_testo = ( isset( $payload['system'] ) && is_string( $payload['system'] ) ) ? $payload['system'] : '';
+		$fissa     = (int) $fissa;
+		$sab_lungo = strlen( $sab_testo );
+		if ( $fissa < self::CACHE_BYTE_MINIMI || $fissa > $sab_lungo ) {
+			return $payload;
+		}
+		if ( $fissa < $sab_lungo && 0x80 === ( ord( $sab_testo[ $fissa ] ) & 0xC0 ) ) {
+			return $payload;
+		}
+		$sab_profilo = get_transient( self::chiave_profilo( $payload['model'] ?? '' ) );
+		if ( is_array( $sab_profilo ) && ! empty( $sab_profilo['senza_cache'] ) ) {
+			return $payload;
+		}
+		$sab_resto = (string) substr( $sab_testo, $fissa );
+		if ( '' === trim( $sab_resto, " \t\n\r\0\x0B" ) ) {
+			$payload['system'] = [
+				[
+					'type'          => 'text',
+					'text'          => $sab_testo,
+					'cache_control' => [ 'type' => 'ephemeral' ],
+				],
+			];
+			return $payload;
+		}
+		$payload['system'] = [
+			[
+				'type'          => 'text',
+				'text'          => (string) substr( $sab_testo, 0, $fissa ),
+				'cache_control' => [ 'type' => 'ephemeral' ],
+			],
+			[
+				'type' => 'text',
+				'text' => $sab_resto,
+			],
+		];
+		return $payload;
+	}
+
+	/** (fix 10) Puts `system` back as it was before the cache: one text, the same. */
+	private static function senza_la_cache( $payload ) {
+		if ( ! isset( $payload['system'] ) || ! is_array( $payload['system'] ) ) {
+			return $payload;
+		}
+		$sab_testo = '';
+		foreach ( $payload['system'] as $sab_blocco ) {
+			if ( is_array( $sab_blocco ) && isset( $sab_blocco['text'] ) && is_string( $sab_blocco['text'] ) ) {
+				$sab_testo .= $sab_blocco['text'];
+			}
+		}
+		$payload['system'] = $sab_testo;
+		return $payload;
+	}
+
 	/**
 	 * Anthropic ha rifiutato la richiesta con un 400: se nel messaggio d'errore nomina
 	 * un parametro che abbiamo mandato noi (temperatura, ragionamento o impegno), lo
@@ -331,6 +411,17 @@ class Sabriel_AI_Provider_Claude extends Sabriel_AI_Provider {
 			: '';
 		if ( '' === $sab_msg ) {
 			return null;
+		}
+		/* (fix 10, December 2026) The cache was refused (a model that does not know it, or that wants `system` as
+		   plain text): it is removed, retried once and remembered for this model. Checked first: the message names
+		   cache_control or the system field. */
+		if ( isset( $payload['system'] ) && is_array( $payload['system'] ) && ( false !== strpos( $sab_msg, 'cache' ) || 1 === preg_match( '/\bsystem\b/', $sab_msg ) ) ) {
+			$payload                    = self::senza_la_cache( $payload );
+			$sab_profilo                = get_transient( self::chiave_profilo( $payload['model'] ?? '' ) );
+			$sab_profilo                = is_array( $sab_profilo ) ? $sab_profilo : [];
+			$sab_profilo['senza_cache'] = true;
+			set_transient( self::chiave_profilo( $payload['model'] ?? '' ), $sab_profilo, 604800 ); /* 7 days, like senza_pensiero */
+			return $payload;
 		}
 		if ( isset( $payload['temperature'] ) && false !== strpos( $sab_msg, 'temperature' ) ) {
 			unset( $payload['temperature'] );

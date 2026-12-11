@@ -236,6 +236,8 @@ class Sabriel_Base {
 			   TETTO_SITO_ORA. In the ceiling zero means switched off. */
 			'limite_pdf_giornalieri'                => '',
 			'tetto_msg_orari_sito'                  => '',
+			/* (fix 10) Monthly budget of the AI engine, in dollars (AI Engine page): empty = off. */
+			'budget_ai_mensile'                     => '',
 
 			'orari_apertura'                        => [],
 

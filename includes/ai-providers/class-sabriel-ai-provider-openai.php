@@ -19,6 +19,8 @@ class Sabriel_AI_Provider_OpenAI extends Sabriel_AI_Provider {
 	}
 
 	public function generate( $system_text, $contents, $generation_config ) {
+		/* (fix 10) opens the usage tally of this call: see conto_apri() in the abstract class */
+		self::conto_apri( $generation_config );
 
 		$sab_chiave = self::chiave_o_errore( 'sabriel_openai_api_key', 'OpenAI' );
 		if ( isset( $sab_chiave['errore'] ) ) {
@@ -69,12 +71,13 @@ class Sabriel_AI_Provider_OpenAI extends Sabriel_AI_Provider {
 				   records the result for AI Engine and System status and returns it unchanged. */
 				return self::con_registro( 'openai', self::errore_tempo_scaduto(), self::modello() );
 			}
-			$res = wp_remote_post( 'https://api.openai.com/v1/chat/completions', [
+			/* (fix 10) chiama() sends the same request, counts the tokens and retries once when it is safe */
+			$res = self::chiama( 'openai', self::modello(), 'https://api.openai.com/v1/chat/completions', [
 				'headers'   => [ 'Content-Type' => 'application/json', 'Authorization' => 'Bearer ' . $apikey ],
 				'body'      => wp_json_encode( $payload ),
 				'timeout'   => min( 22, $sab_rimasti ),
 				'sslverify' => true,
-			] );
+			], $sab_scadenza );
 
 			if ( is_wp_error( $res ) ) {
 				return self::con_registro( 'openai', [ 'ok' => false, 'error' => $res->get_error_message(), 'http_status' => 502 ], self::modello(), 0, null, $res );

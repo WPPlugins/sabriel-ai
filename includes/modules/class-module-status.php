@@ -1143,6 +1143,10 @@ class Sabriel_Module_Status extends Sabriel_Module {
 				   of letters, digits, dot, hyphen and underscore. Before, «gpt 4 turbo»
 				   came in and the engine answered with an error. */
 				return ( $scalare && preg_match( '/^[A-Za-z0-9._-]+$/', $testo ) ) ? [ 'valore' => $testo ] : $scarta;
+			case 'budget_ai_mensile':
+				/* (fix 10) The same rule as the AI Engine save: Sabriel_Module_AI::budget_come_al_salvataggio(). */
+				$sab_budget = ( $scalare && class_exists( 'Sabriel_Module_AI' ) ) ? Sabriel_Module_AI::budget_come_al_salvataggio( $testo ) : null;
+				return null !== $sab_budget ? [ 'valore' => $sab_budget ] : $scarta;
 			case 'limite_msg_giornalieri':
 			case 'limite_pdf_giornalieri':
 			case 'tetto_msg_orari_sito':

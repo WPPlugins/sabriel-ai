@@ -202,7 +202,29 @@ function setSess(a){
 function getUser(){return lg(KU)}
 function setUser(u){ls(KU,u)}
 
-var isOpen=false,sc='',user=null,sess=null,imgQ=null,busy=false,emaild=0,viewHist=false,scrollY=0,liveShown=false,liveResume=null,inactTimer=null,INACT_MS=5*60*1000,attInfoShown=false;
+/* (fix 9, December 2026) THE COUNT OF THE SUMMARIES ALREADY HANDED TO THE SITE LIVES IN THE BROWSER, TIED TO THE
+   CONVERSATION. It used to be the page variable `emaild`: back to zero on every page loaded, while the conversation goes
+   on from page to page (resumeOrStartSess()). On every page change, reopening the chat, the whole transcript left again:
+   on the test bench 2 messages and 3 page changes gave 4 identical emails to the owner, and the visitor's copies used up
+   the three summaries an hour, after which nothing at all was sent. Now every conversation (its id) has its own count,
+   seen by every page and every tab: n = the version already handed to the site (see sabVersioneRiepilogo()), a = 1 if
+   the last hand-over is still «waiting» on the site (see sabRiepilogoDiUscita()). The last six conversations are kept.
+   If the browser storage is blocked or full the count stays at least in this page (sabInvMem), that is as before. */
+var KI='sa_tr_inv_v1';
+/* The site keeps the summaries handed over when the page is left and sends them once (rest_send_transcript()). */
+var SAB_ATTESA=!!(window.SabrielAI&&Number(window.SabrielAI.riepilogoAttesa));
+var sabInvMem=[];
+function sabInvTutti(){var r=lg(KI);return Array.isArray(r)?r:sabInvMem;}
+function sabInvLeggi(id){var t=sabInvTutti();for(var i=0;i<t.length;i++){var r=t[i];if(r&&r.id===id&&typeof r.n==='number')return r;}return {id:id,n:0,a:0};}
+function sabInvScrivi(r){var t=sabInvTutti().filter(function(x){return x&&x.id!==r.id;});t.unshift(r);t=t.slice(0,6);sabInvMem=t;ls(KI,t);}
+/* A failed hand-over puts the count back, but only if no other tab moved it on in the meantime. */
+function sabInvTorna(id,n,prima){if(sabInvLeggi(id).n===n)sabInvScrivi(prima);}
+/* The version of a conversation: the visitor's messages plus the real replies of the bot (the ones signed by the site,
+   field f). Lines written by the widget itself (the inactivity notice and the like) do not count: on their own they are
+   not a new conversation. Counting the bot's replies too makes the last reply reach the summary also when the visitor
+   leaves while the bot is still answering. */
+function sabVersioneRiepilogo(lista){var n=0;for(var i=0;i<lista.length;i++){var m=lista[i];if(m&&(m.from==='user'||(typeof m.f==='string'&&m.f)))n++;}return n;}
+var isOpen=false,sc='',user=null,sess=null,imgQ=null,busy=false,viewHist=false,scrollY=0,liveShown=false,liveResume=null,inactTimer=null,INACT_MS=5*60*1000,attInfoShown=false;
 
 function q(id){return document.getElementById(id)}
 var root=q('sar'),win=q('sar-win'),tog=q('sar-tog'),ndot=q('sar-ndot');
@@ -436,7 +458,9 @@ win.addEventListener('focusout',function(){sabSeguiPer(1200);});
    restarted with messages: someone writing a long message saw the chat close in front of them
    (TESTED with a fake clock). resetInactTimer() only re-arms with the chat open and at least
    one customer message, as before. */
-['input','keydown','pointerdown'].forEach(function(t){win.addEventListener(t,function(){resetInactTimer();},true);});
+['input','keydown','pointerdown'].forEach(function(t){win.addEventListener(t,function(){resetInactTimer();sabArmaFine();},true);});
+/* (fix 9) sabArmaFine(): the five minutes of the summary start again at every activity of the visitor in the window. Not
+   from resetInactTimer(): the inactivity notice goes through addBot() -> resetInactTimer() and would put them off again. */
 window.addEventListener('resize',function(){sabSeguiPer(600);});
 /* Leftover of B28, THE FINGER IN FIREFOX (October 22, 2026): on phones the chat window is a
    trap that scrolls by 1 pixel (see widget.css): it stops the drags that a list with nothing
@@ -519,11 +543,12 @@ function closeChat(){
   unlockBody();
 }
 
-tog.addEventListener('click',function(){if(isOpen){closeChat();sendEmail();}else{openChat();}});
+/* (fix 9) Closing the window is not ending the conversation: no summary leaves from here any more (see sendEmail()). */
+tog.addEventListener('click',function(){if(isOpen){closeChat();}else{openChat();}});
 
 q('sar-hbclose').addEventListener('click',showConfirm);
 q('sar-hbmin').addEventListener('click',minimizeChat);
-q('sar-cyes').addEventListener('click',function(){hideConfirm();closeChat();sendEmail();try{localStorage.removeItem('sa_last_act');}catch(e){}sess=null;});
+q('sar-cyes').addEventListener('click',function(){hideConfirm();closeChat();sendEmail(true);try{localStorage.removeItem('sa_last_act');}catch(e){}sess=null;});
 q('sar-cno').addEventListener('click',hideConfirm);
 q('sar-hbprofile').addEventListener('click',function(){
   if(!user){showToast(sabT('compilaModulo'));return;}
@@ -555,13 +580,23 @@ q('sar-psave').addEventListener('click',function(){
   var ov2=document.getElementById('sar-rate-overlay');if(ov2)ov2.style.display='';
   showToast(sabT('datiAggiornati'));
 });
+/* (fix 9, dicembre 2026) «I MIEI DATI» SI CHIUDE SOLO CON UN CLIC VERO SULLO SPAZIO SCURO: pressione E rilascio tutti e due
+   sul velo. Prima bastava il clic, e il browser conta come clic sul velo anche una selezione partita dentro un campo del
+   riquadro e finita fuori (il clic va all'elemento che contiene tutti e due i punti, cioe' il velo): il riquadro si chiudeva
+   come per un clic a vuoto, con le modifiche non salvate. Vale anche al contrario: premuto sul velo e rilasciato nel
+   riquadro non chiude. Sul telefono il tocco manda anche pressione e rilascio, quindi un tocco sul velo chiude come prima. */
+var sabProfovGiu=false,sabProfovSu=false;
+q('sar-profov').addEventListener('mousedown',function(e){sabProfovGiu=(e.target===this);sabProfovSu=false;});
+q('sar-profov').addEventListener('mouseup',function(e){sabProfovSu=(e.target===this);});
 q('sar-profov').addEventListener('click',function(e){
-  if(e.target===this){
+  var sabSulVelo=sabProfovGiu&&sabProfovSu;
+  sabProfovGiu=false;sabProfovSu=false;
+  if(e.target===this&&sabSulVelo){
     this.classList.remove('on');
     var ov=document.getElementById('sar-rate-overlay');if(ov)ov.style.display='';
   }
 });
-document.addEventListener('keydown',function(e){if(e.key==='Escape'&&isOpen){closeChat();sendEmail();}});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&isOpen){closeChat();}});
 /* «New conversation» and the saved conversations are divs with role="button" and tabindex="0": the Tab key reaches them,
    and here Enter and Space do what the click does. Real buttons, links and fields do not go through here, and neither does
    a key that an element's own listener has already handled (defaultPrevented): it would run twice. */
@@ -577,7 +612,7 @@ var mdInsideWidget=false;
 document.addEventListener('mousedown',function(e){mdInsideWidget=root.contains(e.target);});
 document.addEventListener('click',function(e){
   var haSelezioneTesto=(window.getSelection && window.getSelection().toString().length>0);
-  if(isOpen&&!isMobile()&&!root.contains(e.target)&&e.target!==toast&&document.body.contains(e.target)&&!haSelezioneTesto&&!mdInsideWidget){closeChat();sendEmail();}
+  if(isOpen&&!isMobile()&&!root.contains(e.target)&&e.target!==toast&&document.body.contains(e.target)&&!haSelezioneTesto&&!mdInsideWidget){closeChat();}
 });
 
 q('sar-sbtn').addEventListener('click',function(){
@@ -636,7 +671,7 @@ function resumeOrStartSess(){
 }
 function startSess(){
   sess={id:Date.now().toString(),ts:Date.now(),msgs:[],hist:[]};
-  emaild=0;liveShown=false;liveResume=null;attInfoShown=false;clearMsgs();
+  liveShown=false;liveResume=null;attInfoShown=false;clearMsgs();
   sabWaGiro++;sabWaInCorso=false; /* a summary of the previous conversation, arriving now, no longer counts */
   setTimeout(function(){addBot(sabT('benvenuto',user.name,BUSINESS_NAME))},300);
 }
@@ -880,6 +915,7 @@ async function doSend(){
   busy=false;updSnd();
 
   try{ localStorage.setItem('sa_last_act',Date.now()); }catch(e){}
+  sabArmaFine(); /* (fix 9) the five minutes of the summary count from the end of the last exchange, like sa_last_act */
 }
 snd.addEventListener('click',doSend);
 ta.addEventListener('keydown',function(e){
@@ -1060,7 +1096,7 @@ function renderHist(){
   var all=getSess();hl.innerHTML='';
   var nuova=document.createElement('div');nuova.id='sar-newchat';nuova.setAttribute('role','button');nuova.tabIndex=0;
   nuova.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span>'+sabEsc(sabT('cronNuovaConv'))+'</span>';
-  nuova.addEventListener('click',function(){saveSess();sendEmail();startSess();show('chat');});
+  nuova.addEventListener('click',function(){saveSess();sendEmail(true);startSess();show('chat');});
   hl.appendChild(nuova);
 
   if(all.length===0){
@@ -1112,30 +1148,41 @@ function exitViewHist(){
 }
 q('sar-hclear').addEventListener('click',function(){if(confirm(sabT('cronEliminaTutto'))){setSess([]);renderHist();}});
 
-async function sendEmail(){
+async function sendEmail(forza){
   if(!sess||!user)return;
   var msgsSnapshot=sess.msgs.slice();
   var tsSnapshot=sess.ts;
   var um=msgsSnapshot.filter(function(m){return m.from==='user';});
   if(um.length===0)return;
-
-  if(um.length<=emaild)return;
-  var _emaildPrima=emaild;
-  emaild=um.length;
+  /* (fix 9, December 2026) THE FINAL SUMMARY: it leaves only when the conversation is really over, that is with the
+     confirmed X of the chat, with «Start a new conversation» (forza=true) and after five minutes without activity
+     (sabArmaFine()). Closing the window with the button, with Esc or clicking outside does not come here any more: the
+     visitor reopens and goes on, and every close sent a piece of the conversation to the owner and used up the three
+     summaries an hour of the visitor's address. It is sent only if the conversation grew since the last hand-over (count
+     in the browser, see sabInvLeggi()). With forza=true it is sent also when the last version is already «waiting» on the
+     site (a=1): the site sends it at once instead of waiting and, if it had already sent it, answers ok without sending it
+     again (it remembers how far it got). ⚠ forza===true and not just forza: hooked to an event the function would get the
+     event object, and must not force. */
+  var _id=sess.id,_n=sabVersioneRiepilogo(msgsSnapshot),_inv=sabInvLeggi(_id);
+  /* (review) Forced only when THIS tab has exactly the waiting version: a tab left behind (older version in memory,
+     another tab went on and handed over more) must not send its shorter copy; the waiting one leaves by itself. */
+  if(_n<_inv.n||(_n===_inv.n&&!(forza===true&&_inv.a)))return;
+  sabInvScrivi({id:_id,n:_n,a:0});
   var nome=((user.name+' '+(user.surname||'')).trim());
   var data=new Date(tsSnapshot).toLocaleString(SAB_LOCALE);
 
   var userMsgs=sabVociRiepilogo(msgsSnapshot,nome);
 
-  /* ⚠ La risposta va guardata: un 403 o un 429 passavano per invii riusciti e
-     `emaild` restava alzato, quindi nemmeno l'uscita dalla pagina riprovava. */
+  /* ⚠ The answer must be read: a 403 or a 429 is not a summary sent. On failure the count goes back and the next attempt
+     (the five minutes, leaving the page) starts again. If instead it is the site's mail that fails, the site keeps the
+     summary, tries again by itself and answers ok (see consegna_riepilogo()): the widget must not send it again. */
   try{
     var _r=await fetch(sabUrl('/transcript'),{
       method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({name:nome,email:user.email,date:data,messages:userMsgs,token:(window.sabTranscriptToken||'')})
+      body:JSON.stringify({name:nome,email:user.email,date:data,messages:userMsgs,cid:_id,n:_n,token:(window.sabTranscriptToken||'')})
     });
-    if(!_r||!_r.ok)emaild=_emaildPrima;
-  }catch(e){emaild=_emaildPrima;console.warn('[Sabriel] transcript:',e);}
+    if(!_r||!_r.ok)sabInvTorna(_id,_n,_inv);
+  }catch(e){sabInvTorna(_id,_n,_inv);console.warn('[Sabriel] transcript:',e);}
 }
 
 /* THE WHATSAPP BUTTON WAITS FOR THE SUMMARY WITHOUT BLOCKING THE OPENING. The wait was there so that the message to the
@@ -1604,6 +1651,20 @@ function parseMsg(text){
   return out.join('');
 }
 
+/* (fix 9, December 2026) FIVE MINUTES WITHOUT ACTIVITY END THE CONVERSATION AND SEND THE SUMMARY.
+   The timer below (resetInactTimer) writes the notice and closes the window, but it only runs with the chat open and it
+   sent nothing: whoever stayed on the page without writing made nothing arrive until they left. This timer is separate:
+   stopInactTimer() does not stop it (it counts also with the window closed or minimized) and it starts again at every
+   activity of the visitor in the window and at the end of every exchange, never because of the inactivity notice. Five minutes is the threshold of resumeOrStartSess(): past it,
+   another page opens a new conversation. On a phone in the background timers are frozen: there the site takes care of it
+   with the summary handed over as «waiting» (sabRiepilogoDiUscita()). When the phone wakes up the timer fires late, but
+   sendEmail() does not send again a version already handed over (the site answers that it was already sent). */
+var sabFineTimer=null;
+function sabArmaFine(){
+  clearTimeout(sabFineTimer);sabFineTimer=null;
+  if(!sess||!user)return;
+  sabFineTimer=setTimeout(function(){sabFineTimer=null;sendEmail(true);},INACT_MS);
+}
 /* The close that follows the inactivity notice is remembered, so whoever goes back to using
    the chat in those 3.5 seconds does not see it close (resetInactTimer cancels it). */
 var sabInactChiusura=null;
@@ -1658,35 +1719,25 @@ function sabEscAttr(s){return sabEsc(s).replace(/"/g,'&quot;').replace(/'/g,'&#3
    without a prefix: another script of the page with the same name would replace them, or be
    replaced. */
 
-/* ⚠⚠ DUE GANCI, NON UNO. NON togliere `visibilitychange`: sul telefono il
-   sistema CONGELA la pagina invece di chiuderla (cambio applicazione, schermo
-   spento, indietro), quindi `pagehide` non parte mai e la trascrizione finale
-   non arrivava. I doppioni li impedisce `emaild`.
+/* ⚠⚠ TWO HOOKS, NOT ONE. DO NOT remove `visibilitychange`: on a phone the system FREEZES the page instead of closing
+   it (switching app, screen off, closing the tab or the app), so `pagehide` often never fires, and the final transcript
+   did not arrive. `visibilitychange` (the page is no longer visible) always fires on a phone: it is the good hook.
 
-   ⚠⚠ SUL COMPUTER, `visibilitychange` SCATTA ANCHE SOLO MINIMIZZANDO UN ATTIMO,
-   non solo chiudendo davvero. Chi minimizza spesso durante una chat attiva (e
-   scrive qualcosa di nuovo ogni volta) faceva partire un'email di trascrizione
-   ad ogni giro: il titolare si ritrovava una raffica di email, ognuna un pezzo
-   della stessa conversazione, invece di una sola alla fine. Per questo su
-   `visibilitychange` (mai su `pagehide`, che resta sempre immediato) c'e' un
-   tempo minimo fra un invio e l'altro, MA SOLO SUL COMPUTER: sul telefono
-   quel tempo non c'e', perche' li' un secondo colpo potrebbe non arrivare mai
-   piu' (e' lo stesso motivo per cui questo gancio esiste). Se nel frattempo
-   arrivano altri messaggi, non vengono persi: restano "in attesa" (`emaild`
-   non si muove) e partono tutti insieme al prossimo giro buono. */
-var _sabUltimoInvioVisibility=0;
-var SAB_COOLDOWN_VISIBILITY_MS=3*60*1000;
+   (fix 9, December 2026) NO EMAIL LEAVES FROM HERE ANY MORE: THE LAST VERSION IS HANDED TO THE SITE, «WAITING».
+   When the page is hidden or closed the browser does not say whether the visitor will come back: switching app, changing
+   page, reloading and really closing give the same signal. Before, a summary left at every signal (on a computer with
+   three minutes between two): a burst of pieces of the same chat to the owner, and the visitor's three summaries an hour
+   used up before the complete one, after which nothing at all was sent. Now the packet leaves with `attesa:1`: the site
+   keeps it, every newer version replaces the older one, and it sends ONE email when nothing happens for five minutes (or
+   at once, with the final summary of sendEmail()). The count in the browser hands over only a conversation that grew:
+   changing page or minimizing without writing sends nothing. With the waiting the hook works on a computer too (laptop
+   closed at once, tab left in the background): it costs no email. */
 function sabRiepilogoDiUscita(viaPagehide){
   if(!sess||!user||!sess.msgs)return;
-  var _umBeacon=sess.msgs.filter(function(m){return m.from==='user';}).length;
-  if(_umBeacon===0||_umBeacon<=emaild)return;
-  if(!viaPagehide&&!isMobile()){
-    var _adesso=Date.now();
-    if(_adesso-_sabUltimoInvioVisibility<SAB_COOLDOWN_VISIBILITY_MS)return;
-    _sabUltimoInvioVisibility=_adesso;
-  }
-  var _emaildPrima=emaild;
-  emaild=_umBeacon;
+  if(!sess.msgs.some(function(m){return m.from==='user';}))return;
+  var _id=sess.id,_n=sabVersioneRiepilogo(sess.msgs),_inv=sabInvLeggi(_id);
+  if(_n<=_inv.n)return;
+  sabInvScrivi({id:_id,n:_n,a:1});
   var nome=user.name+' '+(user.surname||'');
   var beaconMsgs=sabVociRiepilogo(sess.msgs,nome);
 
@@ -1697,6 +1748,9 @@ function sabRiepilogoDiUscita(viaPagehide){
       email:user.email,
       date:dataOra,
       messages:msgs,
+      cid:_id,
+      n:_n,
+      attesa:1,
       token:(window.sabTranscriptToken||'')
     });
   }
@@ -1706,35 +1760,33 @@ function sabRiepilogoDiUscita(viaPagehide){
     beaconMsgs=beaconMsgs.slice(1);
     data=sabPacchettoBeacon(beaconMsgs);
   }
-  /* ⚠ L'esito di sendBeacon va letto: dice solo se il TELEFONO e' riuscito a
-     mettere il pacchetto in coda, mai se poi il SITO l'ha rifiutato. Resta il
-     canale giusto per `pagehide` (chiusura vera, nessun tempo garantito). */
+  /* ⚠ The result of sendBeacon must be read: it only says whether the PHONE queued the packet, never whether the SITE
+     refused it. It stays the right channel for `pagehide` (a real close, no time guaranteed). */
   function sabProvaBeacon(){
     var ok=false;
     try{ok=!!navigator.sendBeacon(sabUrl('/transcript'),new Blob([data],{type:'application/json'}));}catch(e){ok=false;}
     if(!ok){
       try{
         fetch(sabUrl('/transcript'),{method:'POST',headers:{'Content-Type':'application/json'},body:data,keepalive:true}).catch(function(){});
-      }catch(e){emaild=_emaildPrima;}
+      }catch(e){sabInvTorna(_id,_n,_inv);}
     }
   }
   if(viaPagehide){
     sabProvaBeacon();
     return;
   }
-  /* ⚠ Su `visibilitychange` (il telefono che va in background) la pagina resta
-     viva ancora qualche secondo: il tempo di usare `fetch` e vedere la VERA
-     risposta del sito, invece di fidarsi ciecamente di sendBeacon. Si ripiega
-     su sendBeacon solo se `fetch` non riesce nemmeno a partire (rete andata,
-     pagina gia' congelata): li' sendBeacon e' l'ultima spiaggia, non il primo
-     tentativo. */
+  /* ⚠ On `visibilitychange` the page stays alive a few more seconds: time enough to use `fetch` and see the REAL answer of
+     the site. If the site refuses (403, 429) the count goes back and the next exit tries again. sendBeacon is the fallback
+     only when `fetch` cannot even start (network gone, page already frozen): the last resort, not the first attempt. */
   try{
-    fetch(sabUrl('/transcript'),{method:'POST',headers:{'Content-Type':'application/json'},body:data,keepalive:true}).catch(function(){sabProvaBeacon();});
+    fetch(sabUrl('/transcript'),{method:'POST',headers:{'Content-Type':'application/json'},body:data,keepalive:true})
+      .then(function(r){if(!r||!r.ok)sabInvTorna(_id,_n,_inv);})
+      .catch(function(){sabProvaBeacon();});
   }catch(e){
     sabProvaBeacon();
   }
 }
-document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')sabRiepilogoDiUscita(false);});
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'&&(SAB_ATTESA||isMobile()))sabRiepilogoDiUscita(false);});
 window.addEventListener('pagehide',function(){sabRiepilogoDiUscita(true);});
 
 show('welcome');user=getUser();

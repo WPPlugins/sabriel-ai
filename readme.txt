@@ -4,7 +4,7 @@ Tags: chatbot, ai assistant, live chat, customer support, virtual assistant
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.16
+Stable tag: 1.0.17
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -49,10 +49,6 @@ You connect **your own API key** for Google Gemini, OpenAI or Anthropic Claude. 
 * **Currency and VAT**, by country, with the rate filled in for you, and your deposit/balance structure.
 * **Links to your pages.** The assistant cites them naturally when they are relevant, and never invents an address that does not exist.
 * **Anti-abuse limits.** You set how many messages one visitor gets in 24 hours (your number, not one we impose). Built in: at most three conversation summaries per hour to the same address, and disposable email addresses turned away.
-
-= All languages, nine of them built in =
-
-Italian, English, Spanish, French, German, Portuguese, Dutch, Russian and Indonesian: for both the assistant and the admin panel, and they can be different from each other. There is also a single switch, «the bot speaks every language», that frees the assistant from your choice altogether: it then answers in whatever language each visitor writes in, whichever one that is.
 
 = Documentation inside the plugin =
 
@@ -100,7 +96,7 @@ Google Gemini: https://aistudio.google.com/apikey | OpenAI: https://platform.ope
 
 = What does it cost to run? =
 
-You pay your AI provider for what the assistant actually uses, at their published rates. The plugin adds nothing on top. A small business site typically spends very little per month.
+You pay your AI provider for what the assistant actually uses, at their published rates. The plugin adds nothing on top. A small business site typically spends very little per month. The AI Engine page shows an estimate of what you spend today, this month and in total, and you can set a monthly budget: the plugin emails you at 50, 75, 90 and 100% of it.
 
 = Is my API key safe? =
 
@@ -112,10 +108,7 @@ Yes, at any time, without losing anything. Each provider keeps its own key.
 
 = Does it work in my language? =
 
-The interface ships in nine languages. By default the assistant replies in
-whatever language the visitor writes in, whichever one that is. If you prefer,
-a switch in Settings makes it answer only in the one language you chose, and
-in that case it says so plainly when a visitor asks.
+The assistant and the admin panel ship in nine languages: Italian, English, Spanish, French, German, Portuguese, Dutch, Russian and Indonesian, and the two can be different from each other. By default the assistant replies in whatever language the visitor writes in, whichever one that is. If you prefer, a switch in Settings makes it answer only in the one language you chose, and in that case it says so plainly when a visitor asks.
 
 = Does it slow down my site? =
 
@@ -144,7 +137,7 @@ How the provider uses and keeps this data is decided by its own terms, linked ab
 
 **WhatsApp (only if you set a number and the visitor taps the button).** The button opens wa.me with a message already written: the visitor's name, email and phone if given, and a short summary of the chat. Nothing reaches WhatsApp unless the visitor sends it. Terms https://www.whatsapp.com/legal/terms-of-service | privacy https://www.whatsapp.com/legal/privacy-policy
 
-The plugin never contacts any server belonging to Sabriel Agency on its own, and collects no usage statistics.
+The plugin never contacts any server belonging to Sabriel Agency on its own, and sends us no usage statistics.
 
 **Reporting a problem (optional).** The System status page has a form that emails a bug report to the plugin author (supporto@sabrielagency.com) through your site's own mail system: what you write, your reply address, an optional screenshot, your site address and the technical summary of the installation (versions, a few environment checks, the administrator email, the plugin configuration, the visit counters of the last 7 days and the last email error, with addresses masked). API keys are never included. Nothing is sent unless you fill in the form, tick the confirmation box and submit it.
 
@@ -154,11 +147,11 @@ The plugin never contacts any server belonging to Sabriel Agency on its own, and
 
 **Visit statistics and abuse protection.** The widget builds a short code from nine characteristics of the visitor's browser: the way the browser identifies itself, its language, the screen size and color depth, the time zone, the number of processor cores, the platform, whether cookies are enabled and how many plugins it reports. No cookie is written, the code never leaves your site and it cannot be turned back into those characteristics. It is used in two ways. For the visit statistics, a version of it that changes every day is sent to your site with the page address and kept for 90 days with the visit counts: you can switch this off in Settings → Limits, and the chat works exactly the same either way. For the anti-abuse limits, the code is sent to your site with every chat message and with each check on the daily limit, so that the daily message cap can also be counted per device: this happens whether the statistics are on or off, and the site keeps the code only in scrambled form, inside counters that expire after 24 hours. In the EU, reading those characteristics counts as accessing the visitor's device: mention both uses in your privacy notice, and ask for consent where the law requires it.
 
-**What stays on your site.** The visit counters are stored in your own WordPress database. The name, email and past conversations a visitor types into the chat stay in that visitor's own browser and are not saved in your database: the only trace is a scrambled (hashed) form of the email address, the network address and the device code, inside the anti-abuse counters (they expire after one hour or 24 hours) and inside the permission to email the chat summary (it expires after 30 days). The assistant recognizes someone returning on the same device because the browser tells it, not because the site kept a record. Nothing is sent to Sabriel Agency.
+**What stays on your site.** The visit counters and the AI engine usage figures (daily numbers only, no visitor data) are stored in your own WordPress database. The name, email and past conversations a visitor types into the chat stay in that visitor's own browser and are not saved in your database, except a summary waiting to be sent when the visitor leaves without closing the chat (usually five minutes, then deleted). Otherwise the only trace is a scrambled (hashed) form of the email address, the network address and the device code, inside the anti-abuse counters (they expire after one hour or 24 hours), inside the permission to email the chat summary (it expires after 30 days) and inside the mark of what was already emailed (one day). The assistant recognizes someone returning on the same device because the browser tells it, not because the site kept a record. Nothing is sent to Sabriel Agency.
 
-**Emails.** The conversation summary is sent to the visitor's own address and to the address you configured, through your site's normal mail system.
+**Emails.** The conversation summary is sent once, when the conversation ends, to the visitor's own address and to the address you configured, through your site's normal mail system.
 
-**Removing everything.** Deleting the plugin from the Plugins screen removes its settings, API keys, visit counters and scheduled tasks. Customer data left by the paid edition, if the site ever ran it, is only removed if you first switch on "Also delete customer data" in Settings, off by default. If the paid edition is still installed, deleting this one removes nothing: both share the same settings.
+**Removing everything.** Deleting the plugin from the Plugins screen removes its settings, API keys, visit counters, AI engine usage figures and scheduled tasks. Customer data left by the paid edition, if the site ever ran it, is only removed if you first switch on "Also delete customer data" in Settings, off by default. If the paid edition is still installed, deleting this one removes nothing: both share the same settings.
 
 == Screenshots ==
 
@@ -171,6 +164,17 @@ The plugin never contacts any server belonging to Sabriel Agency on its own, and
 7. The documentation, built into the plugin and exportable as a single HTML file.
 
 == Changelog ==
+
+= 1.0.17 =
+* New: on the AI Engine page the "AI engine usage" box shows the estimated spend of today, of the month and in total, the average per answer, input, output, reasoning and cached tokens, engine errors by type, retries and visitor limits.
+* New: monthly budget for the AI engine, with an email at 50, 75, 90 and 100%.
+* Improved: the conversation summary is emailed once, when the conversation is over: with the chat X, with a new conversation, after five minutes without writing, or when the visitor closes the tab, the browser or the phone app. Changing page, minimizing or closing just the chat window no longer sends emails.
+* Improved: when the AI provider refuses just for a moment, without charging, the plugin retries once by itself before answering the visitor.
+* Improved: a message the AI engine refuses without charging for it no longer uses up the visitor's message limit.
+* Improved: with Claude the fixed part of the bot instructions goes into the prompt cache, which costs much less.
+* Fixed: the "Your details" box stays open when you select the text of a field and release the mouse outside the box.
+* Updated: model prices checked again on the official price lists; GPT-5, GPT-5 mini, GPT-5 nano and o3 among the retired models.
+* Updated: the documentation explains usage, budget, automatic retry and prompt cache and, like the suggested privacy text, when the chat summary is sent.
 
 = 1.0.16 =
 * Improved: the plugin also recognizes the language of many short questions in Portuguese and Indonesian, such as "Têm artigos sobre pão?", and tells the bot to answer entirely in that language.
@@ -329,6 +333,9 @@ The plugin never contacts any server belonging to Sabriel Agency on its own, and
 * Documentation built into the plugin, in all nine languages, exportable as a single HTML file.
 
 == Upgrade Notice ==
+
+= 1.0.17 =
+AI engine usage and a monthly budget with email alerts, a safe automatic retry, prompt cache with Claude, and the chat summary emailed once per conversation.
 
 = 1.0.16 =
 The bot recognizes more short questions in Portuguese and Indonesian, and the contact box takes the full width of the chat.

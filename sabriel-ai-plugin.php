@@ -3,7 +3,7 @@
  * Plugin Name:       Sabriel AI - AI Agent & Chatbot for Customer Support
  * Plugin URI:        https://sabrielagency.com/sabriel-ai-en/
  * Description:       AI chat assistant for your site: answers customers using your own price list, opening hours and tone of voice. Bring your own key for Gemini, OpenAI or Claude.
- * Version:           1.0.16
+ * Version:           1.0.17
  * Requires at least: 6.8
  * Tested up to:      7.2
  * Requires PHP:      7.4
@@ -33,7 +33,7 @@ if ( defined( 'SABRIEL_AI_VERSION' ) ) {
 	return;
 } else {
 
-define( 'SABRIEL_AI_VERSION', '1.0.16' );
+define( 'SABRIEL_AI_VERSION', '1.0.17' );
 
 define( 'SABRIEL_AI_FILE', __FILE__ );
 define( 'SABRIEL_AI_DIR', plugin_dir_path( __FILE__ ) );
@@ -44,6 +44,7 @@ require_once SABRIEL_AI_DIR . 'includes/class-sabriel-base.php';
 require_once SABRIEL_AI_DIR . 'includes/class-sabriel-loader.php';
 require_once SABRIEL_AI_DIR . 'includes/class-sabriel-helpers.php';
 require_once SABRIEL_AI_DIR . 'includes/class-sabriel-memoria.php';
+require_once SABRIEL_AI_DIR . 'includes/class-sabriel-consumi.php';
 require_once SABRIEL_AI_DIR . 'includes/class-sabriel-crypto.php';
 require_once SABRIEL_AI_DIR . 'includes/class-sabriel-dettagli.php';
 require_once SABRIEL_AI_DIR . 'includes/class-sabriel-orari.php';
@@ -108,6 +109,9 @@ function sabriel_ai_activate() {
 	/* (fix 4, November 2026) the plugin's own memory (limit counters, proofs): see Sabriel_Memoria. If it fails here,
 	   it tries again by itself on first use (an update does not go through this function). */
 	Sabriel_Memoria::crea_tabella( true );
+	/* (fix 10, December 2026) the table of the AI engine usage figures: see Sabriel_Consumi. As above: if it fails
+	   here, it tries again by itself on first use. */
+	Sabriel_Consumi::crea_tabella( true );
 
 	set_transient( 'sabriel_ai_activation_redirect', true, DAY_IN_SECONDS );
 }
@@ -119,6 +123,10 @@ function sabriel_ai_deactivate() {
 	wp_clear_scheduled_hook( Sabriel_Module_Core::CLEANUP_HOOK_LEGACY );
 
 	wp_clear_scheduled_hook( 'sab_controllo_followup_lead' );
+	/* (fix 9) the waiting chat summaries (Sabriel_Module_Contatto::consegna_in_attesa()): they leave now, before the plugin
+	   goes off, and no conversation stays in the table; then the events are removed */
+	Sabriel_Module_Contatto::spedisci_attese_prima_di_spegnere();
+	wp_unschedule_hook( 'sabriel_ai_riepilogo_in_attesa' );
 	wp_clear_scheduled_hook( 'sab_rinfresca_conoscenza' );
 }
 

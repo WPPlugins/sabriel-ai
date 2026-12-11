@@ -162,14 +162,26 @@ class Sabriel_Module_Chat extends Sabriel_Module {
 			$d['count']++;
 			Sabriel_Memoria::scrivi( $rk, $d, max( 1, self::RATE_LIMIT_WINDOW - ( $adesso - $d['start'] ) ) );
 		}
+		/* (fix 10, December 2026) What this call has just taken (for each counter the start of its window) goes back to
+		   the caller in «presi»: the route makes the receipt out of it ONLY for the real message, see restituisci_limiti(). */
+		$sab_presi = [];
+		foreach ( $da_scrivere as $rk => $d ) {
+			$sab_presi[ $rk ] = ( null === $d ) ? $adesso : (int) $d['start'];
+		}
 
 		Sabriel_Helpers::freno_sblocca( $sab_lucchetto );
-		return [ 'blocked' => false, 'retry_in' => self::RATE_LIMIT_WINDOW ];
+		return [
+			'blocked'  => false,
+			'retry_in' => self::RATE_LIMIT_WINDOW,
+			'presi'    => $sab_presi,
+		];
 	}
 
 	/* The «limit reached» answer, in one place only: the route uses it twice. Same answer as before. */
 	private function risposta_limite_raggiunto( array $rl ) {
 		Sabriel_Module_Traffico::registra_blocco_sicurezza( 'chat_rate_limit' );
+		/* (fix 10) also in the visitor figures of the AI Engine page, with its reason */
+		Sabriel_Consumi::conta_visitatori( [ 'blocchi_visitatore' => 1 ] );
 		$unlock = ( new DateTime( 'now', wp_timezone() ) )->modify( '+' . $rl['retry_in'] . ' seconds' );
 		return new WP_REST_Response( [
 			'rate_limited' => true,
@@ -180,6 +192,117 @@ class Sabriel_Module_Chat extends Sabriel_Module {
 			   same format and only changes the words, and only when the language differs. */
 			'tomorrow'     => Sabriel_Helpers::data_ora_locale( $unlock->getTimestamp(), get_option( 'date_format' ) . ' ' . get_option( 'time_format' ) ),
 		], 429 );
+	}
+
+	/*
+	 * (fix 10, December 2026) THE LIMIT IS GIVEN BACK WHEN THE ENGINE DID NOT SERVE THE MESSAGE.
+	 * The visitor's count, the site ceiling and the PDF count are taken BEFORE calling the engine (and it must stay
+	 * so: it is the brake). But when the provider then refuses (service busy, per-minute limit, key, credit), the
+	 * visitor got nothing and the message stayed counted: with a provider in trouble they used up the day's messages
+	 * without a single answer.
+	 * The RECEIPT is what THIS message took: for every counter it touched, the start of its window. The route writes it
+	 * with the count of the real message (check_rate_limit() tells it what it took); tetto_sito_superato() and
+	 * pdf_oltre_il_limite() write it while they count.
+	 * restituisci_limiti() takes ONE off those counters only, and only when:
+	 *  - the engine cannot have charged the call (Sabriel_AI_Provider::ultima_non_pagata()). So NOT for the provider's
+	 *    filters, an empty or invalid answer (2xx answers, charged: and the filters would be a path for abuse), NOT
+	 *    for a timeout or a connection dropped half way (they may have been charged);
+	 *  - the window of the counter is still the one of the moment of the count (if it restarted, or the unlock button
+	 *    reset it, it is left alone), and the count is above zero (never below zero);
+	 *  - the address has not already been given back, in this window, as many messages as its limit (field «resi» in
+	 *    the address counter): whoever makes calls fail on purpose gets at most twice the attempts, all refused and
+	 *    not charged, never endless attempts. The same goes for the hourly ceiling of the site.
+	 * Once per message (the receipt is emptied), under the same locks as the count. The address counts on requests
+	 * that are not a message are NOT given back: they have no receipt. The status route and the unlock button read
+	 * the same counters and stay consistent.
+	 */
+	const RICEVUTA_VUOTA = [
+		'msg'  => [],
+		'sito' => 0,
+		'pdf'  => [],
+	];
+
+	/** @var array (fix 10) The receipt of the message in progress: see the comment above. */
+	private $sab_ricevuta = self::RICEVUTA_VUOTA;
+
+	/** (fix 10) Is the counter read now still the one of the receipt (same window, not expired), with something to give back? */
+	private static function conto_della_ricevuta( $d, $inizio, $finestra, $adesso ) {
+		return is_array( $d ) && isset( $d['start'], $d['count'] )
+			&& (int) $d['start'] === (int) $inizio
+			&& ( $adesso - (int) $d['start'] ) < $finestra
+			&& (int) $d['count'] > 0;
+	}
+
+	/**
+	 * (fix 10) Gives back to the visitor what the message in progress took: see the comment of RICEVUTA_VUOTA.
+	 *
+	 * @param string $ip The address used for the limits (ip_del_freno()).
+	 * @return bool True when the message was taken off the visitor's counters.
+	 */
+	private function restituisci_limiti( $ip ) {
+		$sab_r              = $this->sab_ricevuta;
+		$this->sab_ricevuta = self::RICEVUTA_VUOTA;
+		if ( ! is_array( $sab_r ) || empty( $sab_r['msg'] ) || ! is_array( $sab_r['msg'] ) ) {
+			return false;
+		}
+		$adesso        = time();
+		$sab_hash_ip   = md5( 'ip_' . $ip );
+		$sab_rk_ip     = 'sabriel_ai_rl2_' . $sab_hash_ip;
+		$sab_reso      = false;
+		$sab_lucchetto = Sabriel_Helpers::freno_lucchetto( $sab_rk_ip );
+		Sabriel_Helpers::freno_rileggi( $sab_rk_ip );
+		$sab_d_ip = Sabriel_Memoria::leggi( $sab_rk_ip );
+		if ( isset( $sab_r['msg'][ $sab_rk_ip ] )
+			&& self::conto_della_ricevuta( $sab_d_ip, $sab_r['msg'][ $sab_rk_ip ], self::RATE_LIMIT_WINDOW, $adesso )
+			&& (int) ( $sab_d_ip['resi'] ?? 0 ) >= self::tetto_del_secchiello( 'ip' ) ) {
+			Sabriel_Helpers::freno_sblocca( $sab_lucchetto );
+			return false;
+		}
+		foreach ( $sab_r['msg'] as $rk => $sab_inizio ) {
+			$rk = (string) $rk;
+			Sabriel_Helpers::freno_rileggi( $rk );
+			$d = Sabriel_Memoria::leggi( $rk );
+			if ( ! self::conto_della_ricevuta( $d, $sab_inizio, self::RATE_LIMIT_WINDOW, $adesso ) ) {
+				continue;
+			}
+			$d['count'] = (int) $d['count'] - 1;
+			if ( $rk === $sab_rk_ip ) {
+				$d['resi'] = (int) ( $d['resi'] ?? 0 ) + 1;
+			}
+			Sabriel_Memoria::scrivi( $rk, $d, max( 1, self::RATE_LIMIT_WINDOW - ( $adesso - (int) $d['start'] ) ) );
+			$sab_reso = true;
+		}
+		Sabriel_Helpers::freno_sblocca( $sab_lucchetto );
+
+		/* The hourly ceiling of the site: no lock, like its count (see tetto_sito_superato(): the window is one hour, 3600 seconds). Here too there is a cap on
+		   what is given back («resi», at most the ceiling itself in one hour): with a provider down and many different
+		   addresses the site makes at most twice the attempts of the ceiling, then the ceiling counts again and stops
+		   everybody as before. */
+		if ( ! empty( $sab_r['sito'] ) ) {
+			$d = Sabriel_Memoria::leggi( 'sabriel_ai_rl2_sito' );
+			if ( self::conto_della_ricevuta( $d, $sab_r['sito'], 3600, $adesso ) && (int) ( $d['resi'] ?? 0 ) < self::tetto_sito_configurato() ) {
+				$d['count'] = (int) $d['count'] - 1;
+				$d['resi']  = (int) ( $d['resi'] ?? 0 ) + 1;
+				Sabriel_Memoria::scrivi( 'sabriel_ai_rl2_sito', $d, max( 1, 3600 - ( $adesso - (int) $d['start'] ) ) );
+			}
+		}
+
+		/* The PDF of the day, under the lock of its count (see pdf_oltre_il_limite()). */
+		if ( ! empty( $sab_r['pdf'] ) && is_array( $sab_r['pdf'] ) ) {
+			$sab_lucchetto = Sabriel_Helpers::freno_lucchetto( 'sabriel_ai_rl2_pdf_' . $sab_hash_ip );
+			foreach ( $sab_r['pdf'] as $rk => $sab_inizio ) {
+				$rk = (string) $rk;
+				Sabriel_Helpers::freno_rileggi( $rk );
+				$d = Sabriel_Memoria::leggi( $rk );
+				if ( ! self::conto_della_ricevuta( $d, $sab_inizio, self::RATE_LIMIT_WINDOW, $adesso ) ) {
+					continue;
+				}
+				$d['count'] = (int) $d['count'] - 1;
+				Sabriel_Memoria::scrivi( $rk, $d, max( 1, self::RATE_LIMIT_WINDOW - ( $adesso - (int) $d['start'] ) ) );
+			}
+			Sabriel_Helpers::freno_sblocca( $sab_lucchetto );
+		}
+		return $sab_reso;
 	}
 
 	/*
@@ -214,6 +337,7 @@ class Sabriel_Module_Chat extends Sabriel_Module {
 		if ( ! is_array( $d ) || ! isset( $d['start'], $d['count'] ) || ( $adesso - $d['start'] ) >= HOUR_IN_SECONDS ) {
 			Sabriel_Memoria::scrivi( $rk, [ 'count' => 1, 'start' => $adesso ], HOUR_IN_SECONDS );
 			Sabriel_Helpers::freno_ricorda_chiave( $rk, HOUR_IN_SECONDS );
+			$this->sab_ricevuta['sito'] = $adesso; /* (fix 10) see restituisci_limiti() */
 			return false;
 		}
 		if ( $d['count'] >= $sab_tetto ) {
@@ -222,6 +346,7 @@ class Sabriel_Module_Chat extends Sabriel_Module {
 		}
 		$d['count']++;
 		Sabriel_Memoria::scrivi( $rk, $d, max( 1, HOUR_IN_SECONDS - ( $adesso - $d['start'] ) ) );
+		$this->sab_ricevuta['sito'] = (int) $d['start']; /* (fix 10) see restituisci_limiti() */
 		return false;
 	}
 
@@ -325,6 +450,12 @@ class Sabriel_Module_Chat extends Sabriel_Module {
 			$d['count']++;
 			Sabriel_Memoria::scrivi( $rk, $d, max( 1, self::RATE_LIMIT_WINDOW - ( $adesso - $d['start'] ) ) );
 		}
+		/* (fix 10, December 2026) the receipt of the PDF just counted: see restituisci_limiti() */
+		$sab_presi = [];
+		foreach ( $da_scrivere as $rk => $d ) {
+			$sab_presi[ $rk ] = ( null === $d ) ? $adesso : (int) $d['start'];
+		}
+		$this->sab_ricevuta['pdf'] = $sab_presi;
 		Sabriel_Helpers::freno_sblocca( $sab_lucchetto );
 		return false;
 	}
@@ -1726,6 +1857,8 @@ class Sabriel_Module_Chat extends Sabriel_Module {
 		/* For the limits an IPv6 address counts as its /64 network: see Sabriel_Helpers::ip_del_freno(). */
 		$ip = Sabriel_Helpers::ip_del_freno();
 		$fp = sanitize_text_field( $req->get_header( 'X-Sab-Fp' ) ?? '' );
+		/* (fix 10) no receipt left over from an earlier request: see restituisci_limiti() */
+		$this->sab_ricevuta = self::RICEVUTA_VUOTA;
 		$em = Sabriel_Helpers::email_pulita(  $req->get_header( 'X-Sab-User' ) ?? '' );
 
 		/*
@@ -1745,6 +1878,7 @@ class Sabriel_Module_Chat extends Sabriel_Module {
 		$body = json_decode( (string) $req->get_body(), true ) ?? [];
 		if ( ! $body ) {
 			$this->check_rate_limit( $ip, '', '' ); /* counts only on the address of whoever sends it */
+			Sabriel_Consumi::conta_visitatori( [ 'rifiutate' => 1 ] ); /* (fix 10) a request that is not a message */
 			return new WP_REST_Response( [ 'error' => 'Invalid body' ], 400 );
 		}
 		$contents = $body['contents'] ?? [];
@@ -1770,6 +1904,7 @@ class Sabriel_Module_Chat extends Sabriel_Module {
 		}
 		if ( ! $sab_ha_contenuto ) {
 			$this->check_rate_limit( $ip, '', '' ); /* counts only on the address of whoever sends it */
+			Sabriel_Consumi::conta_visitatori( [ 'rifiutate' => 1 ] ); /* (fix 10) a request that is not a message */
 			return new WP_REST_Response( [ 'error' => 'Invalid body' ], 400 );
 		}
 
@@ -1778,6 +1913,7 @@ class Sabriel_Module_Chat extends Sabriel_Module {
 		   with the business email; «ai_overload» stays for widgets already cached from before. */
 		if ( $this->tetto_sito_superato() ) {
 			Sabriel_Module_Traffico::registra_blocco_sicurezza( 'chat_tetto_sito' );
+			Sabriel_Consumi::conta_visitatori( [ 'blocchi_sito' => 1 ] ); /* (fix 10) */
 			return new WP_REST_Response( [
 				'error'       => __( 'The AI service is very busy right now.', 'sabriel-ai' ),
 				'ai_overload' => true,
@@ -1788,6 +1924,9 @@ class Sabriel_Module_Chat extends Sabriel_Module {
 		/* The message is real: now it is counted, on all the buckets and under the lock. We look again too: between the
 		   first look and now another request may have filled a bucket. */
 		$rl = $this->check_rate_limit( $ip, $fp, $em );
+		/* (fix 10) the receipt of the counters just taken by THIS message: see restituisci_limiti(). The counts of the
+		   requests that are not a message (above) have no receipt and are never given back. */
+		$this->sab_ricevuta['msg'] = ( empty( $rl['blocked'] ) && isset( $rl['presi'] ) && is_array( $rl['presi'] ) ) ? $rl['presi'] : [];
 		if ( $rl['blocked'] ) {
 			return $this->risposta_limite_raggiunto( $rl );
 		}
@@ -1804,16 +1943,36 @@ class Sabriel_Module_Chat extends Sabriel_Module {
 		   makes the widget write the fixed sentence with the business email. «error» stays for the widgets of before still
 		   in a cache, which write their own error sentence. */
 		if ( $this->pdf_oltre_il_limite( $contents, $ip, $fp, $em ) ) {
+			Sabriel_Consumi::conta_visitatori( [ 'blocchi_pdf' => 1 ] ); /* (fix 10) */
 			return new WP_REST_Response( [ 'error' => 'pdf_limite', 'pdf_limite' => true ], 200 );
 		}
 		/* One clock for the whole prompt (see adesso_chat()): set here, cleared as soon as the prompt is written. */
 		self::$adesso_chat = new DateTimeImmutable( 'now', wp_timezone() );
 		/* (fix 4, November 2026) The language line first, the date lines last: see blocco_lingua_cliente(). */
-		$system_text       = $this->get_system_prompt() . $this->build_dynamic_context( $sab_memoria_dev, $sab_ripresa )
+		/* (fix 10, December 2026) The part of the prompt that never changes, read once: it is the start of $system_text
+		   (same text and same order as before) and its length goes to the engine, which with Claude caches it.
+		   Do not add to get_system_prompt() anything that changes on every message (dates, visitor data): the cache
+		   would no longer be read and every message would pay for the write. */
+		$sab_prompt_fisso  = $this->get_system_prompt();
+		$system_text       = $sab_prompt_fisso . $this->build_dynamic_context( $sab_memoria_dev, $sab_ripresa )
 			. ( 'chat' === $sab_modo ? $this->riga_fuori_tema() . $this->blocco_lingua_cliente( $contents ) . $this->blocco_data_scritta( $contents ) : '' );
 		self::$adesso_chat = null;
 		$provider    = $this->get_provider();
+		/* (fix 10, December 2026) The engine also gets the source of the call (chat or briefing) and the bytes of the fixed
+		   part of the prompt: two keys only for the plugin, which never reach the provider (Sabriel_AI_Provider::CHIAVE_FONTE). */
+		$gen_cfg[ Sabriel_AI_Provider::CHIAVE_FONTE ] = $sab_modo;
+		$gen_cfg[ Sabriel_AI_Provider::CHIAVE_FISSA ] = strlen( $sab_prompt_fisso );
 		$result      = $provider->generate( $system_text, $contents, $gen_cfg );
+		/* (fix 10) The engine refused without possibly charging anything: the message goes back to the visitor (see
+		   restituisci_limiti()). Then the visitor figures: one exchange passed to the engine, and whether it was given back. */
+		$sab_reso = ( empty( $result['ok'] ) && Sabriel_AI_Provider::ultima_non_pagata() && $this->restituisci_limiti( $ip ) ) ? 1 : 0;
+		$this->sab_ricevuta = self::RICEVUTA_VUOTA; /* (fix 10) used or not, the receipt of this message ends here */
+		Sabriel_Consumi::conta_visitatori(
+			[
+				'scambi'     => 1,
+				'restituiti' => $sab_reso,
+			]
+		);
 
 		if ( ! $result['ok'] ) {
 

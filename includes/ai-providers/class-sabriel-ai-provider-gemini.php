@@ -31,6 +31,8 @@ class Sabriel_AI_Provider_Gemini extends Sabriel_AI_Provider {
 	}
 
 	public function generate( $system_text, $contents, $generation_config ) {
+		/* (fix 10) opens the usage tally of this call: see conto_apri() in the abstract class */
+		self::conto_apri( $generation_config );
 
 		$sab_chiave = self::chiave_o_errore( 'sabriel_gemini_api_key', 'Gemini' );
 		if ( isset( $sab_chiave['errore'] ) ) {
@@ -85,7 +87,8 @@ class Sabriel_AI_Provider_Gemini extends Sabriel_AI_Provider {
 				'generationConfig'   => self::config_generazione( $generation_config, $chiedi_json, $ragiona_basso, $sab_extra ),
 			];
 
-			$res = wp_remote_post( $url, [
+			/* (fix 10) chiama() sends the same request, counts the tokens and retries once when it is safe */
+			$res = self::chiama( 'gemini', $sab_modello, $url, [
 				'headers'   => [
 					'Content-Type'   => 'application/json',
 					'x-goog-api-key' => $apikey,
@@ -93,7 +96,7 @@ class Sabriel_AI_Provider_Gemini extends Sabriel_AI_Provider {
 				'body'      => wp_json_encode( $payload ),
 				'timeout'   => min( 22, $sab_rimasti ),
 				'sslverify' => true,
-			] );
+			], $sab_scadenza );
 
 			if ( is_wp_error( $res ) ) {
 				return self::con_registro( 'gemini', [ 'ok' => false, 'error' => $res->get_error_message(), 'http_status' => 502 ], $sab_modello, 0, null, $res );
@@ -211,6 +214,9 @@ class Sabriel_AI_Provider_Gemini extends Sabriel_AI_Provider {
 			is_array( $generation_config ) ? $generation_config : []
 		);
 		unset( $config['temperature'], $config['topP'], $config['topK'], $config[ self::CHIAVE_JSON ] );
+		/* (fix 10) The two plugin keys must NEVER reach Google: an unknown field in generationConfig makes every
+		   message come back 400. See CHIAVE_FONTE in the abstract class. */
+		unset( $config[ self::CHIAVE_FONTE ], $config[ self::CHIAVE_FISSA ] );
 		/* See generate(). With $extra at 0 and no low reasoning (Flash-Lite) the
 		   configuration stays identical to before. */
 		if ( $ragiona_basso ) {

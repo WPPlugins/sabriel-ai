@@ -531,9 +531,10 @@ class Sabriel_Module_Settings extends Sabriel_Module {
 		}
 		try {
 			$result = $provider->generate( $sys_lettura, $contents, [
-				'temperature'                    => 0.4,
-				'maxOutputTokens'                => 300,
-				Sabriel_AI_Provider::CHIAVE_JSON => true,
+				'temperature'                     => 0.4,
+				'maxOutputTokens'                 => 300,
+				Sabriel_AI_Provider::CHIAVE_JSON  => true,
+				Sabriel_AI_Provider::CHIAVE_FONTE => 'avvio', /* (fix 10) for the usage figures: it never reaches the provider */
 			] );
 		} finally {
 			if ( null !== $sab_presta_chiave ) {
